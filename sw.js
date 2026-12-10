@@ -1,6 +1,6 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
 // Bump CACHE when you change any game file so players get the new version.
-const CACHE = 'momo-run-v1';
+const CACHE = 'momo-run-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-32.png'];
 
