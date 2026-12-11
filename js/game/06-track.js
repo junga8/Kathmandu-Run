@@ -43,8 +43,9 @@ function buildDecor(zi,grp,side,idx){
     for(let i=0;i<3;i++){const c=pick(BRIGHT);k.box(0.12,0.75,0.55,c,fx+o*0.9,SW+1.6,-1.2+i*1.2);k.box(0.12,0.2,0.85,c,fx+o*0.9,SW+1.9,-1.2+i*1.2);}
     addSign(grp,'thamel',fx+o*0.07,SW+3.0,0,o);
   } else if(key==='asan'){
-    k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0); k.box(1.2,0.75,2.8,0x7a4a24,fx+o*1.0,SW+0.375,0);
-    [0xc62828,0xf9a825,0xef6c00,0x8d4e2a].forEach((c,i)=>k.cone(0.3,0.38,c,fx+o*1.0,SW+0.94,-1.05+i*0.7,10));
+    k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0);
+    if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))){ k.box(1.2,0.75,2.8,0x7a4a24,fx+o*1.0,SW+0.375,0);
+      [0xc62828,0xf9a825,0xef6c00,0x8d4e2a].forEach((c,i)=>k.cone(0.3,0.38,c,fx+o*1.0,SW+0.94,-1.05+i*0.7,10)); }
     for(const pz of [-2.1,2.1]){k.sph(0.24,0xd4a72c,fx+o*0.4,SW+0.24,pz,10);k.cyl(0.09,0.14,0xc8951c,fx+o*0.4,SW+0.52,pz,8);}
     k.box(1.8,0.05,3.4,pick([0xe8202a,0x1e4fd8,0xffd400,0x19c37d]),fx+o*1.1,SW+2.4,0,0,0,-0.12*o);
     for(const pz of [-1.6,1.6]) k.box(0.06,2.4,0.06,0x5a3a1a,fx+o*1.9,SW+1.2,pz);
@@ -57,11 +58,16 @@ function buildDecor(zi,grp,side,idx){
     if(idx%3===0){ k.box(1.0,0.8,0.8,0x6b4220,fx+o*1.4,SW+0.4,1.8); for(let i=0;i<5;i++) k.cyl(0.05,0.3,0xffd54f,fx+o*1.4+rand(-.3,.3),SW+0.88,1.8+rand(-.25,.25),6,0.4,0,0);
       gk.box(0.7,0.06,0.5,0xff5a1a,fx+o*1.4,SW+0.82,1.8); grp.userData.emit=new THREE.Vector3(fx+o*1.4,1.3,1.8); }
     else if(idx%3===1) tree(k,fx+o*1.6,SW,1.5,1.1);
+    else k.model('cart',{h:2.1,ry:o*Math.PI/2},fx+o*1.4,SW,1.4);
     for(let j=0;j<2;j++) person(k,fx+o*rand(1.2,1.9),SW,rand(-2.4,0.6),pick(CLOTH));
     addSign(grp,'newroad',fx+o*0.07,SW+3.1,0,o);
   } else if(key==='basantapur'){
-    if(idx%2===0){ pagodaParts(k,1.1,-side*0.9,0,0); grp.userData.temple=true; grp.userData.emit=new THREE.Vector3(fx+o*0.2,1.4,0); }
+    if(idx%2===0){ if(!(idx%4===0&&k.model('temple',{w:5.0,h:8.2,ry:o*Math.PI/2},-side*0.9,0,0))) pagodaParts(k,1.1,-side*0.9,0,0);
+      grp.userData.temple=true; grp.userData.emit=new THREE.Vector3(fx+o*0.2,1.4,0); }
     else{ k.box(0.8,1.0,0.8,0x8a8174,fx+o*0.8,SW+0.5,0); k.box(0.95,0.12,0.95,0x6b6358,fx+o*0.8,SW+1.06,0); k.sph(0.2,0xd84315,fx+o*0.8,SW+1.32,0,8);
+      if(modelGeo('bell',{h:0.4})){ // a temple bell on a little wooden frame
+        for(const pz of [-1.6,-0.8]) k.box(0.08,1.9,0.08,0x3b2314,fx+o*1.5,SW+0.95,pz);
+        k.box(0.1,0.1,0.95,0x3b2314,fx+o*1.5,SW+1.9,-1.2); k.model('bell',{h:0.4},fx+o*1.5,SW+1.45,-1.2); }
       for(let i=0;i<5;i++) k.sph(0.07,0xff9800,fx+o*(0.5+i*0.12),SW+1.15,rand(-.3,.3),5); grp.userData.emit=new THREE.Vector3(fx+o*0.8,1.6,0); }
   } else if(key==='patan'){
     if(idx%2===0){ shikharaParts(k,1.0,-side*0.9,0); grp.userData.temple=true; }
@@ -96,7 +102,7 @@ function buildDecor(zi,grp,side,idx){
     if(idx%2===0){ // billboard on poles
       for(const pz of [-1.8,1.8]) k.box(0.15,4.6,0.15,0x5a5a5a,fx+o*1.2,2.3,pz);
       addSign(grp,'ring',fx+o*1.25,4.6,0,o,true);
-    } else { // bamboo scaffolding & brick stacks
+    } else if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))){ // bamboo scaffolding & brick stacks
       for(let zz=-2.4;zz<=2.41;zz+=1.2) k.cyl(0.05,5,0xc8a060,fx+o*0.5,2.5,zz,5);
       for(let yy=1;yy<5;yy+=1.2) k.cyl(0.04,5.2,0xb89050,fx+o*0.5,yy,0,5,Math.PI/2,0,0);
     }

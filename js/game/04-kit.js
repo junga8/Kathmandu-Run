@@ -18,11 +18,11 @@ function mergeParts(parts){
   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
   const c=new THREE.Color(),nm=new THREE.Matrix3(),v=new THREE.Vector3(); let vo=0,io=0;
   for(const p of parts){
-    const P=p.g.attributes.position,N=p.g.attributes.normal; nm.getNormalMatrix(p.m); c.set(p.c);
+    const P=p.g.attributes.position,N=p.g.attributes.normal,C=p.c===null?p.g.attributes.color:null; nm.getNormalMatrix(p.m); if(!C)c.set(p.c);
     for(let i=0;i<P.count;i++){const o=(vo+i)*3;
       v.fromBufferAttribute(P,i).applyMatrix4(p.m); pos[o]=v.x;pos[o+1]=v.y;pos[o+2]=v.z;
       v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize(); nor[o]=v.x;nor[o+1]=v.y;nor[o+2]=v.z;
-      col[o]=c.r;col[o+1]=c.g;col[o+2]=c.b;}
+      if(C){col[o]=C.getX(i);col[o+1]=C.getY(i);col[o+2]=C.getZ(i);}else{col[o]=c.r;col[o+1]=c.g;col[o+2]=c.b;}}
     if(p.g.index){const I=p.g.index;for(let i=0;i<I.count;i++)idx[io+i]=I.getX(i)+vo;io+=I.count;}else{for(let i=0;i<P.count;i++)idx[io+i]=vo+i;io+=P.count;}
     vo+=P.count;
   }
@@ -38,6 +38,8 @@ class Kit{
   sph(r,c,x,y,z,seg=8,sx=1,sy=1,sz=1){return this.add(gSph(seg),c,x,y,z,r*sx,r*sy,r*sz);}
   cone(r,h,c,x,y,z,seg=8,rx,ry,rz){return this.add(gCone(seg),c,x,y,z,r,h,r,rx,ry,rz);}
   tor(r,t,c,x,y,z,rx,ry,rz){return this.add(gTor(r,t),c,x,y,z,1,1,1,rx,ry,rz);}
+  // a Sketchfab model (see 04b-models.js) merged in with its own colours; false when it is not available
+  model(id,fit,x,y,z,ry=0,sc=1){const g=modelGeo(id,fit);if(!g)return false;const m=new THREE.Matrix4();_e.set(0,ry,0);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc));this.parts.push({g,c:null,m});return true;}
   build(mat){return new THREE.Mesh(mergeParts(this.parts),mat||VC);}
 }
 const VC=new THREE.MeshLambertMaterial({vertexColors:true});

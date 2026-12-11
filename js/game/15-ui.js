@@ -6,10 +6,12 @@
 const $=id=>document.getElementById(id);
 const ui={hud:$('hud'),hudBtns:$('hudBtns'),dist:$('vDist'),momo:$('vMomo'),score:$('vScore'),mult:$('hMult'),lives:$('vLives'),streak:$('streak'),streakV:$('vStreak'),
   danger:$('edge'),pw:$('pw'),evt:$('evt'),banner:$('banner'),quip:$('quip'),toast:$('toast'),hint:$('hint'),skip:$('skip'),splat:$('splat')};
-const SCREENS={title:$('sTitle'),select:$('sSelect'),missions:$('sMissions'),settings:$('sSettings'),pause:$('sPause'),results:$('sResults'),map:$('sMap'),level:$('sLevel')};
+const SCREENS={title:$('sTitle'),select:$('sSelect'),missions:$('sMissions'),settings:$('sSettings'),credits:$('sCredits'),pause:$('sPause'),results:$('sResults'),map:$('sMap'),level:$('sLevel')};
 let screen='title';
 function show(name){screen=name;for(const k in SCREENS)SCREENS[k].classList.toggle('on',k===name);
-  if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings(); if(name==='map')refreshMap();}
+  if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings(); if(name==='map')refreshMap(); if(name==='credits')refreshCredits();}
+const escHtml=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function refreshCredits(){$('credList').innerHTML=MODEL_CREDITS.map(c=>`<div class="row cred"><span>“<a href="${escHtml(c.url)}" target="_blank" rel="noopener">${escHtml(c.title)}</a>” by ${escHtml(c.author)}</span></div>`).join('');}
 function hideScreens(){screen=null;for(const k in SCREENS)SCREENS[k].classList.remove('on');}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{Snd.init();show(b.dataset.go);}));
 function refreshTitle(){$('tBest').textContent=fmt(SAVE.best);$('tBank').textContent=fmt(SAVE.bank);}

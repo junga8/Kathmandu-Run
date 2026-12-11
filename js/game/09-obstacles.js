@@ -3,7 +3,10 @@
 /* =====================================================================
    9. OBSTACLES
    ===================================================================== */
-function buildTempo(){return mkModel((k,gk)=>{const sc=pick([[0x2e9e4f,0xf2f2f2],[0x1d1d1d,0xf2f2f2],[0x2c7fb8,0xf5f5f5]]);
+// Sketchfab models (04b-models.js) mixed in with the hand-built ones; each falls back to the hand-built version
+function modelGroup(id,fit){const m=modelMesh(id,fit); if(!m) return null; const g=new THREE.Group(); g.add(m); return g;}
+function buildTempo(){return (Math.random()<0.6&&modelGroup('tempo',{ry:Math.PI,len:3.3,w:1.5,h:2.0,stretch:true}))||buildTempoKit();}
+function buildTempoKit(){return mkModel((k,gk)=>{const sc=pick([[0x2e9e4f,0xf2f2f2],[0x1d1d1d,0xf2f2f2],[0x2c7fb8,0xf5f5f5]]);
   k.box(1.6,0.25,3.0,0x333333,0,0.45,-0.2); k.box(1.5,1.3,2.2,sc[0],0,1.1,-0.45); k.box(1.52,0.18,2.22,0xffd400,0,0.78,-0.45);
   k.box(1.54,0.42,1.5,0x2a3a4a,0,1.42,-0.5); k.box(1.35,1.15,1.0,sc[1],0,1.0,1.05); k.box(1.15,0.55,0.05,0x223344,0,1.3,1.56);
   k.box(1.66,0.1,3.3,sc[1],0,1.82,-0.1); k.box(0.7,0.18,0.03,0xf5f5f5,0,0.7,1.56); k.box(0.65,0.12,0.04,0x19c37d,0,0.7,1.575);
@@ -21,7 +24,8 @@ function buildRamp(){return mkModel(k=>{const L=4,top=2.3,len=Math.hypot(L,top),
   k.box(1.5,0.12,len,0xa0703c,0,top/2,0,ang,0,0);
   for(let i=0;i<5;i++){const zz=1.6-i*0.85,hh=top/2+(-zz)*Math.tan(ang);k.box(1.52,0.13,0.18,i%2?0xffd400:0x1d1d1d,0,hh+0.01,zz,ang,0,0);}
   for(const x of [-0.65,0.65]){k.box(0.1,1.72,0.1,0x6b4220,x,0.86,-1);k.box(0.1,2.2,0.1,0x6b4220,x,1.1,-1.9);}});}
-function buildCow(){return mkModel(k=>{const c=pick([0xf2ede4,0xe8e0d0,0xd9cbb5]);
+function buildCow(){return (Math.random()<0.4&&modelGroup('bull',{len:2.0,h:1.7,w:0.9}))||buildCowKit();}
+function buildCowKit(){return mkModel(k=>{const c=pick([0xf2ede4,0xe8e0d0,0xd9cbb5]);
   k.box(0.95,0.6,1.7,c,0,0.4,-0.1); k.box(0.7,0.3,0.6,c,0,0.8,0.45); k.box(0.36,0.6,0.4,c,0,0.95,0.85,0.4,0,0);
   k.box(0.42,0.42,0.62,c,0,1.25,1.05); k.box(0.3,0.22,0.2,0xd8a0a0,0,1.15,1.38);
   for(const s of [-1,1]){k.box(0.05,0.06,0.06,0x111111,s*0.22,1.33,1.18);k.cone(0.06,0.4,0xe6d6a8,s*0.17,1.62,1.0,6,0,0,-s*0.45);k.box(0.25,0.08,0.12,c,s*0.3,1.38,0.95);k.box(0.2,0.2,0.6,c,s*0.5,0.15,0.4);}
@@ -38,7 +42,7 @@ function buildCart(){return mkModel(k=>{
 function buildStall(){return mkModel(k=>{
   k.box(1.5,0.08,1.0,0x7a4a24,0,0.8,0); k.box(1.5,0.55,0.04,0xe8202a,0,0.5,0.5); k.box(1.3,0.1,0.03,0xffd400,0,0.65,0.53);
   for(const x of [-0.7,0.7])for(const z of [-0.45,0.45]) k.box(0.06,0.8,0.06,0x5a3a1a,x,0.4,z);
-  k.cyl(0.32,0.16,0xc0c0c0,-0.3,0.92,0,12); k.cyl(0.32,0.16,0xb0b0b0,-0.3,1.07,0,12); k.cone(0.32,0.14,0xc8c8c8,-0.3,1.22,0,12);
+  if(!k.model('momo',{w:0.78},-0.26,0.84,0)){k.cyl(0.32,0.16,0xc0c0c0,-0.3,0.92,0,12); k.cyl(0.32,0.16,0xb0b0b0,-0.3,1.07,0,12); k.cone(0.32,0.14,0xc8c8c8,-0.3,1.22,0,12);}
   k.cyl(0.25,0.03,0xffffff,0.4,0.86,0,12); for(let i=0;i<5;i++) k.sph(0.07,0xf6ecd4,0.4+rand(-.13,.13),0.92,rand(-.13,.13),6);});}
 function buildBricks(){return mkModel(k=>{
   [[3,2],[3,1],[2,1]].forEach(([nx,nz],ly)=>{for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)k.box(0.42,0.26,0.62,pick([0xa0452c,0x8f3b25,0xb5523a]),(i-(nx-1)/2)*0.45,0.13+ly*0.27,(j-(nz-1)/2)*0.65,0,rand(-.1,.1),0);});
@@ -114,7 +118,12 @@ function buildManhole(){return mkModel(k=>{ // open manhole (Kalanki): a pit you
   k.add(gCyl(1,1,18),0x0b0b0b,0,0.012,0,0.62,0.02,0.62); k.tor(0.64,0.07,0x6d6d6d,0,0.03,0,Math.PI/2,0,0);
   k.add(gCyl(1,1,18),0x5a5a5a,0.95,0.06,0.2,0.6,0.04,0.6,0.35,0,0.2);           // the lifted cover
   k.cone(0.16,0.45,0xff6d00,-0.95,0.22,0.3,10); k.cyl(0.06,0.08,0xffffff,-0.95,0.26,0.3,10);});}
-function buildSajha(){ // green-and-cream Sajha Yatayat bus
+function buildSajha(){ // the big-vehicle slot: a Sajha bus, a long-route bus or a painted truck
+  const r=Math.random();
+  return (r<0.34&&modelGroup('bus',{ry:Math.PI/2,len:7.0,w:1.95,h:2.8,stretch:true}))
+    ||(r>=0.34&&r<0.67&&modelGroup('truck',{ry:-Math.PI/2,len:7.0,w:1.95,h:2.85,stretch:true}))||buildSajhaKit();
+}
+function buildSajhaKit(){ // green-and-cream Sajha Yatayat bus
   const g=mkModel((k,gk)=>{
     k.box(2.0,2.3,7.0,0x1b8a3a,0,1.45,0); k.box(2.02,0.5,6.0,0x14202c,0,1.85,-0.2); k.box(1.8,0.75,0.03,0x14202c,0,1.8,3.51);
     k.box(2.03,0.3,7.02,0xf3e6c4,0,1.05,0); k.box(1.9,0.12,6.8,0x3a3a3a,0,2.66,0); k.box(2.0,0.25,0.1,0x2a2a2a,0,0.55,3.52);
@@ -133,15 +142,20 @@ function buildChaitya(){return mkModel(k=>{ // small stone chaitya
   k.add(gHemi,0xece6d8,0,0.85,0,0.55,0.5,0.55); k.box(0.42,0.32,0.42,0xd4a72c,0,1.48,0);
   k.cone(0.26,0.6,0xd4a72c,0,1.92,0,8); k.sph(0.06,0xffe066,0,2.25,0,6);
   k.box(0.08,0.18,0.02,0x1a1a1a,-0.1,1.5,0.22); k.box(0.08,0.18,0.02,0x1a1a1a,0.1,1.5,0.22);});}
-function buildWheels(){return mkModel((k,gk)=>{ // prayer-wheel speed pad
+function buildWheels(){ // prayer-wheel speed pad
+  const at=[]; for(const x of [-0.72,0.72])for(let i=0;i<5;i++) at.push([x,0.05,-1.2+i*0.6,i*1.3]);
+  const wheels=modelCopies('wheel',{h:0.5},at), g=buildWheelsKit(!wheels); if(wheels) g.add(wheels); return g;
+}
+function buildWheelsKit(drawWheels){return mkModel((k,gk)=>{
   k.box(1.6,0.05,3.0,0x7a1f1f,0,0.03,0);
-  for(const x of [-0.72,0.72])for(let i=0;i<5;i++){const z=-1.2+i*0.6;k.cyl(0.11,0.3,0xd4a72c,x,0.22,z,10);k.cyl(0.02,0.42,0x3b2314,x,0.22,z,4);}
+  if(drawWheels)for(const x of [-0.72,0.72])for(let i=0;i<5;i++){const z=-1.2+i*0.6;k.cyl(0.11,0.3,0xd4a72c,x,0.22,z,10);k.cyl(0.02,0.42,0x3b2314,x,0.22,z,4);}
   for(let i=0;i<3;i++){const z=0.9-i*0.9;gk.box(0.5,0.02,0.1,0x3dff8a,-0.18,0.07,z,0,0.7,0);gk.box(0.5,0.02,0.1,0x3dff8a,0.18,0.07,z,0,-0.7,0);}});}
 function buildGate(){ // finish torana arch across the road
   const g=mkModel((k,gk)=>{
     for(const x of [-4.3,4.3]){k.box(0.55,5.2,0.55,0xb3122e,x,2.6,0);k.box(0.8,0.3,0.8,0xd4a72c,x,0.15,0);k.box(0.7,0.25,0.7,0xd4a72c,x,5.25,0);}
     k.box(9.4,0.35,0.6,0xd4a72c,0,5.6,0); k.cone(6.0,1.2,0x4a2c20,0,6.35,0,4,0,Math.PI/4,0); k.sph(0.25,0xffe066,0,7.1,0,8);
     for(let i=0;i<9;i++) gk.sph(0.09,0xffd060,-4+i,5.35,0.32,6);
+    for(const x of [-2.9,2.9]) k.model('bell',{h:0.7},x,4.72,0.05);
     flagStringParts(k,new THREE.Vector3(-4.3,4.8,0.1),new THREE.Vector3(4.3,4.8,0.1),16,0.6,0.34);});
   const banner=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.0),signMat('समाप्त · FINISH','#ffc928','#b3122e',384,72));
   banner.position.set(0,4.15,0.32); g.add(banner); return g;

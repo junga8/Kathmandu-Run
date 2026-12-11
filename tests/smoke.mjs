@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SHOTS = process.env.SHOTS || '';   // set SHOTS=dir to save a screenshot after each step
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOG = (m) => process.stdout.write(m + '\n');
 // watchdog: never hang, whatever happens to the browser
@@ -85,6 +85,9 @@ try {
   LOG(`✓ ${'tutorial (real key presses)'.padEnd(26)} ${JSON.stringify(tut)}`);
   if (!tut || !tut.done || !tut.saved || tut.state !== 'play') errors.push('tutorial did not complete: ' + JSON.stringify(tut));
   const steps = [
+    ['Sketchfab models', `const n=Object.keys(MODELS).length; if(n!==MODEL_CREDITS.length) throw new Error('only '+n+' models loaded');
+      const rs=Math.random; try{ for(const r of [0.1,0.5,0.9]){ Math.random=()=>r; buildTempo(); buildSajha(); buildCow(); buildStall(); buildWheels(); buildGate(); } } finally { Math.random=rs; }
+      show('credits'); if(document.querySelectorAll('#credList .cred').length!==n) throw new Error('credits list incomplete'); show('title'); n+' models'`, null],
     ['start a run', `__kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
     ['every power-up', `for(const t of ['shield','chiya','magnet','multi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
@@ -108,7 +111,7 @@ try {
     ['settings with volume sliders', `__kd.show('settings'); ${wait(0.8)}; __kd.state`, 'settings'],
     ['the title skyline', `__kd.show('title'); ${wait(1)}; __kd.state`, 'title'],
     ['the Valley Map', `__kd.show('map'); ${wait(1)}; __kd.state`, 'map'],
-    ['lose a life, then the run', `__kd.start(); ${untilPlay}; __kd.activatePower('dalbhat'); ${wait(0.8)}; __kd.die('crash'); ${wait(0.6)}; if(__kd.lives!==1) throw new Error('expected 1 life left, got '+__kd.lives); __kd.ungod(); for(let i=0;i<6&&__kd.state==='play';i++){ __kd.die('crash'); ${wait(0.3)}; } ${wait(2.5)}; __kd.state`, 'results'],
+    ['lose a life, then the run', `__kd.start(); ${untilPlay}; __kd.activatePower('dalbhat'); ${wait(0.8)}; __kd.die('crash'); ${wait(0.6)}; if(__kd.lives!==1) throw new Error('expected 1 life left, got '+__kd.lives); __kd.ungod(); for(let i=0;i<6&&__kd.state==='play';i++){ __kd.die('crash'); ${wait(0.3)}; } for(let i=0;i<40&&__kd.state!=='over';i++){ ${wait(0.25)}; } __kd.state`, 'results'],
   ];
   for (const [name, code, shotName] of steps) {
     const state = await ev(`(async()=>{ ${code.replace(/([;}])\s*__kd\.state$/, "$1 return __kd.state")} })()`);

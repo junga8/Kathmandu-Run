@@ -173,6 +173,7 @@ button{font-family:inherit}
 .foot{display:flex;justify-content:center;gap:18px;margin-top:14px;font-weight:700;color:var(--yellow);font-size:15px}
 .foot span b{color:#fff}
 .back{position:absolute;left:14px;top:14px;background:none;border:none;color:var(--yellow);font-weight:800;font-size:16px;cursor:pointer;z-index:2}
+#sCredits a{color:#ffc928}.cred{font-size:14px;line-height:1.35}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px dashed rgba(255,255,255,.18);text-align:left}
 .row:last-child{border-bottom:none}
 .row.vol{gap:12px} .row.vol label{min-width:120px} .row.vol .pct{min-width:42px;text-align:right;font-weight:800;color:var(--yellow)}
@@ -349,6 +350,20 @@ button{font-family:inherit}
       <button class="back" data-go="title">◂ Back</button>
       <div class="h2">Settings</div>
       <div id="setList" style="margin-top:6px"></div>
+      <div class="btnRow"><button class="btn alt" data-go="credits">Credits</button></div>
+    </div>
+  </div>
+
+  <!-- CREDITS -->
+  <div id="sCredits" class="screen scrim">
+    <div class="card">
+      <button class="back" data-go="settings">◂ Back</button>
+      <div class="h2">Credits</div>
+      <div class="sub">Some of the 3D models come from Sketchfab. They are licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+        and were changed for the game: simplified, recoloured into vertex colours, resized and rotated.
+        Everything else is built in code.</div>
+      <div id="credList" style="margin-top:8px;max-height:52vh;overflow:auto"></div>
     </div>
   </div>
 

@@ -9,7 +9,7 @@
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
   }
-  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '05-sky', '06-track', '07-runner', '08-monkeys',
+  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '06-track', '07-runner', '08-monkeys',
     '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '17b-levels', '18-loop'];
   var bar = document.getElementById('loadBar');
 
@@ -26,7 +26,25 @@
     return;
   }
 
-  import('./core/index.js').then(function (core) {
+  // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
+  // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
+  var MODEL_IDS = ['tempo', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'bull'];
+  var MODEL_TEX = { bus: 1, wheel: 1 };
+  window.KD_MODEL_DATA = {};
+  function loadModel(id) {
+    var buf = fetch('assets/models/' + id + '.kdm').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    var img = !MODEL_TEX[id] ? Promise.resolve(null) : new Promise(function (ok, no) {
+      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = 'assets/models/' + id + '.jpg';
+    });
+    return Promise.all([buf, img]).then(function (r) { window.KD_MODEL_DATA[id] = { buf: r[0], img: r[1] }; }).catch(function () {});
+  }
+  var models = Promise.race([
+    Promise.all(MODEL_IDS.map(loadModel)),
+    new Promise(function (ok) { setTimeout(ok, 8000); })
+  ]);
+
+  Promise.all([import('./core/index.js'), models]).then(function (res) {
+    var core = res[0];
     window.KDCore = core;
     var loaded = 0;
     GAME.forEach(function (name) {

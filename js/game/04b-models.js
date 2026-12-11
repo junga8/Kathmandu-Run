@@ -1,0 +1,89 @@
+// Kathmandu Dash: Momo Run — Sketchfab models. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   4b. MODELS — CC-BY models from Sketchfab, converted to compact .kdm meshes
+   (one merged mesh each, colours baked into the vertices). boot.js fetches the
+   files before the game scripts run; any model that fails to arrive falls back
+   to the hand-built version, so the game never depends on them.
+   Credits: see MODEL_CREDITS (shown on the Credits screen and in README.md).
+   ===================================================================== */
+const MODEL_CREDITS=[
+  {id:'tempo', title:'Nepali Safari Tuktuk', author:'NEPNEX MODS', url:'https://sketchfab.com/3d-models/nepali-safari-tuktuk-667926e0471b461fa055ef7261d33f77'},
+  {id:'bus',   title:'Balaji Bus 3d model', author:'Meshmill', url:'https://sketchfab.com/3d-models/balaji-bus-3d-model-57e04a7aac6b4a62983bdf87dfa99608'},
+  {id:'truck', title:'Indian Low-Poly Truck | 3D Game Asset', author:'Akverse', url:'https://sketchfab.com/3d-models/indian-low-poly-truck-3d-game-asset-e6a13185a7394eb38ab0b064d25e4d59'},
+  {id:'temple',title:'Muktinath Temple || Nepali Low poly Temple', author:'sudeepsingh', url:'https://sketchfab.com/3d-models/muktinath-temple-nepali-low-poly-temple-45e1699679434d7894ef18019a90c498'},
+  {id:'wheel', title:'Mani Khurtu -ish Prayer Wheel', author:'Kroko.blend', url:'https://sketchfab.com/3d-models/mani-khurtu-ish-prayer-wheel-9f263c7473c042cc97d5f6426affbd87'},
+  {id:'momo',  title:'Steamed Dumplings in Steamer with Chili Oil', author:'qanitaarif0207', url:'https://sketchfab.com/3d-models/steamed-dumplings-in-steamer-with-chili-oil-1d5850a0632141ecb5fdd6c4e4a1cf0b'},
+  {id:'chiya', title:'Tea_stall', author:'ProfoundTray1711', url:'https://sketchfab.com/3d-models/tea-stall-35bf0cfdd2e542ac9bfcfffba57194af'},
+  {id:'cart',  title:'Low Poly Street Food Cart', author:'chongdashu', url:'https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977'},
+  {id:'bell',  title:'Hindu Temple Bell', author:'Rush At Games', url:'https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d'},
+  {id:'bull',  title:'Bull Low Poly Game Asset', author:'kane_sk06', url:'https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1'},
+];
+const MODELS={}; // id -> {geo, mat, size:Vector3}
+function decodeKDM(buf){
+  const dv=new DataView(buf); if(dv.getUint32(0,true)!==0x314d444b) return null; // 'KDM1'
+  const hl=dv.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,hl)));
+  let o=8+hl; const al=()=>{o=(o+3)&~3;}, n=h.n, t=h.t, big=n>65535;
+  const idx=big?new Uint32Array(buf.slice(o,o+t*12)):new Uint16Array(buf.slice(o,o+t*6)); o+=t*(big?12:6); al();
+  const q=new Int16Array(buf.slice(o,o+n*6)); o+=n*6; al();
+  let uv=null; if(h.uv){const u=new Uint16Array(buf.slice(o,o+n*4)); o+=n*4; al(); uv=new Float32Array(n*2); for(let i=0;i<n*2;i++)uv[i]=u[i]/65535;}
+  const nq=new Int8Array(buf.slice(o,o+n*3)); o+=n*3; al();
+  const cq=new Uint8Array(buf.slice(o,o+n*3));
+  const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);
+  for(let i=0;i<n*3;i++){const k=i%3; pos[i]=h.min[k]+(q[i]+32768)/65535*(h.max[k]-h.min[k]); nor[i]=nq[i]/127; col[i]=cq[i]/255;}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  if(uv) g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  g.setIndex(new THREE.BufferAttribute(idx,1));
+  return {g,h};
+}
+// fit: {ry, rx, len (size along z), h (height), w (width along x)}: uniform scale to the smallest fit, base at y=0, centred
+function fitModel(src,fit){
+  const g=src.clone();
+  if(fit.rx) g.rotateX(fit.rx); if(fit.ry) g.rotateY(fit.ry);
+  g.computeBoundingBox(); const b=g.boundingBox, s=new THREE.Vector3(); b.getSize(s);
+  let k=Infinity; if(fit.len)k=Math.min(k,fit.len/s.z); if(fit.h)k=Math.min(k,fit.h/s.y); if(fit.w)k=Math.min(k,fit.w/s.x); if(!isFinite(k))k=1;
+  g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);
+  if(fit.stretch) g.scale(fit.w?fit.w/s.x:k,fit.h?fit.h/s.y:k,fit.len?fit.len/s.z:k); else g.scale(k,k,k);
+  g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+}
+const _modelGeo={};
+// a fitted mesh for model id, or null when the model is not available
+function modelMesh(id,fit){
+  const m=MODELS[id]; if(!m) return null;
+  const key=id+JSON.stringify(fit); const geo=_modelGeo[key]||(_modelGeo[key]=fitModel(m.geo,fit));
+  return new THREE.Mesh(geo,m.mat);
+}
+// a fitted geometry (shared, do not modify), e.g. for Kit.model()
+function modelGeo(id,fit){const m=MODELS[id]; if(!m) return null; const key=id+JSON.stringify(fit); return _modelGeo[key]||(_modelGeo[key]=fitModel(m.geo,fit));}
+// several copies of one model merged into a single mesh (keeps uv, so it works for textured models): at = [[x,y,z,ry],...]
+function modelCopies(id,fit,at){
+  const src=modelGeo(id,fit); if(!src) return null;
+  const A=src.attributes, n=A.position.count, I=src.index, ni=I.count, N=at.length, out={};
+  for(const k of ['position','normal','color','uv']) if(A[k]) out[k]=new Float32Array(n*N*A[k].itemSize);
+  const idx=n*N>65535?new Uint32Array(ni*N):new Uint16Array(ni*N), v=new THREE.Vector3(), m=new THREE.Matrix4(), nm=new THREE.Matrix3();
+  at.forEach(([x,y,z,ry=0],c)=>{
+    _e.set(0,ry,0); _q.setFromEuler(_e); m.compose(_v.set(x,y,z),_q,_s.set(1,1,1)); nm.getNormalMatrix(m); const o=c*n;
+    for(let i=0;i<n;i++){
+      v.fromBufferAttribute(A.position,i).applyMatrix4(m); out.position.set([v.x,v.y,v.z],(o+i)*3);
+      v.fromBufferAttribute(A.normal,i).applyMatrix3(nm).normalize(); out.normal.set([v.x,v.y,v.z],(o+i)*3);
+    }
+    if(out.color) out.color.set(A.color.array,o*3); if(out.uv) out.uv.set(A.uv.array,o*2);
+    for(let i=0;i<ni;i++) idx[c*ni+i]=I.getX(i)+o;
+  });
+  const g=new THREE.BufferGeometry(); for(const k in out) g.setAttribute(k,new THREE.BufferAttribute(out[k],A[k].itemSize));
+  g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere();
+  return new THREE.Mesh(g,MODELS[id].mat);
+}
+(function initModels(){
+  const data=window.KD_MODEL_DATA||{};
+  for(const id in data){
+    try{
+      const d=data[id], r=decodeKDM(d.buf); if(!r) continue;
+      let mat=VC;
+      if(d.img){const tex=new THREE.Texture(d.img); tex.flipY=false; tex.needsUpdate=true; mat=new THREE.MeshLambertMaterial({vertexColors:true,map:tex});}
+      MODELS[id]={geo:r.g,mat};
+    }catch(e){ /* keep the hand-built fallback */ }
+  }
+  window.KD_MODEL_DATA=null;
+})();

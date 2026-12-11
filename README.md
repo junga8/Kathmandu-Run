@@ -28,6 +28,7 @@ No build step: the browser loads the files as they are.
 | `js/game/01-base.js` … `18-loop.js` | The game itself, one file per system (scene, textures, track, runners, obstacles, audio, UI, input, game flow, Valley Map levels in `17b-levels.js`, main loop). They share one global scope and run in numbered order |
 | `tests/core.test.mjs` | Unit tests for `js/core` (physics, collisions, fairness on 10,000 seeded rows, timers, save migration) |
 | `tests/smoke.mjs` | Plays the game in headless Chrome through every zone, event and power-up, and fails on any console error |
+| `js/game/04b-models.js`, `assets/models/` | Sketchfab models (CC BY 4.0, see Credits) as compact `.kdm` meshes. Each one has a hand-built fallback |
 | `vendor/three.min.js` | Three.js r128 (MIT licence), bundled so the game works offline |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Installable web app and offline cache |
 
@@ -43,3 +44,20 @@ Open the game with `?debug` (for example `http://localhost:8000/?debug`) to see 
 ## Updating
 
 The game is hosted on GitHub Pages from the `main` branch, so every push goes live within a minute or two. After changing any game file, bump `CACHE` in `sw.js` (for example `momo-run-v4`) so installed copies pick up the new version; new files also need adding to its `SHELL` list.
+
+## Credits
+
+Most of the game is built in code. These 3D models come from [Sketchfab](https://sketchfab.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed for the game: simplified, recoloured into vertex colours, resized and rotated.
+
+| Model | Creator | Used for |
+| --- | --- | --- |
+| [Nepali Safari Tuktuk](https://sketchfab.com/3d-models/nepali-safari-tuktuk-667926e0471b461fa055ef7261d33f77) | NEPNEX MODS | Red Safa tempos |
+| [Balaji Bus 3d model](https://sketchfab.com/3d-models/balaji-bus-3d-model-57e04a7aac6b4a62983bdf87dfa99608) | Meshmill | Long-route buses |
+| [Indian Low-Poly Truck \| 3D Game Asset](https://sketchfab.com/3d-models/indian-low-poly-truck-3d-game-asset-e6a13185a7394eb38ab0b064d25e4d59) | Akverse | Painted trucks |
+| [Muktinath Temple \|\| Nepali Low poly Temple](https://sketchfab.com/3d-models/muktinath-temple-nepali-low-poly-temple-45e1699679434d7894ef18019a90c498) | sudeepsingh | Pagoda temples in Basantapur |
+| [Mani Khurtu -ish Prayer Wheel](https://sketchfab.com/3d-models/mani-khurtu-ish-prayer-wheel-9f263c7473c042cc97d5f6426affbd87) | Kroko.blend | Prayer-wheel speed pads |
+| [Steamed Dumplings in Steamer with Chili Oil](https://sketchfab.com/3d-models/steamed-dumplings-in-steamer-with-chili-oil-1d5850a0632141ecb5fdd6c4e4a1cf0b) | qanitaarif0207 | Momos on the momo stalls |
+| [Tea_stall](https://sketchfab.com/3d-models/tea-stall-35bf0cfdd2e542ac9bfcfffba57194af) | ProfoundTray1711 | Chiya stalls in Asan and Kalanki |
+| [Low Poly Street Food Cart](https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977) | chongdashu | Food carts on New Road |
+| [Hindu Temple Bell](https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d) | Rush At Games | Bells on the finish gate and temple frames |
+| [Bull Low Poly Game Asset](https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1) | kane_sk06 | Street bulls |
