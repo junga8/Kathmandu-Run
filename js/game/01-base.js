@@ -35,7 +35,11 @@ const GRAVITY=28, JUMP_V=9.4;
 const BASE_SPEED=14, MAX_SPEED=34;
 const DAY_LEN=200;
 const STAND_H=1.6, SLIDE_H=0.7, KITE_Y=3.8;
-const JUMPCFG=Object.assign({},KDCore.JUMP,{gravity:GRAVITY,jumpV:JUMP_V});   // jump tuning, see js/core/physics.js
+// jump tuning (js/core/physics.js): 0.1 s coyote time, hold the jump key to rise higher (tap = 1.58 m, hold ≈ 2 m)
+const JUMPCFG=Object.assign({},KDCore.JUMP,{gravity:GRAVITY,jumpV:JUMP_V,coyote:0.1,holdGravity:0.79});
+const LANE_TIME=0.16;            // seconds for a lane change (ease-out)
+const DALBHAT_JUMP=Math.sqrt(1.25);  // Dal Bhat Power: +25% jump height
+const reducedMotion=()=>SAVE.set.reducedMotion;
 const DEBUG=/[?&]debug\b/.test(location.search);                              // ?debug shows FPS & draw calls
 
 // Zones in the order you run through them (cycle repeats). Ring Road is a short bonus stage.

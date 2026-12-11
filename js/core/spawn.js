@@ -17,7 +17,7 @@ export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole'];
 /** Obstacle lengths (m) and speeds (m/s, towards the player). Mirrors OBS in 09-obstacles.js. */
 export const LEN = {
   tempo: 3.3, microbus: 5.4, ramp: 4, cow: 2.0, dog: 1.2, cart: 1.6, stall: 1.3, bricks: 1.4,
-  pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0,
+  pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
 };
 export const VEL = { bike: 7, chariot: 3.2 };
 
@@ -25,7 +25,7 @@ export const VEL = { bike: 7, chariot: 3.2 };
 export const PASS = {
   tempo: 'block', cow: 'block', microbus: 'block', bike: 'block', chariot: 'block', barrier: 'block', crowd: 'block',
   dog: 'jump', cart: 'jump', stall: 'jump', bricks: 'jump', pothole: 'jump', tyre: 'jump',
-  puddle: 'free', officer: 'free', wires: 'slide', ramp: 'ramp',
+  puddle: 'free', officer: 'free', arrow: 'free', wires: 'slide', ramp: 'ramp',
 };
 
 const LANES3 = [0, 1, 2];
@@ -156,6 +156,8 @@ export function planSetPiece(type, c, R) {
   }
   if (type === 'jam') {
     const d0 = clear(c.d0), roof = R.randi(0, 2), n = 4;
+    // 'take the ramp' signs over the roof lane, well before the jam starts
+    items.push({ k: 'obsC', type: 'arrow', lane: roof, center: d0 - 30 }, { k: 'obsC', type: 'arrow', lane: roof, center: d0 - 12 });
     items.push({ k: 'obs', type: 'ramp', lane: roof, front: d0 });
     let end = d0 + 4;
     for (let i = 0; i < n; i++) {

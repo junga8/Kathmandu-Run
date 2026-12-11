@@ -37,6 +37,9 @@ const stdCache={};
 // every runner part is merged per bone into these two vertex-coloured materials (≈18 draw calls instead of ≈100)
 const RUNNER_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,metalness:0});
 const RUNNER_MAT_DS=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,side:THREE.DoubleSide});
+// glowing outline for Dal Bhat Power: the same meshes drawn inside-out, pushed out along their normals
+const OUTLINE_MAT=new THREE.MeshBasicMaterial({color:0xffd23a,side:THREE.BackSide,transparent:true,opacity:0.9,depthWrite:false});
+OUTLINE_MAT.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  transformed += normal * 0.028;');};
 function std(c,r=0.75,o){const k=c+'|'+r+'|'+(o?Object.entries(o).join(','):'');return stdCache[k]||(stdCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:0},o||{})));}
 const LG=pts=>new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(q[0],q[1])),20);
 const RG={ // lathe-turned body & clothing shapes
@@ -159,8 +162,10 @@ function buildRunner(kind,outfit){
   let selfie=null;
   if(SAVE.selfie){selfie=new THREE.Group();arms[1].el.add(selfie);selfie.position.y=-0.25;
     P_(gCyl(1,1,8),std(0x222222,0.5),0.012,0.62,0.012,0,-0.31,0,selfie);P_(G_BOX,std(0x111111,0.4),0.09,0.16,0.012,0,-0.66,0,selfie);P_(G_BOX,std(0x6ec6ff,0.2),0.075,0.13,0.004,0,-0.66,-0.008,selfie);}
-  for(const [parent,b] of bones){if(b.s.length)parent.add(new THREE.Mesh(mergeParts(b.s),RUNNER_MAT));if(b.d.length)parent.add(new THREE.Mesh(mergeParts(b.d),RUNNER_MAT_DS));}
-  return {root,body,legs,arms,head,braid,shawlTail,hat,mask,plate,selfie,girl};
+  const hulls=[];
+  const addMerged=(parts,mat,parent)=>{const m=new THREE.Mesh(mergeParts(parts),mat);parent.add(m);const h=new THREE.Mesh(m.geometry,OUTLINE_MAT);h.visible=false;parent.add(h);hulls.push(h);};
+  for(const [parent,b] of bones){if(b.s.length)addMerged(b.s,RUNNER_MAT,parent);if(b.d.length)addMerged(b.d,RUNNER_MAT_DS,parent);}
+  return {root,body,legs,arms,head,braid,shawlTail,hat,mask,plate,selfie,girl,hulls};
 }
 function rebuildRunner(){
   if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters)o.geometry.dispose();});}
@@ -171,7 +176,7 @@ const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);
 for(let i=0;i<3;i++){const w=new THREE.Mesh(gCyl(1,1,12),omMat);w.scale.set(0.13,0.22,0.13);const a=i/3*Math.PI*2;w.position.set(Math.cos(a)*0.85,0,Math.sin(a)*0.85);shieldFx.add(w);}
 const shieldRing=new THREE.Mesh(gTor(0.95,0.02),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:.55})); shieldRing.rotation.x=Math.PI/2; shieldFx.add(shieldRing);
 const magFx=mkModel(k=>{k.tor(0.3,0.09,0xb8651e,0,0,0,Math.PI/2,0,0);k.tor(0.3,0.05,0xd9893a,0,0.04,0,Math.PI/2,0,0);}); magFx.position.y=2.2; player.add(magFx);
-const hulkAura=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0x9cff5a,transparent:true,opacity:0.42,depthWrite:false,blending:THREE.AdditiveBlending}));
+const hulkAura=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xffd86a,transparent:true,opacity:0.42,depthWrite:false,blending:THREE.AdditiveBlending}));
 hulkAura.position.set(0,1.1,-0.3); hulkAura.visible=false; player.add(hulkAura);
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
 shadow.rotation.x=-Math.PI/2; shadow.position.y=0.02; scene.add(shadow);
@@ -201,4 +206,5 @@ function buildKite(s){const g=new THREE.Group(),m=new THREE.Mesh(KITE_GEO,kiteMa
 const flyKite=buildKite(1.5); flyKite.visible=false; scene.add(flyKite);
 const kiteLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0xffffff}));
 kiteLine.visible=false; kiteLine.frustumCulled=false; scene.add(kiteLine);
-const P={lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,runPhase:0,stumbleT:0,landT:0,rotX:0,rotY:0};
+const P={lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,runPhase:0,stumbleT:0,landT:0,rotX:0,rotY:0,
+  laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0,bigLand:false};

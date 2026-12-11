@@ -10,7 +10,7 @@ const PU_INFO={
   multi:{icon:'x2',label:'Topi Multiplier',dur:12,w:2.5},
   kite:{icon:'🪁',label:'Kite Flight',dur:6,w:1.4},
   mask:{icon:'😷',label:'Dust Mask',dur:24,w:0},
-  dalbhat:{icon:'🍛',label:'Dal Bhat Power',dur:10,w:1.4},
+  dalbhat:{icon:'🍛',label:'Dal Bhat Power',dur:9,w:0},     // placed where it rewards skill, see placeDalbhat()
 };
 const PW={shield:0,chiya:0,magnet:0,multi:0,kite:0,mask:0,dalbhat:0};
 const haloMat=new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.7});
@@ -35,6 +35,8 @@ function buildPickup(type){
   world.add(g); return {type,g,inner,halo,active:false,d:0,x:0};
 }
 const pickups=[]; let nextPowerD=0, nextMaskD=0;
-function spawnPickup(type,lane,d){let p=pickups.find(q=>!q.active&&q.type===type);if(!p){p=buildPickup(type);pickups.push(p);}p.active=true;p.d=d;p.x=LANES[lane];p.g.visible=true;}
+function spawnPickup(type,lane,d,y){let p=pickups.find(q=>!q.active&&q.type===type);if(!p){p=buildPickup(type);pickups.push(p);}p.active=true;p.d=d;p.x=LANES[lane];p.y=y||1.25;p.g.visible=true;}
 function clearPickups(){for(const p of pickups){p.active=false;p.g.visible=false;}}
-function pickPowerType(){const w={};for(const k in PU_INFO)w[k]=PU_INFO[k].w;if(fest&&fest.type==='dashain')w.kite*=4;return weighted(w);}
+function pickPowerType(){const w={};for(const k in PU_INFO)w[k]=PU_INFO[k].w;if(fest&&fest.type==='dashain')w.kite*=4;
+  if(dalbhatOverdue())w.dalbhat=3;   // safety net if no skill spot came up for a long while
+  return weighted(w);}

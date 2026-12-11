@@ -5,7 +5,8 @@
    ===================================================================== */
 const camLook=new THREE.Vector3(0,5,-30);
 function updateCamera(dt,t){
-  let tx=P.x*0.6,ty=4.0+P.y*0.55,tz=7.8,lx=P.x*0.45,ly=1.0+P.y*0.6,lz=-6,kk=6;
+  const lead=(LANES[P.lane]-P.x)*0.5;   // look ahead into the lane you're moving to
+  let tx=P.x*0.6+lead*0.5,ty=4.0+P.y*0.55,tz=7.8,lx=P.x*0.45+lead,ly=1.0+P.y*0.6,lz=-6,kk=6;
   const sel=state==='title'&&screen==='select';
   if(state==='title'&&!sel){tx=Math.sin(t*0.2)*0.8;ty=3.0;tz=8.2;lx=0;ly=5;lz=-30;kk=1.5;}
   if(sel){tx=-0.1;ty=1.25;tz=4.4;lx=0;ly=0.45;lz=0;kk=3;}
@@ -20,7 +21,7 @@ function updateCamera(dt,t){
   if(shakeT>0){shakeT-=dt;const s=shakeT*0.6;camera.position.x+=rand(-s,s);camera.position.y+=rand(-s,s);}
   camera.lookAt(camLook);
   frontLight.position.set(0.5,1.6,2.4); frontLight.intensity=(sel||(state==='intro'&&introT<1.3))?0.8:0;
-  const fovT=baseFov+(PW.chiya>0?9:0)-(sel?14:0);
+  const fovT=baseFov+(PW.chiya>0?9:0)-(sel?14:0)+(state==='play'?clamp((speed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1.3)*6:0);   // wider at speed
   if(Math.abs(camera.fov-fovT)>0.05){camera.fov+=(fovT-camera.fov)*damp(4,dt);camera.updateProjectionMatrix();}
 }
 let tSec=0,last=performance.now(),saverAcc=0,hudAcc=0;
@@ -31,6 +32,8 @@ function frame(now){
   if(decorZ<ZONES.length) buildDecorStep(state==='play'?1.5:5);   // remaining zones build in the background
   if(SAVE.set.saver){saverAcc+=dt;if(saverAcc<1/31)return;dt=saverAcc;saverAcc=0;}
   if(dt>0.05) dt=0.05;
+  if(freezeT>0&&state!=='paused'){freezeT-=dt;updateOverlays(dt);renderer.render(scene,camera);return;}   // hit-stop
+  if(slowT>0&&state==='play'){const ts=0.35+0.65*(1-slowT/0.7);slowT=Math.max(0,slowT-dt);dt*=ts;}       // slow motion after losing a life
   if(state!=='paused'){
     tSec+=dt;
     if(state==='play') updatePlay(dt,tSec);
@@ -58,7 +61,9 @@ function updateDebug(rawDt){
 }
 if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get lives(){return lives;},get uiScreen(){return screen;},
   P,PW,SAVE,activeObs,start:startGame,activatePower,startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
-  fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{zoneOrigin=dist-ZSTART[z]-1;curZone=z;resetTrack();}};
+  fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{zoneOrigin=dist-ZSTART[z]-1;curZone=z;resetTrack();},
+  get tut(){return {on:tutorial,step:tutStep,rel:tutAt-dist,lane:P.lane,tries:tutTries};},
+  key:(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}))};
 
 // ----- boot: build Thamel's street first (progress bar), then show the title; other zones build in the background -----
 const loadBar=$('loadBar');

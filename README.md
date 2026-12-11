@@ -9,7 +9,7 @@ A 3D endless runner through the streets of Kathmandu, built with Three.js. Grab 
 - **iPhone / iPad (Safari):** open the link, tap **Share**, then **Add to Home Screen**. It then launches full screen like an app and works offline.
 - **Android (Chrome):** open the link and tap **Install** on the title screen (or use the browser menu → *Install app*).
 
-Controls: arrow keys or A/D to change lanes, Up/W/Space to jump, Down/S to slide, P to pause. On phones, swipe.
+Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump higher), Down/S to slide, P to pause. On phones, swipe (keep your finger down after swiping up to jump higher).
 
 ## Files
 

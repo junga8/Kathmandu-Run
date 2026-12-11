@@ -7,6 +7,12 @@ let state='title', runStart=0, speed=6, runSpeed=BASE_SPEED, penalty=1, momos=0,
 let lastStumble=-99, grace=0, dieT=0, overT=0, introT=0, deathReason='crash', shakeT=0, curZone=0, kiteAcc=0, kiteLane=1, screechT=8, ambT=12;
 let streak=0, bestStreak=0, lastMomoT=-9, goldens=0, kitesThisRun=0, marigolds=0;
 let lives=0, blinkT=0, streakMsgT=0, chantT=0;
+let freezeT=0, slowT=0, lastDalbhatD=-1e9, comboT=0, sparkAcc=0;
+const combo=KDCore.createCombo(8);
+/** Screen shake, if the player has it switched on. */
+function shake(a){if(SAVE.set.shake&&!SAVE.set.reducedMotion)shakeT=Math.max(shakeT,a);}
+/** Hit-stop: freezes the action for a moment to sell an impact. */
+function hitStop(s){freezeT=Math.max(freezeT,s);}
 let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true, splatT=0, condT=0, barkT=0;
 let tutorial=false, tutSteps=[], tutDid={};
 let nextRowD=0; const bikeBlock=[-1e9,-1e9,-1e9];
@@ -18,13 +24,13 @@ function resetRun(){
   clearObstacles(); clearMomos(); clearPickups();
   for(const f of flocks){f.active=false;f.m.visible=false;}
   for(const k in PW) PW[k]=0;
-  Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0});
+  Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0,bigLand:false});
   ev=null; fest=null; maxZone=0;
   runStart=dist; zoneOrigin=dist; curZone=0; resetTrack();
   nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
   streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[];
-  lives=0; blinkT=0; streakMsgT=0; chantT=0;
+  lives=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
   lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
   ev=null; nextEvT=rand(28,40); fest=null; nextFestT=rand(50,70); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
@@ -43,7 +49,7 @@ function beginRun(){
 }
 function toTitle(){
   state='title'; clearObstacles(); clearMomos(); clearPickups(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
-  Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0}); zoneOrigin=dist; resetTrack();
+  Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0}); endStarPower(true); zoneOrigin=dist; resetTrack();
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.skip.classList.add('hidden'); hint(null);
   for(const k in pwEls) pwEls[k].el.classList.add('hidden'); ui.evt.innerHTML=''; ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
   Snd.musicLevel(0.22); Snd.setRain(0); show('title');
@@ -54,13 +60,14 @@ function togglePause(){
 }
 function die(reason,o){
   if(state!=='play') return;
-  if(lives>0){ // extra life: shrink back, blink, keep running
-    lives--; if(o) o.ignore=true; PW.dalbhat=0; grace=2.2; blinkT=2.2; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
-    shakeT=0.4; P.stumbleT=0.5; if(reason==='crash'||reason==='cow') penalty=0.6;
+  if(tutorial){if(o)o.ignore=true;grace=1.2;blinkT=1.2;flash(0.5);Snd.thud();return;}   // the first run is forgiving
+  if(lives>0){ // extra life: hit-stop, slow motion, tumble and get back up, blink, keep running
+    lives--; if(o) o.ignore=true; if(PW.dalbhat>0){PW.dalbhat=0;endStarPower();} grace=Math.max(grace,2.4); blinkT=2.4; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
+    shake(0.4); flash(); hitStop(0.08); slowT=0.7; P.stumbleT=0.5; P.tumbleT=0.55; P.vy=5; P.grounded=false; if(reason==='crash'||reason==='cow') penalty=0.6;
     Snd.thud(); Snd.bell(); buzz([60,40,60]); quip('life',1.6); burst(P.x,1.1,dist,0xff5c7a,14);
     return;
   }
-  state='dying'; dieT=0; deathReason=reason; shakeT=0.5; buzz([100,50,160]);
+  state='dying'; dieT=0; deathReason=reason; shake(0.5); flash(); hitStop(0.1); buzz([100,50,160]); endStarPower(true);
   Snd.crash(); Snd.screech(); Snd.musicLevel(0.1); quip('caught',2);
   if(reason==='crash'||reason==='cow'){P.vy=4;P.grounded=false;}
   hint(null);
@@ -71,7 +78,7 @@ function showGameOver(){
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
   const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.'}[deathReason]||'';
-  $('resTitle').textContent=isBest?'New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
+  $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest zone',ZONES[maxZone].name]];
   if(marigolds) lines.push(['Tihar marigolds',fmt(marigolds)]);
@@ -81,30 +88,35 @@ function showGameOver(){
   $('stamp').classList.toggle('hidden',!isBest);
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
   for(const k in pwEls) pwEls[k].el.classList.add('hidden');
+  quipT=0; ui.quip.className=''; bannerT=0; ui.banner.className=''; showCombo(0);   // clear sky call-outs off the bill
   show('results'); Snd.musicLevel(0.2); Snd.setRain(0);
-  if(isBest){setTimeout(()=>quip('best',2.4),300);Snd.cheer();}
+  if(isBest) Snd.cheer();
 }
 let maxZone=0;
 
-// ----- tutorial (first run only) -----
-function setupTutorial(){
-  const d=runStart;
-  tutSteps=[
-    {at:60,flag:'lane',hint:'Swipe ← → or press A / D to change lanes',make:()=>{spawnAt('tempo',1,d+60);momoLine(d+48,0,5);}},
-    {at:100,flag:'jump',hint:'Swipe ↑ or press W / Space to jump',make:()=>{for(const l of [0,1,2])spawnAt('dog',l,d+100);}},
-    {at:140,flag:'slide',hint:'Swipe ↓ or press S to slide under',make:()=>{spawnObs('wires',1,d+140.4);}},
-    {at:175,flag:null,hint:'Grab momos! Golden ones are worth 100',make:()=>{momoLine(d+160,0,4);addMomo(d+170,LANES[1],0.6,3);momoLine(d+176,2,4);}},
-    {at:215,flag:null,hint:'Power-ups help: the prayer wheel shields you once',make:()=>{spawnPickup('shield',1,d+212);}},
-  ];
-  for(const s of tutSteps) s.make();
-  nextRowD=d+250;
-}
+// ----- tutorial (first run only): each lesson repeats until the move is done -----
+let tutStep=0, tutAt=0, tutTries=0;
+function tutDefs(){return [
+  {flag:'lane', hint:'Swipe ← → or press A / D to change lanes', retry:'Change lanes to get round the tempo', make:d=>{spawnAt('tempo',P.lane,d);momoLine(d-12,P.lane===1?0:1,5);}},
+  {flag:'jump', hint:'Swipe ↑ or press W / Space to jump (hold to jump higher)', retry:'Jump over the sleeping dogs', make:d=>{for(const l of [0,1,2])spawnAt('dog',l,d);}},
+  {flag:'slide',hint:'Swipe ↓ or press S to slide under', retry:'Slide under the wires', make:d=>{spawnObs('wires',1,d+0.4);}},
+  {flag:null,   hint:'Grab momos! Golden ones are worth 100', make:d=>{momoLine(d-16,0,4);addMomo(d-6,LANES[1],0.6,3);momoLine(d,2,4);}},
+  {flag:null,   hint:'Power-ups help: the prayer wheel shields you once', make:d=>{spawnPickup('shield',P.lane,d);}},
+];}
+let TUT=[];
+function setupTutorial(){TUT=tutDefs();tutStep=0;tutTries=0;tutStart(runStart+60);nextRowD=1e12;}
+function tutStart(d){tutDid={};tutAt=d;TUT[tutStep].make(d);}
 function tutFlag(f){tutDid[f]=true;}
 function updateTutorial(){
-  const rel=dist-runStart; let msg=null;
-  for(const s of tutSteps){if(rel>s.at-40&&rel<s.at+3&&!(s.flag&&tutDid[s.flag]&&rel>s.at-10)){msg=s.hint;break;}}
+  const s=TUT[tutStep], rel=tutAt-dist;
+  const done=!s.flag||tutDid[s.flag];
+  const msg=rel<45&&rel>-3&&!(done&&s.flag)?(tutTries&&s.retry?s.retry:s.hint):null;
   if(ui.hint.textContent!==msg||!!msg!==ui.hint.classList.contains('show')) hint(msg);
-  if(rel>232){tutorial=false;SAVE.tut=true;save();hint(null);toast('Tutorial done. The monkeys are getting closer…');}
+  if(rel<-4){
+    if(done){tutStep++;tutTries=0;}else tutTries++;
+    if(tutStep>=TUT.length){tutorial=false;SAVE.tut=true;save();hint(null);nextRowD=dist+40;toast('Tutorial done. The monkeys are getting closer…');return;}
+    tutStart(dist+55);
+  }
 }
 
 // ----- events: rush hour, traffic police, dog chase, monsoon -----
@@ -121,6 +133,11 @@ function startEvent(type){
     const d0=Math.max(nextRowD,dist+(type==='police'?80:type==='andolan'?85:90));
     const plan=KDCore.planSetPiece(type,{d0,runSpeed,bikeBlock},RNG);
     buildPlan(plan.items); ev.endD=plan.endD; nextRowD=plan.next;
+    if(dalbhatReady()){
+      if(type==='police') placeDalbhat(randi(0,2),plan.endD+4,1.25);
+      if(type==='jam'){const roofBuses=plan.items.filter(it=>it.k==='obs'&&it.type==='microbus'&&plan.items.some(r=>r.k==='obs'&&r.type==='ramp'&&r.lane===it.lane));
+        const last=roofBuses[roofBuses.length-1]; if(last) placeDalbhat(last.lane,last.front+3.5,2.3+1.25);}
+    }
   }
 }
 function endEvent(){
@@ -149,7 +166,7 @@ function updateEvents(dt){
   }
   if(fest){
     fest.t+=dt;
-    if(fest.type==='holi'){
+    if(fest.type==='holi'&&!reducedMotion()){
       if(Math.random()<dt*7) puffRaw((Math.random()<0.5?-1:1)*rand(3.8,5.6),rand(1,2.2),dist+rand(6,45),pick(HOLI_COLS),rand(1.2,1.8),rand(-1.5,1.5),rand(.6,1.5),0,.6,rand(2.4,3.4),.75);
       splatT-=dt; if(splatT<=0){splatT=rand(3,5.5);splat();}
     }
@@ -175,6 +192,10 @@ function genRow(d){
   c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD;
   const plan=KDCore.planRow(c,RNG);
   buildPlan(plan.items);
+  if(dalbhatReady()&&Math.random()<0.6){   // reward for taking the ramp: dal bhat waits at the end of the bus roof
+    const ramp=plan.items.find(it=>it.k==='obs'&&it.type==='ramp'), bus=ramp&&plan.items.find(it=>it.k==='obs'&&it.type==='microbus'&&it.lane===ramp.lane);
+    if(bus) placeDalbhat(bus.lane,bus.front+4.2,2.3+1.25);
+  }
   if(plan.usedMask) nextMaskD=d+110;
   if(plan.usedPower) nextPowerD=d+rand(300,480);
   nextRowD=plan.next;
@@ -195,9 +216,56 @@ function buildPlan(items){
   }
 }
 
+// ----- Dal Bhat Power: "Dal Bhat Power, 24 Hour!" -----
+// Rare and earned: at most one per ~900 m, waiting on a bus roof, after the police gauntlet, on top of the jam or
+// in a kite's momo trail. If none of those come up for 2.5 km it can appear as a normal pickup.
+const dalbhatReady=()=>state==='play'&&!tutorial&&PW.dalbhat<=0&&dist-lastDalbhatD>900;
+const dalbhatOverdue=()=>state==='play'&&!tutorial&&dist-lastDalbhatD>2500;
+function placeDalbhat(lane,d,y){spawnPickup('dalbhat',lane,d,y);lastDalbhatD=d;}
+function startStarPower(){
+  PW.dalbhat=PU_INFO.dalbhat.dur; lives=KDCore.grantLives(lives,2); chaseClose=0; KDCore.comboReset(combo);
+  hitStop(0.12); P.growT=0.6; P.bigLand=true; lastDalbhatD=dist;
+  quip('dalbhat',2.4); Snd.oneUp(); Snd.setTrack('dalbhat'); shake(0.3); buzz([40,30,80]);
+  burst(P.x,1.2,dist,0xffd23a,18); mission('dalbhat2');
+}
+/** Ends the power: palette, outline, combo and music back to normal. quiet = no sound (run reset). */
+function endStarPower(quiet){
+  RUNNER_MAT.emissive.setRGB(0,0,0); RUNNER_MAT_DS.emissive.setRGB(0,0,0);
+  if(R&&R.hulls) for(const h of R.hulls) h.visible=false;
+  Snd.setTrack('main'); Snd.bpmMul=1; comboT=0; KDCore.comboReset(combo); showCombo(0);
+  if(!quiet&&state==='play'){Snd.powerDown();grace=Math.max(grace,1.0);}
+}
+/** Star-power visuals each frame: golden/rainbow palette, outline, sparkle trail, steam, last-2-seconds warning. */
+function updateStarPower(dt,t){
+  if(PW.dalbhat<=0||state!=='play') return;
+  const warn=PW.dalbhat<2, blinkOff=warn&&Math.floor(PW.dalbhat*8)%2===0;
+  if(reducedMotion()) RUNNER_MAT.emissive.setHSL(0.12,0.9,0.28);
+  else RUNNER_MAT.emissive.setHSL((t*0.9)%1,0.95,blinkOff?0.12:0.33);
+  RUNNER_MAT_DS.emissive.copy(RUNNER_MAT.emissive);
+  OUTLINE_MAT.color.setHSL(reducedMotion()?0.13:(0.13+0.06*Math.sin(t*6)),1,0.6);
+  if(R&&R.hulls) for(const h of R.hulls) h.visible=!blinkOff;
+  sparkAcc+=dt;
+  while(sparkAcc>0.03){sparkAcc-=0.03;
+    puffRaw(P.x+rand(-.35,.35),P.y+rand(.2,1.6),dist-0.3,reducedMotion()?0xffd23a:pick(SPARK_COLS),rand(.3,.5),rand(-.4,.4),rand(-.2,.6),-rand(4,7),.12,.45,.9);
+    if(Math.random()<0.35) puffRaw(P.x+rand(-.15,.15),P.y+2.35*R.root.scale.y,dist,0xffffff,rand(.7,1),rand(-.3,.3),rand(1.1,1.6),0,.2,rand(.8,1.2),.35);   // steam rising off the dal bhat
+  }
+  if(warn){Snd.bpmMul=1+(2-PW.dalbhat)*0.1; if(Math.floor(PW.dalbhat*2)!==Math.floor((PW.dalbhat+dt)*2)) Snd.warn();}
+}
+const SPARK_COLS=[0xffd23a,0xfff3a0,0xff8ad8,0x8af0ff,0xb6ff8a,0xffffff];
+const comboEl=document.getElementById('combo');
+/** Shows the smash combo up in the sky area; 0 hides it. */
+function showCombo(m){
+  if(!comboEl) return;
+  if(m<2){comboEl.className='';return;}
+  comboEl.querySelector('b').textContent='x'+m; comboEl.className='';void comboEl.offsetWidth;comboEl.className='show';
+}
+
 // ----- collisions & hazards -----
-function hulkSmash(o){burst(o.x,1.2,o.d,0x9ccc65,10);burst(o.x,0.8,o.d,0xc8b898,14);Snd.hulk();shakeT=Math.max(shakeT,0.3);buzz(50);score+=50*mult();releaseObs(o);}
-function smash(o){burst(o.x,1,o.d,0xc8b898,12);Snd.thud();shakeT=Math.max(shakeT,0.15);releaseObs(o);}
+/** Dal Bhat smash: pop, particles, a short hit-stop and a climbing combo multiplier. */
+function hulkSmash(o){const m=KDCore.comboHit(combo);comboT=2;showCombo(m);
+  burst(o.x,1.2,o.d,0xffd23a,10);burst(o.x,0.8,o.d,0xc8b898,14);Snd.smash(m);hitStop(0.06);shake(0.25);buzz(40);
+  score+=50*m*mult();releaseObs(o);}
+function smash(o){burst(o.x,1,o.d,0xc8b898,12);Snd.thud();shake(0.15);releaseObs(o);}
 function consumeShield(){PW.shield=0;grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
 function stumble(o,bounce){
   o.ignore=true;
@@ -205,9 +273,9 @@ function stumble(o,bounce){
   if(PW.shield>0){consumeShield();return;}
   if(ev&&ev.type==='dog'){die('dog');return;}
   if(timeAlive-lastStumble<5){die('caught');return;}
-  lastStumble=timeAlive; chaseClose=1; penalty=0.8; shakeT=0.35; P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
+  lastStumble=timeAlive; chaseClose=1; penalty=0.8; shake(0.35); flash(0.45); P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
   streak=0; Snd.thud(); Snd.screech(); buzz(80);
-  if(bounce&&P.fromLane!==P.lane){const l=P.lane;P.lane=P.fromLane;P.fromLane=l;}
+  if(bounce&&P.fromLane!==P.lane) setLane(P.fromLane);
 }
 function hitObstacle(o){
   const def=o.def;
@@ -241,12 +309,15 @@ function checkCollisions(){
 
 // ----- player physics & animation -----
 function updatePlayer(dt){
-  P.x+=(LANES[P.lane]-P.x)*Math.min(1,dt*13);
+  P.laneT=Math.min(1,P.laneT+dt/LANE_TIME); const e=1-Math.pow(1-P.laneT,3);    // ease-out lane change
+  P.x=P.laneFromX+(LANES[P.lane]-P.laneFromX)*e;
   const g=checkCollisions();
   if(state!=='play') return;
   if(PW.kite>0){P.y+=(KITE_Y-P.y)*damp(3,dt);P.vy=0;P.grounded=false;}
-  else{const r=KDCore.stepVertical(P,g,dt,JUMPCFG);if(r>=1)P.landT=0.15;if(r===2){P.sliding=0;Snd.jump();}}   // js/core/physics.js
-  P.sliding=Math.max(0,P.sliding-dt); P.stumbleT=Math.max(0,P.stumbleT-dt); P.landT=Math.max(0,P.landT-dt);
+  else{const r=KDCore.stepVertical(P,g,dt,JUMPCFG,jumpMult());   // js/core/physics.js
+    if(r>=1){P.landT=0.15;P.sqV-=P.bigLand?13:7;dustPuff(P.x,P.bigLand?14:5,P.bigLand?0.7:0.3);if(P.bigLand){shake(0.25);P.bigLand=false;}}
+    if(r===2){P.sliding=0;P.sqV+=5;Snd.jump();}}
+  P.sliding=Math.max(0,P.sliding-dt); P.stumbleT=Math.max(0,P.stumbleT-dt); P.landT=Math.max(0,P.landT-dt); P.tumbleT=Math.max(0,P.tumbleT-dt);
 }
 function poseRunner(dt,t){
   const r=R; if(!r) return;
@@ -283,11 +354,19 @@ function poseRunner(dt,t){
   let rx=0; if(slide)rx=1.15; if(down)rx=1.45;
   P.rotX+=(rx-P.rotX)*damp(14,dt);
   r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?-0.12:0);
+  if(P.tumbleT>0) r.body.rotation.y+=Math.PI*4*(1-P.tumbleT/0.55);   // losing a life: a dizzy double spin, then back to running
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
-  // Dal Bhat Power: grow big, mushroom-style, with a green glow
-  const hulk=PW.dalbhat>0&&state==='play', hs=hulk?1.45:1, cs=r.root.scale.y+(hs-r.root.scale.y)*damp(8,dt);
-  r.root.scale.set(cs*(1+(cs-1)*0.3),cs,cs*(1+(cs-1)*0.3));
+  // Dal Bhat Power: flicker between small and big for 0.6 s (mushroom-style), then stay big; shrink smoothly after
+  const hulk=PW.dalbhat>0&&state==='play';
+  let cs=r.root.userData.cs||1;
+  if(P.growT>0){P.growT=Math.max(0,P.growT-dt);cs=reducedMotion()?lerp(1.45,1,P.growT/0.6):(Math.floor(P.growT*16)%2?1.45:1);}
+  else cs+=((hulk?1.45:1)-cs)*damp(8,dt);
+  r.root.userData.cs=cs;
+  // squash & stretch: a damped spring kicked by jumps (+) and landings (−)
+  P.sqV+=(-260*P.sq-16*P.sqV)*dt; P.sq=clamp(P.sq+P.sqV*dt,-0.28,0.28);
+  const wide=1+(cs-1)*0.3;
+  r.root.scale.set(cs*wide*(1-P.sq*0.5),cs*(1+P.sq),cs*wide*(1-P.sq*0.5));
   hulkAura.visible=hulk;
   if(hulk){const pl=1+Math.sin(t*8)*0.08;hulkAura.scale.set(2.4*cs*pl,3.0*cs*pl,1);hulkAura.material.opacity=PW.dalbhat<2?(Math.sin(t*20)>0?0.5:0.12):0.42;}
   r.root.visible=!(blinkT>0&&Math.floor(blinkT*14)%2===0);
@@ -380,17 +459,17 @@ function updateMomos(dt,t){
 }
 function activatePower(type){
   if(type==='marigold'){marigolds++;score+=25*mult();Snd.pop(1);mission('marigold20');return;}
+  if(type==='dalbhat'){startStarPower();return;}
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
   if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}
-  if(type==='dalbhat'){lives=Math.min(lives+2,5);chaseClose=0;quip('dalbhat',2.4);Snd.oneUp();shakeT=0.3;buzz([40,30,80]);burst(P.x,1.2,dist,0x9ccc65,18);mission('dalbhat2');}
 }
 function updatePickups(dt,t){
   for(const p of pickups){
     if(!p.active) continue;
     const dd=p.d-dist;
     if(dd<-6){p.active=false;p.g.visible=false;continue;}
-    p.g.position.set(p.x,1.25+Math.sin(t*3+p.d)*0.12,-dd); p.inner.rotation.y=t*2.2; p.halo.rotation.z=t;
-    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(1.25-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);activatePower(p.type);}
+    p.g.position.set(p.x,p.y+Math.sin(t*3+p.d)*0.12,-dd); p.inner.rotation.y=t*2.2; p.halo.rotation.z=t;
+    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(p.y-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);activatePower(p.type);}
   }
 }
 function updateIntro(dt){
@@ -404,14 +483,21 @@ function updatePlay(dt,t){
   const zone=ZONES[zoneAt(dist)];
   runSpeed=BASE_SPEED+(MAX_SPEED-BASE_SPEED)*(1-Math.exp(-(dist-runStart)/4000));
   penalty+=(1-penalty)*damp(0.8,dt);
-  speed=runSpeed*(PW.chiya>0?1.55:1)*(PW.dalbhat>0?1.12:1)*penalty*(1-0.15*dustF);
-  const step=speed*dt; dist+=step; score+=step*mult();
+  speed=runSpeed*(PW.chiya>0?1.55:1)*(PW.dalbhat>0?1.15:1)*penalty*(1-0.15*dustF);
+  const step=speed*dt; score+=step*mult();
+  // physics in fixed substeps of at most 1/120 s, so nothing is skipped at high speed or low frame rates
+  const nSub=Math.max(1,Math.ceil(dt*120)), h=dt/nSub;
+  for(let i=0;i<nSub&&state==='play';i++){dist+=speed*h;updatePlayer(h);}
   if(Math.floor((dist-runStart)/50)!==Math.floor((dist-runStart-step)/50)){mission('run500',dist-runStart,true);mission('run2k',dist-runStart,true);}
-  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='kite'){grace=1.6;P.vy=0;P.grounded=false;}if(k==='chiya'||k==='dalbhat')grace=Math.max(grace,1.0);}
+  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='kite'){grace=Math.max(grace,1.6);P.vy=0;P.grounded=false;}if(k==='chiya')grace=Math.max(grace,1.0);if(k==='dalbhat')endStarPower();}
+  if(comboT>0){comboT-=dt;if(comboT<=0)showCombo(0);}
+  updateStarPower(dt,t);
   grace=Math.max(0,grace-dt); blinkT=Math.max(0,blinkT-dt); chaseClose=Math.max(0,chaseClose-dt/5);
   if(tutorial) updateTutorial();
   else while(nextRowD<dist+SPAWN_AHEAD) genRow(nextRowD);
-  if(PW.kite>2.8){kiteAcc+=dt;while(kiteAcc>0.16){kiteAcc-=0.16;if(Math.random()<0.12)kiteLane=clamp(kiteLane+pick([-1,1]),0,2);addMomo(dist+50,LANES[kiteLane],KITE_Y,Math.random()<0.04?3:0);}}
+  if(PW.kite>2.8){kiteAcc+=dt;while(kiteAcc>0.16){kiteAcc-=0.16;if(Math.random()<0.12)kiteLane=clamp(kiteLane+pick([-1,1]),0,2);
+    if(dalbhatReady()&&PW.kite>3.5&&Math.random()<0.03) placeDalbhat(kiteLane,dist+50,KITE_Y);   // dal bhat up in the kite trail
+    else addMomo(dist+50,LANES[kiteLane],KITE_Y,Math.random()<0.04?3:0);}}
   if(PW.chiya>0&&Math.random()<dt*20) puffRaw(P.x+rand(-.3,.3),1.2,dist-1,0xf4f0e8,.6,rand(-.2,.2),.6,-4,.3,1.2,.4);
   if(nextFlockD<dist+90){if(ZONES[zoneAt(nextFlockD)].pigeons)placeFlock(nextFlockD);nextFlockD+=rand(55,95);}
   // zone change
@@ -428,5 +514,4 @@ function updatePlay(dt,t){
   ambT-=dt; if(ambT<=0){ambT=rand(14,26);if(nightF>0.6)Snd.shutter();else if(['thamel','asan','newroad','patan'].includes(zone.key))Snd.cooker();}
   if(dustF>0.6&&Math.random()<dt*0.4) Snd.cough();
   Snd.setRain(rainF);
-  updatePlayer(dt);
 }

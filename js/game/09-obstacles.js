@@ -103,8 +103,12 @@ function buildCrowd(){ // a sit-in of protesters with placards and flags (andola
 }
 function buildTyre(){return mkModel((k,gk)=>{ // burning tyres in the road
   k.tor(0.32,0.12,0x1a1a1a,0,0.12,0,Math.PI/2,0,0); k.tor(0.3,0.11,0x222222,0.05,0.34,0.03,Math.PI/2,0,0);
-  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;gk.cone(0.12,rand(0.35,0.6),i%2?0xff7a00:0xffc020,Math.cos(a)*0.18,0.62,Math.sin(a)*0.18,5);}
-  gk.cone(0.16,0.7,0xff5a00,0,0.7,0,6);});}
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2,h=rand(0.25,0.4);gk.cone(0.12,h,i%2?0xff7a00:0xffc020,Math.cos(a)*0.18,0.5+h/2,Math.sin(a)*0.18,5);}
+  gk.cone(0.16,0.45,0xff5a00,0,0.7,0,6);});}   // flames top out at ~0.93 m, the same as the hitbox
+function buildArrow(){return mkModel((k,gk)=>{ // 'take the ramp' sign over a lane (traffic jam)
+  k.box(0.08,3.4,0.08,0x555555,-1.05,1.7,0); k.box(0.08,3.4,0.08,0x555555,1.05,1.7,0); k.box(2.2,0.08,0.08,0x555555,0,3.4,0);
+  k.box(1.5,0.55,0.05,0x1d1d1d,0,3.0,0.02);
+  for(const y of [2.86,3.12]){gk.box(0.36,0.07,0.04,0x3dff8a,-0.13,y,0.06,0,0,0.6);gk.box(0.36,0.07,0.04,0x3dff8a,0.13,y,0.06,0,0,-0.6);}});}
 const OBS={
   tempo:{len:3.3,hw:0.85,y1:2.0,build:buildTempo,sound:'tempo'},
   microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,build:buildBus,sound:'bus'},
@@ -122,7 +126,8 @@ const OBS={
   officer:{len:1.2,hw:0,decor:true,build:buildOfficer},
   chariot:{len:4.4,hw:1.05,y1:7,vel:3.2,build:buildChariot,sound:'drum'},
   crowd:{len:1.6,hw:0.95,y1:2.2,build:buildCrowd,sound:'chant'},
-  tyre:{len:1.0,hw:0.8,y1:0.75,build:buildTyre,fire:true},
+  tyre:{len:1.0,hw:0.8,y1:0.95,build:buildTyre,fire:true},
+  arrow:{len:1.0,hw:0,decor:true,build:buildArrow},
 };
 const pools={}, activeObs=[];
 function spawnObs(type,lane,dCenter,xOverride){

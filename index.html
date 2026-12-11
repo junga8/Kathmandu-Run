@@ -37,6 +37,7 @@ button{font-family:inherit}
 #vignette{background:radial-gradient(ellipse at 50% 60%,transparent 35%,rgba(0,0,12,.88) 100%)}
 #dust{background:radial-gradient(ellipse at 50% 55%,rgba(196,160,110,.35),rgba(150,115,70,.85));transition:opacity .6s}
 #splat{opacity:1}
+#flash{background:radial-gradient(ellipse at center,rgba(232,32,42,0) 38%,rgba(232,32,42,.7) 100%);transition:none}
 #splat i{position:absolute;border-radius:50%;filter:blur(2px);animation:splat 1.8s ease-out forwards}
 @keyframes splat{0%{transform:scale(.2);opacity:.95}15%{transform:scale(1);opacity:.9}100%{transform:scale(1.15);opacity:0}}
 #ui{position:fixed;inset:0;pointer-events:none}
@@ -58,6 +59,8 @@ button{font-family:inherit}
 .bump{animation:bump .25s}
 #pw{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(54px + env(safe-area-inset-top));display:flex;gap:6px}
 .pwb{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pwb.thali{width:48px;height:48px;margin-top:-6px}
+.pwb.thali canvas{width:46px;height:46px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .pwb i{display:flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;background:rgba(15,29,94,.92);font-style:normal;font-size:15px;font-weight:800;color:var(--yellow)}
 #evt{position:absolute;top:calc(56px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 .evp{background:rgba(15,29,94,.72);border-radius:10px;padding:2px 8px 0;font-weight:700;font-size:12px;white-space:nowrap}
@@ -79,6 +82,11 @@ button{font-family:inherit}
 #quip .np{font-size:clamp(20px,4.6vw,30px);font-weight:800;line-height:1;color:#fff;text-shadow:2px 2px 0 var(--red),3px 3px 0 var(--ink)}
 #quip .rom{display:inline-block;margin-top:4px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:12px;padding:1px 8px 0;border-radius:5px}
 #quip .en{font-size:11px;font-weight:700;margin-top:3px;text-shadow:1px 1px 0 var(--ink);opacity:.92}
+#combo{opacity:0;transform:scale(.5);text-align:center;line-height:1;transition:opacity .2s}
+#combo.show{opacity:1;animation:comboPop .35s cubic-bezier(.2,1.8,.4,1) forwards}
+#combo b{display:block;font-size:clamp(26px,6vw,40px);font-weight:800;color:var(--yellow);text-shadow:2px 2px 0 var(--pink),3px 3px 0 var(--ink)}
+#combo span{font-size:11px;font-weight:800;letter-spacing:2px;text-shadow:1px 1px 0 var(--ink)}
+@keyframes comboPop{0%{transform:scale(.5)}100%{transform:scale(1)}}
 #toast{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left));transform:translateY(20px);opacity:0;transition:all .3s;
   background:rgba(17,154,99,.92);border-radius:12px;padding:4px 12px 1px;font-weight:700;font-size:12px;max-width:80vw}
 #toast.show{opacity:1;transform:none}
@@ -189,6 +197,7 @@ button{font-family:inherit}
 <div id="vignette" class="fx"></div>
 <div id="dust" class="fx"></div>
 <div id="splat" class="fx"></div>
+<div id="flash" class="fx"></div>
 <div id="loading"><div class="l1">Kathmandu Dash</div><div class="l2">Steaming the momos…</div><div class="lb"><i id="loadBar"></i></div></div>
 
 <svg width="0" height="0" style="position:absolute">
@@ -211,7 +220,7 @@ button{font-family:inherit}
     <button class="ibtn" id="btnMute" title="Sound on/off" aria-label="Sound on/off">🔊</button>
     <button class="ibtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
   </div>
-  <div id="callouts"><div id="banner"><div class="t"></div><div class="s"></div></div><div id="quip"><div class="np"></div><div class="rom"></div><div class="en"></div></div></div>
+  <div id="callouts"><div id="banner"><div class="t"></div><div class="s"></div></div><div id="quip"><div class="np"></div><div class="rom"></div><div class="en"></div></div><div id="combo"><b>x2</b><span>SMASH COMBO</span></div></div>
   <div id="toast"></div>
   <div id="hint"></div>
   <div id="skip" class="hidden">Tap to skip ▸</div>

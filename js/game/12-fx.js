@@ -15,6 +15,11 @@ function puffRaw(x,y,d,color,life,vx,vy,vd,s0,s1,a){
 const NO_OPTS={};
 /** Convenience form with an options object, for rare one-off effects. */
 function puff(x,y,d,o){o=o||NO_OPTS;puffRaw(x,y,d,o.color||0xf4f0e8,o.life||1.6,o.vx!==undefined?o.vx:rand(-0.2,0.2),o.vy!==undefined?o.vy:rand(0.6,1.1),o.vd||0,o.s0||0.4,o.s1||1.6,o.a||0.45);}
+/** Dust kicked up at the runner's feet (landing, lane changes). */
+function dustPuff(x,n,spread=0.3){for(let i=0;i<n;i++)puffRaw(x+rand(-spread,spread),0.12,dist+rand(-0.2,0.3),0xcdbfa8,rand(.35,.6),rand(-1.2,1.2),rand(.25,.7),-rand(1,3),.25,rand(.7,1.1),.5);}
+const flashEl=document.getElementById('flash');
+/** Red damage flash around the screen edge (softer with reduced motion). */
+function flash(strength=0.8){if(!flashEl)return;flashEl.style.transition='none';flashEl.style.opacity=String(reducedMotion()?strength*0.4:strength);void flashEl.offsetWidth;flashEl.style.transition='opacity .45s ease-out';flashEl.style.opacity='0';}
 function burst(x,y,d,color,n=8){for(let i=0;i<n;i++)puffRaw(x+rand(-.4,.4),y+rand(-.3,.3),d+rand(-.4,.4),color,rand(.4,.7),rand(-2,2),rand(.5,2.5),rand(-1,1),.25,.9,.8);}
 function updateParticles(dt){
   for(const p of PUFFS){if(!p.alive)continue;p.life+=dt;const k=p.life/p.max;if(k>=1||p.d<dist-12){p.alive=false;p.sp.visible=false;continue;}

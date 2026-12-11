@@ -49,7 +49,16 @@ function hint(msg){if(msg){ui.hint.textContent=msg;ui.hint.className='show';}els
 
 // --- HUD ---
 const pwEls={};
-for(const k in PU_INFO){const el=document.createElement('div');el.className='pwb hidden';el.title=PU_INFO[k].label;el.innerHTML=`<i>${PU_INFO[k].icon}</i>`;ui.pw.appendChild(el);pwEls[k]={el};}
+for(const k in PU_INFO){const el=document.createElement('div');el.className='pwb hidden'+(k==='dalbhat'?' thali':'');el.title=PU_INFO[k].label;
+  el.innerHTML=k==='dalbhat'?'<canvas width="96" height="96"></canvas>':`<i>${PU_INFO[k].icon}</i>`;ui.pw.appendChild(el);pwEls[k]={el,cv:el.querySelector('canvas')};}
+/** Dal Bhat Power timer: a thali whose remaining food shrinks like a pie, flashing in the last 2 seconds. */
+function drawThali(cv,f,dim){
+  const g=cv.getContext('2d'),c=48;g.clearRect(0,0,96,96);
+  const plate=()=>{g.fillStyle='#aab0b8';g.beginPath();g.arc(c,c,44,0,7);g.fill();g.fillStyle='#d9dde3';g.beginPath();g.arc(c,c,39,0,7);g.fill();
+    for(const [x,y,r,col] of [[42,54,15,'#fbf8f0'],[66,36,10,'#e0a030'],[66,62,9,'#6b8e23'],[28,34,6,'#c62828'],[30,66,9,'#e6c27a']]){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();}};
+  g.globalAlpha=0.22;plate();g.globalAlpha=dim?0.35:1;
+  g.save();g.beginPath();g.moveTo(c,c);g.arc(c,c,46,-Math.PI/2,-Math.PI/2+Math.PI*2*f);g.closePath();g.clip();plate();g.restore();g.globalAlpha=1;
+}
 const hudCache={};
 function setText(el,key,val){if(hudCache[key]!==val){hudCache[key]=val;el.textContent=val;if(key==='momo'){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}}}
 const EVT_LABEL={andolan:'✊ Andolan',jam:'🚗 Traffic jam',rush:'🚌 Rush hour',police:'🚦 Traffic police',dog:'🐕 Dog pack',rain:'🌧 Monsoon rain',dashain:'🪁 Dashain',tihar:'🪔 Tihar',holi:'🎨 Holi',indra:'🛕 Indra Jatra'};
@@ -61,6 +70,7 @@ function updateHUD(dt){
   ui.streak.classList.toggle('on',streak>=5||streakMsgT>0);
   ui.danger.classList.toggle('on',state==='play'&&(chaseClose>0.05||(ev&&ev.type==='dog')));
   for(const k in PW){const e=pwEls[k],on=PW[k]>0&&state==='play';if(e.on!==on){e.on=on;e.el.classList.toggle('hidden',!on);}
+    if(on&&e.cv){drawThali(e.cv,PW[k]/PU_INFO[k].dur,PW[k]<2&&Math.floor(PW[k]*5)%2===0);continue;}
     if(on){const pc=Math.ceil(20*PW[k]/PU_INFO[k].dur)*5,warn=PW[k]<2;
       if(pc!==e.pc||warn!==e.warn){e.pc=pc;e.warn=warn;e.el.style.background=`conic-gradient(${warn?'#ff5c7a':'#ffc928'} ${pc}%, rgba(255,255,255,.18) 0)`;}}}
   const evs=[]; if(ev&&EVT_LABEL[ev.type])evs.push(EVT_LABEL[ev.type]); if(fest)evs.push(EVT_LABEL[fest.type]);
@@ -137,6 +147,8 @@ const SETTINGS=[
   ['music','Music','Madal & bansuri loop'],['sfx','Sound effects','Horns, cows, monkeys, momos'],
   ['dev','Devanagari numerals','Show numbers as ०१२३ (off by default)'],['saver','Battery saver','Caps at 30 fps and lowers resolution'],
   ['haptics','Vibration','Buzz on bumps and power-ups (Android phones)'],
+  ['shake','Screen shake','Subtle camera shake on crashes and smashes'],
+  ['reducedMotion','Reduced motion','No flicker, flashing colours or paint splats'],
 ];
 function refreshSettings(){
   $('setList').innerHTML=SETTINGS.map(([k,l,d])=>`<div class="row"><div><div><b>${l}</b></div><div class="sub">${d}</div></div><button class="toggle ${SAVE.set[k]?'on':''}" data-set="${k}">${SAVE.set[k]?'ON':'OFF'}</button></div>`).join('')

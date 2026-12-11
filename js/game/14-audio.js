@@ -11,8 +11,19 @@ const MEL_MAIN=buildMel([[5,2],[4,1],[5,1],[6,4],[5,2],[4,2],[3,4],[2,2],[3,1],[
 // easter egg: a folk tune in the spirit of "Resham Firiri" (played from memory, simplified)
 const MEL_FOLK=buildMel([[3,2],[3,1],[3,1],[4,2],[3,2],[2,2],[1,2],[2,4],[3,2],[3,1],[3,1],[4,2],[5,2],[4,4],[-1,4],[5,2],[5,1],[5,1],[6,2],[5,2],[4,2],[3,2],[4,4],[3,2],[2,2],[1,2],[2,2],[0,6],[-1,2]]);
 let MEL=MEL_MAIN;
+// "24 Hour": the Dal Bhat Power track. Original: driving madal at 150 BPM and a bansuri hook in the same scale.
+const MEL_DB=buildMel([[5,1],[5,1],[7,1],[5,1],[8,2],[7,1],[5,1],[6,1],[5,1],[3,2],[2,1],[3,1],[5,1],[-1,1],
+  [3,1],[3,1],[5,1],[3,1],[2,2],[3,1],[2,1],[1,1],[2,1],[0,2],[1,1],[2,1],[3,1],[-1,1],
+  [5,1],[5,1],[7,1],[5,1],[8,2],[7,1],[8,1],[7,1],[5,1],[6,2],[5,1],[3,1],[5,1],[-1,1],
+  [6,1],[5,1],[3,1],[5,1],[6,2],[7,2],[5,2],[3,1],[2,1],[0,2],[-1,2]]);
+const TRACKS={
+  main:{bpm:BPM,low:LOW,slap:SLAP,mel:()=>MEL,tickEvery:2},
+  dalbhat:{bpm:150,low:[1,0,1,0,1,0,0,1,1,0,1,0,1,0,1,0],slap:[0,1,0,1,0,1,1,0,0,1,0,1,0,1,1,1],mel:()=>MEL_DB,tickEvery:1},
+};
 const Snd={
-  ctx:null,master:null,mus:null,sfx:null,noise:null,rainG:null,step:0,nextT:0,last:{},
+  ctx:null,master:null,mus:null,sfx:null,noise:null,rainG:null,step:0,nextT:0,last:{},track:'main',bpmMul:1,
+  /** Switches the music; the new track starts on its next bar. */
+  setTrack(name){if(this.track===name)return;this.track=name;this.bpmMul=1;this.step=Math.ceil(this.step/16)*16;},
   init(){
     if(this.ctx){if(this.ctx.state!=='running'&&this.ctx.state!=='closed')this.ctx.resume().catch(()=>{});return;}
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
@@ -42,9 +53,10 @@ const Snd={
   lfo(target,f,depth,t,dur,type){const l=this.ctx.createOscillator(),lg=this.ctx.createGain();l.type=type||'sine';l.frequency.value=f;lg.gain.value=depth;l.connect(lg);lg.connect(target);l.start(t);l.stop(t+dur);},
   can(name,cd){if(!this.ok())return false;const n=this.ctx.currentTime;if(this.last[name]!==undefined&&n-this.last[name]<cd)return false;this.last[name]=n;return true;},
   now(){return this.ctx.currentTime;},
-  schedule(){if(!this.ok())return;const c=this.ctx,sd=60/BPM/2;if(this.nextT<c.currentTime-0.25)this.nextT=c.currentTime+0.05;
+  schedule(){if(!this.ok())return;const c=this.ctx,sd=60/(TRACKS[this.track].bpm*this.bpmMul)/2;if(this.nextT<c.currentTime-0.25)this.nextT=c.currentTime+0.05;
     while(this.nextT<c.currentTime+0.12){this.playStep(this.step,this.nextT);this.nextT+=sd;this.step++;}},
-  playStep(s,t){const i=s%16;if(LOW[i])this.dhim(t);if(SLAP[i])this.ta(t);if(i%2===1)this.tick(t);const m=MEL[s%64];if(m)this.flute(t,m.f,m.l*60/BPM/2);},
+  playStep(s,t){const tr=TRACKS[this.track],i=s%16,sd=60/(tr.bpm*this.bpmMul)/2;if(tr.low[i])this.dhim(t);if(tr.slap[i])this.ta(t);if(i%tr.tickEvery===tr.tickEvery-1)this.tick(t);
+    const m=tr.mel()[s%64];if(m)this.flute(t,m.f,m.l*sd);},
   dhim(t){const g=this.g(this.mus);this.env(g,t,0.004,0.9,0.32);const o=this.osc('sine',150,t,0.4,g);o.frequency.exponentialRampToValueAtTime(52,t+0.22);},
   ta(t){const g=this.g(this.mus);this.env(g,t,0.002,0.45,0.1);this.nz(t,0.14,this.flt('bandpass',1100,1.2,g));const g2=this.g(this.mus);this.env(g2,t,0.002,0.3,0.08);const o=this.osc('triangle',380,t,0.12,g2);o.frequency.exponentialRampToValueAtTime(240,t+0.08);},
   tick(t){const g=this.g(this.mus);this.env(g,t,0.001,0.1,0.035);this.nz(t,0.05,this.flt('highpass',5000,0.7,g));},
@@ -96,5 +108,8 @@ const Snd={
   chant(){if(!this.can('chant',1))return;const t=this.now();for(let k=0;k<3;k++){const tt=t+k*0.32;
     for(let v=0;v<4;v++){const g=this.g();this.env(g,tt+rand(0,0.03),0.03,0.05,0.2);const o=this.osc('sawtooth',rand(170,260),tt,0.26,this.flt('bandpass',rand(650,900),4,g));o.frequency.linearRampToValueAtTime(rand(140,200),tt+0.22);}
     const g3=this.g();this.env(g3,tt,0.02,0.04,0.18);this.nz(tt,0.22,this.flt('bandpass',1200,1,g3));}},
+  warn(){if(!this.can('warn',0.3))return;const t=this.now();for(const [f,dt] of [[1320,0],[1760,0.09]]){const g=this.g();this.env(g,t+dt,0.004,0.14,0.08);this.osc('square',f,t+dt,0.1,this.flt('lowpass',4000,1,g));}},
+  smash(m){if(!this.can('smash',0.04))return;const t=this.now(),f=330*Math.pow(1.12,Math.min(m,8)),g=this.g();this.env(g,t,0.003,0.3,0.16);
+    const o=this.osc('square',f,t,0.18,this.flt('lowpass',2600,1,g));o.frequency.exponentialRampToValueAtTime(f*2,t+0.08);this.hulk();},
   cheer(){if(!this.can('cheer',1))return;const t=this.now();[523,659,784,1046].forEach((f,i)=>{const g=this.g();this.env(g,t+i*0.08,0.01,0.12,0.3);this.osc('triangle',f,t+i*0.08,0.35,g);});},
 };

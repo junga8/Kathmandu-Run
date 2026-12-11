@@ -59,14 +59,27 @@ test('coyote time lets you jump just after running off a ledge', () => {
   assert.equal(requestJump(late, cfg), false, 'coyote window has closed');
 });
 
-test('releasing jump early gives a lower hop (variable jump)', () => {
+test('holding jump goes higher; a tap keeps the standard height (variable jump)', () => {
+  const cfg = { ...JUMP, holdGravity: 0.79 };
+  const held = createBody(); requestJump(held, cfg);
+  const heldPeak = simulate(held, cfg, 1.4);
+  const tap = createBody(); requestJump(tap, cfg); releaseJump(tap, cfg);
+  const tapPeak = simulate(tap, cfg, 1.4);
+  assert.ok(Math.abs(tapPeak - apexHeight(JUMP.jumpV, JUMP.gravity)) < 0.02, `tap ${tapPeak}`);
+  assert.ok(Math.abs(heldPeak - apexHeight(JUMP.jumpV, JUMP.gravity * 0.79)) < 0.03, `held ${heldPeak}`);
+  assert.ok(heldPeak > 1.95, `held ${heldPeak}`);
+});
+
+test('a jump multiplier raises the jump (Dal Bhat Power: +25% height)', () => {
+  const b = createBody(); requestJump(b, JUMP, Math.sqrt(1.25)); releaseJump(b, JUMP);
+  const peak = simulate(b, JUMP, 1.4);
+  assert.ok(Math.abs(peak - 1.25 * apexHeight(JUMP.jumpV, JUMP.gravity)) < 0.02, `peak ${peak}`);
+});
+
+test('releasing early with a cut gives a short hop', () => {
   const cfg = { ...JUMP, cut: 0.55 };
-  const full = createBody(); requestJump(full, cfg);
-  const fullPeak = simulate(full, cfg, 1.2);
-  const tap = createBody(); requestJump(tap, cfg);
-  stepVertical(tap, 0, 0.05, cfg); releaseJump(tap, cfg);
-  const tapPeak = simulate(tap, cfg, 1.2);
-  assert.ok(tapPeak < fullPeak * 0.7, `tap ${tapPeak} vs full ${fullPeak}`);
+  const tap = createBody(); requestJump(tap, cfg); stepVertical(tap, 0, 0.05, cfg); releaseJump(tap, cfg);
+  assert.ok(simulate(tap, cfg, 1.2) < apexHeight(JUMP.jumpV, JUMP.gravity) * 0.7);
 });
 
 test('standing on a ramp snaps up; dropping more than stepUp makes you fall', () => {

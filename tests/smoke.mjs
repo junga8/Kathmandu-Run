@@ -4,18 +4,19 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SHOTS = process.env.SHOTS || '';   // set SHOTS=dir to save a screenshot after each step
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOG = (m) => process.stdout.write(m + '\n');
 // watchdog: never hang, whatever happens to the browser
-const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 150 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 150000);
+const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 300 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 300000);
 
 // --- tiny static server
 const server = http.createServer(async (req, res) => {
@@ -58,17 +59,44 @@ try {
   if (!(await ev('!!window.__kd'))) throw new Error('game did not boot');
   LOG('· game booted');
   const wait = (s) => `await new Promise(r=>setTimeout(r,${s * 1000}))`;
+  const untilPlay = '{const t0=performance.now();while(__kd.state!=="play"&&performance.now()-t0<15000) await new Promise(r=>setTimeout(r,100));}';
+  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const shot = async (name) => {
+    if (!SHOTS) return;
+    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 70 });
+    writeFileSync(path.join(SHOTS, name + '.jpg'), Buffer.from(r.result.data, 'base64'));
+  };
+  // 1. the first-run tutorial, played with real key presses: each lesson must wait for its move
+  const tut = await ev(`(async()=>{
+    __kd.SAVE.tut=false; __kd.start(); await new Promise(r=>setTimeout(r,3200));
+    const keys=[null,'ArrowUp','ArrowDown']; let acted=-1, t0=performance.now();
+    while(__kd.tut.on && performance.now()-t0<60000){
+      const t=__kd.tut;
+      const at=[16,5.5,8][t.step]||16;   // when to act: change lanes early, jump and slide close to the obstacle
+      if(t.rel<at && t.rel>1 && acted!==t.step*100+t.tries){
+        acted=t.step*100+t.tries;
+        const k = t.step===0 ? (t.lane===0?'ArrowRight':'ArrowLeft') : keys[t.step];
+        if(k){ __kd.key(k); await new Promise(r=>setTimeout(r,120)); __kd.key(k,true); }
+      }
+      await new Promise(r=>setTimeout(r,40));
+    }
+    return {done:!__kd.tut.on, step:__kd.tut.step, state:__kd.state, saved:__kd.SAVE.tut};
+  })()`);
+  LOG(`✓ ${'tutorial (real key presses)'.padEnd(26)} ${JSON.stringify(tut)}`);
+  if (!tut || !tut.done || !tut.saved || tut.state !== 'play') errors.push('tutorial did not complete: ' + JSON.stringify(tut));
   const steps = [
-    ['start a run', `__kd.skipTut(); __kd.start(); ${wait(3.5)}; __kd.god(); __kd.state`],
-    ['every power-up', `for(const t of ['shield','chiya','magnet','multi','kite','mask','dalbhat','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`],
-    ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`],
-    ['every festival', `for(const t of ['dashain','tihar','holi','indra']){ __kd.fest(t); ${wait(2)}; } __kd.state`],
-    ['every zone', `for(let z=0;z<9;z++){ __kd.zone(z); ${wait(1.5)}; } __kd.state`],
-    ['lose a life, then the run', `__kd.ungod(); __kd.activatePower('dalbhat'); __kd.die('crash'); ${wait(0.5)}; __kd.PW.dalbhat=0; while(__kd.lives>0) __kd.die('crash'); __kd.die('crash'); ${wait(2.5)}; __kd.state`],
+    ['start a run', `__kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
+    ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
+    ['every power-up', `for(const t of ['shield','chiya','magnet','multi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
+    ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],
+    ['every festival', `for(const t of ['dashain','tihar','holi','indra']){ __kd.fest(t); ${wait(2)}; } __kd.state`, 'festivals'],
+    ['every zone', `for(let z=0;z<9;z++){ __kd.zone(z); ${wait(1.5)}; } __kd.state`, 'zones'],
+    ['lose a life, then the run', `__kd.start(); ${untilPlay}; __kd.activatePower('dalbhat'); ${wait(0.8)}; __kd.die('crash'); ${wait(0.6)}; if(__kd.lives!==1) throw new Error('expected 1 life left, got '+__kd.lives); __kd.ungod(); for(let i=0;i<6&&__kd.state==='play';i++){ __kd.die('crash'); ${wait(0.3)}; } ${wait(2.5)}; __kd.state`, 'results'],
   ];
-  for (const [name, code] of steps) {
-    const state = await ev(`(async()=>{ ${code.replace(/;\s*__kd\.state$/, "; return __kd.state")} })()`);
+  for (const [name, code, shotName] of steps) {
+    const state = await ev(`(async()=>{ ${code.replace(/([;}])\s*__kd\.state$/, "$1 return __kd.state")} })()`);
     const stats = await ev('window.__kdStats');
+    await shot(shotName);
     LOG(`✓ ${name.padEnd(26)} state=${state}  ${stats ? `${stats.fps.toFixed(0)} fps, ${stats.calls} draw calls` : ''}`);
   }
   const final = await ev('__kd.state');
