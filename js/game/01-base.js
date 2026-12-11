@@ -57,4 +57,5 @@ const ZONES=[
 const Z={}; ZONES.forEach((z,i)=>{Z[z.key]=i;});
 const ZSTART=[]; let CYCLE=0; ZONES.forEach(z=>{ZSTART.push(CYCLE);CYCLE+=z.len;});
 let dist=0, zoneOrigin=0;
-function zoneAt(d){const r=(((d-zoneOrigin)%CYCLE)+CYCLE)%CYCLE;for(let i=ZONES.length-1;i>=0;i--)if(r>=ZSTART[i])return i;return 0;}
+let levelZone=-1;   // ≥0 during a level: the whole run stays in that zone
+function zoneAt(d){if(levelZone>=0)return levelZone;const r=(((d-zoneOrigin)%CYCLE)+CYCLE)%CYCLE;for(let i=ZONES.length-1;i>=0;i--)if(r>=ZSTART[i])return i;return 0;}

@@ -6,10 +6,10 @@
 const $=id=>document.getElementById(id);
 const ui={hud:$('hud'),hudBtns:$('hudBtns'),dist:$('vDist'),momo:$('vMomo'),score:$('vScore'),mult:$('hMult'),lives:$('vLives'),streak:$('streak'),streakV:$('vStreak'),
   danger:$('edge'),pw:$('pw'),evt:$('evt'),banner:$('banner'),quip:$('quip'),toast:$('toast'),hint:$('hint'),skip:$('skip'),splat:$('splat')};
-const SCREENS={title:$('sTitle'),select:$('sSelect'),missions:$('sMissions'),settings:$('sSettings'),pause:$('sPause'),results:$('sResults')};
+const SCREENS={title:$('sTitle'),select:$('sSelect'),missions:$('sMissions'),settings:$('sSettings'),pause:$('sPause'),results:$('sResults'),map:$('sMap'),level:$('sLevel')};
 let screen='title';
 function show(name){screen=name;for(const k in SCREENS)SCREENS[k].classList.toggle('on',k===name);
-  if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings();}
+  if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings(); if(name==='map')refreshMap();}
 function hideScreens(){screen=null;for(const k in SCREENS)SCREENS[k].classList.remove('on');}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{Snd.init();show(b.dataset.go);}));
 function refreshTitle(){$('tBest').textContent=fmt(SAVE.best);$('tBank').textContent=fmt(SAVE.bank);}
@@ -37,6 +37,8 @@ const QUIPS={
   ring:['धुलो!','Dhulo!','Dusty Ring Road: grab a mask!'],
   golden:['सुनको मोमो!','Sun ko momo!','Golden momo: +100'],
   folk:['रेशम फिरिरी','Resham firiri ♪','Easter egg: folk tune unlocked'],
+  kalanki:['','Kalanki! Kalanki!','Jam ahead: take the ramp onto the bus roofs'],
+  thief:['बाँदर!','Bandar!','A monkey is stealing your momos: run into it!'],
   dalbhat:['दाल भात पावर!','Dal bhat power, 24 hour!','Hulk strength + 2 extra lives'],
   life:['बाँचियो!','Bachiyo!','Saved! You used one life'],
   andolan:['आन्दोलन!','Andolan!','Protest ahead: find the gap, jump the burning tyres'],
@@ -161,10 +163,10 @@ function refreshSettings(){
 function refreshMuteBtn(){$('btnMute').textContent=(SAVE.set.music||SAVE.set.sfx)?'🔊':'🔇';}
 $('btnMute').addEventListener('click',e=>{e.stopPropagation();Snd.init();const on=!(SAVE.set.music||SAVE.set.sfx);SAVE.set.music=SAVE.set.sfx=on;save();Snd.apply();refreshMuteBtn();});
 $('btnPause').addEventListener('click',e=>{e.stopPropagation();togglePause();});
-$('btnPlay').onclick=()=>startGame(); $('btnRunAs').onclick=()=>startGame(); $('btnAgain').onclick=()=>startGame();
+$('btnPlay').onclick=()=>startEndless(); $('btnRunAs').onclick=()=>startEndless(); $('btnAgain').onclick=()=>startGame();
 $('mRunner').onclick=()=>{Snd.init();show('select');}; $('mMissions').onclick=()=>{Snd.init();show('missions');}; $('mSettings').onclick=()=>{Snd.init();show('settings');};
 $('btnResume').onclick=()=>togglePause(); $('btnRestart').onclick=()=>startGame();
-$('btnMenu1').onclick=()=>toTitle(); $('btnMenu2').onclick=()=>toTitle();
+$('btnMenu1').onclick=()=>{const lv=mode==='level';toTitle();if(lv)show('map');}; $('btnMenu2').onclick=()=>{const lv=mode==='level';toTitle();if(lv)show('map');};
 // easter egg: tap the logo 5 times (or type "resham") for the folk tune
 let logoTaps=0,logoT=0,typed='';
 function folkEgg(){if(MEL===MEL_FOLK)return;MEL=MEL_FOLK;Snd.init();quip('folk',2.6);Snd.cheer();}

@@ -109,6 +109,43 @@ function buildArrow(){return mkModel((k,gk)=>{ // 'take the ramp' sign over a la
   k.box(0.08,3.4,0.08,0x555555,-1.05,1.7,0); k.box(0.08,3.4,0.08,0x555555,1.05,1.7,0); k.box(2.2,0.08,0.08,0x555555,0,3.4,0);
   k.box(1.5,0.55,0.05,0x1d1d1d,0,3.0,0.02);
   for(const y of [2.86,3.12]){gk.box(0.36,0.07,0.04,0x3dff8a,-0.13,y,0.06,0,0,0.6);gk.box(0.36,0.07,0.04,0x3dff8a,0.13,y,0.06,0,0,-0.6);}});}
+// ---- Phase 3 level obstacles ----
+function buildManhole(){return mkModel(k=>{ // open manhole (Kalanki): a pit you must jump
+  k.add(gCyl(1,1,18),0x0b0b0b,0,0.012,0,0.62,0.02,0.62); k.tor(0.64,0.07,0x6d6d6d,0,0.03,0,Math.PI/2,0,0);
+  k.add(gCyl(1,1,18),0x5a5a5a,0.95,0.06,0.2,0.6,0.04,0.6,0.35,0,0.2);           // the lifted cover
+  k.cone(0.16,0.45,0xff6d00,-0.95,0.22,0.3,10); k.cyl(0.06,0.08,0xffffff,-0.95,0.26,0.3,10);});}
+function buildSajha(){ // green-and-cream Sajha Yatayat bus
+  const g=mkModel((k,gk)=>{
+    k.box(2.0,2.3,7.0,0x1b8a3a,0,1.45,0); k.box(2.02,0.5,6.0,0x14202c,0,1.85,-0.2); k.box(1.8,0.75,0.03,0x14202c,0,1.8,3.51);
+    k.box(2.03,0.3,7.02,0xf3e6c4,0,1.05,0); k.box(1.9,0.12,6.8,0x3a3a3a,0,2.66,0); k.box(2.0,0.25,0.1,0x2a2a2a,0,0.55,3.52);
+    for(const x of [-0.95,0.95])for(const z of [-2.6,2.4]) k.cyl(0.42,0.28,0x151515,x,0.42,z,10,0,0,Math.PI/2);
+    for(const x of [-0.7,0.7]) gk.sph(0.12,0xfff3b0,x,0.85,3.52,8);});
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.42),signMat('साझा यातायात','#1b8a3a','#ffffff'));
+  sign.position.set(0,2.4,3.52); g.add(sign); return g;
+}
+function buildSpring(){return mkModel(k=>{ // prayer-flag spring: a springy woven bed under a bunch of flags
+  for(const x of [-0.75,0.75]){k.cyl(0.05,0.9,0x6b4220,x,0.45,0,6);}
+  k.box(1.5,0.14,1.0,0x7a1f1f,0,0.28,0); k.box(1.4,0.05,0.9,0xffc928,0,0.37,0);
+  for(let i=0;i<4;i++) k.add(gCyl(1,1,8),0x333333,-0.6+i*0.4,0.15,0,0.07,0.28,0.07);
+  flagStringParts(k,new THREE.Vector3(-0.75,0.9,0),new THREE.Vector3(0.75,0.9,0),6,0.15,0.24,true);});}
+function buildChaitya(){return mkModel(k=>{ // small stone chaitya
+  k.box(1.4,0.5,1.4,0x9a9283,0,0.25,0); k.box(1.1,0.35,1.1,0xb0a898,0,0.67,0);
+  k.add(gHemi,0xece6d8,0,0.85,0,0.55,0.5,0.55); k.box(0.42,0.32,0.42,0xd4a72c,0,1.48,0);
+  k.cone(0.26,0.6,0xd4a72c,0,1.92,0,8); k.sph(0.06,0xffe066,0,2.25,0,6);
+  k.box(0.08,0.18,0.02,0x1a1a1a,-0.1,1.5,0.22); k.box(0.08,0.18,0.02,0x1a1a1a,0.1,1.5,0.22);});}
+function buildWheels(){return mkModel((k,gk)=>{ // prayer-wheel speed pad
+  k.box(1.6,0.05,3.0,0x7a1f1f,0,0.03,0);
+  for(const x of [-0.72,0.72])for(let i=0;i<5;i++){const z=-1.2+i*0.6;k.cyl(0.11,0.3,0xd4a72c,x,0.22,z,10);k.cyl(0.02,0.42,0x3b2314,x,0.22,z,4);}
+  for(let i=0;i<3;i++){const z=0.9-i*0.9;gk.box(0.5,0.02,0.1,0x3dff8a,-0.18,0.07,z,0,0.7,0);gk.box(0.5,0.02,0.1,0x3dff8a,0.18,0.07,z,0,-0.7,0);}});}
+function buildGate(){ // finish torana arch across the road
+  const g=mkModel((k,gk)=>{
+    for(const x of [-4.3,4.3]){k.box(0.55,5.2,0.55,0xb3122e,x,2.6,0);k.box(0.8,0.3,0.8,0xd4a72c,x,0.15,0);k.box(0.7,0.25,0.7,0xd4a72c,x,5.25,0);}
+    k.box(9.4,0.35,0.6,0xd4a72c,0,5.6,0); k.cone(6.0,1.2,0x4a2c20,0,6.35,0,4,0,Math.PI/4,0); k.sph(0.25,0xffe066,0,7.1,0,8);
+    for(let i=0;i<9;i++) gk.sph(0.09,0xffd060,-4+i,5.35,0.32,6);
+    flagStringParts(k,new THREE.Vector3(-4.3,4.8,0.1),new THREE.Vector3(4.3,4.8,0.1),16,0.6,0.34);});
+  const banner=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.0),signMat('समाप्त · FINISH','#ffc928','#b3122e',384,72));
+  banner.position.set(0,4.15,0.32); g.add(banner); return g;
+}
 const OBS={
   tempo:{len:3.3,hw:0.85,y1:2.0,build:buildTempo,sound:'tempo'},
   microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,build:buildBus,sound:'bus'},
@@ -128,13 +165,19 @@ const OBS={
   crowd:{len:1.6,hw:0.95,y1:2.2,build:buildCrowd,sound:'chant'},
   tyre:{len:1.0,hw:0.8,y1:0.95,build:buildTyre,fire:true},
   arrow:{len:1.0,hw:0,decor:true,build:buildArrow},
+  manhole:{len:1.4,hw:0.75,y1:0.1,pit:true,build:buildManhole},
+  sajha:{len:7.0,hw:0.95,y1:2.8,build:buildSajha,sound:'bus'},
+  spring:{len:1.2,hw:0.85,spring:true,build:buildSpring},
+  chaitya:{len:1.6,hw:0.9,y1:1.95,build:buildChaitya},
+  wheels:{len:3.0,hw:0.85,boost:true,build:buildWheels},
+  gate:{len:1.0,hw:0,decor:true,full:true,build:buildGate},
 };
 const pools={}, activeObs=[];
 function spawnObs(type,lane,dCenter,xOverride){
   const def=OBS[type],pool=pools[type]||(pools[type]=[]);
   let o=pool.find(p=>!p.active);
   if(!o){o={type,def,mesh:def.build(),active:false};pool.push(o);world.add(o.mesh);}
-  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,alerted:false,passed:false,roof:false});
+  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0});
   o.mesh.visible=true; o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
 }

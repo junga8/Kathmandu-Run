@@ -18,6 +18,7 @@ export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole'];
 export const LEN = {
   tempo: 3.3, microbus: 5.4, ramp: 4, cow: 2.0, dog: 1.2, cart: 1.6, stall: 1.3, bricks: 1.4,
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
+  manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
 };
 export const VEL = { bike: 7, chariot: 3.2 };
 
@@ -26,6 +27,7 @@ export const PASS = {
   tempo: 'block', cow: 'block', microbus: 'block', bike: 'block', chariot: 'block', barrier: 'block', crowd: 'block',
   dog: 'jump', cart: 'jump', stall: 'jump', bricks: 'jump', pothole: 'jump', tyre: 'jump',
   puddle: 'free', officer: 'free', arrow: 'free', wires: 'slide', ramp: 'ramp',
+  manhole: 'jump', sajha: 'block', chaitya: 'block', spring: 'spring', wheels: 'free', gate: 'free',
 };
 
 const LANES3 = [0, 1, 2];
@@ -174,6 +176,28 @@ export function planSetPiece(type, c, R) {
   return { items, endD: c.d0, next: c.d0 };
 }
 
+/**
+ * Level set pieces (Swayambhu). c: { d0, runSpeed }. Returns { items, next }.
+ * - 'springwall': prayer-flag springs in one or two lanes, then a wall of chaityas you can only clear by bouncing
+ * - 'wheels': a prayer-wheel speed pad with a line of momos after it
+ */
+export function planLevelPiece(kind, c, R) {
+  const items = [], d = c.d0;
+  if (kind === 'springwall') {
+    const lanes = R.shuffle([0, 1, 2]).slice(0, R.r() < 0.5 ? 1 : 2);
+    for (const l of lanes) {
+      items.push({ k: 'obs', type: 'spring', lane: l, front: d });
+      items.push({ k: 'line', lane: l, d0: d + 2, n: 5, y: 3.0, gap: 1.6 });
+    }
+    for (const l of LANES3) items.push({ k: 'obs', type: 'chaitya', lane: l, front: d + 7 });
+    return { items, next: d + 7 + LEN.chaitya + Math.max(18, c.runSpeed) };
+  }
+  const l = R.randi(0, 2);
+  items.push({ k: 'obs', type: 'wheels', lane: l, front: d });
+  items.push({ k: 'line', lane: l, d0: d + 4, n: 8, y: 0.6, gap: 2.2 });
+  return { items, next: d + LEN.wheels + Math.max(17, c.runSpeed * 0.9) };
+}
+
 /** Track interval [a, b] and lane(s) an obstacle item occupies where the player meets it. */
 function footprint(it) {
   const len = LEN[it.type];
@@ -201,6 +225,8 @@ export function checkPassable(items) {
       if (feeder) { bus.pass = 'roof'; changed = true; }
     }
   }
+  // a wall in a lane is passable if a prayer-flag spring 3-12 m before it bounces you over
+  for (const f of fps) if (f.pass === 'block' && fps.some((s) => s.pass === 'spring' && s.lanes[0] === f.lanes[0] && f.a - s.a >= 3 && f.a - s.a <= 12)) f.pass = 'sprung';
   const samples = [];
   for (const f of fps) samples.push(f.a + 0.01, (f.a + f.b) / 2, f.b - 0.01);
   for (const at of samples) {

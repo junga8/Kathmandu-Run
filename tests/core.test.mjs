@@ -8,7 +8,7 @@ import {
   tickTimers, createCombo, comboHit, comboReset, grantLives,
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
   SAVE_KEY, defaults, migrate, loadSave, writeSave,
-  planRow, planSetPiece, checkPassable, LEN,
+  planRow, planSetPiece, checkPassable, LEN, planLevelPiece, levelStars, levelUnlocked,
 } from '../js/core/index.js';
 
 const DT = 1 / 120;
@@ -223,4 +223,34 @@ test('the fairness checker does catch a wall', () => {
   const noRampBus = rampWay.slice(0, 2).concat({ k: 'obs', type: 'microbus', lane: 2, front: 50 });
   assert.equal(checkPassable(noRampBus).ok, false);
   assert.equal(LEN.microbus, 5.4);
+});
+
+// ---------------------------------------------------------------- levels
+test('level stars: finish, momo share, no hits', () => {
+  assert.equal(levelStars({ finished: false, momoGot: 100, momoTotal: 100, hits: 0 }), 0);
+  assert.equal(levelStars({ finished: true, momoGot: 10, momoTotal: 100, hits: 3 }), 1);
+  assert.equal(levelStars({ finished: true, momoGot: 60, momoTotal: 100, hits: 1 }), 2);
+  assert.equal(levelStars({ finished: true, momoGot: 59, momoTotal: 100, hits: 0 }), 2);
+  assert.equal(levelStars({ finished: true, momoGot: 80, momoTotal: 100, hits: 0 }), 3);
+  assert.equal(levelStars({ finished: true, momoGot: 0, momoTotal: 0, hits: 0 }), 2);
+});
+
+test('levels unlock in order', () => {
+  const order = ['thamel', 'kalanki', 'swayambhu'];
+  assert.ok(levelUnlocked({}, order, 'thamel'));
+  assert.ok(!levelUnlocked({}, order, 'kalanki'));
+  assert.ok(levelUnlocked({ thamel: { stars: 1 } }, order, 'kalanki'));
+  assert.ok(!levelUnlocked({ thamel: { stars: 1 } }, order, 'swayambhu'));
+  assert.ok(!levelUnlocked({}, order, 'patan'));
+});
+
+test('Swayambhu set pieces always leave a way through (springs over chaitya walls, wheel pads)', () => {
+  const R = makeRand(mulberry32(7));
+  for (let i = 0; i < 2000; i++) {
+    const plan = planLevelPiece(R.r() < 0.5 ? 'springwall' : 'wheels', { d0: 300, runSpeed: R.rand(14, 30) }, R);
+    assert.ok(checkPassable(plan.items).ok, JSON.stringify(plan.items));
+    assert.ok(plan.next > 300);
+  }
+  const wallOnly = [0, 1, 2].map((lane) => ({ k: 'obs', type: 'chaitya', lane, front: 50 }));
+  assert.equal(checkPassable(wallOnly).ok, false, 'a chaitya wall without a spring is a dead end');
 });

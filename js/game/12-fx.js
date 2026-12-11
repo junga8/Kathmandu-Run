@@ -93,7 +93,7 @@ const diyoBase=new THREE.InstancedMesh(gCyl(1,0.7,8),lam(0xa0522d),DIYO_N*2), di
 const rangolis=[]; const RANG_GEO=new THREE.PlaneGeometry(2.0,2.0), rangMat=new THREE.MeshLambertMaterial({map:rangoliTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
 for(let i=0;i<6;i++){const m=new THREE.Mesh(RANG_GEO,rangMat);m.rotation.x=-Math.PI/2;m.position.y=0.02;m.visible=false;world.add(m);rangolis.push({m,d:0,on:false});}
 function updateTihar(t){
-  const on=fest&&fest.type==='tihar'; diyoBase.visible=diyoFlame.visible=on;
+  const on=!!(fest&&fest.type==='tihar'); diyoBase.visible=diyoFlame.visible=on;   // must be a real boolean: Three.js only hides visible===false
   if(on){const base=Math.floor(dist/2.5)*2.5;
     for(let i=0;i<DIYO_N;i++){const d=base-5+i*2.5,z=-(d-dist);
       for(let s=0;s<2;s++){const idx=i*2+s,x=s?3.72:-3.72;

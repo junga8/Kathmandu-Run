@@ -20,3 +20,21 @@ export function nextStreak(streak, sinceLast, type, window = 1.6) {
 
 /** True when going from `prev` to `now` passes a multiple of `m` (the "Sasto ra mitho" bonus). */
 export const crossedMultiple = (prev, now, m = 25) => Math.floor(now / m) > Math.floor(prev / m);
+
+/** Level stars: 1 for reaching the finish, +1 for collecting `momoShare` of the momos, +1 for taking no hits. */
+export function levelStars({ finished, momoGot, momoTotal, hits }, momoShare = 0.6) {
+  if (!finished) return 0;
+  let s = 1;
+  if (momoTotal > 0 && momoGot / momoTotal >= momoShare) s++;
+  if (hits === 0) s++;
+  return s;
+}
+
+/** A level is open if it is the first in `order` or the one before it has at least one star. */
+export function levelUnlocked(levels, order, id) {
+  const i = order.indexOf(id);
+  if (i < 0) return false;
+  if (i === 0) return true;
+  const prev = levels[order[i - 1]];
+  return !!(prev && prev.stars >= 1);
+}

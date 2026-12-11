@@ -16,7 +16,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOG = (m) => process.stdout.write(m + '\n');
 // watchdog: never hang, whatever happens to the browser
-const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 300 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 300000);
+const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 420 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 420000);
 
 // --- tiny static server
 const server = http.createServer(async (req, res) => {
@@ -91,12 +91,19 @@ try {
     ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],
     ['every festival', `for(const t of ['dashain','tihar','holi','indra']){ __kd.fest(t); ${wait(2)}; } __kd.state`, 'festivals'],
     ['every zone', `for(let z=0;z<9;z++){ __kd.zone(z); ${wait(1.5)}; } __kd.state`, 'zones'],
+    ['level: Thamel Nights', `__kd.level('thamel'); ${untilPlay}; __kd.god(); ${wait(9)}; __kd.state`, 'lvl-thamel'],
+    ['  finish → level complete', `__kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, 'lvl-complete'],
+    ['level: Kalanki Jam', `__kd.level('kalanki'); ${untilPlay}; __kd.god(); ${wait(7)}; __kd.state`, 'lvl-kalanki'],
+    ['  finish', `__kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, null],
+    ['level: Swayambhu Stairs', `__kd.level('swayambhu'); ${untilPlay}; __kd.god(); ${wait(4)}; __kd.thief(); ${wait(1.5)}; __kd.state`, 'lvl-swayambhu'],
+    ['  finish', `${wait(4)}; __kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, null],
+    ['the Valley Map', `__kd.show('map'); ${wait(1)}; __kd.state`, 'map'],
     ['lose a life, then the run', `__kd.start(); ${untilPlay}; __kd.activatePower('dalbhat'); ${wait(0.8)}; __kd.die('crash'); ${wait(0.6)}; if(__kd.lives!==1) throw new Error('expected 1 life left, got '+__kd.lives); __kd.ungod(); for(let i=0;i<6&&__kd.state==='play';i++){ __kd.die('crash'); ${wait(0.3)}; } ${wait(2.5)}; __kd.state`, 'results'],
   ];
   for (const [name, code, shotName] of steps) {
     const state = await ev(`(async()=>{ ${code.replace(/([;}])\s*__kd\.state$/, "$1 return __kd.state")} })()`);
     const stats = await ev('window.__kdStats');
-    await shot(shotName);
+    if (shotName) await shot(shotName);
     LOG(`✓ ${name.padEnd(26)} state=${state}  ${stats ? `${stats.fps.toFixed(0)} fps, ${stats.calls} draw calls` : ''}`);
   }
   const final = await ev('__kd.state');

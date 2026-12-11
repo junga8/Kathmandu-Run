@@ -10,7 +10,7 @@
     navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
   }
   var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '05-sky', '06-track', '07-runner', '08-monkeys',
-    '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '18-loop'];
+    '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '17b-levels', '18-loop'];
   var bar = document.getElementById('loadBar');
 
   function fail(msg) {

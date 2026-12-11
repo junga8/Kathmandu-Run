@@ -15,10 +15,10 @@ const ZERO_M=new THREE.Matrix4().makeScale(0,0,0), dummy=new THREE.Object3D(), _
 for(let i=0;i<MAX_MOMOS;i++){momoMesh.setMatrixAt(i,ZERO_M);momoMesh.setColorAt(i,_col.set(0xf6ecd4));}
 let momoCursor=0;
 function rollMomoType(){return KDCore.rollMomoType(Math.random());}
-function addMomo(d,x,y,type){
+function addMomo(d,x,y,type,noCount){
   if(type===undefined) type=0;
   for(let n=0;n<MAX_MOMOS;n++){const i=(momoCursor+n)%MAX_MOMOS;if(!MM.act[i]){MM.act[i]=1;MM.type[i]=type;MM.d[i]=d;MM.x[i]=x;MM.y[i]=y;
-    momoMesh.setColorAt(i,_col.set(MOMO_TYPES[type].col)); momoMesh.instanceColor.needsUpdate=true; momoCursor=i+1; return;}}
+    momoMesh.setColorAt(i,_col.set(MOMO_TYPES[type].col)); momoMesh.instanceColor.needsUpdate=true; momoCursor=i+1; if(!noCount&&mode==='level'&&d<finishD)lvlMomoTotal++; return;}}
 }
 function lineType(){const r=Math.random();return r<0.12?1:r<0.2?2:0;}
 function momoLine(d0,lane,n,y=0.6,gap=2.0){const t=lineType();for(let i=0;i<n;i++)addMomo(d0+i*gap,LANES[lane],y,(Math.random()<0.02)?3:t);}

@@ -20,7 +20,7 @@ No build step: the browser loads the files as they are.
 | `index.html` | Screens, HUD markup and styles |
 | `js/boot.js` | Loader: checks WebGL, loads the core logic, then the game scripts in order |
 | `js/core/` | Pure game logic with no Three.js or DOM (ES modules): jump physics, collisions, the fair spawn planner, power-up timers, scoring, saves |
-| `js/game/01-base.js` … `18-loop.js` | The game itself, one file per system (scene, textures, track, runners, obstacles, audio, UI, input, game flow, main loop). They share one global scope and run in numbered order |
+| `js/game/01-base.js` … `18-loop.js` | The game itself, one file per system (scene, textures, track, runners, obstacles, audio, UI, input, game flow, Valley Map levels in `17b-levels.js`, main loop). They share one global scope and run in numbered order |
 | `tests/core.test.mjs` | Unit tests for `js/core` (physics, collisions, fairness on 10,000 seeded rows, timers, save migration) |
 | `tests/smoke.mjs` | Plays the game in headless Chrome through every zone, event and power-up, and fails on any console error |
 | `vendor/three.min.js` | Three.js r128 (MIT licence), bundled so the game works offline |

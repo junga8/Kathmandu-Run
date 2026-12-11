@@ -111,5 +111,14 @@ const Snd={
   warn(){if(!this.can('warn',0.3))return;const t=this.now();for(const [f,dt] of [[1320,0],[1760,0.09]]){const g=this.g();this.env(g,t+dt,0.004,0.14,0.08);this.osc('square',f,t+dt,0.1,this.flt('lowpass',4000,1,g));}},
   smash(m){if(!this.can('smash',0.04))return;const t=this.now(),f=330*Math.pow(1.12,Math.min(m,8)),g=this.g();this.env(g,t,0.003,0.3,0.16);
     const o=this.osc('square',f,t,0.18,this.flt('lowpass',2600,1,g));o.frequency.exponentialRampToValueAtTime(f*2,t+0.08);this.hulk();},
+  /** Blackout cue: a short sound panned to the obstacle's lane; low = change lanes, high = jump, falling = slide. */
+  cue(lane,pass){if(!this.ok())return;const t=this.now(),g=this.g(),pan=this.ctx.createStereoPanner?this.ctx.createStereoPanner():null;
+    if(pan){pan.pan.value=(lane-1)*0.8;g.disconnect();g.connect(pan);pan.connect(this.sfx);}
+    this.env(g,t,0.004,0.22,0.12);const o=this.osc(pass==='block'?'square':'sine',pass==='block'?220:pass==='slide'?700:900,t,0.16,this.flt('lowpass',2400,1,g));
+    if(pass==='slide')o.frequency.exponentialRampToValueAtTime(330,t+0.14);},
+  rev(){if(!this.can('rev',0.4))return;const t=this.now(),g=this.g();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.1);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);
+    const o=this.osc('sawtooth',60,t,0.72,this.flt('lowpass',420,2,g));o.frequency.exponentialRampToValueAtTime(150,t+0.6);},
+  boing(){if(!this.can('boing',0.15))return;const t=this.now(),g=this.g();this.env(g,t,0.005,0.3,0.35);const o=this.osc('sine',180,t,0.4,g);
+    o.frequency.exponentialRampToValueAtTime(640,t+0.12);o.frequency.exponentialRampToValueAtTime(420,t+0.36);this.lfo(o.frequency,18,40,t,0.4);},
   cheer(){if(!this.can('cheer',1))return;const t=this.now();[523,659,784,1046].forEach((f,i)=>{const g=this.g();this.env(g,t+i*0.08,0.01,0.12,0.3);this.osc('triangle',f,t+i*0.08,0.35,g);});},
 };

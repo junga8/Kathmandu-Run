@@ -23,6 +23,7 @@ const invincible=()=>PW.chiya>0||PW.kite>0||grace>0;
 function resetRun(){
   clearObstacles(); clearMomos(); clearPickups();
   for(const f of flocks){f.active=false;f.m.visible=false;}
+  for(const r of rangolis){r.on=false;r.m.visible=false;} for(const k of skyKites){k.on=false;k.g.visible=false;}   // festival leftovers
   for(const k in PW) PW[k]=0;
   Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0,bigLand:false});
   ev=null; fest=null; maxZone=0;
@@ -34,8 +35,9 @@ function resetRun(){
   lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
   ev=null; nextEvT=rand(28,40); fest=null; nextFestT=rand(50,70); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
-  tutorial=!SAVE.tut; tutDid={};
+  tutorial=!SAVE.tut&&mode==='endless'; tutDid={};
   if(tutorial) setupTutorial();
+  setupLevelRun();
 }
 function startGame(){
   Snd.init(); Snd.musicLevel(0.3);
@@ -45,10 +47,13 @@ function startGame(){
 function skipIntro(){if(state!=='intro')return;introT=99;}
 function beginRun(){
   state='play'; P.rotY=0; speed=BASE_SPEED; ui.skip.classList.add('hidden');
-  banner(ZONES[0].name.toUpperCase(),ZONES[0].sub);
+  if(mode==='level'){banner(curLevel.name.toUpperCase(),curLevel.np+' · Level '+curLevel.n,2.6);if(curLevel.mech!=='blackout'){hint(curLevel.tip);tipT=4.5;}}
+  else banner(ZONES[0].name.toUpperCase(),ZONES[0].sub);
 }
 function toTitle(){
-  state='title'; clearObstacles(); clearMomos(); clearPickups(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
+  state='title'; mode='endless'; curLevel=null; levelZone=-1; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
+  for(const th of thieves){th.on=false;th.m.g.visible=false;}
+  clearObstacles(); clearMomos(); clearPickups(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
   Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0}); endStarPower(true); zoneOrigin=dist; resetTrack();
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.skip.classList.add('hidden'); hint(null);
   for(const k in pwEls) pwEls[k].el.classList.add('hidden'); ui.evt.innerHTML=''; ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
@@ -62,7 +67,7 @@ function die(reason,o){
   if(state!=='play') return;
   if(tutorial){if(o)o.ignore=true;grace=1.2;blinkT=1.2;flash(0.5);Snd.thud();return;}   // the first run is forgiving
   if(lives>0){ // extra life: hit-stop, slow motion, tumble and get back up, blink, keep running
-    lives--; if(o) o.ignore=true; if(PW.dalbhat>0){PW.dalbhat=0;endStarPower();} grace=Math.max(grace,2.4); blinkT=2.4; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
+    lives--; lvlHits++; if(o) o.ignore=true; if(PW.dalbhat>0){PW.dalbhat=0;endStarPower();} grace=Math.max(grace,2.4); blinkT=2.4; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
     shake(0.4); flash(); hitStop(0.08); slowT=0.7; P.stumbleT=0.5; P.tumbleT=0.55; P.vy=5; P.grounded=false; if(reason==='crash'||reason==='cow') penalty=0.6;
     Snd.thud(); Snd.bell(); buzz([60,40,60]); quip('life',1.6); burst(P.x,1.1,dist,0xff5c7a,14);
     return;
@@ -74,10 +79,10 @@ function die(reason,o){
 }
 function showGameOver(){
   state='over'; overT=0;
-  const fs=Math.floor(score), isBest=fs>SAVE.best;
+  const fs=Math.floor(score), isBest=mode==='endless'&&fs>SAVE.best;   // levels keep their own bests
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
-  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.'}[deathReason]||'';
+  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest zone',ZONES[maxZone].name]];
@@ -88,6 +93,7 @@ function showGameOver(){
   $('stamp').classList.toggle('hidden',!isBest);
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
   for(const k in pwEls) pwEls[k].el.classList.add('hidden');
+  $('lvlbar').classList.add('hidden');
   quipT=0; ui.quip.className=''; bannerT=0; ui.banner.className=''; showCombo(0);   // clear sky call-outs off the bill
   show('results'); Snd.musicLevel(0.2); Snd.setRain(0);
   if(isBest) Snd.cheer();
@@ -186,12 +192,13 @@ const reserved=(l,d)=>d<bikeBlock[l];
 function spawnAt(type,lane,dFront){return spawnObs(type,lane,dFront+OBS[type].len/2);}
 const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
 function genRow(d){
+  if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
-  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus;
+  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&mode!=='level';
   c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'); c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
   c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD;
   const plan=KDCore.planRow(c,RNG);
-  buildPlan(plan.items);
+  buildPlan(plan.items,true);
   if(dalbhatReady()&&Math.random()<0.6){   // reward for taking the ramp: dal bhat waits at the end of the bus roof
     const ramp=plan.items.find(it=>it.k==='obs'&&it.type==='ramp'), bus=ramp&&plan.items.find(it=>it.k==='obs'&&it.type==='microbus'&&it.lane===ramp.lane);
     if(bus) placeDalbhat(bus.lane,bus.front+4.2,2.3+1.25);
@@ -201,10 +208,15 @@ function genRow(d){
   nextRowD=plan.next;
 }
 /** Turns plan items from KDCore into obstacles, momos and pickups. */
-function buildPlan(items){
+function buildPlan(items,row){
+  const kalanki=row&&mode==='level'&&curLevel.mech==='kalanki';
   for(const it of items){
     switch(it.k){
-      case 'obs': spawnAt(it.type,it.lane,it.front); break;
+      case 'obs': {let type=it.type;
+        if(kalanki){if(type==='pothole')type='manhole';else if(type==='tempo'&&Math.random()<0.4)type='sajha';}   // Kalanki: potholes are open manholes, Sajha buses join the jam
+        const o=spawnAt(type,it.lane,it.front);
+        if(kalanki&&(type==='tempo'||type==='sajha')&&Math.random()<0.6){o.lurch=true;o.lurchAt=rand(22,34);}
+        break;}
       case 'obsC': spawnObs(it.type,it.lane,it.center,it.x); break;
       case 'line': momoLine(it.d0,it.lane,it.n,it.y,it.gap); break;
       case 'arc': momoArc(it.dc,it.lane); break;
@@ -266,14 +278,14 @@ function hulkSmash(o){const m=KDCore.comboHit(combo);comboT=2;showCombo(m);
   burst(o.x,1.2,o.d,0xffd23a,10);burst(o.x,0.8,o.d,0xc8b898,14);Snd.smash(m);hitStop(0.06);shake(0.25);buzz(40);
   score+=50*m*mult();releaseObs(o);}
 function smash(o){burst(o.x,1,o.d,0xc8b898,12);Snd.thud();shake(0.15);releaseObs(o);}
-function consumeShield(){PW.shield=0;grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
+function consumeShield(){lvlHits++;PW.shield=0;grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
 function stumble(o,bounce){
   o.ignore=true;
   if(invincible()) return;
   if(PW.shield>0){consumeShield();return;}
   if(ev&&ev.type==='dog'){die('dog');return;}
   if(timeAlive-lastStumble<5){die('caught');return;}
-  lastStumble=timeAlive; chaseClose=1; penalty=0.8; shake(0.35); flash(0.45); P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
+  lvlHits++; lastStumble=timeAlive; chaseClose=1; penalty=0.8; shake(0.35); flash(0.45); P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
   streak=0; Snd.thud(); Snd.screech(); buzz(80);
   if(bounce&&P.fromLane!==P.lane) setLane(P.fromLane);
 }
@@ -300,6 +312,9 @@ function checkCollisions(){
     const d0=o.d-half,d1=o.d+half,xo=KDCore.overlapX(o.x,P.x,def.hw),dov=KDCore.overlapD(o.d,o.len,dist);
     if(def.ramp){if(xo&&dist>=d0&&dist<=d1)ground=Math.max(ground,KDCore.rampHeight(dist,d0,o.len,def.top));}
     else if(def.platform&&xo&&dist>=d0-0.3&&dist<=d1+0.2&&P.y>=def.top-0.45){ground=Math.max(ground,def.top);if(!o.roof&&P.y>=def.top-0.05){o.roof=true;mission('bus5');}}
+    else if(def.spring){if(!o.used&&xo&&dov&&P.y<0.6&&state==='play'){o.used=true;bounceSpring(o);}}
+    else if(def.boost){if(!o.used&&xo&&dov&&P.y<0.5&&state==='play'){o.used=true;speedPad(o);}}
+    else if(def.pit){if(!o.ignore&&xo&&Math.abs(o.d-dist)<o.len/2&&P.y<0.05&&state==='play'){o.ignore=true;fallInPit(o);}}
     else if(def.slow){if(!o.ignore&&xo&&dov&&P.y<0.25&&state==='play'){o.ignore=true;penalty=Math.min(penalty,0.72);Snd.splash();burst(o.x,0.3,o.d,0x9ab8d0,10);}}
     else if(!o.ignore&&xo&&dov&&KDCore.overlapY(P.y,ph,def.y0||0,def.y1)&&state==='play') hitObstacle(o);
     o.prevX=xo; o.prevD=dov;
@@ -323,10 +338,10 @@ function poseRunner(dt,t){
   const r=R; if(!r) return;
   const sel=state==='title'&&screen==='select';
   const running=state==='play'||(state==='intro'&&introT>1.3)||(state==='title'&&!sel);
-  const cheer=sel||(state==='intro'&&introT<1.3);
+  const cheer=sel||(state==='intro'&&introT<1.3)||levelWon;
   P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8):2.5);
   const p=P.runPhase,s=Math.sin(p);
-  const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=state==='dying'||state==='over',kite=PW.kite>0&&state==='play';
+  const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon,kite=PW.kite>0&&state==='play';
   // run cycle: hip swing, knee kicks up behind, elbows bent, arms opposite to legs
   const knee=ph=>-(0.22+Math.max(0,-Math.sin(ph-0.4))*1.5);
   let hL=s*0.85,hR=-s*0.85,kL=knee(p),kR=knee(p+Math.PI),fL=0.2,fR=0.2;
@@ -392,7 +407,7 @@ function poseRunner(dt,t){
 }
 function updateMonkeys(dt,t){
   let target=PW.dalbhat>0&&state==='play'?5.5:lerp(3.3,1.5,chaseClose);
-  if(state==='dying'||state==='over') target=0.55;
+  if(state==='dying'||state==='over') target=levelWon?20:0.55;   // beaten monkeys sulk off at the finish
   if(state==='intro') target=introT<0.9?14:3.3;
   if(state==='select'||(state==='title'&&screen==='select')) target=20;
   monkeyGap+=(target-monkeyGap)*damp(state==='dying'?5:state==='intro'?3:2.5,dt);
@@ -403,8 +418,8 @@ function updateMonkeys(dt,t){
     m.limbs[0].rotation.x=s*0.9; m.limbs[1].rotation.x=Math.sin(m.ph+0.5)*0.9; m.limbs[2].rotation.x=-s*0.9; m.limbs[3].rotation.x=-Math.sin(m.ph+0.5)*0.9;
     m.body.rotation.x=Math.sin(m.ph)*0.12; m.tail.rotation.x=Math.sin(m.ph*0.5)*0.3;
     let y=moving?Math.abs(Math.sin(m.ph))*0.28:0;
-    if(state==='over'){y=0.9+Math.abs(Math.sin(t*6+i))*0.25;m.limbs[0].rotation.x=-2.4;m.limbs[1].rotation.x=-2.4;}
-    const gx=state==='over'?P.x+(i-1)*0.45:P.x*0.75+m.ox;
+    if(state==='over'&&!levelWon){y=0.9+Math.abs(Math.sin(t*6+i))*0.25;m.limbs[0].rotation.x=-2.4;m.limbs[1].rotation.x=-2.4;}
+    const gx=state==='over'&&!levelWon?P.x+(i-1)*0.45:P.x*0.75+m.ox;
     m.g.position.x+=(gx-m.g.position.x)*damp(4,dt);
     m.g.position.y=y; m.g.position.z=monkeyGap+m.oz*(state==='over'?0.3:1);
   });
@@ -418,6 +433,8 @@ function updateObstacles(dt){
     if(o.d+o.len/2<dist-12){releaseObs(o);activeObs.splice(i,1);continue;}
     o.mesh.position.z=-(o.d-dist);
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
+    if(o.lurch&&moving) updateLurch(o,dt);
+    if(lsF>0.5&&moving&&!o.cued&&!o.def.decor&&o.d-dist<26&&o.d-dist>3){o.cued=true;Snd.cue(o.def.full?1:o.lane,KDCore.PASS[o.type]);}   // blackout: hear where things are
     if(o.type==='officer'){const arm=o.mesh.userData.arm;arm.rotation.x=Math.sin(tSec*6)*0.15;if(moving&&!o.alerted&&o.d-dist<45){o.alerted=true;Snd.whistle();}}
     if(moving&&!o.alerted&&o.def.sound&&o.d-dist<38&&o.d-dist>6){
       o.alerted=true; const s=o.def.sound;
@@ -430,7 +447,7 @@ function updateObstacles(dt){
 function collectMomo(i){
   const ty=MM.type[i],info=MOMO_TYPES[ty];
   MM.act[i]=0; momoMesh.setMatrixAt(i,ZERO_M);
-  momos+=info.cnt; score+=info.pts*mult();
+  momos+=info.cnt; score+=info.pts*mult(); if(mode==='level') lvlMomoGot++;
   const prevStreak=timeAlive-lastMomoT<1.6?streak:0;
   streak=KDCore.nextStreak(streak,timeAlive-lastMomoT,ty); lastMomoT=timeAlive; bestStreak=Math.max(bestStreak,streak);
   if(streak>=25&&KDCore.crossedMultiple(prevStreak,streak)){score+=100*mult();streakMsgT=1.8;Snd.cheer();}
@@ -460,6 +477,8 @@ function updateMomos(dt,t){
 function activatePower(type){
   if(type==='marigold'){marigolds++;score+=25*mult();Snd.pop(1);mission('marigold20');return;}
   if(type==='dalbhat'){startStarPower();return;}
+  if(type==='juju'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Juju dhau! +1 life ❤');return;}
+  if(type==='achar'){score+=150*mult();streak+=5;Snd.cheer();toast('Achar! +150');return;}
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
   if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}
 }
@@ -481,9 +500,9 @@ function updateIntro(dt){
 function updatePlay(dt,t){
   timeAlive+=dt;
   const zone=ZONES[zoneAt(dist)];
-  runSpeed=BASE_SPEED+(MAX_SPEED-BASE_SPEED)*(1-Math.exp(-(dist-runStart)/4000));
+  runSpeed=(mode==='level'?curLevel.speed:BASE_SPEED)+(MAX_SPEED-BASE_SPEED)*(1-Math.exp(-(dist-runStart)/4000));
   penalty+=(1-penalty)*damp(0.8,dt);
-  speed=runSpeed*(PW.chiya>0?1.55:1)*(PW.dalbhat>0?1.15:1)*penalty*(1-0.15*dustF);
+  speed=runSpeed*(PW.chiya>0?1.55:1)*(PW.dalbhat>0?1.15:1)*(boostT>0?1.3:1)*penalty*(1-0.15*dustF);
   const step=speed*dt; score+=step*mult();
   // physics in fixed substeps of at most 1/120 s, so nothing is skipped at high speed or low frame rates
   const nSub=Math.max(1,Math.ceil(dt*120)), h=dt/nSub;
@@ -514,4 +533,5 @@ function updatePlay(dt,t){
   ambT-=dt; if(ambT<=0){ambT=rand(14,26);if(nightF>0.6)Snd.shutter();else if(['thamel','asan','newroad','patan'].includes(zone.key))Snd.cooker();}
   if(dustF>0.6&&Math.random()<dt*0.4) Snd.cough();
   Snd.setRain(rainF);
+  updateLevel(dt,t);
 }

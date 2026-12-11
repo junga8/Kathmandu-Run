@@ -24,7 +24,7 @@ addEventListener('keydown',e=>{
   if(state==='title'&&k.length===1){typed=(typed+k.toLowerCase()).slice(-6);if(typed==='resham')folkEgg();}
   if(act==='pause'&&(state==='play'||state==='paused')){togglePause();return;}
   if(state==='intro'){skipIntro();return;}
-  if(state==='title'){if(k==='Enter'&&(screen==='title'||screen==='select'))startGame();if(screen==='select'&&(dir==='left'||dir==='right'))cycleRunner(dir==='left'?-1:1);return;}
+  if(state==='title'){if(k==='Enter'&&(screen==='title'||screen==='select'))startEndless();if(screen==='select'&&(dir==='left'||dir==='right'))cycleRunner(dir==='left'?-1:1);return;}
   if(state==='over'){if(k==='Enter'&&overT>0.8)startGame();return;}
   if(state==='paused'){if(k==='Enter')togglePause();return;}
   if(e.repeat) return;

@@ -12,6 +12,7 @@ function updateCamera(dt,t){
   if(sel){tx=-0.1;ty=1.25;tz=4.4;lx=0;ly=0.45;lz=0;kk=3;}
   if(state==='intro'){if(introT<1.3){tx=0.3;ty=1.7;tz=3.4;lx=0;ly=1.0;lz=0;kk=4;}else kk=3;}
   if(state==='dying'||state==='over'){ty=3.4;tz=6.2;ly=0.8;lz=-2;}
+  if(levelWon){tx=0.2;ty=1.6;tz=4.2;lx=0;ly=1.0;lz=0;kk=3;}   // celebrate at the finish arch
   if(PW.kite>0) ty+=1.0;
   if(PW.dalbhat>0&&state==='play'){ty+=0.7;tz+=0.6;}
   ly+=upF*1.2;
@@ -62,6 +63,9 @@ function updateDebug(rawDt){
 if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get lives(){return lives;},get uiScreen(){return screen;},
   P,PW,SAVE,activeObs,start:startGame,activatePower,startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
   fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{zoneOrigin=dist-ZSTART[z]-1;curZone=z;resetTrack();},
+  level:id=>{SAVE.levels.thamel=SAVE.levels.thamel||{stars:1,score:0};SAVE.levels.kalanki=SAVE.levels.kalanki||{stars:1,score:0};startLevel(id);},
+  thief:()=>spawnThief(), show:n=>show(n),
+  get mode(){return mode;}, get won(){return levelWon;}, finish:()=>{dist=finishD-45;resetTrack();nextRowD=Infinity;},
   get tut(){return {on:tutorial,step:tutStep,rel:tutAt-dist,lane:P.lane,tries:tutTries};},
   key:(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}))};
 
@@ -71,7 +75,7 @@ const loadBar=$('loadBar');
  *  so nothing stalls the first time it appears in a run. */
 function prewarm(){
   for(const t in OBS) spawnObs(t,1,dist+30);
-  for(const t of Object.keys(PU_INFO).concat('marigold')) spawnPickup(t,1,dist+32);
+  for(const t of Object.keys(PU_INFO).concat('marigold','juju','achar')) spawnPickup(t,1,dist+32);
   const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}});
   renderer.compile(scene,camera);
   for(const o of hidden) o.visible=false;

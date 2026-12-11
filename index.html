@@ -87,6 +87,34 @@ button{font-family:inherit}
 #combo b{display:block;font-size:clamp(26px,6vw,40px);font-weight:800;color:var(--yellow);text-shadow:2px 2px 0 var(--pink),3px 3px 0 var(--ink)}
 #combo span{font-size:11px;font-weight:800;letter-spacing:2px;text-shadow:1px 1px 0 var(--ink)}
 @keyframes comboPop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+/* level progress bar, valley map, stars */
+#lvlbar{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(34vw,220px);height:8px;border-radius:5px;background:rgba(255,255,255,.22)}
+#lvlbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--teal),var(--yellow))}
+#lvlbar span{position:absolute;right:-20px;top:-7px;font-size:14px}
+.mapcard{max-width:640px}
+#mapBox{margin-top:10px}
+.vmap{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 0 0 3px var(--gold)}
+.vmap .cap{font:700 11px 'Baloo 2',sans-serif;fill:#fff6dc;opacity:.8}
+.vmap .node{cursor:pointer}
+.vmap .node circle{fill:#16297a;stroke:#ffc928;stroke-width:3}
+.vmap .node .num{font:800 14px 'Baloo 2',sans-serif;fill:#fff;text-anchor:middle}
+.vmap .node .lbl{font:700 11px 'Baloo 2',sans-serif;fill:#140b26;text-anchor:middle;paint-order:stroke;stroke:#fff6dc;stroke-width:3px}
+.vmap .node .st{font:800 11px sans-serif;fill:#ffc928;text-anchor:middle;paint-order:stroke;stroke:#140b26;stroke-width:2px}
+.vmap .node.open circle{fill:#ff2d8a;animation:nodePulse 1s infinite alternate}
+.vmap .node.done circle{fill:#19c37d}
+.vmap .node.locked circle,.vmap .node.soon circle{fill:#5a6274;stroke:#c9d2ff;stroke-dasharray:4 3}
+.vmap .node.sel circle{stroke:#fff;stroke-width:5}
+@keyframes nodePulse{to{stroke-width:6}}
+.mapinfo{text-align:left;margin-top:12px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px 4px}
+.mapinfo .mt b{font-size:19px;color:var(--yellow)} .mapinfo .np{font-size:15px;margin:0}
+.mapinfo .md{color:var(--cream);font-size:14px} .mapinfo .ms{margin-top:4px;font-size:14px;color:var(--muted)}
+.mapinfo .soon{color:var(--muted)} .mapinfo .btn{font-size:20px;padding:9px 26px 5px;margin:10px 0 6px}
+.stars i{font-style:normal;color:rgba(255,255,255,.18);display:inline-block}
+.stars i.on{color:var(--yellow);text-shadow:2px 2px 0 var(--pink),3px 3px 0 var(--ink);animation:starPop .45s cubic-bezier(.2,1.8,.4,1)}
+.stars.big{font-size:56px;line-height:1.1;margin:8px 0}
+.stars.small{font-size:18px}
+@keyframes starPop{0%{transform:scale(.2) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+.crit{text-align:left;padding:4px 8px;color:var(--muted);font-weight:700} .crit span{color:rgba(255,255,255,.3);margin-right:8px} .crit.ok{color:#fff} .crit.ok span{color:var(--yellow)}
 #toast{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left));transform:translateY(20px);opacity:0;transition:all .3s;
   background:rgba(17,154,99,.92);border-radius:12px;padding:4px 12px 1px;font-weight:700;font-size:12px;max-width:80vw}
 #toast.show{opacity:1;transform:none}
@@ -124,7 +152,7 @@ button{font-family:inherit}
   box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 3px var(--pink),0 0 0 6px var(--ink),0 8px 0 6px var(--ink);transition:transform .1s,filter .1s}
 .btn:hover{filter:brightness(1.07)} .btn:active{transform:translateY(4px)}
 .btn.alt{font-size:18px;padding:9px 26px 5px;background:linear-gradient(180deg,#5ee0b0,#19c37d)}
-.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .mbtn{background:rgba(255,255,255,.07);border:2px solid rgba(243,182,31,.7);border-radius:14px;color:#fff;font-weight:700;font-size:14px;
   padding:9px 4px 5px;cursor:pointer;transition:background .15s,transform .1s}
 .mbtn .i{display:block;font-size:22px;line-height:1.1}
@@ -186,7 +214,7 @@ button{font-family:inherit}
   #hud{padding-right:108px}
   .hs .sc{font-size:22px}
   .hm{font-size:17px}
-  .menu{grid-template-columns:repeat(3,1fr)}
+  .menu{grid-template-columns:repeat(2,1fr)}
   .btn{font-size:22px;padding:11px 34px 6px}
 }
 @media (max-height:520px){ .card{padding:24px 18px 14px} .lead{display:none} .logo{font-size:44px} }
@@ -213,6 +241,7 @@ button{font-family:inherit}
       <div class="ln"><span id="vDist">0</span> m<span class="lives" id="vLives"></span></div></div>
     <div class="hm"><span id="streak" class="chip">🔥 <span id="vStreak">0</span></span><span>🥟 <b id="vMomo">0</b></span></div>
   </div>
+  <div id="lvlbar" class="hidden"><i id="lvlFill"></i><span>🏁</span></div>
   <div id="pw"></div>
   <div id="evt"></div>
   <div id="edge"></div>
@@ -235,6 +264,7 @@ button{font-family:inherit}
       <p class="lead">You grabbed the last plate of momos from the Swayambhu offering, and the temple monkeys want them back. Run through the city: Thamel, Asan, New Road, the Durbar Squares, Pashupati, Boudha and up the Swayambhu stairs.</p>
       <button class="btn" id="btnPlay">PLAY</button>
       <div class="menu">
+        <button class="mbtn" id="mMap"><span class="i">🗺️</span>Levels</button>
         <button class="mbtn" id="mRunner"><span class="i">🧒</span>Runner</button>
         <button class="mbtn" id="mMissions"><span class="i">📜</span>Missions</button>
         <button class="mbtn" id="mSettings"><span class="i">⚙️</span>Settings</button>
@@ -259,6 +289,30 @@ button{font-family:inherit}
       <div class="chips" id="extras"></div>
       <div class="sub" id="bankLine" style="margin-top:8px"></div>
       <button class="btn" id="btnRunAs">RUN!</button>
+    </div>
+  </div>
+
+  <!-- VALLEY MAP -->
+  <div id="sMap" class="screen scrim">
+    <div class="card mapcard">
+      <button class="back" data-go="title">◂ Back</button>
+      <div class="h2">Valley Map</div>
+      <div class="sub">काठमाडौं उपत्यका · Pick a place to run</div>
+      <div id="mapBox"></div>
+      <div id="mapCard" class="mapinfo"></div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE -->
+  <div id="sLevel" class="screen scrim">
+    <div class="card">
+      <div class="kicker">Level complete</div>
+      <div class="h2" id="lvName">Level</div>
+      <div class="sub" id="lvNp"></div>
+      <div class="stars big" id="lvStars"><i>★</i><i>★</i><i>★</i></div>
+      <div id="lvCrit"></div>
+      <div class="foot"><span>Score <b id="lvScore">0</b></span><span>Momos <b id="lvMomo">0</b> 🥟</span></div>
+      <div class="btnRow"><button class="btn" id="btnNext">NEXT LEVEL</button><button class="btn alt" id="btnReplay">Replay</button><button class="btn alt" id="btnMap2">Map</button></div>
     </div>
   </div>
 

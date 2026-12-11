@@ -20,7 +20,7 @@ function updateLighting(dt,t){
   rainF+=((ev&&ev.type==='rain'?1:0)-rainF)*damp(0.6,dt);
   fogF+=((fogDay&&todT<0.16&&state!=='title'?1:0)-fogF)*damp(0.5,dt);
   duskF+=((zone.dusk?1:0)-duskF)*damp(0.5,dt);
-  dustF+=((zone.bonus&&PW.mask<=0&&state==='play'?1:0)-dustF)*damp(1.2,dt);
+  dustF+=((zone.bonus&&mode!=='level'&&PW.mask<=0&&state==='play'?1:0)-dustF)*damp(1.2,dt);
   nightF=lerp(a.n,b.n,f); const dayLight=1-nightF;
   darkness=Math.max(nightF,lsF,duskF*0.35);
   const bright=(1-0.82*lsF)*(1-0.3*rainF);

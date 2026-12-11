@@ -23,6 +23,10 @@ function buildPickup(type){
   else if(type==='multi'){const t=new THREE.Mesh(gCyl(0.84,1,16),topiMat);t.scale.set(0.32,0.34,0.32);inner.add(t);}
   else if(type==='kite'){const kk=buildKite(0.8);kk.position.y=0.25;inner.add(kk);}
   else if(type==='mask') inner.add(mkModel(k=>{k.box(0.5,0.3,0.12,0xf4f4f4,0,0,0);k.box(0.46,0.04,0.13,0xd0d0d0,0,0.05,0);k.box(0.46,0.04,0.13,0xd0d0d0,0,-0.05,0);k.tor(0.12,0.015,0x90caf9,-0.3,0,0,0,Math.PI/2,0);k.tor(0.12,0.015,0x90caf9,0.3,0,0,0,Math.PI/2,0);}));
+  else if(type==='juju') inner.add(mkModel(k=>{ // juju dhau, Bhaktapur's 'king of curds', in its clay kataro
+    k.cyl(0.3,0.2,0x9c4a24,0,0,0,16,0,0,0,0.8); k.tor(0.3,0.03,0x7a3418,0,0.1,0,Math.PI/2,0,0); k.add(gHemi,0xfff3d6,0,0.08,0,0.27,0.08,0.27);}));
+  else if(type==='achar') inner.add(mkModel(k=>{ // a jar of achar
+    k.cyl(0.2,0.42,0xd84315,0,0,0,14); k.cyl(0.205,0.12,0xfff3d6,0,0,0,14); k.cyl(0.17,0.08,0xd4a72c,0,0.25,0,14); k.sph(0.05,0x7cb342,0.08,0.12,0.19,6);}));
   else if(type==='marigold') inner.add(mkModel(k=>{k.tor(0.3,0.08,0xff8c00,0,0,0);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;k.sph(0.08,i%2?0xffc107:0xff6f00,Math.cos(a)*0.3,Math.sin(a)*0.3,0,6);}}));
   else if(type==='dalbhat'){const m=mkModel(k=>{ // steel thali: rice, dal, tarkari, saag, achar, papad
     k.cyl(0.42,0.04,0xc9ced6,0,0,0,24); k.tor(0.42,0.025,0xb8bec8,0,0.02,0,Math.PI/2,0,0);
@@ -38,5 +42,6 @@ const pickups=[]; let nextPowerD=0, nextMaskD=0;
 function spawnPickup(type,lane,d,y){let p=pickups.find(q=>!q.active&&q.type===type);if(!p){p=buildPickup(type);pickups.push(p);}p.active=true;p.d=d;p.x=LANES[lane];p.y=y||1.25;p.g.visible=true;}
 function clearPickups(){for(const p of pickups){p.active=false;p.g.visible=false;}}
 function pickPowerType(){const w={};for(const k in PU_INFO)w[k]=PU_INFO[k].w;if(fest&&fest.type==='dashain')w.kite*=4;
+  w.juju=lives<5?0.7:0; w.achar=1.0;   // instant treats: +1 life, +150 points
   if(dalbhatOverdue())w.dalbhat=3;   // safety net if no skill spot came up for a long while
   return weighted(w);}
