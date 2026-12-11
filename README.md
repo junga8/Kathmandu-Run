@@ -13,14 +13,28 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump, Down/S to slide
 
 ## Files
 
-| File | What it is |
+No build step: the browser loads the files as they are.
+
+| Path | What it is |
 | --- | --- |
-| `index.html` | The whole game (code, styles, procedural art and audio) |
+| `index.html` | Screens, HUD markup and styles |
+| `js/boot.js` | Loader: checks WebGL, loads the core logic, then the game scripts in order |
+| `js/core/` | Pure game logic with no Three.js or DOM (ES modules): jump physics, collisions, the fair spawn planner, power-up timers, scoring, saves |
+| `js/game/01-base.js` … `18-loop.js` | The game itself, one file per system (scene, textures, track, runners, obstacles, audio, UI, input, game flow, main loop). They share one global scope and run in numbered order |
+| `tests/core.test.mjs` | Unit tests for `js/core` (physics, collisions, fairness on 10,000 seeded rows, timers, save migration) |
+| `tests/smoke.mjs` | Plays the game in headless Chrome through every zone, event and power-up, and fails on any console error |
 | `vendor/three.min.js` | Three.js r128 (MIT licence), bundled so the game works offline |
-| `manifest.webmanifest` | Makes the game installable (name, icons, full screen) |
-| `sw.js` | Service worker: caches the game for offline play |
-| `icons/` | App icons for home screens and browser tabs |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Installable web app and offline cache |
+
+## Developing
+
+```bash
+npm test          # unit tests (Node 20+, no dependencies)
+npm run smoke     # end-to-end check in headless Chrome
+```
+
+Open the game with `?debug` (for example `http://localhost:8000/?debug`) to see the frame rate, worst frame time and draw calls.
 
 ## Updating
 
-The game is hosted on GitHub Pages from the `main` branch, so every push goes live within a minute or two. After changing any file, bump `CACHE` in `sw.js` (for example `momo-run-v2`) so installed copies pick up the new version.
+The game is hosted on GitHub Pages from the `main` branch, so every push goes live within a minute or two. After changing any game file, bump `CACHE` in `sw.js` (for example `momo-run-v4`) so installed copies pick up the new version; new files also need adding to its `SHELL` list.

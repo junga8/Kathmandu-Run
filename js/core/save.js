@@ -1,0 +1,83 @@
+// Save data: defaults, loading with migration from older versions, and writing.
+// Storage is any object with get(key, fallback) and set(key, value), so tests can use a plain map.
+
+export const SAVE_KEY = 'kd_save_v3';
+const OLD_KEYS = ['kd_save_v2'];
+const LEGACY_BEST = 'kd_best';
+
+export const DEFAULT_KEYS = {
+  left: ['ArrowLeft', 'a', 'A'],
+  right: ['ArrowRight', 'd', 'D'],
+  jump: ['ArrowUp', 'w', 'W', ' '],
+  slide: ['ArrowDown', 's', 'S'],
+  pause: ['p', 'P', 'Escape'],
+};
+
+const DEFAULTS = {
+  v: 3,
+  best: 0, bank: 0, bill: 1,
+  runner: 'aarav', outfit: 'classic', owned: ['classic'],
+  pet: false, selfie: false, tut: false,
+  missions: { prog: {}, done: [] },
+  levels: {},                                  // per-level best: { stars, score, time }
+  set: {
+    music: true, sfx: true, dev: false, saver: false, haptics: true,
+    volMaster: 0.9, volMusic: 0.7, volSfx: 0.9,
+    shake: true, reducedMotion: false, textSize: 1, tapZones: false,
+    keys: DEFAULT_KEYS,
+  },
+};
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+export const defaults = () => clone(DEFAULTS);
+
+/** Copies values from `src` into `dst` only where the key exists in `dst` with the same type. */
+function mergeTyped(dst, src) {
+  if (!src || typeof src !== 'object') return dst;
+  for (const k of Object.keys(dst)) {
+    const v = src[k];
+    if (v === undefined || v === null) continue;
+    if (Array.isArray(dst[k])) { if (Array.isArray(v)) dst[k] = v.slice(); continue; }
+    if (typeof dst[k] === 'object') { mergeTyped(dst[k], v); continue; }
+    if (typeof v === typeof dst[k]) dst[k] = v;
+  }
+  return dst;
+}
+
+/** Turns anything read from storage (any version, possibly corrupt) into a complete v3 save. Never throws. */
+export function migrate(raw, legacyBest = 0) {
+  const s = defaults();
+  if (raw && typeof raw === 'object') {
+    mergeTyped(s, raw);
+    // free-form maps keep their own keys
+    if (raw.missions && typeof raw.missions === 'object') {
+      if (raw.missions.prog && typeof raw.missions.prog === 'object') s.missions.prog = { ...raw.missions.prog };
+      if (Array.isArray(raw.missions.done)) s.missions.done = raw.missions.done.filter((x) => typeof x === 'string');
+    }
+    if (raw.levels && typeof raw.levels === 'object') s.levels = { ...raw.levels };
+    if (raw.set && raw.set.keys && typeof raw.set.keys === 'object') {
+      for (const a of Object.keys(DEFAULT_KEYS)) {
+        const k = raw.set.keys[a];
+        s.set.keys[a] = Array.isArray(k) && k.length ? k.filter((x) => typeof x === 'string') : DEFAULT_KEYS[a].slice();
+      }
+    }
+  }
+  if (!s.owned.includes('classic')) s.owned.unshift('classic');
+  s.best = Math.max(s.best | 0, legacyBest | 0);
+  s.v = 3;
+  return s;
+}
+
+function readJSON(storage, key) {
+  try { const t = storage.get(key, null); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+}
+
+/** Loads the newest save found (v3, else v2), plus the very first version's best score. */
+export function loadSave(storage) {
+  let raw = readJSON(storage, SAVE_KEY);
+  if (!raw) for (const k of OLD_KEYS) { raw = readJSON(storage, k); if (raw) break; }
+  const legacy = parseInt(storage.get(LEGACY_BEST, '0'), 10) || 0;
+  return migrate(raw, legacy);
+}
+
+export function writeSave(storage, s) { storage.set(SAVE_KEY, JSON.stringify(s)); }

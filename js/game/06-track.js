@@ -1,0 +1,204 @@
+// Kathmandu Dash: Momo Run — track. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   6. TRACK — recycled road tiles, roadside buildings, overheads
+   ===================================================================== */
+const ROAD_GEO=new THREE.PlaneGeometry(7.2,TILE_LEN);
+const roadMats=ZONES.map(z=>new THREE.MeshPhongMaterial({map:roadTex[z.road],color:z.roadTint,shininess:6,specular:0x111111}));
+const swMats=ZONES.map(z=>new THREE.MeshPhongMaterial({map:swTex,color:z.sw,shininess:4,specular:0x0a0a0a}));
+const curbMat=lam(0x8c857a);
+const tiles=[];
+for(let i=0;i<N_TILES;i++){
+  const g=new THREE.Group(); world.add(g);
+  const road=new THREE.Mesh(ROAD_GEO,roadMats[0]); road.rotation.x=-Math.PI/2; g.add(road);
+  const swL=new THREE.Mesh(G_BOX,swMats[0]); swL.scale.set(2.4,0.25,TILE_LEN); swL.position.set(-4.8,0.125,0);
+  const swR=swL.clone(); swR.position.x=4.8;
+  const cL=new THREE.Mesh(G_BOX,curbMat); cL.scale.set(0.16,0.3,TILE_LEN); cL.position.set(-3.62,0.15,0); const cR=cL.clone(); cR.position.x=3.62;
+  g.add(swL,swR,cL,cR); tiles.push({g,road,swL,swR,d:0});
+}
+function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];t.swL.material=t.swR.material=swMats[z];}
+
+const BMATS=[];
+function bmat(map,glow,color){const m=new THREE.MeshPhongMaterial({map,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:0,color,shininess:4,specular:0x111111});BMATS.push(m);return m;}
+const MAT_NEWARI=bmat(T.newari,T.newariG,0xffffff);
+const MAT={
+  thamel:[bmat(T.plaster,T.plasterG,0xffb3c7),bmat(T.plaster,T.plasterG,0xffe08a),bmat(T.plaster,T.plasterG,0x8fe3d6),bmat(T.plaster,T.plasterG,0xc5e384),bmat(T.plaster,T.plasterG,0xb9c8ff),MAT_NEWARI,bmat(T.plaster,T.plasterG,0xffc28a)],
+  asan:[MAT_NEWARI,MAT_NEWARI,bmat(T.plaster,T.plasterG,0xf0c27a),bmat(T.newari,T.newariG,0xd8b8a8)],
+  newroad:[bmat(T.plaster,T.plasterG,0xe8e8e8),bmat(T.plaster,T.plasterG,0xbcd4e6),bmat(T.plaster,T.plasterG,0xf2e2c8),bmat(T.plaster,T.plasterG,0xd0d0d8),bmat(T.plaster,T.plasterG,0xffd0d0)],
+  boudha:[bmat(T.boudha,T.boudhaG,0xffffff),bmat(T.boudha,T.boudhaG,0xfff0d0)],
+  ring:[bmat(T.plaster,T.plasterG,0xc8b8a0),bmat(T.plaster,T.plasterG,0xb0a898),bmat(T.newari,T.newariG,0xc0a090)],
+};
+const SIGN_GEO=new THREE.PlaneGeometry(3,0.84), SIGN_GEO_BIG=new THREE.PlaneGeometry(5,1.66);
+function miniMonkey(k,x,y,z,o){k.sph(0.18,0x7d6248,x,y+0.2,z,8,1,1.2,1);k.sph(0.12,0x7d6248,x+o*0.03,y+0.46,z,8);k.sph(0.08,0xd9a07a,x+o*0.1,y+0.44,z,6,0.6,1,1);k.box(0.04,0.5,0.04,0x5e4834,x-o*0.12,y+0.15,z-0.2,0.6,0,0);}
+function tree(k,x,y,z,s=1){k.cyl(0.15*s,1.4*s,0x5d4030,x,y+0.7*s,z,6);k.sph(1.0*s,0x2f6b2a,x,y+1.9*s,z,7,1,1.1,1);k.sph(0.7*s,0x3c7f33,x+0.4*s,y+2.5*s,z+0.2*s,6);}
+function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SIGN_GEO,pick(SIGN_MATS[set]));s.position.set(x,y,z);s.rotation.y=o>0?Math.PI/2:-Math.PI/2;grp.add(s);grp.userData.sign=s;grp.userData.signSet=set;}
+
+// Zone decor for one roadside slot (built once per slot & zone, toggled on recycle)
+function buildDecor(zi,grp,side,idx){
+  const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={};
+  if(key==='thamel'){
+    k.box(0.1,2.1,3.4,0x2a1e18,fx+o*0.05,SW+1.05,0);
+    for(let i=0;i<7;i++) k.box(0.14,rand(.2,.5),rand(.2,.5),pick(BRIGHT),fx+o*0.13,SW+rand(.3,1.8),rand(-1.5,1.5));
+    k.box(1.1,0.08,3.8,pick(BRIGHT),fx+o*0.55,SW+2.45,0,0,0,-0.25*o);
+    for(let i=0;i<3;i++){const c=pick(BRIGHT);k.box(0.12,0.75,0.55,c,fx+o*0.9,SW+1.6,-1.2+i*1.2);k.box(0.12,0.2,0.85,c,fx+o*0.9,SW+1.9,-1.2+i*1.2);}
+    addSign(grp,'thamel',fx+o*0.07,SW+3.0,0,o);
+  } else if(key==='asan'){
+    k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0); k.box(1.2,0.75,2.8,0x7a4a24,fx+o*1.0,SW+0.375,0);
+    [0xc62828,0xf9a825,0xef6c00,0x8d4e2a].forEach((c,i)=>k.cone(0.3,0.38,c,fx+o*1.0,SW+0.94,-1.05+i*0.7,10));
+    for(const pz of [-2.1,2.1]){k.sph(0.24,0xd4a72c,fx+o*0.4,SW+0.24,pz,10);k.cyl(0.09,0.14,0xc8951c,fx+o*0.4,SW+0.52,pz,8);}
+    k.box(1.8,0.05,3.4,pick([0xe8202a,0x1e4fd8,0xffd400,0x19c37d]),fx+o*1.1,SW+2.4,0,0,0,-0.12*o);
+    for(const pz of [-1.6,1.6]) k.box(0.06,2.4,0.06,0x5a3a1a,fx+o*1.9,SW+1.2,pz);
+    for(let j=0;j<2;j++) person(k,fx+o*rand(1.9,2.3),SW,rand(-2.3,2.3),pick(CLOTH));
+  } else if(key==='newroad'){
+    k.box(0.1,2.3,3.8,0x8fb8d0,fx+o*0.05,SW+1.15,0); k.box(0.12,0.12,3.9,0xc0c0c0,fx+o*0.07,SW+2.3,0);
+    for(let i=0;i<5;i++) k.box(0.14,0.42,0.6,i%2?0x111111:0x2a2a2a,fx+o*0.14,SW+rand(.4,1.6),-1.6+i*0.8);
+    for(let zz=-3.4;zz<=3.41;zz+=1.7) k.box(0.06,0.9,0.06,0x9e9e9e,fx+o*2.25,SW+0.45,zz);
+    k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.9,0); k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.5,0);
+    if(idx%3===0){ k.box(1.0,0.8,0.8,0x6b4220,fx+o*1.4,SW+0.4,1.8); for(let i=0;i<5;i++) k.cyl(0.05,0.3,0xffd54f,fx+o*1.4+rand(-.3,.3),SW+0.88,1.8+rand(-.25,.25),6,0.4,0,0);
+      gk.box(0.7,0.06,0.5,0xff5a1a,fx+o*1.4,SW+0.82,1.8); grp.userData.emit=new THREE.Vector3(fx+o*1.4,1.3,1.8); }
+    else if(idx%3===1) tree(k,fx+o*1.6,SW,1.5,1.1);
+    for(let j=0;j<2;j++) person(k,fx+o*rand(1.2,1.9),SW,rand(-2.4,0.6),pick(CLOTH));
+    addSign(grp,'newroad',fx+o*0.07,SW+3.1,0,o);
+  } else if(key==='basantapur'){
+    if(idx%2===0){ pagodaParts(k,1.1,-side*0.9,0,0); grp.userData.temple=true; grp.userData.emit=new THREE.Vector3(fx+o*0.2,1.4,0); }
+    else{ k.box(0.8,1.0,0.8,0x8a8174,fx+o*0.8,SW+0.5,0); k.box(0.95,0.12,0.95,0x6b6358,fx+o*0.8,SW+1.06,0); k.sph(0.2,0xd84315,fx+o*0.8,SW+1.32,0,8);
+      for(let i=0;i<5;i++) k.sph(0.07,0xff9800,fx+o*(0.5+i*0.12),SW+1.15,rand(-.3,.3),5); grp.userData.emit=new THREE.Vector3(fx+o*0.8,1.6,0); }
+  } else if(key==='patan'){
+    if(idx%2===0){ shikharaParts(k,1.0,-side*0.9,0); grp.userData.temple=true; }
+    else{ // sunken stone water spout (hiti)
+      k.box(1.6,0.3,2.4,0x8f8571,fx+o*1.1,SW+0.05,0); k.box(1.2,0.08,2.0,0x3d6b6a,fx+o*1.1,SW+0.12,0); k.box(0.3,0.8,0.5,0x9a8f7c,fx+o*0.3,SW+0.4,0);
+      k.cone(0.12,0.45,0xa8a088,fx+o*0.55,SW+0.6,0,6,0,0,o*Math.PI/2); person(k,fx+o*1.6,SW,1.6,pick(CLOTH)); }
+  } else if(key==='pashupati'){
+    for(let i=0;i<4;i++) k.box(1.6,2,7.8,i%2?0x9a8f7c:0xa89c88,fx-o*(0.8+i*1.6),(0.25-i*0.45)-1,0);
+    k.box(4,0.1,7.8,0x3d6b6a,fx-o*(0.8+4*1.6+1.2),-1.7,0);
+    for(const sz of [-2,1.6]){const sx=fx-o*0.9;k.box(0.8,0.7,0.8,0xf0ece2,sx,SW+0.35,sz);k.add(gHemi,0xf5f2ea,sx,SW+0.7,sz,0.38,0.32,0.38);k.cone(0.08,0.35,0xd4a72c,sx,SW+1.15,sz,6);}
+    const lx=fx+o*0.6; k.cyl(0.05,1.6,0xd4a72c,lx,SW+0.8,0,6);
+    for(let t=0;t<3;t++){const ty=SW+0.7+t*0.42,r=0.34-t*0.08;k.cyl(r,0.05,0xd4a72c,lx,ty,0,10);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;gk.sph(0.05,0xffb020,lx+Math.cos(a)*r*0.8,ty+0.07,Math.sin(a)*r*0.8,5,1,1.7,1);}}
+    grp.userData.emit=new THREE.Vector3(lx,2.0,0);
+    if(Math.random()<0.4){ const sx=fx-o*1.9,sy=0.25-0.45-0.0,sz=rand(-2,2); // sitting sadhu with trishul
+      k.cone(0.4,0.75,0xff7a1a,sx,sy+0.36,sz,8); k.sph(0.15,0x9a6640,sx,sy+0.88,sz,8); k.sph(0.11,0xf0f0f0,sx+o*0.08,sy+0.78,sz,6); k.sph(0.12,0x3a2a1a,sx,sy+1.03,sz,6);
+      k.box(0.02,0.04,0.12,0xffd400,sx+o*0.15,sy+0.92,sz); k.cyl(0.02,1.6,0x777777,sx+o*0.4,sy+0.8,sz+0.3,4); for(const dz of [-0.08,0,0.08]) k.cone(0.03,0.16,0x999999,sx+o*0.4,sy+1.65,sz+0.3+dz,4); }
+  } else if(key==='boudha'){
+    k.box(0.25,1.0,4.4,0x7a1f1f,fx+o*0.12,SW+1.2,0);
+    for(let i=0;i<7;i++){k.cyl(0.15,0.4,0xd4a72c,fx+o*0.38,SW+1.2,-1.8+i*0.6,10);k.cyl(0.03,0.62,0x3b2314,fx+o*0.38,SW+1.2,-1.8+i*0.6,4);}
+    k.box(0.5,0.6,2.6,0x8a7a6a,fx+o*1.4,SW+0.3,0);
+    for(let i=0;i<8;i++){const pz=-1.1+i*0.31;k.cyl(0.05,0.07,0xd4a72c,fx+o*1.4,SW+0.64,pz,6);gk.sph(0.045,0xffb020,fx+o*1.4,SW+0.74,pz,6,1,1.7,1);}
+    const mz=rand(-2,2); k.cyl(0.22,1.05,0x8b1a1a,fx+o*2.3,SW+0.53,mz,8,0,0,0,1.25); k.box(0.46,0.3,0.3,0xe0a020,fx+o*2.3,SW+0.95,mz); k.sph(0.14,0xb07850,fx+o*2.3,SW+1.22,mz,8);
+  } else if(key==='swayambhu'){
+    k.box(6,3.2,7.8,0x557a3a,0,1.6,0); k.box(0.35,1.2,7.8,0x8f897c,fx+o*0.17,SW+0.6,0);
+    for(let zz=-3;zz<=3.01;zz+=1.5) k.box(0.08,1.0,0.08,0x6d6a60,fx+o*2.1,SW+0.5,zz);
+    k.box(0.1,0.1,7.8,0x77736a,fx+o*2.1,SW+1.0,0);
+    const nm=randi(0,2); for(let j=0;j<nm;j++) miniMonkey(k,fx+o*2.1,SW+1.05,rand(-2.6,2.6),o);
+    for(let j=0;j<2;j++) tree(k,side*rand(-0.5,1.8),3.2,rand(-2.6,2.6));
+    if(Math.random()<0.5){const cx=fx+o*0.9,cz=rand(-2,2);k.box(0.7,0.5,0.7,0xe8e4da,cx,SW+0.25,cz);k.add(gHemi,0xf5f3ec,cx,SW+0.5,cz,0.33,0.3,0.33);
+      k.box(0.22,0.2,0.22,0xd4a72c,cx,SW+0.9,cz);k.cone(0.12,0.45,0xd4a72c,cx,SW+1.2,cz,6);gk.sph(0.05,0xffb020,cx+o*0.38,SW+0.15,cz,5);}
+  } else if(key==='ring'){
+    if(idx%2===0){ // billboard on poles
+      for(const pz of [-1.8,1.8]) k.box(0.15,4.6,0.15,0x5a5a5a,fx+o*1.2,2.3,pz);
+      addSign(grp,'ring',fx+o*1.25,4.6,0,o,true);
+    } else { // bamboo scaffolding & brick stacks
+      for(let zz=-2.4;zz<=2.41;zz+=1.2) k.cyl(0.05,5,0xc8a060,fx+o*0.5,2.5,zz,5);
+      for(let yy=1;yy<5;yy+=1.2) k.cyl(0.04,5.2,0xb89050,fx+o*0.5,yy,0,5,Math.PI/2,0,0);
+    }
+    for(let i=0;i<3;i++) k.box(0.6,0.3,0.4,0xa0452c,fx+o*rand(1.2,2.2),SW+0.15+i*0.3,rand(-2.5,-1.5));
+    grp.userData.dust=true;
+  }
+  if(k.parts.length) grp.add(k.build());
+  if(gk.parts.length) grp.add(gk.build(VC_GLOW));
+}
+
+// Waving shopkeepers (animated arm), lent to shop slots as they recycle
+const wavers=[];
+for(let i=0;i<10;i++){
+  const g=new THREE.Group(); g.add(mkModel(k=>person(k,0,0,0,pick(CLOTH),{topi:Math.random()<0.4})));
+  const arm=new THREE.Group(); arm.position.set(0.2,0.95,0); const am=new THREE.Mesh(G_BOX,lam(pick(CLOTH))); am.scale.set(0.09,0.5,0.09); am.position.y=-0.25; arm.add(am); g.add(arm);
+  g.visible=false; wavers.push({g,arm,slot:null,ph:rand(0,6)});
+}
+const slots=[]; const nextSlotD=[0,0];
+function makeSlot(side,index){
+  const g=new THREE.Group(); world.add(g);
+  const geoB=new THREE.BoxGeometry(1,1,1),baseUV=geoB.attributes.uv.array.slice();
+  const bld=new THREE.Mesh(geoB,MAT_NEWARI); g.add(bld);
+  const roof=new THREE.Mesh(G_BOX,lam(0x3b2314)); g.add(roof);
+  const tank=new THREE.Mesh(gCyl(1,1,10),lam(0x1c1c1c)); tank.scale.set(0.7,1.1,0.7); g.add(tank);
+  const fx=-side*3,o=-side;
+  const candle=mkModel((k,gk)=>{for(let i=0;i<2;i++){const cz=rand(-1.8,1.8);k.cyl(0.05,0.16,0xf5f0e0,fx+o*0.3,1.33,cz,6);gk.sph(0.06,0xffc040,fx+o*0.3,1.47,cz,5,1,1.8,1);}});
+  g.add(candle);
+  const zg=ZONES.map(()=>null);   // zone decor is built on demand, see ensureDecor()
+  return {g,side,index,bld,roof,tank,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null};
+}
+/** Builds (once) the decor a slot shows in zone zi. */
+function ensureDecor(s,zi){if(s.zg[zi])return s.zg[zi];const grp=new THREE.Group();buildDecor(zi,grp,s.side,s.index);grp.visible=false;s.g.add(grp);s.zg[zi]=grp;return grp;}
+function setFacadeUV(s,len,h){
+  const uv=s.bld.geometry.attributes.uv,a=uv.array,b=s.baseUV;
+  for(let f=0;f<6;f++){let ru=1,rv=1;if(f<2){ru=len/3;rv=h/3.2;}else if(f>=4){ru=2;rv=h/3.2;}for(let v=0;v<4;v++){const i=(f*4+v)*2;a[i]=b[i]*ru;a[i+1]=b[i+1]*rv;}}
+  uv.needsUpdate=true;
+}
+function configureSlot(s,d){
+  s.d=d; s.len=rand(5.6,8); const z=zoneAt(d+s.len/2),key=ZONES[z].key; s.zone=z;
+  ensureDecor(s,z);
+  for(let i=0;i<s.zg.length;i++) if(s.zg[i]) s.zg[i].visible=i===z;
+  const ud=s.zg[z].userData;
+  if(ud.sign) ud.sign.material=pick(SIGN_MATS[ud.signSet]);
+  let showB=true,h=3.2*randi(2,4),mat=MAT_NEWARI;
+  if(key==='thamel'){h=3.2*randi(2,5);mat=pick(MAT.thamel);}
+  else if(key==='asan') mat=pick(MAT.asan);
+  else if(key==='newroad'){h=3.2*randi(3,6);mat=pick(MAT.newroad);}
+  else if(key==='basantapur'||key==='patan'){h=3.2*randi(2,3);showB=!ud.temple;}
+  else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);}
+  else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
+  else showB=false;
+  s.bld.visible=s.roof.visible=showB;
+  s.tank.visible=showB&&(key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.5;
+  if(showB){
+    s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
+    const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring');
+    s.roof.material=lam(flat?0xcfc6b6:(key==='boudha'?0x7a1f1f:0x3b2314));
+    s.roof.scale.set(6.9,0.3,s.len+0.3); s.roof.position.set(-s.side*0.45,h+0.15,0);
+    s.tank.position.set(s.side*rand(0.5,2),h+0.7,rand(-1.5,1.5));
+  }
+  s.emit=ud.emit||null; s.dust=!!ud.dust;
+  // waving shopkeeper
+  if(s.waver){s.waver.g.visible=false;s.waver.slot=null;s.g.remove(s.waver.g);s.waver=null;}
+  if((key==='thamel'||key==='asan'||key==='newroad')&&Math.random()<0.35){
+    const w=wavers.find(x=>!x.slot);
+    if(w){w.slot=s;s.waver=w;s.g.add(w.g);w.g.visible=true;const o=-s.side;w.g.position.set(-s.side*3+o*0.45,0.25,rand(-1.2,1.2));w.g.rotation.y=-o*Math.PI/2;}
+  }
+}
+for(const side of [-1,1]) for(let i=0;i<SLOTS_PER_SIDE;i++) slots.push(makeSlot(side,i));
+// Background builder: zone by zone, a few slots per frame, so start-up never freezes the page.
+let decorZ=0, decorI=0;
+function buildDecorStep(budgetMs){const t0=performance.now();
+  while(decorZ<ZONES.length){ensureDecor(slots[decorI],decorZ);if(++decorI>=slots.length){decorI=0;decorZ++;}if(performance.now()-t0>budgetMs)break;}
+  return decorZ>=ZONES.length;}
+
+// Overheads: prayer flags / tangled wires / Tihar marigold garlands
+const FLAG_GEOS=[0,1,2].map(()=>{const k=new Kit();flagStringParts(k,new THREE.Vector3(-6.1,0,0),new THREE.Vector3(6.1,rand(-.4,.4),rand(-2.5,2.5)),17,rand(0.8,1.3),0.42);return mergeParts(k.parts);});
+const MARI_GEOS=[0,1].map(()=>{const k=new Kit();for(let j=0;j<2;j++)flagStringParts(k,new THREE.Vector3(-6.1,j*0.4,0),new THREE.Vector3(6.1,j*0.4,rand(-1.5,1.5)),34,rand(0.9,1.4),0.2,true,[0xff8c00,0xffc107,0xff6f00],true);return mergeParts(k.parts);});
+const WIRE_GEOS=[0,1,2].map(()=>{const k=new Kit();const n=randi(4,6);for(let i=0;i<n;i++)cableParts(k,new THREE.Vector3(-6.1,rand(-.6,.6),rand(-2,2)),new THREE.Vector3(6.1,rand(-.6,.6),rand(-2,2)),rand(0.4,1.4),0.03,0x151515);return mergeParts(k.parts);});
+const overheads=[]; let nextOverD=0;
+for(let i=0;i<9;i++){const g=new THREE.Group();world.add(g);const fg=pick(FLAG_GEOS);
+  const fl=new THREE.Mesh(fg,FLAG_MAT),wires=new THREE.Mesh(pick(WIRE_GEOS),VC);g.add(fl,wires);overheads.push({g,fl,wires,flagGeo:fg,d:0,phase:rand(0,6)});}
+function placeOverhead(o,d){
+  o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar';
+  o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo;
+  o.fl.visible=tihar||key==='boudha'||key==='pashupati'||Math.random()<(key==='ring'?0.2:0.72);
+  o.wires.visible=(key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.85;
+  if(!o.fl.visible&&!o.wires.visible) o.fl.visible=true;
+  o.g.position.y=rand(5.6,6.9); o.g.rotation.y=rand(-0.12,0.12);
+}
+function resetTrack(){
+  tiles.forEach((t,i)=>placeTile(t,dist-TILE_LEN+i*TILE_LEN));
+  nextSlotD[0]=nextSlotD[1]=dist-14;
+  for(const s of slots){const si=s.side<0?0:1;configureSlot(s,nextSlotD[si]);nextSlotD[si]+=s.len;}
+  nextOverD=dist+8; for(const o of overheads){placeOverhead(o,nextOverD);nextOverD+=rand(16,26);}
+}
+function updateTrack(t){
+  for(const tl of tiles){if(tl.d+TILE_LEN<dist-12)placeTile(tl,tl.d+N_TILES*TILE_LEN);tl.g.position.z=-(tl.d+TILE_LEN/2-dist);}
+  for(const s of slots){
+    if(s.d+s.len<dist-14){const si=s.side<0?0:1;configureSlot(s,nextSlotD[si]);nextSlotD[si]+=s.len;}
+    s.g.position.set(s.side*9,0,-(s.d+s.len/2-dist));
+    if(s.waver){const w=s.waver,near=(s.d+s.len/2-dist)<26;w.arm.rotation.z=near?2.5+Math.sin(t*9+w.ph)*0.4:0.1;}
+  }
+  for(const o of overheads){if(o.d<dist-10){placeOverhead(o,nextOverD);nextOverD+=rand(16,26);}o.g.position.z=-(o.d-dist);o.fl.rotation.x=Math.sin(t*1.7+o.phase)*0.14;}
+}

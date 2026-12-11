@@ -1,0 +1,96 @@
+// Kathmandu Dash: Momo Run — loop. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   18. CAMERA & MAIN LOOP
+   ===================================================================== */
+const camLook=new THREE.Vector3(0,5,-30);
+function updateCamera(dt,t){
+  let tx=P.x*0.6,ty=4.0+P.y*0.55,tz=7.8,lx=P.x*0.45,ly=1.0+P.y*0.6,lz=-6,kk=6;
+  const sel=state==='title'&&screen==='select';
+  if(state==='title'&&!sel){tx=Math.sin(t*0.2)*0.8;ty=3.0;tz=8.2;lx=0;ly=5;lz=-30;kk=1.5;}
+  if(sel){tx=-0.1;ty=1.25;tz=4.4;lx=0;ly=0.45;lz=0;kk=3;}
+  if(state==='intro'){if(introT<1.3){tx=0.3;ty=1.7;tz=3.4;lx=0;ly=1.0;lz=0;kk=4;}else kk=3;}
+  if(state==='dying'||state==='over'){ty=3.4;tz=6.2;ly=0.8;lz=-2;}
+  if(PW.kite>0) ty+=1.0;
+  if(PW.dalbhat>0&&state==='play'){ty+=0.7;tz+=0.6;}
+  ly+=upF*1.2;
+  const k=damp(kk,dt);
+  camera.position.x+=(tx-camera.position.x)*k; camera.position.y+=(ty-camera.position.y)*k; camera.position.z+=(tz-camera.position.z)*k;
+  camLook.x+=(lx-camLook.x)*k; camLook.y+=(ly-camLook.y)*k; camLook.z+=(lz-camLook.z)*k;
+  if(shakeT>0){shakeT-=dt;const s=shakeT*0.6;camera.position.x+=rand(-s,s);camera.position.y+=rand(-s,s);}
+  camera.lookAt(camLook);
+  frontLight.position.set(0.5,1.6,2.4); frontLight.intensity=(sel||(state==='intro'&&introT<1.3))?0.8:0;
+  const fovT=baseFov+(PW.chiya>0?9:0)-(sel?14:0);
+  if(Math.abs(camera.fov-fovT)>0.05){camera.fov+=(fovT-camera.fov)*damp(4,dt);camera.updateProjectionMatrix();}
+}
+let tSec=0,last=performance.now(),saverAcc=0,hudAcc=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt=(now-last)/1000; last=now; if(!(dt>0)) dt=0.001;
+  if(dbg) updateDebug(dt);
+  if(decorZ<ZONES.length) buildDecorStep(state==='play'?1.5:5);   // remaining zones build in the background
+  if(SAVE.set.saver){saverAcc+=dt;if(saverAcc<1/31)return;dt=saverAcc;saverAcc=0;}
+  if(dt>0.05) dt=0.05;
+  if(state!=='paused'){
+    tSec+=dt;
+    if(state==='play') updatePlay(dt,tSec);
+    else if(state==='intro') updateIntro(dt);
+    else if(state==='title'){speed=screen==='select'?0:6;dist+=speed*dt;zoneOrigin=dist;P.rotY=screen==='select'?Math.PI:0;}
+    else if(state==='dying'){dieT+=dt;speed*=Math.max(0,1-dt*4);dist+=speed*dt;P.vy-=GRAVITY*dt;P.y=Math.max(0,P.y+P.vy*dt);if(dieT>1.5)showGameOver();}
+    else if(state==='over') overT+=dt;
+    updateTrack(tSec); updateObstacles(dt); updateMomos(dt,tSec); updatePickups(dt,tSec);
+    updateEmitters(dt); updateParticles(dt); updateFlocks(dt,tSec); updateSkyKites(tSec); updateTihar(tSec); updateRain(dt);
+    poseRunner(dt,tSec); updateMonkeys(dt,tSec); updateLighting(dt,tSec); updateLandmarks(dt); updateCamera(dt,tSec);
+    if(state==='play'){hudAcc+=dt;if(hudAcc>=0.1){updateHUD(hudAcc);hudAcc=0;}}   // DOM updates 10× a second
+    updateOverlays(dt);
+  }
+  renderer.render(scene,camera);
+}
+
+// ----- debug overlay (?debug): frame rate, worst frame, draw calls -----
+const dbg=DEBUG?document.createElement('div'):null; let dbgT=0,dbgFrames=0,dbgWorst=0;
+if(dbg){dbg.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9;font:12px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.65);color:#7CFC00;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre';document.body.appendChild(dbg);}
+function updateDebug(rawDt){
+  dbgFrames++;dbgT+=rawDt;dbgWorst=Math.max(dbgWorst,rawDt);
+  if(dbgT>=0.5){const i=renderer.info.render;
+    dbg.textContent=`${(dbgFrames/dbgT).toFixed(0)} fps · worst ${(dbgWorst*1000).toFixed(0)} ms\n${i.calls} draw calls · ${(i.triangles/1000).toFixed(0)}k tris`;
+    window.__kdStats={fps:dbgFrames/dbgT,worstMs:dbgWorst*1000,calls:i.calls,tris:i.triangles};dbgT=0;dbgFrames=0;dbgWorst=0;}
+}
+if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get lives(){return lives;},get uiScreen(){return screen;},
+  P,PW,SAVE,activeObs,start:startGame,activatePower,startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
+  fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{zoneOrigin=dist-ZSTART[z]-1;curZone=z;resetTrack();}};
+
+// ----- boot: build Thamel's street first (progress bar), then show the title; other zones build in the background -----
+const loadBar=$('loadBar');
+/** Builds one of every obstacle and pickup and compiles every shader while the loader is up,
+ *  so nothing stalls the first time it appears in a run. */
+function prewarm(){
+  for(const t in OBS) spawnObs(t,1,dist+30);
+  for(const t of Object.keys(PU_INFO).concat('marigold')) spawnPickup(t,1,dist+32);
+  const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}});
+  renderer.compile(scene,camera);
+  for(const o of hidden) o.visible=false;
+  clearObstacles(); clearPickups();
+}
+function bootStep(){
+  buildDecorStep(14);
+  if(loadBar) loadBar.style.width=Math.round(35+65*Math.min(1,(decorZ+decorI/slots.length)))+'%';
+  if(decorZ<1){requestAnimationFrame(bootStep);return;}
+  rebuildRunner(); resetTrack(); refreshTitle(); refreshMuteBtn(); prewarm();
+  last=performance.now(); requestAnimationFrame(frame);
+  const l=$('loading'); l.style.opacity='0'; setTimeout(()=>l.remove(),550);
+}
+requestAnimationFrame(bootStep);
+
+/* ----- installable web app: offline cache + "add to home screen" tips ----- */
+(function installTips(){
+  const tip=$('installTip'); if(!tip) return;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone) return;
+  const ua=navigator.userAgent, iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(iOS){tip.innerHTML='📲 Play full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.';tip.classList.remove('hidden');return;}
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
+    tip.innerHTML='📲 Install Momo Run on this device<button id="btnInstall">Install</button>';tip.classList.remove('hidden');
+    $('btnInstall').onclick=()=>{deferred.prompt();deferred.userChoice.finally(()=>{tip.classList.add('hidden');deferred=null;});};});
+})();

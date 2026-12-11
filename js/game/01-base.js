@@ -1,0 +1,56 @@
+// Kathmandu Dash: Momo Run — base. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   0. UTILITIES & SAVE DATA
+   ===================================================================== */
+const rand=(a,b)=>a+Math.random()*(b-a);
+const randi=(a,b)=>Math.floor(rand(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const damp=(k,dt)=>1-Math.exp(-k*dt);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function weighted(obj){let s=0;for(const k in obj)s+=Math.max(0,obj[k]);let r=Math.random()*s;for(const k in obj){r-=Math.max(0,obj[k]);if(r<=0&&obj[k]>0)return k;}return Object.keys(obj)[0];}
+const Store={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,String(v));}catch(e){/* storage unavailable */}}
+};
+// Save data: defaults and v2 → v3 migration live in js/core/save.js (tested in tests/core.test.mjs).
+const SAVE=KDCore.loadSave(Store);
+const save=()=>KDCore.writeSave(Store,SAVE);
+const DEV_DIGITS='०१२३४५६७८९';
+const fmt=n=>{const s=String(Math.max(0,Math.floor(n)));return SAVE.set.dev?s.replace(/[0-9]/g,d=>DEV_DIGITS[d]):s;};
+// phone vibration: only on touch screens, and only once the player has interacted (browsers block it otherwise)
+const COARSE=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+const buzz=p=>{if(!SAVE.set.haptics||!COARSE||!navigator.vibrate)return;if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{navigator.vibrate(p);}catch(e){/* not supported */}};
+
+/* =====================================================================
+   1. CONFIG
+   ===================================================================== */
+const LANE_W=2.2, LANES=[-LANE_W,0,LANE_W];
+const TILE_LEN=21.6, N_TILES=8;
+const SLOTS_PER_SIDE=22;
+const SPAWN_AHEAD=150;
+const GRAVITY=28, JUMP_V=9.4;
+const BASE_SPEED=14, MAX_SPEED=34;
+const DAY_LEN=200;
+const STAND_H=1.6, SLIDE_H=0.7, KITE_Y=3.8;
+const JUMPCFG=Object.assign({},KDCore.JUMP,{gravity:GRAVITY,jumpV:JUMP_V});   // jump tuning, see js/core/physics.js
+const DEBUG=/[?&]debug\b/.test(location.search);                              // ?debug shows FPS & draw calls
+
+// Zones in the order you run through them (cycle repeats). Ring Road is a short bonus stage.
+const ZONES=[
+  {key:'thamel',name:'Thamel',sub:'Backpacker alleys & tangled wires',len:700,tint:0xffffff,road:0,roadTint:0xffffff,sw:0xffffff},
+  {key:'asan',name:'Asan Bazaar',sub:'Spices, brass pots & crowds',len:650,tint:0xffc080,road:1,roadTint:0xffffff,sw:0xf0d8c0},
+  {key:'newroad',name:'New Road & Ratna Park',sub:'Shops, buses, glorious chaos',len:650,tint:0xf2f2ff,road:0,roadTint:0xd0d0d0,sw:0xdedede},
+  {key:'basantapur',name:'Basantapur Durbar Square',sub:'Pagodas & pigeons',len:650,tint:0xffd8b0,road:2,roadTint:0xffffff,sw:0xe6dccb,pigeons:true},
+  {key:'patan',name:'Patan Durbar Square',sub:'Stone temples of Lalitpur',len:650,tint:0xffe2c4,road:5,roadTint:0xffffff,sw:0xe2d2bc,pigeons:true},
+  {key:'pashupati',name:'Pashupatinath Ghats',sub:'Evening aarti by the Bagmati',len:600,tint:0xffa080,road:2,roadTint:0xb8aa98,sw:0xc8b8a4,dusk:true},
+  {key:'boudha',name:'Boudhanath',sub:'Circle the great stupa',len:700,tint:0xe0ecff,road:3,roadTint:0xffffff,sw:0xf6f4f0},
+  {key:'swayambhu',name:'Swayambhu Stairs',sub:'365 steps to the top',len:650,tint:0xdcffd4,road:4,roadTint:0xffffff,sw:0xc8c4b8,uphill:true},
+  {key:'ring',name:'Ring Road Bonus Stage',sub:'Dusty! Grab a mask, grab the momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
+];
+const Z={}; ZONES.forEach((z,i)=>{Z[z.key]=i;});
+const ZSTART=[]; let CYCLE=0; ZONES.forEach(z=>{ZSTART.push(CYCLE);CYCLE+=z.len;});
+let dist=0, zoneOrigin=0;
+function zoneAt(d){const r=(((d-zoneOrigin)%CYCLE)+CYCLE)%CYCLE;for(let i=ZONES.length-1;i>=0;i--)if(r>=ZSTART[i])return i;return 0;}

@@ -1,0 +1,432 @@
+// Kathmandu Dash: Momo Run — flow. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   17. GAME FLOW — states, events, festivals, tutorial, spawning
+   ===================================================================== */
+let state='title', runStart=0, speed=6, runSpeed=BASE_SPEED, penalty=1, momos=0, score=0, timeAlive=0;
+let lastStumble=-99, grace=0, dieT=0, overT=0, introT=0, deathReason='crash', shakeT=0, curZone=0, kiteAcc=0, kiteLane=1, screechT=8, ambT=12;
+let streak=0, bestStreak=0, lastMomoT=-9, goldens=0, kitesThisRun=0, marigolds=0;
+let lives=0, blinkT=0, streakMsgT=0, chantT=0;
+let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true, splatT=0, condT=0, barkT=0;
+let tutorial=false, tutSteps=[], tutDid={};
+let nextRowD=0; const bikeBlock=[-1e9,-1e9,-1e9];
+const expired=[];   // reused list of power-ups that ran out this frame
+const mult=()=>PW.multi>0?2:1;
+const invincible=()=>PW.chiya>0||PW.kite>0||grace>0;
+
+function resetRun(){
+  clearObstacles(); clearMomos(); clearPickups();
+  for(const f of flocks){f.active=false;f.m.visible=false;}
+  for(const k in PW) PW[k]=0;
+  Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0});
+  ev=null; fest=null; maxZone=0;
+  runStart=dist; zoneOrigin=dist; curZone=0; resetTrack();
+  nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
+  runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
+  streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[];
+  lives=0; blinkT=0; streakMsgT=0; chantT=0;
+  lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
+  ev=null; nextEvT=rand(28,40); fest=null; nextFestT=rand(50,70); chaseDogZ=9;
+  for(const k in hudCache) delete hudCache[k];
+  tutorial=!SAVE.tut; tutDid={};
+  if(tutorial) setupTutorial();
+}
+function startGame(){
+  Snd.init(); Snd.musicLevel(0.3);
+  resetRun(); state='intro'; introT=0; P.rotY=Math.PI; monkeyGap=14;
+  hideScreens(); ui.hud.classList.remove('hidden'); ui.hudBtns.classList.remove('hidden'); ui.skip.classList.remove('hidden');
+}
+function skipIntro(){if(state!=='intro')return;introT=99;}
+function beginRun(){
+  state='play'; P.rotY=0; speed=BASE_SPEED; ui.skip.classList.add('hidden');
+  banner(ZONES[0].name.toUpperCase(),ZONES[0].sub);
+}
+function toTitle(){
+  state='title'; clearObstacles(); clearMomos(); clearPickups(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
+  Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0}); zoneOrigin=dist; resetTrack();
+  ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.skip.classList.add('hidden'); hint(null);
+  for(const k in pwEls) pwEls[k].el.classList.add('hidden'); ui.evt.innerHTML=''; ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
+  Snd.musicLevel(0.22); Snd.setRain(0); show('title');
+}
+function togglePause(){
+  if(state==='play'){state='paused';show('pause');Snd.musicLevel(0.08);}
+  else if(state==='paused'){state='play';hideScreens();Snd.musicLevel(0.3);}
+}
+function die(reason,o){
+  if(state!=='play') return;
+  if(lives>0){ // extra life: shrink back, blink, keep running
+    lives--; if(o) o.ignore=true; PW.dalbhat=0; grace=2.2; blinkT=2.2; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
+    shakeT=0.4; P.stumbleT=0.5; if(reason==='crash'||reason==='cow') penalty=0.6;
+    Snd.thud(); Snd.bell(); buzz([60,40,60]); quip('life',1.6); burst(P.x,1.1,dist,0xff5c7a,14);
+    return;
+  }
+  state='dying'; dieT=0; deathReason=reason; shakeT=0.5; buzz([100,50,160]);
+  Snd.crash(); Snd.screech(); Snd.musicLevel(0.1); quip('caught',2);
+  if(reason==='crash'||reason==='cow'){P.vy=4;P.grounded=false;}
+  hint(null);
+}
+function showGameOver(){
+  state='over'; overT=0;
+  const fs=Math.floor(score), isBest=fs>SAVE.best;
+  if(isBest) SAVE.best=fs;
+  SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
+  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.'}[deathReason]||'';
+  $('resTitle').textContent=isBest?'New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
+  $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
+  const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest zone',ZONES[maxZone].name]];
+  if(marigolds) lines.push(['Tihar marigolds',fmt(marigolds)]);
+  for(const m of runMisDone) lines.push(['✔ '+m.text,'+'+m.reward]);
+  $('billLines').innerHTML=lines.map(([a,b])=>`<div class="ln"><span>${a}</span><span>${b}</span></div>`).join('');
+  $('billTotal').textContent=fmt(fs); $('billBest').textContent=fmt(SAVE.best); $('billBank').textContent=fmt(SAVE.bank)+' 🥟';
+  $('stamp').classList.toggle('hidden',!isBest);
+  ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
+  for(const k in pwEls) pwEls[k].el.classList.add('hidden');
+  show('results'); Snd.musicLevel(0.2); Snd.setRain(0);
+  if(isBest){setTimeout(()=>quip('best',2.4),300);Snd.cheer();}
+}
+let maxZone=0;
+
+// ----- tutorial (first run only) -----
+function setupTutorial(){
+  const d=runStart;
+  tutSteps=[
+    {at:60,flag:'lane',hint:'Swipe ← → or press A / D to change lanes',make:()=>{spawnAt('tempo',1,d+60);momoLine(d+48,0,5);}},
+    {at:100,flag:'jump',hint:'Swipe ↑ or press W / Space to jump',make:()=>{for(const l of [0,1,2])spawnAt('dog',l,d+100);}},
+    {at:140,flag:'slide',hint:'Swipe ↓ or press S to slide under',make:()=>{spawnObs('wires',1,d+140.4);}},
+    {at:175,flag:null,hint:'Grab momos! Golden ones are worth 100',make:()=>{momoLine(d+160,0,4);addMomo(d+170,LANES[1],0.6,3);momoLine(d+176,2,4);}},
+    {at:215,flag:null,hint:'Power-ups help: the prayer wheel shields you once',make:()=>{spawnPickup('shield',1,d+212);}},
+  ];
+  for(const s of tutSteps) s.make();
+  nextRowD=d+250;
+}
+function tutFlag(f){tutDid[f]=true;}
+function updateTutorial(){
+  const rel=dist-runStart; let msg=null;
+  for(const s of tutSteps){if(rel>s.at-40&&rel<s.at+3&&!(s.flag&&tutDid[s.flag]&&rel>s.at-10)){msg=s.hint;break;}}
+  if(ui.hint.textContent!==msg||!!msg!==ui.hint.classList.contains('show')) hint(msg);
+  if(rel>232){tutorial=false;SAVE.tut=true;save();hint(null);toast('Tutorial done. The monkeys are getting closer…');}
+}
+
+// ----- events: rush hour, traffic police, dog chase, monsoon -----
+function startEvent(type){
+  ev={type,t:0,dur:{rush:18,police:99,dog:8,rain:28,andolan:99,jam:99}[type]};
+  if(type==='rush'){quip('rush');Snd.honk();condT=2;}
+  else if(type==='dog'){quip('dog');Snd.bark();chaseDogZ=8;}
+  else if(type==='rain'){quip('rain');}
+  else if(type==='police'||type==='andolan'||type==='jam'){   // set pieces: layout planned in js/core/spawn.js
+    quip(type);
+    if(type==='police') policeClean=true;
+    if(type==='andolan'){chantT=0.4;Snd.shutter();}
+    if(type==='jam') Snd.honk();
+    const d0=Math.max(nextRowD,dist+(type==='police'?80:type==='andolan'?85:90));
+    const plan=KDCore.planSetPiece(type,{d0,runSpeed,bikeBlock},RNG);
+    buildPlan(plan.items); ev.endD=plan.endD; nextRowD=plan.next;
+  }
+}
+function endEvent(){
+  if(!ev) return;
+  if(ev.type==='police'&&policeClean) mission('police');
+  ev=null; nextEvT=timeAlive+rand(26,40);
+}
+const HOLI_COLS=[0xff2d8a,0xffc928,0x19c37d,0x1e4fd8,0xff7a00,0x8e24aa];
+function updateEvents(dt){
+  if(tutorial) return;
+  if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus){
+    const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,andolan:1.2,jam:1.4}; if(timeAlive<45){w.police=0;w.andolan=0;w.jam=0;} startEvent(weighted(w));
+  }
+  if(ev){
+    ev.t+=dt;
+    if(ev.type==='rush'){condT-=dt;if(condT<=0){condT=rand(3.5,5);Snd.conductor();}}
+    if(ev.type==='andolan'){chantT-=dt;if(chantT<=0){chantT=rand(1.6,2.4);Snd.chant();}}
+    if(ev.type==='jam'&&Math.random()<dt*1.2) Snd.honk();
+    if(ev.type==='dog'){barkT-=dt;if(barkT<=0){barkT=rand(0.6,1.1);Snd.bark();}}
+    if(ev.endD?dist>ev.endD:ev.t>ev.dur) endEvent();
+  }
+  // festivals
+  if(!fest&&timeAlive>nextFestT&&!ZONES[zoneAt(dist)].bonus){
+    const type=pick(['dashain','tihar','holi','indra']); fest={type,t:0,dur:26}; quip(type,2.6); Snd.bell();
+    if(type==='tihar') for(const o of overheads) if(o.d>dist+60) placeOverhead(o,o.d);
+  }
+  if(fest){
+    fest.t+=dt;
+    if(fest.type==='holi'){
+      if(Math.random()<dt*7) puffRaw((Math.random()<0.5?-1:1)*rand(3.8,5.6),rand(1,2.2),dist+rand(6,45),pick(HOLI_COLS),rand(1.2,1.8),rand(-1.5,1.5),rand(.6,1.5),0,.6,rand(2.4,3.4),.75);
+      splatT-=dt; if(splatT<=0){splatT=rand(3,5.5);splat();}
+    }
+    if(fest.t>fest.dur){fest=null;nextFestT=timeAlive+rand(70,100);}
+  }
+}
+function splat(){
+  const cols=['#ff2d8a','#ffc928','#19c37d','#1e4fd8','#ff7a00','#8e24aa'];let html='';
+  for(let i=0;i<randi(4,7);i++){const s=rand(80,240);html+=`<i style="left:${rand(-5,85)}%;top:${rand(-5,80)}%;width:${s}px;height:${s*rand(.7,1.2)}px;background:${pick(cols)};opacity:.85"></i>`;}
+  ui.splat.innerHTML=html; Snd.splash();
+}
+
+// ----- fair pattern generator: the plan comes from js/core/spawn.js (tested for fairness), the game builds it -----
+const RNG=KDCore.makeRand(Math.random);
+const difficulty=()=>clamp((runSpeed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1);
+const reserved=(l,d)=>d<bikeBlock[l];
+function spawnAt(type,lane,dFront){return spawnObs(type,lane,dFront+OBS[type].len/2);}
+const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
+function genRow(d){
+  const zone=ZONES[zoneAt(d)], c=rowCtx;
+  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus;
+  c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'); c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
+  c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD;
+  const plan=KDCore.planRow(c,RNG);
+  buildPlan(plan.items);
+  if(plan.usedMask) nextMaskD=d+110;
+  if(plan.usedPower) nextPowerD=d+rand(300,480);
+  nextRowD=plan.next;
+}
+/** Turns plan items from KDCore into obstacles, momos and pickups. */
+function buildPlan(items){
+  for(const it of items){
+    switch(it.k){
+      case 'obs': spawnAt(it.type,it.lane,it.front); break;
+      case 'obsC': spawnObs(it.type,it.lane,it.center,it.x); break;
+      case 'line': momoLine(it.d0,it.lane,it.n,it.y,it.gap); break;
+      case 'arc': momoArc(it.dc,it.lane); break;
+      case 'momo': addMomo(it.d,LANES[it.lane],it.y,it.type); break;
+      case 'pick': spawnPickup(it.what==='power'?pickPowerType():it.what,it.lane,it.d); break;
+      case 'officer': {const off=spawnObs('officer',it.lane,it.center,it.sideX),arm=off.mesh.userData.arm;
+        off.mesh.rotation.y=it.sideX>0?-0.4:0.4; arm.rotation.set(0,0,Math.sign(LANES[it.lane]-it.sideX)*1.45); break;}
+    }
+  }
+}
+
+// ----- collisions & hazards -----
+function hulkSmash(o){burst(o.x,1.2,o.d,0x9ccc65,10);burst(o.x,0.8,o.d,0xc8b898,14);Snd.hulk();shakeT=Math.max(shakeT,0.3);buzz(50);score+=50*mult();releaseObs(o);}
+function smash(o){burst(o.x,1,o.d,0xc8b898,12);Snd.thud();shakeT=Math.max(shakeT,0.15);releaseObs(o);}
+function consumeShield(){PW.shield=0;grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
+function stumble(o,bounce){
+  o.ignore=true;
+  if(invincible()) return;
+  if(PW.shield>0){consumeShield();return;}
+  if(ev&&ev.type==='dog'){die('dog');return;}
+  if(timeAlive-lastStumble<5){die('caught');return;}
+  lastStumble=timeAlive; chaseClose=1; penalty=0.8; shakeT=0.35; P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
+  streak=0; Snd.thud(); Snd.screech(); buzz(80);
+  if(bounce&&P.fromLane!==P.lane){const l=P.lane;P.lane=P.fromLane;P.fromLane=l;}
+}
+function hitObstacle(o){
+  const def=o.def;
+  if(PW.dalbhat>0){if(o.type==='cow'){o.ignore=true;Snd.moo();return;}if(o.type==='chariot'||def.stumble){o.ignore=true;return;}hulkSmash(o);return;}
+  if(def.stumble){if(!invincible()){burst(o.x,0.3,o.d,0x6b5a40,10);Snd.splash();}stumble(o,false);return;}
+  const kind=KDCore.classifyHit(o.prevX,o.prevD,P.x-LANES[P.lane]);
+  if(PW.chiya>0&&o.type!=='chariot'){smash(o);return;}
+  if(invincible()){o.ignore=true;return;}
+  if(kind==='head'){
+    if(PW.shield>0){consumeShield();if(o.type==='chariot')o.ignore=true;else smash(o);return;}
+    if(o.type==='cow'){Snd.moo();die('cow',o);return;}
+    die('crash',o);
+  } else stumble(o,kind==='side');
+}
+function checkCollisions(){
+  const ph=P.sliding>0?SLIDE_H:STAND_H; let ground=0;
+  for(const o of activeObs){
+    if(!o.active) continue;
+    const def=o.def,half=o.len/2;
+    if(!o.passed&&dist>o.d){o.passed=true;if(o.type==='dog'&&!o.ignore&&Math.abs(o.x-P.x)<1.2&&P.y>0.3)mission('dogs10');}
+    if(def.decor||Math.abs(o.d-dist)>half+3){o.prevX=o.prevD=false;continue;}
+    const d0=o.d-half,d1=o.d+half,xo=KDCore.overlapX(o.x,P.x,def.hw),dov=KDCore.overlapD(o.d,o.len,dist);
+    if(def.ramp){if(xo&&dist>=d0&&dist<=d1)ground=Math.max(ground,KDCore.rampHeight(dist,d0,o.len,def.top));}
+    else if(def.platform&&xo&&dist>=d0-0.3&&dist<=d1+0.2&&P.y>=def.top-0.45){ground=Math.max(ground,def.top);if(!o.roof&&P.y>=def.top-0.05){o.roof=true;mission('bus5');}}
+    else if(def.slow){if(!o.ignore&&xo&&dov&&P.y<0.25&&state==='play'){o.ignore=true;penalty=Math.min(penalty,0.72);Snd.splash();burst(o.x,0.3,o.d,0x9ab8d0,10);}}
+    else if(!o.ignore&&xo&&dov&&KDCore.overlapY(P.y,ph,def.y0||0,def.y1)&&state==='play') hitObstacle(o);
+    o.prevX=xo; o.prevD=dov;
+  }
+  return ground;
+}
+
+// ----- player physics & animation -----
+function updatePlayer(dt){
+  P.x+=(LANES[P.lane]-P.x)*Math.min(1,dt*13);
+  const g=checkCollisions();
+  if(state!=='play') return;
+  if(PW.kite>0){P.y+=(KITE_Y-P.y)*damp(3,dt);P.vy=0;P.grounded=false;}
+  else{const r=KDCore.stepVertical(P,g,dt,JUMPCFG);if(r>=1)P.landT=0.15;if(r===2){P.sliding=0;Snd.jump();}}   // js/core/physics.js
+  P.sliding=Math.max(0,P.sliding-dt); P.stumbleT=Math.max(0,P.stumbleT-dt); P.landT=Math.max(0,P.landT-dt);
+}
+function poseRunner(dt,t){
+  const r=R; if(!r) return;
+  const sel=state==='title'&&screen==='select';
+  const running=state==='play'||(state==='intro'&&introT>1.3)||(state==='title'&&!sel);
+  const cheer=sel||(state==='intro'&&introT<1.3);
+  P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8):2.5);
+  const p=P.runPhase,s=Math.sin(p);
+  const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=state==='dying'||state==='over',kite=PW.kite>0&&state==='play';
+  // run cycle: hip swing, knee kicks up behind, elbows bent, arms opposite to legs
+  const knee=ph=>-(0.22+Math.max(0,-Math.sin(ph-0.4))*1.5);
+  let hL=s*0.85,hR=-s*0.85,kL=knee(p),kR=knee(p+Math.PI),fL=0.2,fR=0.2;
+  let sL=-s*0.75,sR=s*0.75,eL=1.15+Math.max(0,s)*0.3,eR=1.15+Math.max(0,-s)*0.3;
+  if(!running&&!cheer){hL=hR=0;kL=kR=-0.05;sL=sR=0.05;eL=eR=0.2;}
+  if(cheer){const w=Math.sin(t*6);hL=hR=0;kL=kR=-0.05;sL=2.7+w*0.15;sR=2.7-w*0.15;eL=eR=0.25;}
+  if(air){hL=1.0;kL=-1.4;hR=-0.35;kR=-0.9;sL=sR=2.2;eL=eR=0.5;fL=fR=-0.3;}
+  if(slide){hL=hR=-0.25;kL=kR=-0.35;sL=sR=-0.5;eL=eR=0.4;}
+  if(kite){hL=0.3+Math.sin(t*3)*0.3;hR=0.3-Math.sin(t*3)*0.3;kL=kR=-0.7;sL=sR=2.9;eL=eR=0.1;}
+  if(down){hL=hR=0.15;kL=kR=-0.2;sL=sR=2.8;eL=eR=0.1;}
+  if(r.plate&&!cheer&&!air&&!down&&!kite){sL=0.25+s*0.1;eL=1.7;}
+  if(r.selfie&&!down&&!kite){sR=2.2;eR=0.3;}
+  const k=damp(20,dt),L=r.legs,A=r.arms,ap=(o,v)=>{o.x+=(v-o.x)*k;};
+  ap(L[0].hip.rotation,hL);ap(L[1].hip.rotation,hR);ap(L[0].knee.rotation,kL);ap(L[1].knee.rotation,kR);
+  ap(L[0].ankle.rotation,fL);ap(L[1].ankle.rotation,fR);
+  ap(A[0].sh.rotation,sL);ap(A[1].sh.rotation,sR);ap(A[0].el.rotation,eL);ap(A[1].el.rotation,eR);
+  A[0].sh.rotation.z=-0.08; A[1].sh.rotation.z=0.08;
+  r.body.rotation.y=running&&!slide&&!cheer?s*0.1:0;
+  r.head.rotation.y=cheer?Math.sin(t*1.5)*0.25:(running?-s*0.08:0);
+  r.head.rotation.x=running&&!slide?0.1:0;
+  if(r.braid){r.braid.rotation.x=0.25+(running?0.35+Math.abs(s)*0.25:Math.sin(t*2)*0.06)+(air?0.5:0);r.braid.rotation.z=running?Math.cos(p)*0.22:0;}
+  if(r.shawlTail) r.shawlTail.rotation.x=0.25+(running?0.45+Math.sin(t*14)*0.12:0.05);
+  r.mask.visible=PW.mask>0;
+  if(r.hat&&(r.hat.material===topiMat||r.hat.material===topiGold)) r.hat.material=PW.multi>0?topiGold:topiMat;
+  let rx=0; if(slide)rx=1.15; if(down)rx=1.45;
+  P.rotX+=(rx-P.rotX)*damp(14,dt);
+  r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?-0.12:0);
+  r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
+  r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
+  // Dal Bhat Power: grow big, mushroom-style, with a green glow
+  const hulk=PW.dalbhat>0&&state==='play', hs=hulk?1.45:1, cs=r.root.scale.y+(hs-r.root.scale.y)*damp(8,dt);
+  r.root.scale.set(cs*(1+(cs-1)*0.3),cs,cs*(1+(cs-1)*0.3));
+  hulkAura.visible=hulk;
+  if(hulk){const pl=1+Math.sin(t*8)*0.08;hulkAura.scale.set(2.4*cs*pl,3.0*cs*pl,1);hulkAura.material.opacity=PW.dalbhat<2?(Math.sin(t*20)>0?0.5:0.12):0.42;}
+  r.root.visible=!(blinkT>0&&Math.floor(blinkT*14)%2===0);
+  const bob=(P.grounded&&running&&!slide&&!cheer)?Math.abs(Math.sin(p))*0.06:0;
+  player.position.set(P.x,P.y+bob-(P.landT>0?P.landT*0.3:0)+(slide?0.05:0),0);
+  shieldFx.visible=PW.shield>0; shieldFx.rotation.y=t*4; magFx.visible=PW.magnet>0; magFx.rotation.y=t*5;
+  shadow.position.x=P.x; const sh=clamp(1-P.y/6,0.25,1); shadow.scale.setScalar(sh*cs); shadow.material.opacity=sh;
+  headlamp.position.set(P.x,P.y+2.2,-4);
+  flyKite.visible=kiteLine.visible=kite;
+  if(kite){
+    flyKite.position.set(P.x+0.6+Math.sin(t*1.3)*0.3,P.y+3.6+Math.sin(t*2)*0.2,-2.6); flyKite.rotation.z=Math.sin(t*1.7)*0.25;
+    const pa=kiteLine.geometry.attributes.position; pa.setXYZ(0,P.x+0.3,P.y+1.9,-0.1); pa.setXYZ(1,flyKite.position.x,flyKite.position.y-0.4,flyKite.position.z); pa.needsUpdate=true;}
+  // pet puppy trots beside the runner
+  pup.g.visible=SAVE.pet&&state!=='over';
+  if(pup.g.visible){const side=P.lane===2?-1:1;const tx=P.x+side*0.8;pup.g.position.x+=(tx-pup.g.position.x)*damp(6,dt);
+    const run=running&&!cheer;pup.ph+=dt*(run?16:4);pup.g.position.y=run?Math.abs(Math.sin(pup.ph))*0.08:0;pup.g.position.z=sel?0.4:0.5;
+    pup.g.rotation.y=sel?Math.PI*0.75:0;pup.legs.forEach((l,i)=>l.rotation.x=run?Math.sin(pup.ph+(i%2?Math.PI:0)+(i>1?1:0))*0.8:0);pup.tail.rotation.y=Math.sin(t*14)*0.5;}
+  // street-dog pack
+  const dogOn=state==='play'&&ev&&ev.type==='dog';
+  chaseDogZ+=((dogOn?1.9:10)-chaseDogZ)*damp(dogOn?2:1.5,dt);
+  chaseDogs.forEach((d,i)=>{const z=chaseDogZ+d.oz;d.g.visible=z<9.5;if(!d.g.visible)return;d.ph+=dt*18;
+    d.g.position.set(P.x*0.9+d.ox,Math.abs(Math.sin(d.ph))*0.1,z);d.legs.forEach((l,j)=>l.rotation.x=Math.sin(d.ph+(j%2?Math.PI:0))*0.9);d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
+}
+function updateMonkeys(dt,t){
+  let target=PW.dalbhat>0&&state==='play'?5.5:lerp(3.3,1.5,chaseClose);
+  if(state==='dying'||state==='over') target=0.55;
+  if(state==='intro') target=introT<0.9?14:3.3;
+  if(state==='select'||(state==='title'&&screen==='select')) target=20;
+  monkeyGap+=(target-monkeyGap)*damp(state==='dying'?5:state==='intro'?3:2.5,dt);
+  monkeys.forEach((m,i)=>{
+    const moving=state!=='over'&&state!=='paused';
+    m.g.visible=monkeyGap<15;
+    m.ph+=dt*(moving?13:4); const s=Math.sin(m.ph);
+    m.limbs[0].rotation.x=s*0.9; m.limbs[1].rotation.x=Math.sin(m.ph+0.5)*0.9; m.limbs[2].rotation.x=-s*0.9; m.limbs[3].rotation.x=-Math.sin(m.ph+0.5)*0.9;
+    m.body.rotation.x=Math.sin(m.ph)*0.12; m.tail.rotation.x=Math.sin(m.ph*0.5)*0.3;
+    let y=moving?Math.abs(Math.sin(m.ph))*0.28:0;
+    if(state==='over'){y=0.9+Math.abs(Math.sin(t*6+i))*0.25;m.limbs[0].rotation.x=-2.4;m.limbs[1].rotation.x=-2.4;}
+    const gx=state==='over'?P.x+(i-1)*0.45:P.x*0.75+m.ox;
+    m.g.position.x+=(gx-m.g.position.x)*damp(4,dt);
+    m.g.position.y=y; m.g.position.z=monkeyGap+m.oz*(state==='over'?0.3:1);
+  });
+}
+function updateObstacles(dt){
+  const moving=state==='play';
+  for(let i=activeObs.length-1;i>=0;i--){
+    const o=activeObs[i];
+    if(!o.active){activeObs.splice(i,1);continue;}
+    if(moving&&o.def.vel) o.d-=o.def.vel*dt;
+    if(o.d+o.len/2<dist-12){releaseObs(o);activeObs.splice(i,1);continue;}
+    o.mesh.position.z=-(o.d-dist);
+    if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
+    if(o.type==='officer'){const arm=o.mesh.userData.arm;arm.rotation.x=Math.sin(tSec*6)*0.15;if(moving&&!o.alerted&&o.d-dist<45){o.alerted=true;Snd.whistle();}}
+    if(moving&&!o.alerted&&o.def.sound&&o.d-dist<38&&o.d-dist>6){
+      o.alerted=true; const s=o.def.sound;
+      if(s==='tempo'){if(Math.random()<0.5)Snd.putter();else if(Math.random()<0.5)Snd.honk();}
+      else if(s==='bus'){if(Math.random()<0.35)Snd.busTune();else if(Math.random()<0.5)Snd.honk();}
+      else if(s==='moo'&&Math.random()<0.75)Snd.moo(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
+    }
+  }
+}
+function collectMomo(i){
+  const ty=MM.type[i],info=MOMO_TYPES[ty];
+  MM.act[i]=0; momoMesh.setMatrixAt(i,ZERO_M);
+  momos+=info.cnt; score+=info.pts*mult();
+  const prevStreak=timeAlive-lastMomoT<1.6?streak:0;
+  streak=KDCore.nextStreak(streak,timeAlive-lastMomoT,ty); lastMomoT=timeAlive; bestStreak=Math.max(bestStreak,streak);
+  if(streak>=25&&KDCore.crossedMultiple(prevStreak,streak)){score+=100*mult();streakMsgT=1.8;Snd.cheer();}
+  Snd.pop(ty);
+  puffRaw(MM.x[i],MM.y[i],MM.d[i],ty===3?0xffe066:0xfff2a0,.35,0,1.5,0,.3,ty===3?1.8:1.1,.8);
+  if(ty===3){goldens++;burst(MM.x[i],MM.y[i],MM.d[i],0xffd23a,10);mission('gold3');}
+  if(ty===2) mission('cmomo15');
+  if(ZONES[curZone].key==='asan') mission('asan50');
+  mission('streak40',streak,true);
+}
+function updateMomos(dt,t){
+  const mag=PW.magnet>0,py=P.y+0.8;
+  for(let i=0;i<MAX_MOMOS;i++){
+    if(!MM.act[i]) continue;
+    let dd=MM.d[i]-dist;
+    if(dd<-6){MM.act[i]=0;momoMesh.setMatrixAt(i,ZERO_M);continue;}
+    if(state==='play'){
+      if(mag&&dd<14&&dd>-1.5&&Math.abs(MM.x[i]-P.x)<7){const k=damp(9,dt);MM.d[i]+=(dist-MM.d[i])*k;MM.x[i]+=(P.x-MM.x[i])*k;MM.y[i]+=(py-MM.y[i])*k;dd=MM.d[i]-dist;}
+      if(Math.abs(dd)<1.0&&Math.abs(MM.x[i]-P.x)<0.9&&Math.abs(MM.y[i]-py)<1.15){collectMomo(i);continue;}
+    }
+    const sc=MOMO_TYPES[MM.type[i]].scale;
+    dummy.position.set(MM.x[i],MM.y[i]+Math.sin(t*4+i)*0.08,-dd); dummy.rotation.set(0,t*(MM.type[i]===3?4:2.2)+i,0); dummy.scale.setScalar(sc); dummy.updateMatrix();
+    momoMesh.setMatrixAt(i,dummy.matrix);
+  }
+  momoMesh.instanceMatrix.needsUpdate=true;
+}
+function activatePower(type){
+  if(type==='marigold'){marigolds++;score+=25*mult();Snd.pop(1);mission('marigold20');return;}
+  PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
+  if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}
+  if(type==='dalbhat'){lives=Math.min(lives+2,5);chaseClose=0;quip('dalbhat',2.4);Snd.oneUp();shakeT=0.3;buzz([40,30,80]);burst(P.x,1.2,dist,0x9ccc65,18);mission('dalbhat2');}
+}
+function updatePickups(dt,t){
+  for(const p of pickups){
+    if(!p.active) continue;
+    const dd=p.d-dist;
+    if(dd<-6){p.active=false;p.g.visible=false;continue;}
+    p.g.position.set(p.x,1.25+Math.sin(t*3+p.d)*0.12,-dd); p.inner.rotation.y=t*2.2; p.halo.rotation.z=t;
+    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(1.25-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);activatePower(p.type);}
+  }
+}
+function updateIntro(dt){
+  introT+=dt;
+  if(introT>0.9&&introT-dt<=0.9){quip('intro',1.8);Snd.screech();}
+  if(introT>1.3){P.rotY=0;speed=Math.min(BASE_SPEED,speed+dt*14);dist+=speed*dt;}
+  if(introT>2.6) beginRun();
+}
+function updatePlay(dt,t){
+  timeAlive+=dt;
+  const zone=ZONES[zoneAt(dist)];
+  runSpeed=BASE_SPEED+(MAX_SPEED-BASE_SPEED)*(1-Math.exp(-(dist-runStart)/4000));
+  penalty+=(1-penalty)*damp(0.8,dt);
+  speed=runSpeed*(PW.chiya>0?1.55:1)*(PW.dalbhat>0?1.12:1)*penalty*(1-0.15*dustF);
+  const step=speed*dt; dist+=step; score+=step*mult();
+  if(Math.floor((dist-runStart)/50)!==Math.floor((dist-runStart-step)/50)){mission('run500',dist-runStart,true);mission('run2k',dist-runStart,true);}
+  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='kite'){grace=1.6;P.vy=0;P.grounded=false;}if(k==='chiya'||k==='dalbhat')grace=Math.max(grace,1.0);}
+  grace=Math.max(0,grace-dt); blinkT=Math.max(0,blinkT-dt); chaseClose=Math.max(0,chaseClose-dt/5);
+  if(tutorial) updateTutorial();
+  else while(nextRowD<dist+SPAWN_AHEAD) genRow(nextRowD);
+  if(PW.kite>2.8){kiteAcc+=dt;while(kiteAcc>0.16){kiteAcc-=0.16;if(Math.random()<0.12)kiteLane=clamp(kiteLane+pick([-1,1]),0,2);addMomo(dist+50,LANES[kiteLane],KITE_Y,Math.random()<0.04?3:0);}}
+  if(PW.chiya>0&&Math.random()<dt*20) puffRaw(P.x+rand(-.3,.3),1.2,dist-1,0xf4f0e8,.6,rand(-.2,.2),.6,-4,.3,1.2,.4);
+  if(nextFlockD<dist+90){if(ZONES[zoneAt(nextFlockD)].pigeons)placeFlock(nextFlockD);nextFlockD+=rand(55,95);}
+  // zone change
+  const z=zoneAt(dist);
+  if(z!==curZone){curZone=z;maxZone=Math.max(maxZone,z);const Zn=ZONES[z];banner(Zn.name.toUpperCase(),Zn.sub,2.2);Snd.bell();
+    if(Zn.key==='boudha')mission('boudha'); if(Zn.key==='ring'){mission('ring');quip('ring',2.4);}}
+  // load-shedding
+  lsNext-=dt;
+  if(lsNext<=0&&lsTimer<=0&&!tutorial){lsTimer=5;lsNext=rand(40,70);lsClean=true;quip('ls',2.6);Snd.powerDown();}
+  if(lsTimer>0){lsTimer-=dt;if(lsTimer<=0){lsTimer=0;if(lsClean)mission('cut');}}
+  updateEvents(dt);
+  // ambience
+  screechT-=dt; if(screechT<=0){screechT=rand(7,12);if(chaseClose>0||Math.random()<0.5)Snd.screech();}
+  ambT-=dt; if(ambT<=0){ambT=rand(14,26);if(nightF>0.6)Snd.shutter();else if(['thamel','asan','newroad','patan'].includes(zone.key))Snd.cooker();}
+  if(dustF>0.6&&Math.random()<dt*0.4) Snd.cough();
+  Snd.setRain(rainF);
+  updatePlayer(dt);
+}

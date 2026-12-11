@@ -1,0 +1,213 @@
+// Unit tests for the pure game logic in js/core. Run with: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  mulberry32, makeRand,
+  JUMP, apexHeight, createBody, requestJump, releaseJump, stepVertical,
+  classifyHit, overlapX, overlapD, overlapY, rampHeight,
+  tickTimers, createCombo, comboHit, comboReset, grantLives,
+  MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
+  SAVE_KEY, defaults, migrate, loadSave, writeSave,
+  planRow, planSetPiece, checkPassable, LEN,
+} from '../js/core/index.js';
+
+const DT = 1 / 120;
+const simulate = (b, cfg, seconds, ground = 0, onStep) => {
+  let peak = b.y;
+  for (let t = 0; t < seconds; t += DT) { stepVertical(b, ground, DT, cfg); peak = Math.max(peak, b.y); if (onStep) onStep(t); }
+  return peak;
+};
+
+// ---------------------------------------------------------------- physics
+test('jump reaches the designed apex and lands', () => {
+  const b = createBody();
+  assert.equal(requestJump(b, JUMP), true);
+  const peak = simulate(b, JUMP, 1.2);
+  assert.ok(Math.abs(peak - apexHeight(JUMP.jumpV, JUMP.gravity)) < 0.02, `peak ${peak}`);
+  assert.equal(b.grounded, true);
+  assert.equal(b.y, 0);
+});
+
+test('a jump pressed in the air is buffered and fires on landing', () => {
+  const b = createBody();
+  requestJump(b, JUMP);
+  simulate(b, JUMP, 0.6);                      // nearly down again
+  assert.equal(b.grounded, false);
+  assert.equal(requestJump(b, JUMP), false);   // too early: buffered
+  let fired = false;
+  for (let t = 0; t < 0.15; t += DT) if (stepVertical(b, 0, DT, JUMP) === 2) fired = true;
+  assert.ok(fired, 'buffered jump fired on landing');
+  assert.ok(b.vy > 0);
+});
+
+test('a buffered jump expires after the buffer window', () => {
+  const b = createBody(); b.grounded = false; b.y = 3; b.vy = 0;
+  requestJump(b, JUMP);
+  for (let t = 0; t < JUMP.buffer + 0.05; t += DT) { b.vy = 0; b.y = 3; stepVertical(b, 0, DT, JUMP); }
+  assert.equal(b.jumpBuf, 0);
+});
+
+test('coyote time lets you jump just after running off a ledge', () => {
+  const cfg = { ...JUMP, coyote: 0.1 };
+  const b = createBody(); b.y = 2.3;            // on a bus roof
+  stepVertical(b, 0, DT, cfg);                  // the roof ends
+  assert.equal(b.grounded, false);
+  stepVertical(b, 0, 0.05, cfg);
+  assert.equal(requestJump(b, cfg), true, 'still inside the coyote window');
+  const late = createBody(); late.y = 2.3;
+  stepVertical(late, 0, DT, cfg); stepVertical(late, 0, 0.15, cfg);
+  assert.equal(requestJump(late, cfg), false, 'coyote window has closed');
+});
+
+test('releasing jump early gives a lower hop (variable jump)', () => {
+  const cfg = { ...JUMP, cut: 0.55 };
+  const full = createBody(); requestJump(full, cfg);
+  const fullPeak = simulate(full, cfg, 1.2);
+  const tap = createBody(); requestJump(tap, cfg);
+  stepVertical(tap, 0, 0.05, cfg); releaseJump(tap, cfg);
+  const tapPeak = simulate(tap, cfg, 1.2);
+  assert.ok(tapPeak < fullPeak * 0.7, `tap ${tapPeak} vs full ${fullPeak}`);
+});
+
+test('standing on a ramp snaps up; dropping more than stepUp makes you fall', () => {
+  const b = createBody();
+  stepVertical(b, 0.2, DT, JUMP); assert.equal(b.y, 0.2); assert.equal(b.grounded, true);
+  b.y = 2.3; stepVertical(b, 0, DT, JUMP); assert.equal(b.grounded, false);
+});
+
+// ---------------------------------------------------------------- collisions
+test('hit classification', () => {
+  assert.equal(classifyHit(true, false, 0), 'head');   // same lane, reached its front
+  assert.equal(classifyHit(false, true, 0.5), 'side'); // already alongside, moved across
+  assert.equal(classifyHit(true, true, 0), 'land');    // came down on top
+  assert.equal(classifyHit(false, false, 0.6), 'side');
+  assert.equal(classifyHit(false, false, 0.1), 'head');
+});
+
+test('overlap helpers and ramp height', () => {
+  assert.ok(overlapX(2.2, 2.2, 0.85)); assert.ok(!overlapX(2.2, 0, 0.85));
+  assert.ok(overlapD(100, 3.3, 98.6)); assert.ok(!overlapD(100, 3.3, 97));
+  assert.ok(overlapY(0, 1.6, 0, 2)); assert.ok(!overlapY(1.2, 0.7, 0, 1.0)); // sliding under / jumping over
+  assert.equal(rampHeight(102, 100, 4, 2.3), 1.15);
+});
+
+// ---------------------------------------------------------------- power-ups
+test('timers count down and report what expired', () => {
+  const t = { chiya: 0.05, magnet: 3, shield: 0 };
+  const out = tickTimers(t, 0.1, []);
+  assert.deepEqual(out, ['chiya']);
+  assert.equal(t.chiya, 0); assert.ok(Math.abs(t.magnet - 2.9) < 1e-9); assert.equal(t.shield, 0);
+  const reused = [];
+  assert.equal(tickTimers(t, 3, reused), reused);
+  assert.deepEqual(reused, ['magnet']);
+});
+
+test('smash combo climbs x2..x8 and resets', () => {
+  const c = createCombo(8);
+  assert.equal(comboHit(c), 2); assert.equal(comboHit(c), 3);
+  for (let i = 0; i < 10; i++) comboHit(c);
+  assert.equal(c.mult, 8);
+  comboReset(c); assert.equal(c.mult, 1); assert.equal(c.n, 0);
+});
+
+test('extra lives are capped', () => {
+  assert.equal(grantLives(0, 2), 2); assert.equal(grantLives(4, 2), 5); assert.equal(grantLives(5, 2, 5), 5);
+});
+
+// ---------------------------------------------------------------- scoring
+test('momo varieties and streaks', () => {
+  assert.equal(rollMomoType(0.005), 3); assert.equal(rollMomoType(0.05), 2); assert.equal(rollMomoType(0.1), 1); assert.equal(rollMomoType(0.5), 0);
+  assert.equal(momoPoints(3, 2), MOMO_TYPES[3].pts * 2);
+  assert.equal(nextStreak(10, 0.5, 0), 11);
+  assert.equal(nextStreak(10, 3, 0), 1);
+  assert.equal(nextStreak(10, 0.5, 2), 14);   // C-momo adds +3
+  assert.ok(crossedMultiple(24, 25)); assert.ok(!crossedMultiple(25, 26)); assert.ok(crossedMultiple(23, 27));
+});
+
+// ---------------------------------------------------------------- saves
+const memStore = (init = {}) => { const m = { ...init }; return { get: (k, d) => (k in m ? m[k] : d), set: (k, v) => { m[k] = String(v); }, m }; };
+
+test('a v2 save migrates to v3 without losing progress', () => {
+  const v2 = {
+    best: 4210, bank: 380, runner: 'maya', outfit: 'dashain', owned: ['classic', 'dashain', 'pet'], pet: true, selfie: false, tut: true, bill: 7,
+    missions: { prog: { dogs10: 4, gold3: 1 }, done: ['run500', 'cut'] },
+    set: { music: false, sfx: true, dev: true, saver: false, haptics: true },
+  };
+  const s = loadSave(memStore({ kd_save_v2: JSON.stringify(v2) }));
+  assert.equal(s.v, 3);
+  assert.equal(s.best, 4210); assert.equal(s.bank, 380); assert.equal(s.runner, 'maya'); assert.equal(s.outfit, 'dashain');
+  assert.deepEqual(s.owned, ['classic', 'dashain', 'pet']); assert.equal(s.pet, true); assert.equal(s.tut, true);
+  assert.deepEqual(s.missions.done, ['run500', 'cut']); assert.equal(s.missions.prog.dogs10, 4);
+  assert.equal(s.set.music, false); assert.equal(s.set.dev, true);
+  assert.equal(s.set.shake, true); assert.equal(s.set.reducedMotion, false);  // new settings get defaults
+  assert.deepEqual(s.set.keys.jump, ['ArrowUp', 'w', 'W', ' ']);
+  assert.deepEqual(s.levels, {});
+});
+
+test('the first version\'s best score is kept', () => {
+  const s = loadSave(memStore({ kd_best: '999' }));
+  assert.equal(s.best, 999);
+});
+
+test('corrupt or hostile saves fall back to defaults', () => {
+  assert.deepEqual(loadSave(memStore({ [SAVE_KEY]: '{not json' })), migrate(null));
+  const s = migrate({ best: 'lots', owned: 'everything', set: { music: 'yes', keys: { jump: 'Space' } }, missions: { done: [1, 'cut'] } });
+  assert.equal(s.best, 0); assert.deepEqual(s.owned, ['classic']); assert.equal(s.set.music, true);
+  assert.deepEqual(s.set.keys.jump, defaults().set.keys.jump); assert.deepEqual(s.missions.done, ['cut']);
+});
+
+test('saves round-trip and v3 wins over v2', () => {
+  const store = memStore({ kd_save_v2: JSON.stringify({ best: 10 }) });
+  const s = loadSave(store); s.best = 77; s.levels.thamel = { stars: 2 }; s.set.keys.jump = ['k'];
+  writeSave(store, s);
+  const again = loadSave(store);
+  assert.equal(again.best, 77); assert.deepEqual(again.levels.thamel, { stars: 2 }); assert.deepEqual(again.set.keys.jump, ['k']);
+});
+
+// ---------------------------------------------------------------- fair spawning
+function ctx(R, d, overrides = {}) {
+  const runSpeed = R.rand(14, 34);
+  return {
+    d, run: R.rand(0, 6000), diff: (runSpeed - 14) / 20, runSpeed, dist: d - R.rand(120, 150), bonus: R.r() < 0.1,
+    rush: R.r() < 0.15, indra: R.r() < 0.1, rainy: R.r() < 0.15, tihar: R.r() < 0.1,
+    bikeBlock: [-1e9, -1e9, -1e9], maskDue: R.r() < 0.1, powerDue: R.r() < 0.2, ...overrides,
+  };
+}
+
+test('10,000 generated rows each leave a way through', () => {
+  const R = makeRand(mulberry32(1234));
+  let d = 100;
+  const bikeBlock = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < 10000; i++) {
+    const c = ctx(R, d, { bikeBlock });
+    const plan = planRow(c, R);
+    const res = checkPassable(plan.items);
+    assert.ok(res.ok, `row ${i} at d=${d.toFixed(1)} blocked at ${res.at}: ${JSON.stringify(plan.items)}`);
+    assert.ok(plan.next > d + plan.rowLen + 16, 'rows keep a reaction gap');
+    d = plan.next;
+  }
+});
+
+test('set pieces (police, andolan, traffic jam) always leave a way through', () => {
+  const R = makeRand(mulberry32(99));
+  for (let i = 0; i < 1000; i++) {
+    for (const type of ['police', 'andolan', 'jam']) {
+      const bikeBlock = R.r() < 0.3 ? [R.rand(0, 300), -1e9, -1e9] : [-1e9, -1e9, -1e9];
+      const plan = planSetPiece(type, { d0: 200, runSpeed: R.rand(14, 34), bikeBlock }, R);
+      const res = checkPassable(plan.items);
+      assert.ok(res.ok, `${type} #${i} blocked at ${res.at}`);
+      assert.ok(plan.endD > 200 && plan.next >= plan.endD - 10);
+    }
+  }
+});
+
+test('the fairness checker does catch a wall', () => {
+  const wall = [0, 1, 2].map((lane) => ({ k: 'obs', type: 'tempo', lane, front: 50 }));
+  assert.equal(checkPassable(wall).ok, false);
+  const rampWay = [{ k: 'obs', type: 'tempo', lane: 0, front: 50 }, { k: 'obs', type: 'tempo', lane: 1, front: 50 },
+    { k: 'obs', type: 'ramp', lane: 2, front: 48 }, { k: 'obs', type: 'microbus', lane: 2, front: 52 }];
+  assert.equal(checkPassable(rampWay).ok, true);
+  const noRampBus = rampWay.slice(0, 2).concat({ k: 'obs', type: 'microbus', lane: 2, front: 50 });
+  assert.equal(checkPassable(noRampBus).ok, false);
+  assert.equal(LEN.microbus, 5.4);
+});

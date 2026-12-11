@@ -1,0 +1,102 @@
+// Kathmandu Dash: Momo Run — fx. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   12. PARTICLES, RAIN, PIGEONS, SKY KITES, TIHAR LAMPS
+   ===================================================================== */
+const NP=110, PUFFS=[]; let puffIdx=0;
+for(let i=0;i<NP;i++){const m=new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:0});const sp=new THREE.Sprite(m);sp.visible=false;world.add(sp);
+  PUFFS.push({sp,m,alive:false,life:0,max:1,x:0,y:0,d:0,vx:0,vy:0,vd:0,s0:0.4,s1:1.6,a:0.45});}
+/** Spawns one particle. Positional arguments, so hot paths allocate nothing. */
+function puffRaw(x,y,d,color,life,vx,vy,vd,s0,s1,a){
+  const p=PUFFS[puffIdx]; puffIdx=(puffIdx+1)%NP;
+  p.alive=true;p.life=0;p.max=life;p.x=x;p.y=y;p.d=d;p.vx=vx;p.vy=vy;p.vd=vd;p.s0=s0;p.s1=s1;p.a=a;
+  p.m.color.setHex(color); p.sp.visible=true;
+}
+const NO_OPTS={};
+/** Convenience form with an options object, for rare one-off effects. */
+function puff(x,y,d,o){o=o||NO_OPTS;puffRaw(x,y,d,o.color||0xf4f0e8,o.life||1.6,o.vx!==undefined?o.vx:rand(-0.2,0.2),o.vy!==undefined?o.vy:rand(0.6,1.1),o.vd||0,o.s0||0.4,o.s1||1.6,o.a||0.45);}
+function burst(x,y,d,color,n=8){for(let i=0;i<n;i++)puffRaw(x+rand(-.4,.4),y+rand(-.3,.3),d+rand(-.4,.4),color,rand(.4,.7),rand(-2,2),rand(.5,2.5),rand(-1,1),.25,.9,.8);}
+function updateParticles(dt){
+  for(const p of PUFFS){if(!p.alive)continue;p.life+=dt;const k=p.life/p.max;if(k>=1||p.d<dist-12){p.alive=false;p.sp.visible=false;continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=p.vd*dt;const s=lerp(p.s0,p.s1,k);p.sp.scale.set(s,s,1);p.m.opacity=p.a*(1-k)*(k<0.15?k/0.15:1);p.sp.position.set(p.x,p.y,-(p.d-dist));}
+}
+// smoke & steam sources near the runner, refreshed 4× a second into a reused buffer
+const EMIT_MAX=64, emitBuf=[]; for(let i=0;i<EMIT_MAX;i++) emitBuf.push({x:0,y:0,d:0,k:0});
+let emitAcc=0,emitN=0,emitRefresh=0;
+function addEmit(x,y,d,k){if(emitN>=EMIT_MAX)return;const e=emitBuf[emitN++];e.x=x;e.y=y;e.d=d;e.k=k;}
+function updateEmitters(dt){
+  emitRefresh-=dt;
+  if(emitRefresh<=0){emitRefresh=0.25;emitN=0;
+    for(const o of activeObs){if(o.d-dist<2||o.d-dist>70)continue;if(o.def.steam)addEmit(o.x-0.3,1.35,o.d,0);else if(o.def.fire)addEmit(o.x,0.9,o.d,2);}
+    for(const s of slots){const dc=s.d+s.len/2;if(dc-dist<2||dc-dist>60)continue;
+      if(s.emit) addEmit(s.side*9+s.emit.x,s.emit.y,dc-s.emit.z,0);
+      if(s.dust) addEmit(s.side*rand(3.8,5.5),0.4,dc,1);}}
+  if(!emitN) return;
+  emitAcc+=dt;
+  while(emitAcc>0.07){emitAcc-=0.07;const e=emitBuf[Math.floor(Math.random()*emitN)];
+    if(e.k===2) puffRaw(e.x+rand(-.15,.15),e.y,e.d,0x2b2b2b,rand(1.6,2.4),rand(-0.2,0.2),rand(.9,1.4),0,.5,rand(2.2,3.2),.5);
+    else if(e.k===1) puffRaw(e.x,e.y,e.d,0xc4a070,rand(1.4,2.4),rand(-1,1),rand(.2,.5),0,.6,rand(2.5,3.6),.3);
+    else puffRaw(e.x+rand(-.1,.1),e.y,e.d+rand(-.1,.1),0xf4f0e8,rand(1.4,2.2),rand(-0.2,0.2),rand(.5,.9),0,.3,rand(1.4,2.2),.35);}
+}
+// rain streaks (camera space)
+const RAIN_N=500, rainPos=new Float32Array(RAIN_N*6);
+for(let i=0;i<RAIN_N;i++){const x=rand(-14,14),y=rand(0,14),z=rand(-30,6);rainPos.set([x,y,z,x+0.05,y+0.7,z+0.2],i*6);}
+const rainGeo=new THREE.BufferGeometry(); rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xbfd4ff,transparent:true,opacity:0,depthWrite:false}));
+rain.frustumCulled=false; rain.visible=false; scene.add(rain);
+function updateRain(dt){
+  rain.visible=rainF>0.02; if(!rain.visible) return;
+  rain.material.opacity=rainF*0.55; const a=rainPos;
+  for(let i=0;i<RAIN_N;i++){const o=i*6;let dy=-24*dt;a[o+1]+=dy;a[o+4]+=dy;if(a[o+1]<0){const x=camera.position.x+rand(-14,14),z=rand(-30,6),y=14;a[o]=x;a[o+1]=y;a[o+2]=z;a[o+3]=x+0.05;a[o+4]=y+0.7;a[o+5]=z+0.2;}}
+  rainGeo.attributes.position.needsUpdate=true;
+}
+// pigeons that scatter in the Durbar Squares
+const PIGEON_GEO=(()=>{const k=new Kit();k.sph(0.12,0x9098a8,0,0.12,0,6,1,0.85,1.5);k.sph(0.07,0x7d8696,0,0.24,-0.15,6);k.box(0.04,0.02,0.05,0xd08a40,0,0.23,-0.22);
+  k.box(0.36,0.02,0.12,0x8a92a2,0,0.16,0.02);k.box(0.1,0.03,0.12,0x6d7686,0,0.12,0.2);return mergeParts(k.parts);})();
+const flocks=[]; let nextFlockD=0;
+for(let f=0;f<3;f++){const m=new THREE.InstancedMesh(PIGEON_GEO,VC,16);m.frustumCulled=false;m.visible=false;world.add(m);
+  const birds=[];for(let i=0;i<16;i++){birds.push({x:0,y:0,dz:0,vx:0,vy:0,vd:0,fly:false,ph:rand(0,6)});m.setMatrixAt(i,ZERO_M);}flocks.push({m,birds,active:false,d:0,t:0});}
+function placeFlock(d){const f=flocks.find(x=>!x.active);if(!f)return;f.active=true;f.d=d;f.t=0;f.m.visible=true;
+  for(const b of f.birds){b.x=rand(-5.2,5.2);b.y=Math.abs(b.x)>3.6?0.25:0;b.dz=rand(-5,5);b.fly=false;b.vx=0;b.vy=0;b.vd=0;}}
+function updateFlocks(dt,t){
+  for(const f of flocks){if(!f.active)continue;const rel=f.d-dist;
+    if(rel<-12){f.active=false;f.m.visible=false;continue;}
+    f.birds.forEach((b,i)=>{
+      if(!b.fly&&rel+b.dz<17){b.fly=true;b.vy=rand(3,5.5);b.vx=rand(-3,3)+(b.x>0?1.5:-1.5);b.vd=rand(1,5);if(i===0)Snd.flutter();}
+      let flap=1;
+      if(b.fly){b.vy+=0.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.dz+=b.vd*dt;flap=0.5+Math.abs(Math.sin(t*28+i))*1.1;}
+      dummy.position.set(b.x,b.y+(b.fly?0:Math.abs(Math.sin(t*5+b.ph))*0.02),-(rel+b.dz));
+      dummy.rotation.set(b.fly?-0.4:Math.sin(t*3+b.ph)*0.3,b.fly?Math.atan2(-b.vx,-b.vd):b.ph,0);
+      dummy.scale.set(flap,1,1); dummy.updateMatrix();
+      f.m.setMatrixAt(i,b.y>16?ZERO_M:dummy.matrix);});
+    f.m.instanceMatrix.needsUpdate=true;}
+}
+// Dashain sky kites
+const skyKites=[];
+for(let i=0;i<10;i++){const k=buildKite(rand(1.6,2.6));k.visible=false;world.add(k);skyKites.push({g:k,d:0,x:0,y:0,ph:rand(0,6),on:false});}
+function updateSkyKites(t){
+  const active=fest&&fest.type==='dashain';
+  for(const k of skyKites){
+    if(!k.on){if(active){k.on=true;k.d=dist+rand(30,130);k.x=rand(-9,9);k.y=rand(9,17);k.g.visible=true;}else continue;}
+    if(k.d<dist-8){if(active){k.d=dist+rand(90,130);k.x=rand(-9,9);k.y=rand(9,17);}else{k.on=false;k.g.visible=false;continue;}}
+    k.g.position.set(k.x+Math.sin(t*0.7+k.ph)*2,k.y+Math.sin(t*1.3+k.ph)*1.2,-(k.d-dist)); k.g.rotation.z=Math.sin(t*1.1+k.ph)*0.35;}
+}
+// Tihar: diyo lamps lining the curbs + rangoli on the road
+const DIYO_N=60;
+const diyoBase=new THREE.InstancedMesh(gCyl(1,0.7,8),lam(0xa0522d),DIYO_N*2), diyoFlame=new THREE.InstancedMesh(gSph(6),new THREE.MeshBasicMaterial({color:0xffb020}),DIYO_N*2);
+[diyoBase,diyoFlame].forEach(m=>{m.frustumCulled=false;m.visible=false;world.add(m);});
+const rangolis=[]; const RANG_GEO=new THREE.PlaneGeometry(2.0,2.0), rangMat=new THREE.MeshLambertMaterial({map:rangoliTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+for(let i=0;i<6;i++){const m=new THREE.Mesh(RANG_GEO,rangMat);m.rotation.x=-Math.PI/2;m.position.y=0.02;m.visible=false;world.add(m);rangolis.push({m,d:0,on:false});}
+function updateTihar(t){
+  const on=fest&&fest.type==='tihar'; diyoBase.visible=diyoFlame.visible=on;
+  if(on){const base=Math.floor(dist/2.5)*2.5;
+    for(let i=0;i<DIYO_N;i++){const d=base-5+i*2.5,z=-(d-dist);
+      for(let s=0;s<2;s++){const idx=i*2+s,x=s?3.72:-3.72;
+        dummy.position.set(x,0.33,z);dummy.rotation.set(0,0,0);dummy.scale.set(0.09,0.06,0.09);dummy.updateMatrix();diyoBase.setMatrixAt(idx,dummy.matrix);
+        const fl=1+Math.sin(t*14+i*1.7+s)*0.15;dummy.position.set(x,0.42,z);dummy.scale.set(0.035,0.07*fl,0.035);dummy.updateMatrix();diyoFlame.setMatrixAt(idx,dummy.matrix);}}
+    diyoBase.instanceMatrix.needsUpdate=true; diyoFlame.instanceMatrix.needsUpdate=true;}
+  for(const r of rangolis){
+    if(!r.on){if(on){r.on=true;r.d=dist+rand(30,150);r.lane=randi(0,2);r.m.visible=true;}else continue;}
+    if(r.d<dist-6){if(on){r.d=dist+rand(120,150);r.lane=randi(0,2);}else{r.on=false;r.m.visible=false;continue;}}
+    r.m.position.set(LANES[r.lane],0.02,-(r.d-dist)); r.m.rotation.z=r.d*0.1;}
+}

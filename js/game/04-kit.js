@@ -1,0 +1,72 @@
+// Kathmandu Dash: Momo Run — kit. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   4. GEOMETRY KIT — merge low-poly primitives into 1 draw call per model
+   ===================================================================== */
+const GC={};
+const geo=(key,make)=>GC[key]||(GC[key]=make());
+const G_BOX=geo('box',()=>new THREE.BoxGeometry(1,1,1));
+const gCyl=(rt,rb,seg)=>geo(`cy${rt}_${rb}_${seg}`,()=>new THREE.CylinderGeometry(rt,rb,1,seg));
+const gSph=seg=>geo('sp'+seg,()=>new THREE.SphereGeometry(1,seg,Math.max(4,Math.round(seg*0.7))));
+const gCone=seg=>geo('co'+seg,()=>new THREE.ConeGeometry(1,1,seg));
+const gTor=(r,t)=>geo(`to${r}_${t}`,()=>new THREE.TorusGeometry(r,t,6,18));
+const gHemi=geo('hemi',()=>new THREE.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2));
+const _e=new THREE.Euler(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_t=new THREE.Vector3();
+const X_AXIS=new THREE.Vector3(1,0,0);
+function mergeParts(parts){
+  let nv=0,ni=0; for(const p of parts){const c=p.g.attributes.position.count;nv+=c;ni+=p.g.index?p.g.index.count:c;}
+  const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
+  const c=new THREE.Color(),nm=new THREE.Matrix3(),v=new THREE.Vector3(); let vo=0,io=0;
+  for(const p of parts){
+    const P=p.g.attributes.position,N=p.g.attributes.normal; nm.getNormalMatrix(p.m); c.set(p.c);
+    for(let i=0;i<P.count;i++){const o=(vo+i)*3;
+      v.fromBufferAttribute(P,i).applyMatrix4(p.m); pos[o]=v.x;pos[o+1]=v.y;pos[o+2]=v.z;
+      v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize(); nor[o]=v.x;nor[o+1]=v.y;nor[o+2]=v.z;
+      col[o]=c.r;col[o+1]=c.g;col[o+2]=c.b;}
+    if(p.g.index){const I=p.g.index;for(let i=0;i<I.count;i++)idx[io+i]=I.getX(i)+vo;io+=I.count;}else{for(let i=0;i<P.count;i++)idx[io+i]=vo+i;io+=P.count;}
+    vo+=P.count;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); return g;
+}
+class Kit{
+  constructor(){this.parts=[];}
+  add(g,c,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){const m=new THREE.Matrix4();_e.set(rx,ry,rz);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sx,sy,sz));this.parts.push({g,c,m});return this;}
+  box(w,h,d,c,x,y,z,rx,ry,rz){return this.add(G_BOX,c,x,y,z,w,h,d,rx,ry,rz);}
+  cyl(r,h,c,x,y,z,seg=10,rx,ry,rz,rb=1){return this.add(gCyl(1,rb,seg),c,x,y,z,r,h,r,rx,ry,rz);}
+  sph(r,c,x,y,z,seg=8,sx=1,sy=1,sz=1){return this.add(gSph(seg),c,x,y,z,r*sx,r*sy,r*sz);}
+  cone(r,h,c,x,y,z,seg=8,rx,ry,rz){return this.add(gCone(seg),c,x,y,z,r,h,r,rx,ry,rz);}
+  tor(r,t,c,x,y,z,rx,ry,rz){return this.add(gTor(r,t),c,x,y,z,1,1,1,rx,ry,rz);}
+  build(mat){return new THREE.Mesh(mergeParts(this.parts),mat||VC);}
+}
+const VC=new THREE.MeshLambertMaterial({vertexColors:true});
+const VC_GLOW=new THREE.MeshBasicMaterial({vertexColors:true});
+const VC_FAR=new THREE.MeshLambertMaterial({vertexColors:true,fog:false});
+const VC_FAR_DS=new THREE.MeshLambertMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide});
+const FLAG_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+const matCache={};
+const lam=c=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));
+function mkModel(fn){const k=new Kit(),gk=new Kit();fn(k,gk);const g=new THREE.Group();if(k.parts.length)g.add(k.build());if(gk.parts.length)g.add(gk.build(VC_GLOW));return g;}
+const BRIGHT=[0xe8202a,0xffd400,0x19c37d,0x1e4fd8,0xff2d8a,0xff7a00,0x00b8c8,0x8e24aa];
+const CLOTH=[0xc2185b,0x7b1fa2,0xff7043,0x388e3c,0x1976d2,0xfbc02d,0xd84315,0x6d4c41,0xad1457];
+const SKIN=[0xc68a5a,0xb07850,0xd9a77a,0x9a6640];
+const FLAG_COLS=[0x2a6fdb,0xffffff,0xe8202a,0x1fa34a,0xffd400];
+function catPts(p0,p1,sag,n){const pts=[];for(let i=0;i<=n;i++){const tt=i/n;pts.push(new THREE.Vector3().lerpVectors(p0,p1,tt).add(_t.set(0,-sag*4*tt*(1-tt),0)));}return pts;}
+function flagStringParts(k,p0,p1,n,sag,size,cord=true,cols=FLAG_COLS,ball=false){
+  const pts=catPts(p0,p1,sag,n+1);
+  for(let i=1;i<=n;i++){
+    const p=pts[i].clone();
+    if(ball){p.y-=size*0.45;k.parts.push({g:gSph(6),c:cols[i%cols.length],m:new THREE.Matrix4().compose(p,_q.identity(),new THREE.Vector3(size*0.45,size*0.55,size*0.45))});continue;}
+    const dir=new THREE.Vector3().subVectors(pts[i+1],pts[i-1]).normalize(); const q=new THREE.Quaternion().setFromUnitVectors(X_AXIS,dir);
+    p.y-=size*0.6; k.parts.push({g:G_BOX,c:cols[i%cols.length],m:new THREE.Matrix4().compose(p,q,new THREE.Vector3(size*0.88,size*1.15,0.02))});
+  }
+  if(cord) k.parts.push({g:new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),pts.length*2,Math.max(0.015,size*0.035),3,false),c:0xe8e0d0,m:new THREE.Matrix4()});
+}
+function cableParts(k,p0,p1,sag,r,c){k.parts.push({g:new THREE.TubeGeometry(new THREE.CatmullRomCurve3(catPts(p0,p1,sag,12)),20,r,4,false),c,m:new THREE.Matrix4()});}
+function person(k,x,y,z,cloth,opts){ // simple standing figure facing local -z
+  opts=opts||{}; const sk=opts.skin||pick(SKIN);
+  k.cyl(0.2,0.95,cloth,x,y+0.5,z,8,0,0,0,1.25); k.sph(0.14,sk,x,y+1.12,z,8);
+  k.sph(0.145,opts.hair||0x1a1a1a,x,y+1.17,z+0.02,8,1,0.8,1);
+  if(opts.topi) k.cyl(0.13,0.14,0x5a3a7a,x,y+1.28,z,8,0,0,0,1.1);
+}

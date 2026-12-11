@@ -1,0 +1,210 @@
+// The fair pattern generator. It plans what to place on the road (obstacles, momo lines, pickups)
+// as plain data, and the game turns the plan into objects. Keeping it pure means the fairness rule
+// (every row leaves the player a way through) can be tested on thousands of seeded rows.
+//
+// Plan items:
+//   {k:'obs',  type, lane, front}            obstacle whose front edge is at d = front
+//   {k:'obsC', type, lane, center, meet?, x?} obstacle placed by its centre (meet = where a moving one meets you)
+//   {k:'line', lane, d0, n, y, gap}          a line of momos
+//   {k:'arc',  lane, dc}                     momos arcing over a jumpable obstacle
+//   {k:'momo', lane, d, y, type}             a single momo
+//   {k:'pick', what, lane, d}                pickup: 'power' | 'mask' | 'marigold'
+//   {k:'officer', lane, center, sideX}       traffic police on his podium (decoration)
+
+export const BLOCKERS = ['tempo', 'tempo', 'cow'];
+export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole'];
+
+/** Obstacle lengths (m) and speeds (m/s, towards the player). Mirrors OBS in 09-obstacles.js. */
+export const LEN = {
+  tempo: 3.3, microbus: 5.4, ramp: 4, cow: 2.0, dog: 1.2, cart: 1.6, stall: 1.3, bricks: 1.4,
+  pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0,
+};
+export const VEL = { bike: 7, chariot: 3.2 };
+
+/** How each obstacle can be passed: 'block' = change lanes, 'jump', 'slide', 'ramp', or 'free' (no wall). */
+export const PASS = {
+  tempo: 'block', cow: 'block', microbus: 'block', bike: 'block', chariot: 'block', barrier: 'block', crowd: 'block',
+  dog: 'jump', cart: 'jump', stall: 'jump', bricks: 'jump', pothole: 'jump', tyre: 'jump',
+  puddle: 'free', officer: 'free', wires: 'slide', ramp: 'ramp',
+};
+
+const LANES3 = [0, 1, 2];
+
+/**
+ * Plans one row starting at track distance c.d.
+ * c: { d, run, diff, runSpeed, dist, bonus, rush, indra, rainy, tihar, bikeBlock:[3], maskDue, powerDue }
+ * c.bikeBlock is updated in place when a bike or chariot reserves a lane.
+ * Returns { items, rowLen, next, usedMask, usedPower }.
+ */
+export function planRow(c, R) {
+  const d = c.d, diff = c.diff, items = [];
+  const reserved = (l, at) => at < c.bikeBlock[l];
+  const open = LANES3.filter((l) => !reserved(l, d)), anyRes = open.length < 3;
+  let W = {
+    single: 3 - diff * 1.6, double: 0.7 + diff * 2.3, jump: 1.2 + diff * 0.6, slide: anyRes ? 0 : 0.8 + diff * 0.6,
+    bus: c.run > 150 ? 0.8 + diff : 0, train: diff > 0.2 ? diff * 2.2 : 0, bike: c.run > 250 && !anyRes ? 0.45 + diff * 1.4 : 0, chariot: 0,
+  };
+  if (c.rush) Object.assign(W, { double: 3.5, train: 2.5, bus: 2.5, jump: 0.3, slide: 0.2, single: 1 });
+  if (c.indra && !anyRes) W.chariot = 2.6;
+  if (c.bonus) W = { single: 3, jump: 2, double: 0.5, slide: 0.4, bus: 0, train: 0, bike: 0, chariot: 0 };
+  let type = R.weighted(W);
+  if (open.length < 2 && type !== 'single') type = 'single';
+  const blocked = [false, false, false];
+  let rowLen = 2;
+  const others = (l) => open.filter((x) => x !== l);
+  const block = c.rush ? ['tempo', 'microbus', 'tempo'] : BLOCKERS;
+  const obs = (t, lane, front) => { items.push({ k: 'obs', type: t, lane, front }); };
+
+  if (type === 'single') {
+    const l = R.pick(open);
+    const t = R.pick(diff < 0.35 ? ['tempo', 'cow', 'dog', 'cart', 'bricks', 'pothole', 'stall'] : ['tempo', 'cow', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks']);
+    obs(t, l, d); blocked[l] = true; rowLen = LEN[t];
+    if (JUMPERS.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
+    else { const fl = others(l); if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 4, n: 6, y: 0.6, gap: 2 }); }
+  } else if (type === 'double') {
+    const free = R.pick(open);
+    for (const l of open) if (l !== free) {
+      const t = !c.rush && diff < 0.4 && R.r() < 0.5 ? R.pick(JUMPERS) : R.pick(block);
+      obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]);
+    }
+    items.push({ k: 'line', lane: free, d0: d - 6, n: 7, y: 0.6, gap: 2 });
+  } else if (type === 'jump') {
+    for (const l of open) { const t = R.pick(JUMPERS); obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]); }
+    items.push({ k: 'arc', lane: R.pick(open), dc: d + 0.8 });
+  } else if (type === 'slide') {
+    items.push({ k: 'obsC', type: 'wires', lane: 1, center: d + 0.4 });
+    rowLen = 1;
+    items.push({ k: 'line', lane: R.pick(open), d0: d - 5, n: 6, y: 0.45, gap: 2 });
+  } else if (type === 'bus') {
+    const l = R.pick(open), ramp = R.r() < 0.65;
+    if (ramp) {
+      obs('ramp', l, d); obs('microbus', l, d + 4);
+      for (let i = 0; i < 8; i++) {
+        const dd = d + 0.8 + i * 1.2;
+        items.push({ k: 'momo', lane: l, d: dd, y: dd < d + 4 ? ((dd - d) / 4) * 2.3 + 0.6 : 2.9, type: i === 7 && R.r() < 0.2 ? 3 : 0 });
+      }
+      rowLen = 9.4;
+    } else { obs('microbus', l, d); rowLen = 5.4; }
+    blocked[l] = !ramp;
+    const ot = R.shuffle(others(l));
+    if (ramp && diff > 0.4) { for (const x of ot) { obs(R.pick(block), x, d + 3); blocked[x] = true; } }
+    else if (ot.length) {
+      const x = ot[0];
+      obs(R.r() < 0.5 ? R.pick(block) : R.pick(JUMPERS), x, d + 1); blocked[x] = true;
+      if (ot[1] !== undefined) items.push({ k: 'line', lane: ot[1], d0: d - 2, n: 6, y: 0.6, gap: 2 });
+    }
+  } else if (type === 'train') {
+    const [a, b] = R.shuffle(open.slice()).slice(0, 2), ta = R.pick(['tempo', 'cow', 'microbus']), tb = R.pick(block);
+    const gapT = Math.max(12, c.runSpeed * 0.8) + (ta === 'microbus' ? 3 : 0) + (tb === 'microbus' ? 2 : 0);
+    obs(ta, a, d); obs(tb, b, d + gapT); blocked[a] = blocked[b] = true;
+    items.push({ k: 'line', lane: b, d0: d - 5, n: 4, y: 0.6, gap: 2 });
+    items.push({ k: 'line', lane: a, d0: d + LEN[ta] + 1.5, n: Math.max(2, Math.floor((gapT - LEN[ta]) / 2)), y: 0.6, gap: 2 });
+    rowLen = gapT + LEN[tb];
+  } else if (type === 'bike' || type === 'chariot') {
+    const l = type === 'chariot' && open.includes(1) ? R.pick([1, 1, R.pick(open)]) : R.pick(open);
+    const lead = Math.max(1, d - c.dist), dSpawn = d + (VEL[type] * lead) / Math.max(c.runSpeed, 1);
+    items.push({ k: 'obsC', type, lane: l, center: dSpawn, meet: d });
+    c.bikeBlock[l] = dSpawn + LEN[type] + 3; blocked[l] = true;
+    const ot = others(l);
+    if (type === 'bike' && diff > 0.3 && ot.length > 1) { const x = R.pick(ot); obs(R.pick(JUMPERS), x, d); blocked[x] = true; }
+    const fl = LANES3.filter((x) => !blocked[x] && !reserved(x, d));
+    if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 6, n: 6, y: 0.6, gap: 2 });
+  }
+
+  const freeL = LANES3.filter((l) => !blocked[l] && !reserved(l, d - 8));
+  if (c.bonus) for (const l of freeL) items.push({ k: 'line', lane: l, d0: d - 10, n: 5, y: 0.6, gap: 1.8 });
+  if (c.rainy && freeL.length && R.r() < 0.55) obs('puddle', R.pick(freeL), d - 11);
+  if (c.tihar && freeL.length) items.push({ k: 'pick', what: 'marigold', lane: R.pick(freeL), d: d - 5 });
+  let usedMask = false, usedPower = false;
+  if (c.maskDue && freeL.length) { items.push({ k: 'pick', what: 'mask', lane: R.pick(freeL), d: d - 8 }); usedMask = true; }
+  else if (c.powerDue && freeL.length) { items.push({ k: 'pick', what: 'power', lane: R.pick(freeL), d: d - 8 }); usedPower = true; }
+  const next = d + rowLen + Math.max(17, c.runSpeed * 0.95) + R.rand(2, 6 + 14 * (1 - diff));
+  return { items, rowLen, next, usedMask, usedPower };
+}
+
+/**
+ * Plans a set piece (traffic police, andolan, traffic jam) starting no earlier than c.d0.
+ * c: { d0, runSpeed, bikeBlock:[3] }. Returns { items, endD, next }.
+ */
+export function planSetPiece(type, c, R) {
+  const items = [];
+  const reserved = (l, at) => at < c.bikeBlock[l];
+  const clear = (d) => Math.max(d, ...c.bikeBlock.map((b) => b + 6));   // keep clear of oncoming bikes/chariots
+  if (type === 'police') {
+    const gap = Math.max(26, c.runSpeed * 1.25), d0 = c.d0;
+    let open = 1;
+    for (let r = 0; r < 3; r++) {
+      const d = d0 + r * gap;
+      open = r === 0 ? R.randi(0, 2) : Math.min(2, Math.max(0, open + R.pick([-1, 1])));
+      for (const l of LANES3) if (l !== open && !reserved(l, d)) items.push({ k: 'obsC', type: 'barrier', lane: l, center: d });
+      items.push({ k: 'officer', lane: open, center: d - 16, sideX: open === 0 ? 4.4 : -4.4 });
+      items.push({ k: 'line', lane: open, d0: d - 10, n: 5, y: 0.6, gap: 2 });
+    }
+    return { items, endD: d0 + 2 * gap + 6, next: d0 + 3 * gap };
+  }
+  if (type === 'andolan') {
+    const gap = Math.max(28, c.runSpeed * 1.3), d0 = clear(c.d0);
+    let open = R.randi(0, 2);
+    for (let r = 0; r < 3; r++) {
+      const d = d0 + r * gap;
+      if (r > 0) open = Math.min(2, Math.max(0, open + R.pick([-1, 1])));
+      for (const l of LANES3) if (l !== open) items.push({ k: 'obsC', type: 'crowd', lane: l, center: d });
+      if (r > 0 && R.r() < 0.6) items.push({ k: 'obsC', type: 'tyre', lane: open, center: d });
+      else items.push({ k: 'line', lane: open, d0: d - 8, n: 5, y: 0.6, gap: 2 });
+    }
+    return { items, endD: d0 + 2 * gap + 6, next: d0 + 3 * gap };
+  }
+  if (type === 'jam') {
+    const d0 = clear(c.d0), roof = R.randi(0, 2), n = 4;
+    items.push({ k: 'obs', type: 'ramp', lane: roof, front: d0 });
+    let end = d0 + 4;
+    for (let i = 0; i < n; i++) {
+      items.push({ k: 'obs', type: 'microbus', lane: roof, front: end });
+      for (let j = 0; j < 4; j++) items.push({ k: 'momo', lane: roof, d: end + 0.8 + j * 1.3, y: 2.9, type: i === n - 1 && j === 3 ? 3 : 0 });
+      end += 5.9;
+    }
+    for (const l of LANES3) if (l !== roof) {
+      let d = d0 + 2;
+      while (d < end - 2) { const t = R.r() < 0.5 ? 'tempo' : 'microbus'; items.push({ k: 'obs', type: t, lane: l, front: d }); d += LEN[t] + 0.7; }
+    }
+    return { items, endD: end + 4, next: end + Math.max(18, c.runSpeed) };
+  }
+  return { items, endD: c.d0, next: c.d0 };
+}
+
+/** Track interval [a, b] and lane(s) an obstacle item occupies where the player meets it. */
+function footprint(it) {
+  const len = LEN[it.type];
+  const center = it.k === 'obs' ? it.front + len / 2 : (it.meet !== undefined ? it.meet : it.center);
+  return { type: it.type, a: center - len / 2, b: center + len / 2, lanes: it.type === 'wires' ? LANES3 : [it.lane], pass: PASS[it.type] };
+}
+
+/**
+ * Fairness check: at every point along the planned obstacles, at least one lane must be passable
+ * (no wall, or a jumpable / slide-under obstacle, or a ramp or a bus that a ramp leads onto).
+ * Returns { ok: true } or { ok: false, at, lanesBlocked }.
+ */
+export function checkPassable(items) {
+  const fps = items.filter((it) => (it.k === 'obs' || it.k === 'obsC') && PASS[it.type]).map(footprint);
+  // a bus is passable if a ramp (or an already passable bus) ends right at its front in the same lane
+  const buses = fps.filter((f) => f.type === 'microbus');
+  const ramps = fps.filter((f) => f.pass === 'ramp');
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const bus of buses) {
+      if (bus.pass !== 'block') continue;
+      const feeder = ramps.concat(buses.filter((x) => x.pass === 'roof'))
+        .find((f) => f.lanes[0] === bus.lanes[0] && Math.abs(f.b - bus.a) < 1.0);
+      if (feeder) { bus.pass = 'roof'; changed = true; }
+    }
+  }
+  const samples = [];
+  for (const f of fps) samples.push(f.a + 0.01, (f.a + f.b) / 2, f.b - 0.01);
+  for (const at of samples) {
+    const wall = [false, false, false];
+    for (const f of fps) if (f.pass === 'block' && at >= f.a && at <= f.b) for (const l of f.lanes) wall[l] = true;
+    if (wall[0] && wall[1] && wall[2]) return { ok: false, at, lanesBlocked: wall };
+  }
+  return { ok: true };
+}

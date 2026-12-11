@@ -1,0 +1,133 @@
+// Kathmandu Dash: Momo Run — textures. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   3. PROCEDURAL CANVAS TEXTURES
+   ===================================================================== */
+function canvasTex(w,h,draw,rx=1,ry=1){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const g=c.getContext('2d'); draw(g,w,h);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=MAX_ANISO; return t;
+}
+function speckle(g,w,h,n,cols,smin=1,smax=3){for(let i=0;i<n;i++){g.fillStyle=pick(cols);const s=rand(smin,smax);g.fillRect(Math.random()*w,Math.random()*h,s,s);}}
+function brickWall(g,w,h){
+  g.fillStyle='#6a2a1b'; g.fillRect(0,0,w,h);
+  for(let y=0,r=0;y<h;y+=8,r++){const off=r%2?11:0;for(let x=-22;x<w+22;x+=22){const v=rand(-16,16);g.fillStyle=`rgb(${170+v|0},${74+v*.6|0},${48+v*.4|0})`;g.fillRect(x+off+1,y+1,20,6);}}
+}
+function lattice(g,x,y,w,h,bg,line){
+  g.fillStyle=bg; g.fillRect(x,y,w,h); g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.strokeStyle=line; g.lineWidth=3;
+  for(let i=-h;i<w+h;i+=12){g.beginPath();g.moveTo(x+i,y);g.lineTo(x+i+h,y+h);g.stroke();g.beginPath();g.moveTo(x+i+h,y);g.lineTo(x+i,y+h);g.stroke();}
+  g.restore();
+}
+function texNewari(glow){return canvasTex(256,256,(g,w,h)=>{
+  if(glow){g.fillStyle='#000';g.fillRect(0,0,w,h);lattice(g,92,78,72,110,'#ffad3a','#000');return;}
+  brickWall(g,w,h);
+  g.fillStyle='#3b2314'; g.fillRect(0,240,w,16); g.fillStyle='#5b3a22'; for(let x=0;x<w;x+=16) g.fillRect(x+4,244,8,8);
+  g.fillStyle='#5b3a22'; g.beginPath(); g.arc(128,48,34,Math.PI,0); g.fill(); g.fillStyle='#8a5c34'; g.beginPath(); g.arc(128,48,20,Math.PI,0); g.fill();
+  g.fillStyle='#2e1b0f'; g.fillRect(70,56,116,154); g.fillStyle='#4a2e1a'; g.fillRect(56,46,144,14); g.fillRect(62,206,132,10);
+  g.fillStyle='#7a5434'; for(let y=62;y<204;y+=10){g.fillRect(76,y,6,6);g.fillRect(174,y,6,6);}
+  lattice(g,92,78,72,110,'#1a0e07','#6e4a2c');
+});}
+function texPlaster(glow){return canvasTex(256,256,(g,w,h)=>{
+  if(glow){g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#ffd27a';g.fillRect(60,70,136,110);g.fillStyle='#000';g.fillRect(126,70,4,110);g.fillRect(60,122,136,4);return;}
+  g.fillStyle='#f4efe6'; g.fillRect(0,0,w,h); speckle(g,w,h,900,['rgba(0,0,0,.05)','rgba(0,0,0,.08)','rgba(255,255,255,.3)'],1,3);
+  g.fillStyle='rgba(90,70,50,.12)'; g.fillRect(0,0,w,10);
+  g.fillStyle='#fff'; g.fillRect(52,62,152,126); g.fillStyle='#3d5368'; g.fillRect(60,70,136,110);
+  g.fillStyle='rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(70,170); g.lineTo(120,80); g.lineTo(140,80); g.lineTo(90,170); g.fill();
+  g.fillStyle='#fff'; g.fillRect(126,70,4,110); g.fillRect(60,122,136,4);
+  g.fillStyle='#d8d0c4'; g.fillRect(40,196,176,8); for(let x=44;x<216;x+=12) g.fillRect(x,204,4,28); g.fillRect(40,230,176,6);
+  g.fillStyle='#c9c0b2'; g.fillRect(0,246,w,10);
+});}
+function texBoudha(glow){return canvasTex(256,256,(g,w,h)=>{
+  if(glow){g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#ffc060';g.fillRect(100,92,56,80);return;}
+  g.fillStyle='#f7f3ea'; g.fillRect(0,0,w,h); speckle(g,w,h,600,['rgba(0,0,0,.04)','rgba(120,100,60,.06)'],1,4);
+  g.fillStyle='#7a1f1f'; g.fillRect(0,0,w,28); g.fillStyle='#e0a020'; g.fillRect(0,28,w,5);
+  g.fillStyle='#1d1d1d'; g.beginPath(); g.moveTo(84,76); g.lineTo(172,76); g.lineTo(186,192); g.lineTo(70,192); g.fill();
+  g.fillStyle='#6b2a1a'; g.fillRect(98,90,60,84); g.fillStyle='#2e4a5a'; g.fillRect(102,94,24,36); g.fillRect(130,94,24,36); g.fillRect(102,134,24,36); g.fillRect(130,134,24,36);
+  g.fillStyle='#e0a020'; g.fillRect(80,70,96,6); g.fillStyle='#bfb8a8'; g.fillRect(0,246,w,10);
+});}
+const T={newari:texNewari(false),newariG:texNewari(true),plaster:texPlaster(false),plasterG:texPlaster(true),boudha:texBoudha(false),boudhaG:texBoudha(true)};
+function laneLines(g,a=0.22){g.fillStyle=`rgba(255,255,240,${a})`;for(let y=0;y<256;y+=32){g.fillRect(87,y,3,18);g.fillRect(166,y,3,18);}}
+const roadTex=[
+  canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#5e5a54'; g.fillRect(0,0,w,h); speckle(g,w,h,1800,['#4f4b46','#6c6862','#57534d','#77726a'],1,3);
+    g.strokeStyle='rgba(30,28,25,.5)'; g.lineWidth=1.5; for(let i=0;i<5;i++){g.beginPath();let x=rand(0,w),y=rand(0,h);g.moveTo(x,y);for(let j=0;j<5;j++){x+=rand(-18,18);y+=rand(-18,18);g.lineTo(x,y);}g.stroke();}
+    for(let i=0;i<3;i++){g.fillStyle='rgba(90,78,60,.35)';g.beginPath();g.ellipse(rand(20,236),rand(20,236),rand(10,26),rand(6,14),rand(0,3),0,7);g.fill();} laneLines(g);},1,3),
+  canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#5a2a1c'; g.fillRect(0,0,w,h);
+    for(let y=0,r=0;y<h;y+=16,r++){const off=r%2?16:0;for(let x=-32;x<w+32;x+=32){const v=rand(-18,18);g.fillStyle=`rgb(${150+v|0},${72+v*.6|0},${50+v*.4|0})`;g.fillRect(x+off+1.5,y+1.5,29,13);}}
+    speckle(g,w,h,500,['rgba(230,200,150,.15)','rgba(0,0,0,.12)'],1,3); laneLines(g);},1,3),
+  canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#5f574c'; g.fillRect(0,0,w,h);
+    for(let y=0;y<h;){const sh=Math.min(h-y,randi(28,48));for(let x=0;x<w;){const sw=Math.min(w-x,randi(36,80));const v=rand(-14,14);g.fillStyle=`rgb(${160+v|0},${150+v|0},${132+v|0})`;g.fillRect(x+2,y+2,sw-4,sh-4);x+=sw;}y+=sh;}
+    speckle(g,w,h,600,['rgba(0,0,0,.08)','rgba(255,255,255,.08)'],1,3); laneLines(g);},1,3),
+  canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#8f887a'; g.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){const v=rand(-10,10);g.fillStyle=`rgb(${205+v|0},${198+v|0},${184+v|0})`;g.fillRect(x+2,y+2,28,28);} speckle(g,w,h,400,['rgba(0,0,0,.06)'],1,3); laneLines(g);},1,3),
+  canvasTex(256,256,(g,w,h)=>{ for(let i=0;i<8;i++){const y=i*32;g.fillStyle='#b5ab98';g.fillRect(0,y,w,22);g.fillStyle='#776e60';g.fillRect(0,y+22,w,10);g.fillStyle='#5b5448';g.fillRect(0,y+30,w,2);}
+    speckle(g,w,h,800,['rgba(60,100,40,.35)','rgba(0,0,0,.1)','rgba(255,255,255,.1)'],1,4); laneLines(g);},1,3),
+  canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#5a2a1c'; g.fillRect(0,0,w,h);   // Patan: herringbone brick
+    for(let y=-32;y<h+32;y+=32)for(let x=-32;x<w+32;x+=32)for(let k=0;k<2;k++){g.save();g.translate(x+(k?16:0),y+(k?16:0));g.rotate(k?Math.PI/4:-Math.PI/4);
+      const v=rand(-16,16);g.fillStyle=`rgb(${158+v|0},${76+v*.6|0},${52+v*.4|0})`;g.fillRect(-15,-4,30,8);g.restore();}
+    laneLines(g);},1,3),
+  canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#7a6e5e'; g.fillRect(0,0,w,h);   // Ring Road: dusty asphalt
+    speckle(g,w,h,2200,['#8a7c68','#6b604f','#9b8b72','#706452'],1,3);
+    g.fillStyle='rgba(50,44,36,.22)'; for(const x of [40,70,120,150,200,226]) g.fillRect(x,0,10,h);
+    for(let i=0;i<4;i++){g.fillStyle='rgba(60,50,40,.4)';g.beginPath();g.ellipse(rand(20,236),rand(20,236),rand(8,18),rand(5,10),0,0,7);g.fill();}
+    laneLines(g,0.12);},1,3),
+];
+const swTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#8f877a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){const v=rand(-12,12);g.fillStyle=`rgb(${200+v|0},${192+v|0},${178+v|0})`;g.fillRect(x+2,y+2,28,28);}},1,9);
+const topiTex=canvasTex(128,64,(g,w,h)=>{
+  g.fillStyle='#1d1a2a'; g.fillRect(0,0,w,h); const cols=['#e8202a','#ff8c00','#ffd400','#19c37d','#ffffff','#1e4fd8','#ff2d8a'];
+  for(let y=0;y<h-6;y+=8)for(let x=0;x<w;x+=8){g.fillStyle=pick(cols);g.beginPath();g.moveTo(x+4,y);g.lineTo(x+8,y+4);g.lineTo(x+4,y+8);g.lineTo(x,y+4);g.fill();}
+  g.fillStyle='#e8202a'; g.fillRect(0,h-6,w,6);},3,1);
+const omTex=canvasTex(256,64,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#f6cf55'); gr.addColorStop(.5,'#d9a21b'); gr.addColorStop(1,'#a8770c'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+  g.fillStyle='#7a4a00'; g.fillRect(0,0,w,6); g.fillRect(0,h-6,w,6);
+  g.fillStyle='#7a1010'; g.font='bold 30px "Baloo 2","Kohinoor Devanagari","Noto Sans Devanagari",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('ॐ मणि पद्मे हूँ',w/2,h/2+2);},2,1);
+const eyesTex=canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle='#f4ead3'; g.fillRect(0,0,w,h); g.fillStyle='#c99a2e'; g.fillRect(0,0,w,26); g.fillRect(0,h-22,w,22);
+  g.lineCap='round'; g.strokeStyle='#1a1a1a';
+  for(const s of [-1,1]){const cx=128+s*58;
+    g.lineWidth=7; g.beginPath(); g.moveTo(cx-40,98); g.quadraticCurveTo(cx,68,cx+40,98); g.stroke();
+    g.fillStyle='#fff'; g.beginPath(); g.moveTo(cx-38,128); g.quadraticCurveTo(cx,104,cx+38,128); g.quadraticCurveTo(cx,146,cx-38,128); g.fill(); g.lineWidth=4; g.stroke();
+    g.fillStyle='#1d3f8a'; g.beginPath(); g.arc(cx-s*5,126,11,0,7); g.fill(); g.fillStyle='#000'; g.beginPath(); g.arc(cx-s*5,126,5,0,7); g.fill();}
+  g.fillStyle='#d32f2f'; g.beginPath(); g.arc(128,84,7,0,7); g.fill();
+  g.fillStyle='#1a1a1a'; g.font='bold 84px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('१',128,188);});
+function signMat(txt,bg,fg,w=256,h=72){
+  const tx=canvasTex(w,h,(g,W,H)=>{
+    g.fillStyle=bg; g.fillRect(0,0,W,H); g.strokeStyle=fg; g.lineWidth=4; g.strokeRect(5,5,W-10,H-10);
+    g.fillStyle=fg; for(let x=14;x<W-10;x+=18){g.beginPath();g.arc(x,10,2.5,0,7);g.fill();g.beginPath();g.arc(x,H-10,2.5,0,7);g.fill();}
+    let fs=Math.round(H*0.47); const font=s=>`800 ${s}px "Baloo 2","Kohinoor Devanagari",sans-serif`; g.font=font(fs);
+    while(g.measureText(txt).width>W-30&&fs>12){fs-=2;g.font=font(fs);}
+    g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='rgba(0,0,0,.3)'; g.fillText(txt,W/2+2,H/2+4); g.fillStyle=fg; g.fillText(txt,W/2,H/2+2);});
+  tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;
+  return new THREE.MeshLambertMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:0});
+}
+const SIGN_SETS={
+  thamel:[['MOMO HOUSE','#e8202a','#ffd400'],['TREKKING GEAR','#1e4fd8','#fff'],['PASHMINA','#19c37d','#fff'],['चिया पसल','#ffd400','#e8202a'],['SINGING BOWLS','#7a1fa2','#ffd400'],
+    ['BOOK SHOP','#ff2d8a','#fff'],['मोमो','#ff7a00','#fff'],['GUEST HOUSE','#00a0b0','#fff'],['थकाली भान्सा','#c2185b','#fff'],['ROOFTOP CAFE','#2e7d32','#ffd400'],['सेकुवा','#e8202a','#fff']],
+  newroad:[['MOBILE BAZAAR','#1e4fd8','#fff'],['ELECTRONICS','#111111','#ffd400'],['SALE! 50% OFF','#e8202a','#fff'],['CYBER CAFE','#00a0b0','#fff'],['PHOTO STUDIO','#7a1fa2','#fff'],
+    ['न्यूरोड','#ffd400','#e8202a'],['SAREE PALACE','#c2185b','#ffd400'],['SWEETS & BAKERY','#ff7a00','#fff'],['GOLD & SILVER','#3b2314','#ffd400']],
+  ring:[['CEMENT · EXTRA STRONG','#9e9e9e','#111'],['INSTANT NOODLES','#e8202a','#ffd400'],['4G DATA PACK','#1e4fd8','#fff'],['DRIVING SCHOOL','#ffd400','#111'],
+    ['HOTEL & LODGE','#2e7d32','#fff'],['ईंटा भट्टा','#8d4e2a','#fff'],['TYRE PUNCTURE','#111','#ff7a00']],
+};
+const signMats=[]; const SIGN_MATS={};
+for(const k in SIGN_SETS) SIGN_MATS[k]=SIGN_SETS[k].map(s=>{const m=k==='ring'?signMat(s[0],s[1],s[2],384,128):signMat(s[0],s[1],s[2]);signMats.push(m);return m;});
+function texMountains(layer){return canvasTex(1024,256,(g,w,h)=>{
+  const peaks=layer===0?[[90,60,1.1],[230,34,1.3],[380,70,0.9],[520,12,2.4],[556,30,1.9],[700,46,1.2],[850,26,1.3],[980,60,1.0]]
+    :[[60,128,.75],[250,108,.8],[430,136,.6],[640,100,.75],[850,118,.7],[1010,130,.7]];
+  const H=new Float32Array(w);
+  for(let x=0;x<w;x++){let y=h;for(const p of peaks)y=Math.min(y,p[1]+Math.abs(x-p[0])*p[2]);y+=Math.sin(x*0.09)*2+Math.sin(x*0.27+layer)*1.3+Math.sin(x*0.6)*0.7;H[x]=Math.min(h,y);}
+  g.fillStyle=layer===0?'#93a6c6':'#56688a'; g.beginPath(); g.moveTo(0,h); for(let x=0;x<w;x++) g.lineTo(x,H[x]); g.lineTo(w,h); g.fill();
+  const snowLine=layer===0?175:150;
+  for(let x=0;x<w;x++){const depth=Math.max(0,(snowLine-H[x]))*(layer===0?0.55:0.35)+Math.sin(x*0.5)*3;if(depth<=0)continue;
+    g.fillStyle=(H[Math.min(w-1,x+3)]-H[Math.max(0,x-3)])>0?'#ffffff':'#dfe8f5'; g.fillRect(x,H[x],1,depth);}
+  if(layer===1){g.fillStyle='rgba(40,60,50,.5)';g.beginPath();g.moveTo(0,h);for(let x=0;x<w;x+=8)g.lineTo(x,h-30-Math.sin(x*0.02)*12-Math.sin(x*0.07)*6);g.lineTo(w,h);g.fill();}
+});}
+const puffTex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);});
+const shadowTex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);});
+// Tihar rangoli floor art
+const rangoliTex=canvasTex(256,256,(g,w,h)=>{
+  const cols=['#ff2d8a','#ffc928','#19c37d','#1e4fd8','#ff7a00','#ffffff','#e8202a'];
+  g.translate(128,128);
+  for(let ring=5;ring>=1;ring--){const n=ring*4+4,r=ring*22;g.fillStyle=cols[ring%cols.length];
+    for(let i=0;i<n;i++){g.save();g.rotate(i/n*Math.PI*2);g.beginPath();g.ellipse(0,-r,9+ring,20+ring*2,0,0,7);g.fill();g.restore();}}
+  g.fillStyle='#ffc928';g.beginPath();g.arc(0,0,16,0,7);g.fill();g.fillStyle='#e8202a';g.beginPath();g.arc(0,0,7,0,7);g.fill();
+});
+[puffTex,shadowTex,rangoliTex].forEach(t=>{t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;});

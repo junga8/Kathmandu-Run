@@ -1,0 +1,204 @@
+// Kathmandu Dash: Momo Run — runner. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   7. RUNNERS — Aarav & Maya, outfits, extras
+   ===================================================================== */
+const RUNNERS={
+  aarav:{name:'Aarav',tag:'Daura-suruwal, Dhaka topi & a plate of momos'},
+  maya:{name:'Maya',tag:'Kurta & shawl, swinging braid, green pote'},
+};
+const OUTFITS={
+  classic:{name:'Classic',price:0},
+  dashain:{name:'Dashain New Clothes',price:150},
+  school:{name:'School Uniform',price:300},
+  trekker:{name:'Everest Trekker',price:500},
+};
+const EXTRAS={pet:{name:'Street Puppy',icon:'🐶',price:400},selfie:{name:'Selfie Stick',icon:'🤳',price:250}};
+const LOOKS={
+  aarav:{
+    classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x3a2a20,sash:0xe8202a,hat:'topi'},
+    dashain:{top:0x1e88e5,vest:0xd4a72c,legs:0x23305e,shoes:0xf2f2f2,sash:0xffd400,hat:'topi',tika:true},
+    school:{top:0xf4f4f4,legs:0x4a5a7a,shoes:0x111111,tie:0x1d2a5a,hat:null,socks:0xf4f4f4},
+    trekker:{top:0xff7a00,vest:0xff8f1a,legs:0x2b2d42,shoes:0x6b4220,hat:'beanie',beanie:0xd32f2f,pack:0x37474f},
+  },
+  maya:{
+    classic:{top:0xc2185b,shawl:0xffd400,legs:0xf2e6d0,shoes:0x7a1f1f,ribbon:0xe8202a,flower:true},
+    dashain:{top:0xe8202a,shawl:0xd4a72c,legs:0xffe0b2,shoes:0xd4a72c,ribbon:0xffd400,tika:true},
+    school:{top:0xf4f4f4,skirt:0x23305e,legs:0xf4f4f4,shoes:0x111111,ribbon:0x23305e,tie:0x23305e},
+    trekker:{top:0x00a0b0,legs:0x37474f,shoes:0x6b4220,hat:'beanie',beanie:0x7b1fa2,pack:0xff7043,ribbon:0x7b1fa2},
+  },
+};
+const topiMat=new THREE.MeshLambertMaterial({map:topiTex});
+const topiGold=new THREE.MeshLambertMaterial({map:topiTex,color:0xffe680,emissive:0x664400});
+const omMat=new THREE.MeshLambertMaterial({map:omTex});
+const player=new THREE.Group(); scene.add(player);
+let R=null;   // current runner rig
+const stdCache={};
+// every runner part is merged per bone into these two vertex-coloured materials (≈18 draw calls instead of ≈100)
+const RUNNER_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,metalness:0});
+const RUNNER_MAT_DS=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,side:THREE.DoubleSide});
+function std(c,r=0.75,o){const k=c+'|'+r+'|'+(o?Object.entries(o).join(','):'');return stdCache[k]||(stdCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:0},o||{})));}
+const LG=pts=>new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(q[0],q[1])),20);
+const RG={ // lathe-turned body & clothing shapes
+  torsoA:LG([[0.001,0],[0.15,0],[0.162,0.08],[0.158,0.2],[0.17,0.31],[0.194,0.41],[0.188,0.47],[0.12,0.515],[0.05,0.53],[0.001,0.53]]),
+  torsoM:LG([[0.001,0],[0.148,0],[0.152,0.08],[0.136,0.2],[0.155,0.31],[0.176,0.41],[0.17,0.47],[0.108,0.51],[0.048,0.525],[0.001,0.525]]),
+  dauraTail:LG([[0.235,-0.3],[0.21,-0.15],[0.172,0.02]]),
+  kurtaSkirt:LG([[0.27,-0.42],[0.24,-0.26],[0.19,-0.1],[0.152,0.04]]),
+  schoolSkirt:LG([[0.26,-0.26],[0.21,-0.12],[0.155,0.02]]),
+  vest:LG([[0.176,0.17],[0.176,0.3],[0.198,0.41],[0.193,0.47],[0.128,0.505]]),
+  shawlU:new THREE.TorusGeometry(0.15,0.035,6,16,Math.PI),
+};
+function buildRunner(kind,outfit){
+  const L=LOOKS[kind][outfit]||LOOKS[kind].classic, girl=kind==='maya', school=outfit==='school';
+  const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
+  const DS={side:THREE.DoubleSide};
+  const skin=std(girl?0xc98d62:0xc68a5a,0.55), hairM=std(0x1b130e,0.5), top=std(L.top,0.8,DS);
+  const bones=new Map();   // parent group → parts to merge
+  const P_=(g,mat,sx,sy,sz,x,y,z,parent,rx,ry,rz)=>{
+    parent=parent||body;
+    if(mat.map){const m=new THREE.Mesh(g,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);if(rx||ry||rz)m.rotation.set(rx||0,ry||0,rz||0);parent.add(m);return m;}
+    _e.set(rx||0,ry||0,rz||0);_q.setFromEuler(_e);
+    const mx=new THREE.Matrix4().compose(_v.set(x,y,z),_q,_s.set(sx,sy,sz));
+    let b=bones.get(parent); if(!b){b={s:[],d:[]};bones.set(parent,b);}
+    (mat.side===THREE.DoubleSide?b.d:b.s).push({g,c:mat.color.getHex(),m:mx});
+    return null;
+  };
+  const SP=gSph(16),SP8=gSph(10);
+  // legs: hip → thigh → knee → shin → ankle → shoe
+  const legs=[], pants=std(L.legs,0.85), baggy=!girl&&outfit==='classic';
+  for(const s of [-1,1]){
+    const hip=new THREE.Group(); hip.position.set(s*0.092,0.8,0); body.add(hip);
+    P_(gCyl(1,0.78,12),pants,baggy?0.088:0.074,0.38,baggy?0.088:0.074,0,-0.19,0,hip);
+    const knee=new THREE.Group(); knee.position.y=-0.38; hip.add(knee);
+    P_(SP8,pants,0.062,0.062,0.062,0,0,0,knee);
+    P_(gCyl(1,0.72,12),std(L.socks||L.legs,0.85),0.062,0.34,0.062,0,-0.17,0,knee);
+    const ankle=new THREE.Group(); ankle.position.y=-0.34; knee.add(ankle);
+    P_(SP,std(L.shoes,0.45),0.062,0.05,0.125,0,-0.015,-0.04,ankle);
+    P_(G_BOX,std(0x2a2420,0.9),0.11,0.022,0.24,0,-0.058,-0.035,ankle);
+    legs.push({hip,knee,ankle});
+  }
+  P_(SP,pants,0.16,0.1,0.115,0,0.8,0);
+  // torso & clothing
+  P_(girl?RG.torsoM:RG.torsoA,top,1,1,0.7,0,0.8,0);
+  const gold=std(0xd4a72c,0.35,{metalness:0.5});
+  if(girl){
+    if(L.skirt) P_(RG.schoolSkirt,std(L.skirt,0.8,DS),1,1,0.78,0,0.84,0);
+    else{P_(RG.kurtaSkirt,top,1,1,0.76,0,0.84,0); P_(gTor(1,0.05),gold,0.27,0.205,0.27,0,0.42,0,null,Math.PI/2,0,0);}
+    P_(gTor(1,0.05),gold,0.1,0.075,0.1,0,1.31,-0.02,null,Math.PI/2+0.3,0,0);
+  } else {
+    P_(RG.dauraTail,top,1,1,0.76,0,0.82,0);
+    if(L.vest){P_(RG.vest,std(L.vest,0.7,DS),1.03,1,0.74,0,0.8,0); P_(G_BOX,top,0.07,0.3,0.012,0,1.12,-0.138);
+      for(let i=0;i<3;i++) P_(SP8,std(0xd4a72c,0.3,{metalness:0.6}),0.011,0.011,0.008,0.05,1.02+i*0.09,-0.142);}
+    if(L.sash){const sm=std(L.sash,0.8);P_(gTor(1,0.18),sm,0.17,0.125,0.17,0,0.86,0,null,Math.PI/2,0,0);
+      P_(SP8,sm,0.035,0.03,0.03,0.12,0.85,-0.09);P_(G_BOX,sm,0.04,0.16,0.012,0.13,0.76,-0.1,null,0,0,0.15);}
+  }
+  if(L.tie){const tm=std(L.tie,0.7);P_(G_BOX,tm,0.042,0.24,0.01,0,1.13,-0.13);P_(SP8,tm,0.022,0.018,0.012,0,1.26,-0.128);}
+  if(L.pack){const pm=std(L.pack,0.8);P_(G_BOX,pm,0.28,0.36,0.13,0,1.06,0.175);P_(G_BOX,pm,0.22,0.12,0.06,0,0.95,0.255);
+    for(const s of [-1,1]) P_(G_BOX,std(0x222222,0.8),0.03,0.32,0.02,s*0.1,1.12,-0.12);}
+  let shawlTail=null;
+  if(girl&&L.shawl){const sh=std(L.shawl,0.85,DS);
+    P_(RG.shawlU,sh,1,1,1,0,1.27,-0.135,null,0.35,0,Math.PI);
+    for(const s of [-1,1]) P_(G_BOX,sh,0.08,0.03,0.2,s*0.15,1.32,0,null,0,0,s*0.25);
+    shawlTail=new THREE.Group(); shawlTail.position.set(0,1.28,0.12); body.add(shawlTail); P_(G_BOX,sh,0.3,0.55,0.02,0,-0.27,0,shawlTail);}
+  // arms: shoulder → upper arm → elbow → forearm → hand with thumb
+  const arms=[], fore=school?skin:top;
+  for(const s of [-1,1]){
+    const sh=new THREE.Group(); sh.position.set(s*0.2,1.27,0); body.add(sh);
+    P_(SP8,top,0.062,0.062,0.062,0,0,0,sh); P_(gCyl(1,0.82,10),top,0.052,0.26,0.052,0,-0.13,0,sh);
+    const el=new THREE.Group(); el.position.y=-0.26; sh.add(el);
+    P_(SP8,fore,0.044,0.044,0.044,0,0,0,el); P_(gCyl(1,0.8,10),fore,0.043,0.22,0.043,0,-0.11,0,el);
+    P_(SP8,skin,0.04,0.05,0.03,0,-0.255,-0.005,el); P_(SP8,skin,0.014,0.024,0.014,-s*0.03,-0.235,-0.02,el);
+    arms.push({sh,el});
+  }
+  // neck & head with a proper face
+  P_(gCyl(1,1.1,10),skin,0.05,0.1,0.05,0,1.36,0);
+  if(girl) P_(gTor(1,0.16),std(0x1faa50,0.3),0.07,0.055,0.07,0,1.335,-0.01,null,Math.PI/2+0.35,0,0);
+  const head=new THREE.Group(); head.position.y=1.4; body.add(head);
+  P_(SP,skin,0.148,0.165,0.155,0,0.14,0,head);
+  P_(SP,skin,0.11,0.085,0.11,0,0.07,-0.03,head);
+  const W=std(0xffffff,0.3),IR=std(girl?0x3a2416:0x2a1a10,0.3),DK=std(0x1b130e,0.6);
+  for(const s of [-1,1]){
+    P_(SP8,W,0.027,0.02,0.012,s*0.055,0.15,-0.142,head);
+    P_(SP8,IR,0.014,0.016,0.008,s*0.055,0.149,-0.152,head);
+    P_(SP8,W,0.005,0.005,0.004,s*0.05,0.155,-0.159,head);
+    P_(G_BOX,DK,girl?0.052:0.048,girl?0.01:0.007,0.01,s*0.056,0.166,-0.148,head,0,0,s*-0.08);
+    P_(G_BOX,DK,0.05,0.011,0.01,s*0.058,0.192,-0.14,head,0,0,s*-0.12);
+    P_(SP8,std(0xe0907e,0.7),0.024,0.014,0.008,s*0.088,0.1,-0.122,head);
+    P_(SP8,skin,0.028,0.042,0.018,s*0.148,0.13,0.005,head);
+    if(girl) P_(SP8,gold,0.012,0.012,0.012,s*0.15,0.085,0,head);
+  }
+  P_(SP8,skin,0.018,0.028,0.022,0,0.118,-0.158,head);
+  P_(G_BOX,std(girl?0xb5565a:0x8a3a2a,0.5),0.045,girl?0.012:0.008,0.008,0,0.075,-0.146,head);
+  if(L.tika) P_(G_BOX,std(0xd81b1b,0.6),0.022,0.035,0.006,0,0.2,-0.15,head);
+  else if(girl) P_(SP8,std(0xd81b1b,0.4),0.008,0.008,0.004,0,0.192,-0.152,head);
+  // hair
+  P_(gHemi,hairM,0.168,0.15,0.172,0,0.17,0.012,head,0.42,0,0);
+  P_(SP,hairM,0.158,0.085,0.165,0,0.26,0,head);
+  P_(SP,hairM,0.15,0.15,0.13,0,0.13,0.045,head);
+  let braid=null;
+  if(girl){
+    P_(gHemi,hairM,0.158,0.09,0.165,0.01,0.2,-0.01,head,-0.35,0,0.15);
+    for(const s of [-1,1]) P_(SP8,hairM,0.045,0.13,0.06,s*0.135,0.06,0.04,head);
+    braid=new THREE.Group(); braid.position.set(0,0.1,0.14); head.add(braid);
+    for(let i=0;i<9;i++){const sd=i%2?1:-1;P_(SP8,hairM,0.042-i*0.0022,0.05,0.04-i*0.002,sd*0.012,-0.03-i*0.055,0.01+i*0.006,braid,0,0,sd*0.3);}
+    const rib=std(L.ribbon||0xe8202a,0.6);
+    P_(SP8,rib,0.022,0.022,0.022,0,-0.53,0.06,braid);
+    for(const s of [-1,1]) P_(gCone(6),rib,0.03,0.07,0.015,s*0.04,-0.53,0.06,braid,0,0,s*Math.PI/2);
+    if(L.flower) P_(SP8,std(0xff3b6b,0.6),0.04,0.04,0.025,0.13,0.25,0.04,head);
+  } else if(!L.hat){ for(let i=0;i<3;i++) P_(gCone(5),hairM,0.03,0.08,0.03,-0.05+i*0.05,0.27,-0.1,head,-0.9,0,0); }
+  let hat=null;
+  if(L.hat==='topi') hat=P_(gCyl(0.84,1,20),topiMat,0.156,0.17,0.162,0,0.3,0.005,head,0.14,0,0);
+  else if(L.hat==='beanie'){const bm=std(L.beanie,0.95);hat=P_(gHemi,bm,0.163,0.15,0.17,0,0.17,0,head,0.12,0,0);
+    P_(gTor(1,0.2),bm,0.16,0.165,0.16,0,0.17,0,head,Math.PI/2+0.12,0,0);P_(SP8,std(0xffffff,0.95),0.045,0.045,0.045,0,0.33,0.03,head);}
+  if(L.hat==='topi'&&L.tika) P_(G_BOX,std(0x9ccc65,0.8),0.008,0.16,0.016,0.155,0.24,0.02,head,0,0,0.3);
+  const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.13,0.07,0.03); mask.position.set(0,0.085,-0.145); mask.visible=false; head.add(mask);
+  let plate=null;
+  if(!girl){plate=new THREE.Group();plate.position.set(-0.27,0.98,-0.06);body.add(plate);
+    P_(gCyl(1,1,16),std(0xdfe3e8,0.3,{metalness:0.5}),0.15,0.018,0.15,0,0,0,plate,0,0,0.25);
+    for(let i=0;i<4;i++)P_(SP8,std(0xf6ecd4,0.7),0.04,0.035,0.04,Math.cos(i*1.6)*0.065,0.04,Math.sin(i*1.6)*0.065,plate);}
+  let selfie=null;
+  if(SAVE.selfie){selfie=new THREE.Group();arms[1].el.add(selfie);selfie.position.y=-0.25;
+    P_(gCyl(1,1,8),std(0x222222,0.5),0.012,0.62,0.012,0,-0.31,0,selfie);P_(G_BOX,std(0x111111,0.4),0.09,0.16,0.012,0,-0.66,0,selfie);P_(G_BOX,std(0x6ec6ff,0.2),0.075,0.13,0.004,0,-0.66,-0.008,selfie);}
+  for(const [parent,b] of bones){if(b.s.length)parent.add(new THREE.Mesh(mergeParts(b.s),RUNNER_MAT));if(b.d.length)parent.add(new THREE.Mesh(mergeParts(b.d),RUNNER_MAT_DS));}
+  return {root,body,legs,arms,head,braid,shawlTail,hat,mask,plate,selfie,girl};
+}
+function rebuildRunner(){
+  if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters)o.geometry.dispose();});}
+  R=buildRunner(SAVE.runner,SAVE.outfit); player.add(R.root);
+}
+// power-up effects carried by the player
+const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);
+for(let i=0;i<3;i++){const w=new THREE.Mesh(gCyl(1,1,12),omMat);w.scale.set(0.13,0.22,0.13);const a=i/3*Math.PI*2;w.position.set(Math.cos(a)*0.85,0,Math.sin(a)*0.85);shieldFx.add(w);}
+const shieldRing=new THREE.Mesh(gTor(0.95,0.02),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:.55})); shieldRing.rotation.x=Math.PI/2; shieldFx.add(shieldRing);
+const magFx=mkModel(k=>{k.tor(0.3,0.09,0xb8651e,0,0,0,Math.PI/2,0,0);k.tor(0.3,0.05,0xd9893a,0,0.04,0,Math.PI/2,0,0);}); magFx.position.y=2.2; player.add(magFx);
+const hulkAura=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0x9cff5a,transparent:true,opacity:0.42,depthWrite:false,blending:THREE.AdditiveBlending}));
+hulkAura.position.set(0,1.1,-0.3); hulkAura.visible=false; player.add(hulkAura);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2; shadow.position.y=0.02; scene.add(shadow);
+// pet puppy (and the chasing street dog share this rig)
+function buildDog(col,scale){
+  const g=new THREE.Group(),c=lam(col),d=lam(0x2a1d15);
+  const add=(geom,mat,sx,sy,sz,x,y,z,par)=>{const m=new THREE.Mesh(geom,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);(par||g).add(m);return m;};
+  add(gSph(8),c,0.17,0.15,0.3,0,0.32,0); add(gSph(8),c,0.13,0.12,0.13,0,0.45,-0.3); add(G_BOX,c,0.08,0.07,0.12,0,0.41,-0.43);
+  add(gSph(6),d,0.025,0.025,0.025,0,0.43,-0.49); for(const s of [-1,1]) add(G_BOX,d,0.05,0.09,0.03,s*0.08,0.56,-0.28);
+  const legs=[]; for(const [x,z] of [[-0.09,-0.18],[0.09,-0.18],[-0.09,0.18],[0.09,0.18]]){const p=new THREE.Group();p.position.set(x,0.3,z);g.add(p);add(G_BOX,c,0.06,0.3,0.06,0,-0.15,0,p);legs.push(p);}
+  const tail=new THREE.Group(); tail.position.set(0,0.4,0.28); g.add(tail); add(G_BOX,c,0.04,0.04,0.22,0,0.05,0.1,tail).rotation.x=-0.6;
+  g.scale.setScalar(scale); scene.add(g); return {g,legs,tail,ph:rand(0,6)};
+}
+const pup=buildDog(0xd9b077,1.15); pup.g.visible=false;
+const chaseDogs=[[0x5a4636,1.5,0.45,0],[0x8d6e63,1.3,-0.6,0.7],[0xc9a46a,1.2,1.2,1.25]].map(([c,sc,ox,oz])=>{const d=buildDog(c,sc);d.g.visible=false;d.ox=ox;d.oz=oz;return d;});
+let chaseDogZ=9;
+// kite for flight
+function kiteGeometry(){
+  const pts=[[0,0.7],[0.5,0.05],[0,-0.75],[-0.5,0.05]],cols=[0xff2d8a,0xffd400,0x19c37d,0x1e4fd8],pos=[],col=[],c=new THREE.Color();
+  for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4];c.set(cols[i]);pos.push(0,0,0,a[0],a[1],0,b[0],b[1],0);for(let j=0;j<3;j++)col.push(c.r,c.g,c.b);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g;
+}
+const KITE_GEO=kiteGeometry(), kiteMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+function buildKite(s){const g=new THREE.Group(),m=new THREE.Mesh(KITE_GEO,kiteMat);m.scale.setScalar(s);g.add(m);
+  const tail=mkModel(k=>{for(let i=0;i<6;i++)k.box(0.14,0.14,0.02,BRIGHT[i%BRIGHT.length],Math.sin(i*1.3)*0.1,-0.85-i*0.24,0,0,0,i*0.6);k.box(0.02,1.5,0.01,0xffffff,0,-1.4,0);});
+  tail.scale.setScalar(s);g.add(tail);return g;}
+const flyKite=buildKite(1.5); flyKite.visible=false; scene.add(flyKite);
+const kiteLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0xffffff}));
+kiteLine.visible=false; kiteLine.frustumCulled=false; scene.add(kiteLine);
+const P={lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,runPhase:0,stumbleT:0,landT:0,rotX:0,rotY:0};

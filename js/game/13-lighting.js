@@ -1,0 +1,56 @@
+// Kathmandu Dash: Momo Run — lighting. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   13. LIGHTING: time of day, zones, load-shedding, weather
+   ===================================================================== */
+const TODK=[[0.00,0xffc890,0xffc070,0.8,0.62,0.1],[0.10,0xf9d9a8,0xffe0a8,0.95,0.75,0],[0.30,0x9dd3f5,0xfff6e6,1.0,0.85,0],
+  [0.47,0xffc07a,0xffb070,0.9,0.72,0],[0.57,0xf47a4c,0xff7a40,0.68,0.56,0.2],[0.66,0x3d2d5e,0x9080c0,0.32,0.4,0.72],
+  [0.73,0x101839,0x7f8fd0,0.22,0.32,1],[0.92,0x18204a,0x7f8fd0,0.22,0.32,1],[1.00,0xffc890,0xffc070,0.8,0.62,0.1]]
+  .map(k=>({t:k[0],sky:new THREE.Color(k[1]),sun:new THREE.Color(k[2]),si:k[3],hi:k[4],n:k[5]}));
+let todT=0.03, lsTimer=0, lsNext=40, lsF=0, darkness=0, nightF=0, upF=0, rainF=0, fogF=0, duskF=0, dustF=0, fogDay=Math.random()<0.6;
+const zoneTint=new THREE.Color(0xffffff),_c1=new THREE.Color(),_c2=new THREE.Color(),WHITE=new THREE.Color(0xffffff),DUSK=new THREE.Color(0xff8a60),RAINSKY=new THREE.Color(0x7d8794),FOGSKY=new THREE.Color(0xe6e2da),DUSTSKY=new THREE.Color(0xc8a878);
+const vignette=document.getElementById('vignette'), dustEl=document.getElementById('dust');
+function updateLighting(dt,t){
+  if(state==='play'||state==='title'||state==='intro'){const prev=todT;todT=(todT+dt/DAY_LEN)%1;if(todT<prev)fogDay=Math.random()<0.6;}
+  let a=TODK[0],b=TODK[1];
+  for(let i=0;i<TODK.length-1;i++) if(todT>=TODK[i].t&&todT<=TODK[i+1].t){a=TODK[i];b=TODK[i+1];break;}
+  const f=(todT-a.t)/Math.max(1e-6,b.t-a.t), zi=zoneAt(dist), zone=ZONES[zi];
+  zoneTint.lerp(_c2.set(zone.tint),damp(0.6,dt));
+  lsF+=((lsTimer>0?1:0)-lsF)*damp(lsTimer>0?5:2,dt);
+  rainF+=((ev&&ev.type==='rain'?1:0)-rainF)*damp(0.6,dt);
+  fogF+=((fogDay&&todT<0.16&&state!=='title'?1:0)-fogF)*damp(0.5,dt);
+  duskF+=((zone.dusk?1:0)-duskF)*damp(0.5,dt);
+  dustF+=((zone.bonus&&PW.mask<=0&&state==='play'?1:0)-dustF)*damp(1.2,dt);
+  nightF=lerp(a.n,b.n,f); const dayLight=1-nightF;
+  darkness=Math.max(nightF,lsF,duskF*0.35);
+  const bright=(1-0.82*lsF)*(1-0.3*rainF);
+  _c1.copy(a.sky).lerp(b.sky,f).multiply(_c2.copy(WHITE).lerp(zoneTint,0.35));
+  _c1.lerp(DUSK,duskF*0.55*dayLight).lerp(RAINSKY,rainF*0.6*dayLight).lerp(FOGSKY,fogF*0.7*dayLight).lerp(DUSTSKY,dustF*0.75).multiplyScalar(bright);
+  skyCol.copy(_c1); scene.fog.color.copy(_c1);
+  scene.fog.far=140-35*darkness-55*fogF-30*rainF-70*dustF; scene.fog.near=Math.max(4,45-20*darkness-32*fogF-15*rainF-38*dustF);
+  sunLight.color.copy(a.sun).lerp(b.sun,f).lerp(DUSK,duskF*0.4); sunLight.intensity=lerp(a.si,b.si,f)*(1-0.9*lsF)*(1-0.4*rainF);
+  hemi.intensity=lerp(a.hi,b.hi,f)*(1-0.75*lsF); hemi.color.copy(WHITE).lerp(_c1,0.3);
+  headlamp.intensity=darkness*1.9;
+  const glow=Math.max(nightF,duskF*0.6)*(1-lsF);
+  for(const m of BMATS) m.emissiveIntensity=glow*0.9;
+  for(const m of signMats) m.emissiveIntensity=glow*0.55;
+  momoMat.emissive.setRGB(0.16+darkness*0.25,0.12+darkness*0.2,0.06+darkness*0.08);
+  VC_GLOW.color.setScalar(0.85+0.15*Math.sin(t*13));
+  const mt=(0.45+0.55*(1-darkness))*(1-0.5*Math.max(rainF,fogF,dustF));
+  mtnFar.material.color.setRGB(mt*(0.9+0.1*dayLight),mt,mt*(1+0.1*nightF)); mtnNear.material.color.copy(mtnFar.material.color).multiplyScalar(0.92);
+  stars.material.opacity=nightF*0.9*(1-rainF);
+  const dayP=clamp(todT/0.62,0,1),nightP=clamp((todT-0.62)/0.38,0,1);
+  if(todT<0.62){sunMesh.position.set(lerp(-160,160,dayP),15+Math.sin(dayP*Math.PI)*95,-470);sunMesh.material.color.copy(sunLight.color).lerp(WHITE,0.4);sunGlow.material.opacity=0.6*(1-rainF);}
+  else{sunMesh.position.set(lerp(-160,160,nightP),15+Math.sin(nightP*Math.PI)*90,-470);sunMesh.material.color.set(0xe8ecff);sunGlow.material.opacity=0.25;}
+  const candlesOn=darkness>0.35; for(const s of slots) s.candle.visible=candlesOn;
+  vignette.style.opacity=(lsF*0.75).toFixed(3); dustEl.style.opacity=(dustF*0.6).toFixed(3);
+  upF+=((ZONES[zoneAt(dist+40)].uphill?1:0)-upF)*damp(0.5,dt); world.rotation.x=upF*0.065;
+}
+function updateLandmarks(dt){
+  const z=zoneAt(dist+170);
+  for(const L of landmarks){
+    L.pres+=((z===L.zone&&state!=='select'?1:0)-L.pres)*damp(0.8,dt); L.group.visible=L.pres>0.01;
+    L.group.position.set(L.baseX+camera.position.x*0.5,-90*(1-L.pres)+(L.zone===Z.swayambhu?upF*10:0),L.baseZ);
+  }
+  mtnFar.position.x=camera.position.x*0.92; mtnNear.position.x=camera.position.x*0.72;
+}

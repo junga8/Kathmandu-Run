@@ -1,0 +1,11 @@
+{
+  "name": "kathmandu-dash",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Kathmandu Dash: Momo Run \u2014 a 3D endless runner through the streets of Kathmandu",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "smoke": "node tests/smoke.mjs"
+  }
+}
