@@ -19,6 +19,7 @@ export const LEN = {
   tempo: 3.3, microbus: 5.4, ramp: 4, cow: 2.0, dog: 1.2, cart: 1.6, stall: 1.3, bricks: 1.4,
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
+  porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
 };
 export const VEL = { bike: 7, chariot: 3.2 };
 
@@ -28,7 +29,12 @@ export const PASS = {
   dog: 'jump', cart: 'jump', stall: 'jump', bricks: 'jump', pothole: 'jump', tyre: 'jump',
   puddle: 'free', officer: 'free', arrow: 'free', wires: 'slide', ramp: 'ramp',
   manhole: 'jump', sajha: 'block', chaitya: 'block', spring: 'spring', wheels: 'free', gate: 'free',
+  // Phase 4. A porter sways between two lanes (both count as blocked); a shutter is planned as a wall even though
+  // it opens on a rhythm; tanks and pagoda roofs are platforms you reach by a ramp or the steps.
+  porter: 'block', shutter: 'block', flyers: 'slide', laundry: 'slide', dhara: 'free', tank: 'block', pagoda: 'block', steps: 'ramp',
 };
+/** Platforms you can run along on top of, and the biggest gap (m) you can be expected to jump between two of them. */
+export const PLATFORMS = { microbus: 1.0, tank: 1.0, pagoda: 3.5 };
 
 const LANES3 = [0, 1, 2];
 
@@ -177,7 +183,9 @@ export function planSetPiece(type, c, R) {
 }
 
 /**
- * Level set pieces (Swayambhu). c: { d0, runSpeed }. Returns { items, next }.
+ * Level set pieces. c: { d0, runSpeed }. Returns { items, next }.
+ * Swayambhu: 'springwall', 'wheels'. Asan: 'porters'. Putalisadak: 'shutters', 'flyers'. Patan: 'rooftops'.
+ * Sundhara: 'dhara'. Samakhusi: 'laundry', 'tanks'.
  * - 'springwall': prayer-flag springs in one or two lanes, then a wall of chaityas you can only clear by bouncing
  * - 'wheels': a prayer-wheel speed pad with a line of momos after it
  */
@@ -192,6 +200,69 @@ export function planLevelPiece(kind, c, R) {
     for (const l of LANES3) items.push({ k: 'obs', type: 'chaitya', lane: l, front: d + 7 });
     return { items, next: d + 7 + LEN.chaitya + Math.max(18, c.runSpeed) };
   }
+  if (kind === 'porters') {   // Asan: a porter sways between two lanes on the beat; the third lane has a spice cart to hop
+    const a = R.randi(0, 1), to = a + 1, free = a === 0 ? 2 : 0;
+    items.push({ k: 'obs', type: 'porter', lane: a, to, front: d });
+    items.push({ k: 'obs', type: 'cart', lane: free, front: d + 0.5 }, { k: 'arc', lane: free, dc: d + 0.5 + LEN.cart / 2 });
+    if (R.r() < 0.5) {   // a second porter further on, swaying across the other pair of lanes
+      const b = a === 0 ? 1 : 0, d2 = d + Math.max(16, c.runSpeed * 1.1);
+      items.push({ k: 'obs', type: 'porter', lane: b, to: b + 1, front: d2 });
+      items.push({ k: 'line', lane: b === 0 ? 2 : 0, d0: d2 - 6, n: 5, y: 0.6, gap: 2 });
+      return { items, next: d2 + LEN.porter + Math.max(18, c.runSpeed) };
+    }
+    return { items, next: d + LEN.porter + Math.max(18, c.runSpeed) };
+  }
+  if (kind === 'shutters') {   // Putalisadak: shop shutters roll up and down; the open lane is crowded with flyers to slide under
+    const open = R.randi(0, 2);
+    for (const l of LANES3) if (l !== open) items.push({ k: 'obs', type: 'shutter', lane: l, front: d });
+    items.push({ k: 'obs', type: 'flyers', lane: open, front: d - 0.2 });
+    items.push({ k: 'line', lane: open, d0: d - 6, n: 6, y: 0.45, gap: 2 });
+    return { items, next: d + LEN.shutter + Math.max(18, c.runSpeed) };
+  }
+  if (kind === 'flyers') {   // flyers fluttering at head height in two lanes, a coaching-centre crowd in the third
+    const crowd = R.randi(0, 2);
+    for (const l of LANES3) if (l !== crowd) items.push({ k: 'obs', type: 'flyers', lane: l, front: d });
+    items.push({ k: 'obsC', type: 'crowd', lane: crowd, center: d + 0.5 });
+    items.push({ k: 'line', lane: R.pick(LANES3.filter((l) => l !== crowd)), d0: d - 5, n: 5, y: 0.45, gap: 2 });
+    return { items, next: d + LEN.flyers + Math.max(18, c.runSpeed) };
+  }
+  if (kind === 'rooftops') {   // Patan: stone steps up onto a chain of pagoda roofs with gaps to jump; the street below has stalls
+    const l = R.randi(0, 2), n = R.randi(3, 4);
+    items.push({ k: 'obs', type: 'steps', lane: l, front: d });
+    let end = d + LEN.steps;
+    for (let i = 0; i < n; i++) {
+      items.push({ k: 'obs', type: 'pagoda', lane: l, front: end });
+      for (let j = 0; j < 3; j++) items.push({ k: 'momo', lane: l, d: end + 0.9 + j * 1.6, y: 2.9, type: i === n - 1 && j === 2 ? 3 : 0 });
+      const gapM = i < n - 1 ? R.rand(1.8, 3.0) : 0;
+      if (gapM) items.push({ k: 'momo', lane: l, d: end + LEN.pagoda + gapM / 2, y: 3.6, type: 0 });
+      end += LEN.pagoda + gapM;
+    }
+    for (const x of LANES3) if (x !== l) {
+      let dd = d + 3;
+      while (dd < end - 2) { const t = R.pick(['stall', 'cart', 'bricks']); items.push({ k: 'obs', type: t, lane: x, front: dd }); dd += LEN[t] + R.rand(7, 10); }
+    }
+    return { items, next: end + Math.max(18, c.runSpeed) };
+  }
+  if (kind === 'dhara') {   // Sundhara: a stone water spout; run through the spray for a life
+    const l = R.randi(0, 2);
+    items.push({ k: 'obs', type: 'dhara', lane: l, front: d });
+    items.push({ k: 'line', lane: l, d0: d + 3, n: 5, y: 0.6, gap: 2 });
+    return { items, next: d + LEN.dhara + Math.max(17, c.runSpeed * 0.9) };
+  }
+  if (kind === 'laundry') {   // Samakhusi: a washing line across the street (slide), sometimes with a pack of dogs in one lane
+    items.push({ k: 'obsC', type: 'laundry', lane: 1, center: d + 0.3 });
+    items.push({ k: 'line', lane: R.randi(0, 2), d0: d - 5, n: 6, y: 0.45, gap: 2 });
+    if (R.r() < 0.6) { const l = R.randi(0, 2), dd = d + Math.max(12, c.runSpeed * 0.8); items.push({ k: 'obs', type: 'dog', lane: l, front: dd }, { k: 'arc', lane: l, dc: dd + LEN.dog / 2 }); return { items, next: dd + Math.max(18, c.runSpeed) }; }
+    return { items, next: d + 1 + Math.max(17, c.runSpeed * 0.9) };
+  }
+  if (kind === 'tanks') {   // Samakhusi: a ramp onto a row of black water tanks
+    const l = R.randi(0, 2);
+    items.push({ k: 'obs', type: 'ramp', lane: l, front: d });
+    let end = d + LEN.ramp;
+    for (let i = 0; i < 3; i++) { items.push({ k: 'obs', type: 'tank', lane: l, front: end }); items.push({ k: 'momo', lane: l, d: end + 1.2, y: 2.9, type: i === 2 ? 3 : 0 }); end += LEN.tank + 0.4; }
+    for (const x of LANES3) if (x !== l && R.r() < 0.6) items.push({ k: 'obs', type: R.pick(JUMPERS), lane: x, front: d + 5 });
+    return { items, next: end + Math.max(18, c.runSpeed) };
+  }
   const l = R.randi(0, 2);
   items.push({ k: 'obs', type: 'wheels', lane: l, front: d });
   items.push({ k: 'line', lane: l, d0: d + 4, n: 8, y: 0.6, gap: 2.2 });
@@ -202,7 +273,7 @@ export function planLevelPiece(kind, c, R) {
 function footprint(it) {
   const len = LEN[it.type];
   const center = it.k === 'obs' ? it.front + len / 2 : (it.meet !== undefined ? it.meet : it.center);
-  return { type: it.type, a: center - len / 2, b: center + len / 2, lanes: it.type === 'wires' ? LANES3 : [it.lane], pass: PASS[it.type] };
+  return { type: it.type, a: center - len / 2, b: center + len / 2, lanes: it.type === 'wires' || it.type === 'laundry' ? LANES3 : it.to !== undefined ? [it.lane, it.to] : [it.lane], pass: PASS[it.type] };
 }
 
 /**
@@ -213,15 +284,16 @@ function footprint(it) {
 export function checkPassable(items) {
   const fps = items.filter((it) => (it.k === 'obs' || it.k === 'obsC') && PASS[it.type]).map(footprint);
   // a bus is passable if a ramp (or an already passable bus) ends right at its front in the same lane
-  const buses = fps.filter((f) => f.type === 'microbus');
+  const buses = fps.filter((f) => PLATFORMS[f.type] !== undefined);
   const ramps = fps.filter((f) => f.pass === 'ramp');
   let changed = true;
   while (changed) {
     changed = false;
     for (const bus of buses) {
       if (bus.pass !== 'block') continue;
+      const gap = PLATFORMS[bus.type];
       const feeder = ramps.concat(buses.filter((x) => x.pass === 'roof'))
-        .find((f) => f.lanes[0] === bus.lanes[0] && Math.abs(f.b - bus.a) < 1.0);
+        .find((f) => f.lanes[0] === bus.lanes[0] && bus.a - f.b > -1.0 && bus.a - f.b < gap);
       if (feeder) { bus.pass = 'roof'; changed = true; }
     }
   }

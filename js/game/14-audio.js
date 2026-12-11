@@ -21,17 +21,20 @@ const TRACKS={
   dalbhat:{bpm:150,low:[1,0,1,0,1,0,0,1,1,0,1,0,1,0,1,0],slap:[0,1,0,1,0,1,1,0,0,1,0,1,0,1,1,1],mel:()=>MEL_DB,tickEvery:1},
 };
 const Snd={
-  ctx:null,master:null,mus:null,sfx:null,noise:null,rainG:null,step:0,nextT:0,last:{},track:'main',bpmMul:1,
+  ctx:null,master:null,mus:null,sfx:null,noise:null,rainG:null,step:0,nextT:0,last:{},track:'main',base:'main',bpmMul:1,
   /** Switches the music; the new track starts on its next bar. */
   setTrack(name){if(this.track===name)return;this.track=name;this.bpmMul=1;this.step=Math.ceil(this.step/16)*16;},
   init(){
     if(this.ctx){if(this.ctx.state!=='running'&&this.ctx.state!=='closed')this.ctx.resume().catch(()=>{});return;}
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
     try{this.ctx=new AC();}catch(e){this.ctx=null;return;}
-    const c=this.ctx; this.master=c.createGain(); this.master.gain.value=0.9;
-    const comp=c.createDynamicsCompressor(); this.master.connect(comp); comp.connect(c.destination);
-    this.mus=c.createGain(); this.mus.gain.value=SAVE.set.music?0.22:0; this.mus.connect(this.master);
-    this.sfx=c.createGain(); this.sfx.gain.value=SAVE.set.sfx?0.75:0; this.sfx.connect(this.master);
+    const c=this.ctx; this.master=c.createGain(); this.master.gain.value=SAVE.set.volMaster;
+    // master limiter: nothing (stacked horns, smashes, music) can clip, whatever the volume sliders say
+    const comp=c.createDynamicsCompressor(); comp.threshold.value=-8; comp.knee.value=2; comp.ratio.value=20; comp.attack.value=0.003; comp.release.value=0.2;
+    this.master.connect(comp); comp.connect(c.destination);
+    this.mus=c.createGain(); this.mus.gain.value=SAVE.set.music?this.musLvl*this.mv():0; this.mus.connect(this.master);
+    this.sfx=c.createGain(); this.sfx.gain.value=SAVE.set.sfx?this.sv():0; this.sfx.connect(this.master);
+    this.initAmb();
     const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; this.noise=b;
     // looping rain bed
     const rs=c.createBufferSource(); rs.buffer=b; rs.loop=true; const rf=c.createBiquadFilter(); rf.type='lowpass'; rf.frequency.value=1400;
@@ -41,9 +44,11 @@ const Snd={
     this.nextT=c.currentTime+0.1; setInterval(()=>this.schedule(),25);
   },
   ok(){return !!this.ctx&&this.ctx.state==='running';},
-  apply(){if(!this.ctx)return;const n=this.ctx.currentTime;this.mus.gain.setTargetAtTime(SAVE.set.music?this.musLvl:0,n,0.1);this.sfx.gain.setTargetAtTime(SAVE.set.sfx?0.75:0,n,0.05);},
+  mv(){return SAVE.set.volMusic/0.7;}, sv(){return 0.75*SAVE.set.volSfx/0.9;},   // the slider defaults (70%, 90%) match the old fixed mix
+  apply(){if(!this.ctx)return;const n=this.ctx.currentTime;this.master.gain.setTargetAtTime(SAVE.set.volMaster,n,0.05);
+    this.mus.gain.setTargetAtTime(SAVE.set.music?this.musLvl*this.mv():0,n,0.1);this.sfx.gain.setTargetAtTime(SAVE.set.sfx?this.sv():0,n,0.05);},
   musLvl:0.22,
-  musicLevel(v){this.musLvl=v;if(this.mus&&SAVE.set.music)this.mus.gain.setTargetAtTime(v,this.ctx.currentTime,0.3);},
+  musicLevel(v){this.musLvl=v;if(this.mus&&SAVE.set.music)this.mus.gain.setTargetAtTime(v*this.mv(),this.ctx.currentTime,0.3);},
   setRain(v){if(this.rainG)this.rainG.gain.setTargetAtTime(v*0.12,this.ctx.currentTime,0.3);},
   g(dest){const g=this.ctx.createGain();g.connect(dest||this.sfx);return g;},
   env(g,t,a,pk,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);},
@@ -56,7 +61,13 @@ const Snd={
   schedule(){if(!this.ok())return;const c=this.ctx,sd=60/(TRACKS[this.track].bpm*this.bpmMul)/2;if(this.nextT<c.currentTime-0.25)this.nextT=c.currentTime+0.05;
     while(this.nextT<c.currentTime+0.12){this.playStep(this.step,this.nextT);this.nextT+=sd;this.step++;}},
   playStep(s,t){const tr=TRACKS[this.track],i=s%16,sd=60/(tr.bpm*this.bpmMul)/2;if(tr.low[i])this.dhim(t);if(tr.slap[i])this.ta(t);if(i%tr.tickEvery===tr.tickEvery-1)this.tick(t);
+    if(tr.drone&&i===0)this.drone(t,tr.drone,sd*16);
+    if(tr.bell&&s%64===0)this.templeBell(t);
     const m=tr.mel()[s%64];if(m)this.flute(t,m.f,m.l*sd);},
+  /** Tanpura-style drone under a level's track: the root and fifth, swelling once a bar. */
+  drone(t,f,dur){for(const [r,a] of [[0.5,0.05],[0.75,0.03],[1,0.025]]){const g=this.g(this.mus);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+dur*0.3);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*1.02);
+    const o=this.osc('triangle',f*r,t,dur*1.05,this.flt('lowpass',900,0.7,g));this.lfo(o.frequency,0.3,0.6,t,dur*1.05);}},
+  templeBell(t){const b=rand(520,560);[[1,0.06],[2.76,0.03],[5.4,0.012]].forEach(([r,a])=>{const g=this.g(this.mus);this.env(g,t,0.004,a,3/Math.pow(r,0.35));this.osc('sine',b*r,t,3.2,g);});},
   dhim(t){const g=this.g(this.mus);this.env(g,t,0.004,0.9,0.32);const o=this.osc('sine',150,t,0.4,g);o.frequency.exponentialRampToValueAtTime(52,t+0.22);},
   ta(t){const g=this.g(this.mus);this.env(g,t,0.002,0.45,0.1);this.nz(t,0.14,this.flt('bandpass',1100,1.2,g));const g2=this.g(this.mus);this.env(g2,t,0.002,0.3,0.08);const o=this.osc('triangle',380,t,0.12,g2);o.frequency.exponentialRampToValueAtTime(240,t+0.08);},
   tick(t){const g=this.g(this.mus);this.env(g,t,0.001,0.1,0.035);this.nz(t,0.05,this.flt('highpass',5000,0.7,g));},
@@ -122,3 +133,69 @@ const Snd={
     o.frequency.exponentialRampToValueAtTime(640,t+0.12);o.frequency.exponentialRampToValueAtTime(420,t+0.36);this.lfo(o.frequency,18,40,t,0.4);},
   cheer(){if(!this.can('cheer',1))return;const t=this.now();[523,659,784,1046].forEach((f,i)=>{const g=this.g();this.env(g,t+i*0.08,0.01,0.12,0.3);this.osc('triangle',f,t+i*0.08,0.35,g);});},
 };
+
+/* ----- Per-level music: original tunes in a different raga scale and tempo for each place -----
+   The melodies are generated once from a fixed seed (so they never change between visits) with simple rules:
+   mostly stepwise motion, phrases of 16 steps in the form A A' B A'', each phrase ending on a long note. */
+const RAGA={bhairavi:[0,1,3,5,7,8,10,12,13],bhairav:[0,1,4,5,7,8,11,12,13],kafi:[0,2,3,5,7,9,10,12,14],bilawal:[0,2,4,5,7,9,11,12,14],
+  yaman:[0,2,4,6,7,9,11,12,14],desh:[0,2,5,7,9,10,12,14,17],bhupali:[0,2,4,7,9,12,14,16,19],malkauns:[0,3,5,8,10,12,15,17,20]};
+function genMel(seed,raga,root,busy){
+  const R=KDCore.makeRand(KDCore.mulberry32(seed)),sc=RAGA[raga].map(s=>root*Math.pow(2,s/12)),m=new Array(64).fill(null);
+  const phrase=(start,deg0)=>{const out=[];let d=deg0,s=0;while(s<16){const l=s>=12?16-s:R.r()<busy?1:R.r()<0.75?2:4;const len=Math.min(l,16-s);
+      out.push([d,len]);s+=len;d=Math.min(8,Math.max(0,d+R.pick([-2,-1,-1,1,1,2,0])));}
+    out[out.length-1][0]=start===48?0:R.pick([2,3,4]);return out;};
+  const A=phrase(0,R.randi(3,5)),B=phrase(32,R.randi(5,7)),A2=A.map(([d,l],i)=>[i===A.length-1?R.pick([4,5]):d,l]),A3=A.map(([d,l],i)=>[i===A.length-1?0:d,l]);
+  let s=0;for(const ph of [A,A2,B,A3]){let t=0;for(const [d,l] of ph){if(R.r()<0.08&&t>0){t+=l;continue;}m[s+t]={f:sc[d],l};t+=l;}s+=16;}
+  return m;
+}
+const BEATS={
+  dadra:{low:[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],slap:[0,0,1,0,1,0,0,0,1,0,0,0,1,0,1,0]},
+  keherwa:{low:[1,0,0,0,1,0,1,0,1,0,0,0,1,0,0,1],slap:[0,0,1,0,0,1,0,1,0,0,1,0,0,1,1,0]},
+  jhyaure:{low:[1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0],slap:[0,1,1,0,1,1,0,1,0,1,1,0,1,1,0,1]},
+  march:{low:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,1,0],slap:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,1]},
+  slow:{low:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0],slap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]},
+};
+const LEVEL_MUSIC={
+  thamel:{bpm:118,beat:'keherwa',raga:'bhairavi',root:277.18,seed:11,busy:0.35},
+  asan:{bpm:122,beat:'jhyaure',raga:'bhairav',root:293.66,seed:23,busy:0.45},
+  putali:{bpm:126,beat:'keherwa',raga:'kafi',root:311.13,seed:37,busy:0.5},
+  kalanki:{bpm:134,beat:'march',raga:'bilawal',root:293.66,seed:41,busy:0.55},
+  patan:{bpm:100,beat:'dadra',raga:'yaman',root:261.63,seed:53,busy:0.25,bell:true},
+  dharahara:{bpm:116,beat:'jhyaure',raga:'desh',root:293.66,seed:67,busy:0.4},
+  samakhusi:{bpm:128,beat:'jhyaure',raga:'bhupali',root:329.63,seed:71,busy:0.5},
+  swayambhu:{bpm:96,beat:'slow',raga:'malkauns',root:277.18,seed:89,busy:0.2,bell:true},
+};
+for(const id in LEVEL_MUSIC){const L=LEVEL_MUSIC[id],mel=genMel(L.seed,L.raga,L.root,L.busy);
+  TRACKS[id]={bpm:L.bpm,low:BEATS[L.beat].low,slap:BEATS[L.beat].slap,mel:()=>mel,tickEvery:2,drone:L.root,bell:!!L.bell};}
+
+/* ----- Street ambience: a looping bed (traffic rumble, crowd murmur) plus scattered one-shots per place ----- */
+const AMB={
+  street:{rumble:0.11,murmur:0.04,one:['horn','horn','bird'],every:[3,7]},
+  market:{rumble:0.05,murmur:0.1,one:['bell','call','horn'],every:[2.5,6]},
+  temple:{rumble:0.02,murmur:0.03,one:['bell','bird','bird','pigeon'],every:[2,5]},
+  night:{rumble:0.04,murmur:0.02,one:['cricket','cricket','dog'],every:[1.2,3.5]},
+  ring:{rumble:0.16,murmur:0.01,one:['horn','horn','horn'],every:[1.5,4]},
+};
+Object.assign(Snd,{
+  amb:null,ambKind:'',ambNext:3,rumbleG:null,murmurG:null,
+  initAmb(){const c=this.ctx;this.amb=c.createGain();this.amb.gain.value=0;this.amb.connect(this.sfx);
+    const mk=(f,type,q)=>{const s=c.createBufferSource();s.buffer=this.noise;s.loop=true;s.loopStart=0;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(this.amb);s.start();return g;};
+    this.rumbleG=mk(160,'lowpass',0.7); this.murmurG=mk(650,'bandpass',1.6);
+    this.lfo(this.murmurG.gain,0.7,0.02,c.currentTime,1e5);},
+  /** kind: street | market | temple | night | ring, or '' for silence (menus). */
+  setAmb(kind){if(!this.ctx||!this.amb||kind===this.ambKind)return;this.ambKind=kind;const n=this.ctx.currentTime,a=AMB[kind];
+    this.amb.gain.setTargetAtTime(a?1:0,n,0.6);if(a){this.rumbleG.gain.setTargetAtTime(a.rumble,n,0.8);this.murmurG.gain.setTargetAtTime(a.murmur,n,0.8);}},
+  ambTick(dt){const a=AMB[this.ambKind];if(!a||!this.ok())return;this.ambNext-=dt;if(this.ambNext>0)return;this.ambNext=rand(a.every[0],a.every[1]);
+    const t=this.now(),kind=pick(a.one),pan=this.ctx.createStereoPanner?this.ctx.createStereoPanner():null,out=this.ctx.createGain();out.gain.value=0.5;
+    if(pan){pan.pan.value=rand(-0.9,0.9);out.connect(pan);pan.connect(this.amb);}else out.connect(this.amb);
+    const g=this.g(out);
+    if(kind==='horn'){const f=rand(330,480);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+rand(0.2,0.5));this.osc('square',f,t,0.5,this.flt('lowpass',900,1,g));}
+    else if(kind==='bird'){for(let k=0;k<randi(2,4);k++){const tt=t+k*0.09,gg=this.g(out);this.env(gg,tt,0.005,0.05,0.06);const o=this.osc('sine',rand(2600,3600),tt,0.08,gg);o.frequency.exponentialRampToValueAtTime(rand(1800,4200),tt+0.06);}}
+    else if(kind==='pigeon'){for(let k=0;k<2;k++){const tt=t+k*0.35,gg=this.g(out);this.env(gg,tt,0.05,0.05,0.25);const o=this.osc('sine',420,tt,0.32,this.flt('lowpass',700,2,gg));this.lfo(o.frequency,14,30,tt,0.32);}}
+    else if(kind==='bell'){const b=rand(700,900);[[1,0.05],[2.76,0.02]].forEach(([r,v])=>{const gg=this.g(out);this.env(gg,t,0.003,v,1.8);this.osc('sine',b*r,t,2,gg);});}
+    else if(kind==='call'){const f=rand(200,260);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+0.08);g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);
+      const o=this.osc('sawtooth',f,t,0.62,this.flt('bandpass',1000,3,g));o.frequency.linearRampToValueAtTime(f*1.25,t+0.25);o.frequency.linearRampToValueAtTime(f*0.9,t+0.55);}
+    else if(kind==='cricket'){for(let k=0;k<6;k++){const tt=t+k*0.05,gg=this.g(out);this.env(gg,tt,0.003,0.025,0.025);this.osc('sine',rand(4300,4500),tt,0.035,gg);}}
+    else if(kind==='dog'){for(let k=0;k<2;k++){const tt=t+k*0.22,gg=this.g(out);this.env(gg,tt,0.005,0.05,0.09);const o=this.osc('sawtooth',rand(300,380),tt,0.11,this.flt('bandpass',800,1.5,gg));o.frequency.exponentialRampToValueAtTime(200,tt+0.09);}}
+  },
+});

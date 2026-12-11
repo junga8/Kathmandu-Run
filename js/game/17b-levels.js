@@ -7,19 +7,24 @@
 const LEVELS=[
   {id:'thamel',n:1,name:'Thamel Nights',np:'ठमेल',zone:'thamel',len:1400,tod:0.8,speed:15,playable:true,mech:'blackout',
    desc:'Neon signs, backpacker alleys, and the power keeps cutting out.',tip:'Blackout! Listen: obstacles click on the side they are on.',x:186,y:110},
-  {id:'asan',n:2,name:'Asan Bazaar',np:'असन',zone:'asan',desc:'Porters and spice carts crossing on the beat.',x:240,y:142},
-  {id:'putali',n:3,name:'Putalisadak',np:'पुतलीसडक',zone:'newroad',desc:'Flying flyers and shop shutters that rise and fall.',x:276,y:112},
+  {id:'asan',n:2,name:'Asan Bazaar',np:'असन',zone:'asan',len:1400,tod:0.2,speed:15,playable:true,mech:'asan',
+   desc:'A morning market: namlo porters sway across the lanes to the beat of the madal.',tip:'Porters sway on the beat. Wait for the drum, then slip past.',x:240,y:142},
+  {id:'putali',n:3,name:'Putalisadak',np:'पुतलीसडक',zone:'newroad',len:1500,tod:0.4,speed:16,playable:true,mech:'putali',
+   desc:'Coaching-centre flyers everywhere and shop shutters rolling up and down.',tip:'Shutters roll up and down: run through when open, slide when half way.',x:276,y:112},
   {id:'kalanki',n:4,name:'Kalanki Jam',np:'कलंकी',zone:'ring',len:1600,tod:0.32,speed:16,playable:true,mech:'kalanki',
    desc:'Microbuses lurch without warning and open manholes are everywhere.',tip:'Black exhaust smoke means that bus is about to lurch at you.',x:104,y:166},
-  {id:'patan',n:5,name:'Patan Durbar Square',np:'पाटन',zone:'patan',desc:'A rooftop route over the pagodas.',x:214,y:222},
-  {id:'dharahara',n:6,name:'Sundhara & Dharahara',np:'धरहरा',zone:'newroad',desc:'Stone water spouts, then the climb up the tower.',x:200,y:178},
-  {id:'samakhusi',n:7,name:'Samakhusi Rooftops',np:'सामाखुसी',zone:'thamel',desc:'Laundry lines, water tanks and dog packs.',x:184,y:64},
+  {id:'patan',n:5,name:'Patan Durbar Square',np:'पाटन',zone:'patan',len:1600,tod:0.46,speed:16,playable:true,mech:'patan',
+   desc:'Up the temple steps and across the Newari rooftops, with the street below full of stalls.',tip:'Take the stone steps up and run along the rooftops. Jump the gaps!',x:214,y:222},
+  {id:'dharahara',n:6,name:'Sundhara & Dharahara',np:'धरहरा',zone:'newroad',len:1600,tod:0.6,speed:16,playable:true,mech:'dharahara',
+   desc:'Stone water spouts to refresh you, then the long climb up the white tower.',tip:'Run through a stone spout\'s spray to get a life back.',x:200,y:178},
+  {id:'samakhusi',n:7,name:'Samakhusi Lanes',np:'सामाखुसी',zone:'thamel',len:1600,tod:0.12,speed:17,playable:true,mech:'samakhusi',
+   desc:'Washing lines across the lanes, water tanks on stands, and street dogs that chase.',tip:'Slide under the washing lines. Ramps lead up onto the water tanks.',x:184,y:64},
   {id:'swayambhu',n:8,name:'Swayambhu Stairs',np:'स्वयम्भू',zone:'swayambhu',len:1500,tod:0.54,speed:15,playable:true,mech:'swayambhu',
    desc:'A sunset climb past thieving monkeys, prayer-flag springs and prayer wheels.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
 ];
 const PLAYABLE=LEVELS.filter(l=>l.playable).map(l=>l.id);
 let mode='endless', curLevel=null, finishD=Infinity, lvlMomoTotal=0, lvlMomoGot=0, lvlHits=0;
-let nextPieceD=0, blackoutAtD=0, blackouts=0, thiefT=0, boostT=0, tipT=0, levelWon=false, mapSel='thamel';
+let nextPieceD=0, blackoutAtD=0, blackouts=0, thiefT=0, boostT=0, tipT=0, levelWon=false, mapSel='thamel', climbF=0, climbing=false, pieceN=0;
 const levelOpen=id=>KDCore.levelUnlocked(SAVE.levels,PLAYABLE,id);
 
 function startLevel(id){
@@ -30,7 +35,8 @@ function startEndless(){mode='endless'; curLevel=null; levelZone=-1; startGame()
 
 /** Called from resetRun(): sets up (or clears) everything a level run needs. */
 function setupLevelRun(){
-  lvlMomoTotal=0; lvlMomoGot=0; lvlHits=0; boostT=0; thiefT=7; blackouts=0; levelWon=false;
+  lvlMomoTotal=0; lvlMomoGot=0; lvlHits=0; boostT=0; thiefT=7; blackouts=0; levelWon=false; climbF=0; climbing=false; pieceN=0;
+  Snd.base=mode==='level'?curLevel.id:'main'; Snd.setTrack(Snd.base);
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
   $('lvlbar').classList.toggle('hidden',mode!=='level');
   if(mode!=='level'){finishD=Infinity;return;}
@@ -46,10 +52,24 @@ function levelGenRow(d){
   let plan=null;
   if(curLevel.mech==='kalanki'){plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('kalanki',1.8);Snd.conductor();nextPieceD=d+rand(260,330);}
   else if(curLevel.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
+  else if(LEVEL_PIECES[curLevel.mech]){
+    const LP=LEVEL_PIECES[curLevel.mech],kind=LP.kinds[pieceN++%LP.kinds.length];
+    if(curLevel.mech==='dharahara'&&d>runStart+curLevel.len*0.6) return false;      // the tower climb is plain running
+    plan=KDCore.planLevelPiece(kind,{d0:d,runSpeed},RNG); nextPieceD=d+rand(LP.gap[0],LP.gap[1]);
+    if(kind==='rooftops') quip('rooftops',1.6);
+  }
   if(!plan) return false;
   buildPlan(plan.items); nextRowD=plan.next; return true;
 }
-/** Per-frame level logic: fixed time of day, blackouts, thieves, speed pads, the finish. */
+/** Which set pieces each Phase 4 level cycles through, and how far apart (m). */
+const LEVEL_PIECES={
+  asan:{kinds:['porters'],gap:[110,160]},
+  putali:{kinds:['shutters','flyers','shutters'],gap:[110,160]},
+  patan:{kinds:['rooftops'],gap:[150,210]},
+  dharahara:{kinds:['dhara'],gap:[200,260]},
+  samakhusi:{kinds:['laundry','tanks','laundry'],gap:[110,170]},
+};
+/** Per-frame level logic: fixed time of day, blackouts, thieves, speed pads, the climb, the finish. */
 function updateLevel(dt,t){
   if(mode!=='level'||state!=='play') return;
   todT=curLevel.tod; boostT=Math.max(0,boostT-dt);
@@ -61,6 +81,10 @@ function updateLevel(dt,t){
   }
   if(curLevel.mech==='swayambhu'){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<finishD-120)spawnThief();}}
   updateThieves(dt,t);
+  if(curLevel.mech==='dharahara'){
+    if(!climbing&&prog>0.6){climbing=true;banner('DHARAHARA','धरहरा · Climb to the top!',2.4);Snd.bell();}
+    climbF+=((climbing?1:0)-climbF)*damp(0.6,dt);
+  }
   if(dist>=finishD) levelComplete();
 }
 /** Kalanki: a bus or tempo revs (black smoke) for 0.6 s, then lurches 4 m towards you. */
@@ -110,6 +134,28 @@ function bopThief(th){
   th.stolen=0;
 }
 
+// ----- Phase 4 moving obstacles (called from updateObstacles) -----
+/** A porter sways between two lanes in time with the music: 4 beats each way, pausing at each end. */
+function updatePorter(o,t){
+  const beat=60/TRACKS[Snd.track].bpm, u=clamp(0.5+0.7*Math.sin((t/(beat*8)+o.ph)*Math.PI*2),0,1);
+  const nx=LANES[o.lane]+(LANES[o.to]-LANES[o.lane])*u; o.mesh.rotation.y=nx>o.x+0.001?-0.5:nx<o.x-0.001?0.5:0; o.x=nx; o.mesh.position.x=nx;
+  o.mesh.position.y=Math.abs(Math.sin(t*6+o.ph*9))*0.05;
+}
+/** A shop shutter cycles open → half (slide under) → closed → open. y0 is the height of the gap under it. */
+function updateShutter(o,t,moving){
+  const p=((t/3.2+o.ph)%1+1)%1;
+  const h=p<0.38?1:p<0.46?lerp(1,0.42,(p-0.38)/0.08):p<0.7?0.42:p<0.76?lerp(0.42,0,(p-0.7)/0.06):p<0.9?0:lerp(0,1,(p-0.9)/0.1);
+  o.y0=h>=0.99?9:2.6*h; const pan=o.mesh.userData.panel,hh=Math.max(0.02,2.6*(1-h)); pan.scale.y=hh; pan.position.y=2.6-hh/2;
+  if(moving&&o.d-dist<30&&o.d-dist>4&&(p>0.38&&p<0.4||p>0.9&&p<0.92)) Snd.shutter();
+}
+function updateFlyers(o,t){for(const s of o.mesh.userData.sheets){s.m.rotation.x+=0.05*Math.sin(t*3+s.ph);s.m.rotation.y+=0.04;s.m.position.y=s.y+Math.sin(t*4+s.ph)*0.12;s.m.position.x=s.x+Math.sin(t*2.2+s.ph)*0.15;}}
+/** Dhunge dhara: running through the spray refreshes you, giving back a life (or points if you have one). */
+function drinkDhara(o){
+  Snd.splash(); burst(o.x,1.0,o.d,0x9fd8ff,16);
+  if(lives<1){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhunge dhara! +1 life ❤');}
+  else{score+=100*mult();Snd.bell();toast('Fresh water! +100');}
+}
+
 // ----- springs, speed pads, pits (called from checkCollisions) -----
 function bounceSpring(o){
   P.vy=13.5; P.grounded=false; P.held=false; P.sliding=0; P.coyoteT=0; P.jumpBuf=0; P.sqV+=9;
@@ -141,7 +187,10 @@ function levelComplete(){
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
   for(const k in pwEls) pwEls[k].el.classList.add('hidden');
   $('lvlbar').classList.add('hidden'); quipT=0; ui.quip.className=''; bannerT=0; ui.banner.className='';
-  Snd.cheer(); Snd.musicLevel(0.2); show('level');
+  Snd.cheer(); Snd.musicLevel(0.2);
+  if(curLevel.mech==='dharahara'){slowT=Math.max(slowT,1.2);for(const o of activeObs)if(o.type==='gate')o.mesh.visible=false;   // the arch would block the view
+    banner('THE WHOLE VALLEY','You made it to the top of Dharahara',1.8);bannerT=1.8;setTimeout(()=>{if(levelWon)show('level');},1900);}   // take in the view first
+  else show('level');
 }
 const nextPlayable=id=>{const i=PLAYABLE.indexOf(id);return i>=0&&i<PLAYABLE.length-1&&levelOpen(PLAYABLE[i+1])?PLAYABLE[i+1]:null;};
 

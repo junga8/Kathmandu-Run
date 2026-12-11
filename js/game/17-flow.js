@@ -51,7 +51,7 @@ function beginRun(){
   else banner(ZONES[0].name.toUpperCase(),ZONES[0].sub);
 }
 function toTitle(){
-  state='title'; mode='endless'; curLevel=null; levelZone=-1; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
+  state='title'; mode='endless'; curLevel=null; levelZone=-1; Snd.base='main'; climbF=0; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
   clearObstacles(); clearMomos(); clearPickups(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
   Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0}); endStarPower(true); zoneOrigin=dist; resetTrack();
@@ -82,7 +82,7 @@ function showGameOver(){
   const fs=Math.floor(score), isBest=mode==='endless'&&fs>SAVE.best;   // levels keep their own bests
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
-  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
+  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest zone',ZONES[maxZone].name]];
@@ -187,6 +187,7 @@ function splat(){
 
 // ----- fair pattern generator: the plan comes from js/core/spawn.js (tested for fairness), the game builds it -----
 const RNG=KDCore.makeRand(Math.random);
+const ZONE_AMB={asan:'market',newroad:'street',thamel:'street',basantapur:'temple',patan:'temple',pashupati:'temple',boudha:'temple',swayambhu:'temple',ring:'ring'};
 const difficulty=()=>clamp((runSpeed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1);
 const reserved=(l,d)=>d<bikeBlock[l];
 function spawnAt(type,lane,dFront){return spawnObs(type,lane,dFront+OBS[type].len/2);}
@@ -215,6 +216,8 @@ function buildPlan(items,row){
       case 'obs': {let type=it.type;
         if(kalanki){if(type==='pothole')type='manhole';else if(type==='tempo'&&Math.random()<0.4)type='sajha';}   // Kalanki: potholes are open manholes, Sajha buses join the jam
         const o=spawnAt(type,it.lane,it.front);
+        if(it.to!==undefined){o.to=it.to;o.ph=Math.floor(Math.random()*4)/8;}   // porters: start on a beat
+        if(type==='shutter') o.ph=Math.random();
         if(kalanki&&(type==='tempo'||type==='sajha')&&Math.random()<0.6){o.lurch=true;o.lurchAt=rand(22,34);}
         break;}
       case 'obsC': spawnObs(it.type,it.lane,it.center,it.x); break;
@@ -244,7 +247,7 @@ function startStarPower(){
 function endStarPower(quiet){
   RUNNER_MAT.emissive.setRGB(0,0,0); RUNNER_MAT_DS.emissive.setRGB(0,0,0);
   if(R&&R.hulls) for(const h of R.hulls) h.visible=false;
-  Snd.setTrack('main'); Snd.bpmMul=1; comboT=0; KDCore.comboReset(combo); showCombo(0);
+  Snd.setTrack(Snd.base); Snd.bpmMul=1; comboT=0; KDCore.comboReset(combo); showCombo(0);
   if(!quiet&&state==='play'){Snd.powerDown();grace=Math.max(grace,1.0);}
 }
 /** Star-power visuals each frame: golden/rainbow palette, outline, sparkle trail, steam, last-2-seconds warning. */
@@ -315,8 +318,9 @@ function checkCollisions(){
     else if(def.spring){if(!o.used&&xo&&dov&&P.y<0.6&&state==='play'){o.used=true;bounceSpring(o);}}
     else if(def.boost){if(!o.used&&xo&&dov&&P.y<0.5&&state==='play'){o.used=true;speedPad(o);}}
     else if(def.pit){if(!o.ignore&&xo&&Math.abs(o.d-dist)<o.len/2&&P.y<0.05&&state==='play'){o.ignore=true;fallInPit(o);}}
+    else if(def.dhara){if(!o.used&&xo&&dov&&state==='play'){o.used=true;drinkDhara(o);}}
     else if(def.slow){if(!o.ignore&&xo&&dov&&P.y<0.25&&state==='play'){o.ignore=true;penalty=Math.min(penalty,0.72);Snd.splash();burst(o.x,0.3,o.d,0x9ab8d0,10);}}
-    else if(!o.ignore&&xo&&dov&&KDCore.overlapY(P.y,ph,def.y0||0,def.y1)&&state==='play') hitObstacle(o);
+    else if(!o.ignore&&xo&&dov&&KDCore.overlapY(P.y,ph,o.y0,def.y1)&&state==='play') hitObstacle(o);
     o.prevX=xo; o.prevD=dov;
   }
   return ground;
@@ -434,6 +438,8 @@ function updateObstacles(dt){
     o.mesh.position.z=-(o.d-dist);
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
     if(o.lurch&&moving) updateLurch(o,dt);
+    if(o.def.porter) updatePorter(o,tSec); else if(o.def.shutter) updateShutter(o,tSec,moving); else if(o.type==='flyers') updateFlyers(o,tSec);
+    else if(o.def.dhara&&!o.used&&Math.random()<0.5) puffRaw(o.x+0.3+rand(-.1,.1),rand(0.3,1.1),o.d+rand(-.3,.3),0xbfe6ff,rand(.15,.3),rand(-.6,.2),rand(-.2,.6),rand(-.5,.5),.2,rand(.4,.7),.5);
     if(lsF>0.5&&moving&&!o.cued&&!o.def.decor&&o.d-dist<26&&o.d-dist>3){o.cued=true;Snd.cue(o.def.full?1:o.lane,KDCore.PASS[o.type]);}   // blackout: hear where things are
     if(o.type==='officer'){const arm=o.mesh.userData.arm;arm.rotation.x=Math.sin(tSec*6)*0.15;if(moving&&!o.alerted&&o.d-dist<45){o.alerted=true;Snd.whistle();}}
     if(moving&&!o.alerted&&o.def.sound&&o.d-dist<38&&o.d-dist>6){
@@ -533,5 +539,6 @@ function updatePlay(dt,t){
   ambT-=dt; if(ambT<=0){ambT=rand(14,26);if(nightF>0.6)Snd.shutter();else if(['thamel','asan','newroad','patan'].includes(zone.key))Snd.cooker();}
   if(dustF>0.6&&Math.random()<dt*0.4) Snd.cough();
   Snd.setRain(rainF);
+  Snd.setAmb(nightF>0.6?'night':ZONE_AMB[zone.key]||'street'); Snd.ambTick(dt);
   updateLevel(dt,t);
 }

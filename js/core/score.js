@@ -30,11 +30,14 @@ export function levelStars({ finished, momoGot, momoTotal, hits }, momoShare = 0
   return s;
 }
 
-/** A level is open if it is the first in `order` or the one before it has at least one star. */
+/**
+ * A level is open if it is the first in `order`, the one before it has a star, or you have already
+ * finished it or a later level (so adding new levels in between never locks one you could play).
+ */
 export function levelUnlocked(levels, order, id) {
   const i = order.indexOf(id);
   if (i < 0) return false;
   if (i === 0) return true;
-  const prev = levels[order[i - 1]];
-  return !!(prev && prev.stars >= 1);
+  const done = (k) => !!(levels[k] && levels[k].stars >= 1);
+  return done(order[i - 1]) || order.slice(i).some(done);
 }

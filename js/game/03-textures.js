@@ -131,3 +131,21 @@ const rangoliTex=canvasTex(256,256,(g,w,h)=>{
   g.fillStyle='#ffc928';g.beginPath();g.arc(0,0,16,0,7);g.fill();g.fillStyle='#e8202a';g.beginPath();g.arc(0,0,7,0,7);g.fill();
 });
 [puffTex,shadowTex,rangoliTex].forEach(t=>{t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;});
+// rolling shop shutter: corrugated steel with a painted shop name band
+const shutterTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#8c9197';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=6){g.fillStyle='#a7adb3';g.fillRect(0,y,w,3);g.fillStyle='#6e7378';g.fillRect(0,y+4,w,1);}
+  g.fillStyle='rgba(120,60,20,.25)';for(let i=0;i<14;i++)g.fillRect(rand(0,w),rand(0,h),rand(4,18),rand(2,8));
+  g.fillStyle='#2a2a2a';g.fillRect(w/2-8,h-10,16,6);});
+// distant city skyline between the street and the hills: houses, water tanks, pagoda roofs, a stupa, phone towers
+function texCity(layer){return canvasTex(1024,128,(g,w,h)=>{
+  g.fillStyle=layer?'#4d5566':'#6a7184';
+  let x=0;
+  while(x<w){const bw=rand(14,38),bh=rand(22,layer?60:46);g.fillRect(x,h-bh,bw,bh);
+    if(Math.random()<0.35){g.fillRect(x+bw*0.3,h-bh-7,8,7);}                                  // water tank on the roof
+    if(Math.random()<0.06){const px=x+bw/2,py=h-bh;g.beginPath();g.moveTo(px-18,py);g.lineTo(px,py-12);g.lineTo(px+18,py);g.fill();g.beginPath();g.moveTo(px-12,py-10);g.lineTo(px,py-20);g.lineTo(px+12,py-10);g.fill();}
+    if(Math.random()<0.03){g.fillRect(x+bw/2-1,h-bh-34,2,34);g.fillRect(x+bw/2-5,h-bh-34,10,3);}  // phone tower
+    x+=bw+rand(-4,2);}
+  if(!layer){const sx=w*0.62;g.beginPath();g.arc(sx,h-40,18,Math.PI,0);g.fill();g.fillRect(sx-4,h-70,8,14);g.beginPath();g.moveTo(sx-6,h-70);g.lineTo(sx,h-86);g.lineTo(sx+6,h-70);g.fill();}
+  g.fillStyle='rgba(255,214,130,.9)';
+  for(let i=0;i<220;i++){const wx=rand(0,w),wy=rand(h-40,h-4);g.fillRect(wx,wy,2,2);}
+},1,1);}

@@ -80,8 +80,8 @@ function updateFlocks(dt,t){
 const skyKites=[];
 for(let i=0;i<10;i++){const k=buildKite(rand(1.6,2.6));k.visible=false;world.add(k);skyKites.push({g:k,d:0,x:0,y:0,ph:rand(0,6),on:false});}
 function updateSkyKites(t){
-  const active=fest&&fest.type==='dashain';
-  for(const k of skyKites){
+  const dashain=fest&&fest.type==='dashain';
+  for(let i=0;i<skyKites.length;i++){const k=skyKites[i],active=dashain||(i<2&&nightF<0.4&&rainF<0.3&&(state==='play'||state==='title'));
     if(!k.on){if(active){k.on=true;k.d=dist+rand(30,130);k.x=rand(-9,9);k.y=rand(9,17);k.g.visible=true;}else continue;}
     if(k.d<dist-8){if(active){k.d=dist+rand(90,130);k.x=rand(-9,9);k.y=rand(9,17);}else{k.on=false;k.g.visible=false;continue;}}
     k.g.position.set(k.x+Math.sin(t*0.7+k.ph)*2,k.y+Math.sin(t*1.3+k.ph)*1.2,-(k.d-dist)); k.g.rotation.z=Math.sin(t*1.1+k.ph)*0.35;}
@@ -104,4 +104,39 @@ function updateTihar(t){
     if(!r.on){if(on){r.on=true;r.d=dist+rand(30,150);r.lane=randi(0,2);r.m.visible=true;}else continue;}
     if(r.d<dist-6){if(on){r.d=dist+rand(120,150);r.lane=randi(0,2);}else{r.on=false;r.m.visible=false;continue;}}
     r.m.position.set(LANES[r.lane],0.02,-(r.d-dist)); r.m.rotation.z=r.d*0.1;}
+}
+
+/* ----- Ambient life: a distant city skyline, birds, everyday kites and people walking on the pavements ----- */
+const cityBands=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(i?900:1050,i?70:60),new THREE.MeshBasicMaterial({map:texCity(i),transparent:true,fog:false,depthWrite:false}));
+  m.position.set(0,i?14:20,i?-250:-300); m.renderOrder=i?-0.4:-0.6; scene.add(m); return m;});
+let cityPan=0;
+function updateCity(dt,zoneKey,tint){
+  const show=zoneKey!=='swayambhu'&&zoneKey!=='pashupati';
+  cityPan+=dt*0.012*climbF;   // circling the tower pans the city past
+  cityBands.forEach((m,i)=>{m.visible=show;m.position.x=camera.position.x*(i?0.6:0.8);m.material.map.offset.x=cityPan*(i?1.6:1);m.material.color.copy(tint).multiplyScalar(i?0.85:1);});
+}
+// birds: two loose V flocks crossing the sky, wings flapping (each flock is one merged mesh, re-scaled to flap)
+const birdFlocks=[0,1].map(()=>{const k=new Kit();for(let i=0;i<7;i++){const x=(i-3)*1.6,z=Math.abs(i-3)*1.3;k.box(0.9,0.06,0.12,0x2a2a2a,x-0.4,0,z,0,0,0.35);k.box(0.9,0.06,0.12,0x2a2a2a,x+0.4,0,z,0,0,-0.35);}
+  const m=k.build(new THREE.MeshBasicMaterial({color:0x2a2a2a,fog:false}));m.visible=false;scene.add(m);return {m,t:rand(0,30),dir:1,y:40,z:-180};});
+function updateBirds(dt,t){
+  for(const f of birdFlocks){f.t-=dt;
+    if(f.t<0&&!f.m.visible){f.m.visible=true;f.dir=Math.random()<0.5?1:-1;f.y=rand(30,55);f.z=rand(-220,-140);f.m.position.set(-f.dir*170,f.y,f.z);f.m.rotation.y=f.dir>0?-Math.PI/2:Math.PI/2;}
+    if(!f.m.visible) continue;
+    f.m.position.x+=f.dir*dt*9; f.m.position.y=f.y+Math.sin(t*0.6)*2; f.m.scale.y=1+Math.sin(t*9)*0.9;
+    if(Math.abs(f.m.position.x)>175){f.m.visible=false;f.t=rand(10,25);}
+  }
+}
+// people strolling along both pavements (a small pool, re-used as you pass them)
+const walkers=[];
+for(let i=0;i<6;i++){const k=new Kit(),c=pick(CLOTH);person(k,0,0,0,c,{topi:Math.random()<0.35,hair:Math.random()<0.5?0x1a1a1a:0x2b1d14});
+  if(Math.random()<0.4)k.cyl(0.25,0.03,pick([0xe8202a,0x1e4fd8,0x222222]),0.25,1.7,0,8);            // an umbrella
+  else if(Math.random()<0.5)k.box(0.3,0.36,0.12,pick(CLOTH),0,0.95,0.2);                              // a shoulder bag
+  const g=new THREE.Group();g.add(k.build());g.visible=false;world.add(g);walkers.push({g,on:false,d:0,x:0,v:0,ph:rand(0,6)});}
+function updateWalkers(dt,t){
+  const live=state==='play'||state==='title'||state==='intro';
+  for(const w of walkers){
+    if(!w.on){if(!live||Math.random()>dt*0.6)continue;w.on=true;w.d=dist+rand(60,130);w.x=pick([-1,1])*rand(4.4,5.4);w.v=pick([-1,1])*rand(0.9,1.4);w.g.visible=true;w.g.rotation.y=w.v>0?Math.PI:0;}
+    w.d+=w.v*dt; if(w.d<dist-8||!live){w.on=false;w.g.visible=false;continue;}
+    w.g.position.set(w.x,0.25+Math.abs(Math.sin(t*5+w.ph))*0.05,-(w.d-dist)); w.g.rotation.z=Math.sin(t*5+w.ph)*0.04;
+  }
 }

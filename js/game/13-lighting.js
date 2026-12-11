@@ -44,13 +44,15 @@ function updateLighting(dt,t){
   else{sunMesh.position.set(lerp(-160,160,nightP),15+Math.sin(nightP*Math.PI)*90,-470);sunMesh.material.color.set(0xe8ecff);sunGlow.material.opacity=0.25;}
   const candlesOn=darkness>0.35; for(const s of slots) s.candle.visible=candlesOn;
   vignette.style.opacity=(lsF*0.75).toFixed(3); dustEl.style.opacity=(dustF*0.6).toFixed(3);
-  upF+=((ZONES[zoneAt(dist+40)].uphill?1:0)-upF)*damp(0.5,dt); world.rotation.x=upF*0.065;
+  upF+=(Math.max(ZONES[zoneAt(dist+40)].uphill?1:0,climbF*1.7)-upF)*damp(0.5,dt); world.rotation.x=upF*0.065;
 }
 function updateLandmarks(dt){
   const z=zoneAt(dist+170);
   for(const L of landmarks){
     L.pres+=((z===L.zone&&state!=='select'?1:0)-L.pres)*damp(0.8,dt); L.group.visible=L.pres>0.01;
     L.group.position.set(L.baseX+camera.position.x*0.5,-90*(1-L.pres)+(L.zone===Z.swayambhu?upF*10:0),L.baseZ);
+    if(L.zone===Z.newroad){L.group.position.x-=climbF*38; L.group.position.z+=climbF*70; L.group.position.y-=climbF*18; L.group.rotation.y+=dt*0.25*climbF;}   // circling up the tower
   }
   mtnFar.position.x=camera.position.x*0.92; mtnNear.position.x=camera.position.x*0.72;
+  updateCity(dt,ZONES[zoneAt(dist+170)].key,mtnNear.material.color);
 }

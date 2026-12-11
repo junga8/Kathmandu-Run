@@ -129,6 +129,19 @@ button{font-family:inherit}
   opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px) scale(.985);
   transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
 .screen.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .35s ease,transform .35s ease,visibility 0s}
+/* animated title skyline: three silhouette layers drifting at different speeds, with kites and birds */
+#skyline{position:absolute;left:0;right:0;bottom:0;height:min(26vh,210px);pointer-events:none;overflow:hidden;z-index:0}
+#skyline .ly{position:absolute;left:0;bottom:0;width:200%;height:100%;display:flex;animation:skyDrift linear infinite}
+#skyline .ly svg{width:50%;height:100%;flex:none}
+#skyline .l0{animation-duration:140s;opacity:.55} #skyline .l1{animation-duration:90s;opacity:.75} #skyline .l2{animation-duration:55s}
+#skyline .kite{position:absolute;width:26px;height:26px;animation:kiteBob 3.2s ease-in-out infinite alternate}
+#skyline .bird{position:absolute;width:30px;height:10px;animation:birdFly 26s linear infinite}
+@keyframes skyDrift{to{transform:translateX(-50%)}}
+@keyframes kiteBob{0%{transform:translate(0,0) rotate(-12deg)}100%{transform:translate(10px,-14px) rotate(14deg)}}
+@keyframes birdFly{0%{transform:translateX(-10vw)}100%{transform:translateX(110vw)}}
+#skyline.still .ly,#skyline.still .kite,#skyline.still .bird{animation:none}
+@media (prefers-reduced-motion:reduce){#skyline .ly,#skyline .kite,#skyline .bird{animation:none}}
+#sTitle .card{z-index:1}
 .scrim{background:radial-gradient(ellipse at center,rgba(10,16,60,.08),rgba(6,6,26,.62))}
 .card{position:relative;margin:auto;width:100%;max-width:500px;border-radius:22px;padding:34px 24px 22px;text-align:center;
   background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.1),transparent 45%),
@@ -162,6 +175,8 @@ button{font-family:inherit}
 .back{position:absolute;left:14px;top:14px;background:none;border:none;color:var(--yellow);font-weight:800;font-size:16px;cursor:pointer;z-index:2}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px dashed rgba(255,255,255,.18);text-align:left}
 .row:last-child{border-bottom:none}
+.row.vol{gap:12px} .row.vol label{min-width:120px} .row.vol .pct{min-width:42px;text-align:right;font-weight:800;color:var(--yellow)}
+.row.vol input[type=range]{flex:1;accent-color:var(--pink);height:28px;cursor:pointer}
 .toggle{min-width:70px;border-radius:20px;border:2px solid var(--gold);background:rgba(255,255,255,.08);color:#fff;font-weight:800;padding:4px 10px 1px;cursor:pointer}
 .toggle.on{background:var(--green);border-color:#fff}
 .mis{padding:10px 6px;border-bottom:1px dashed rgba(255,255,255,.18);text-align:left}
@@ -256,6 +271,7 @@ button{font-family:inherit}
 
   <!-- TITLE -->
   <div id="sTitle" class="screen scrim on">
+    <div id="skyline" aria-hidden="true"></div>
     <div class="card">
       <svg class="orn tl"><use href="#lotus"/></svg><svg class="orn tr"><use href="#lotus"/></svg><svg class="orn bl"><use href="#lotus"/></svg><svg class="orn br"><use href="#lotus"/></svg>
       <div class="kicker">Kathmandu</div>

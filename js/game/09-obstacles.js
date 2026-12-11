@@ -146,6 +146,64 @@ function buildGate(){ // finish torana arch across the road
   const banner=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.0),signMat('समाप्त · FINISH','#ffc928','#b3122e',384,72));
   banner.position.set(0,4.15,0.32); g.add(banner); return g;
 }
+// ---- Phase 4 level obstacles ----
+function buildPorter(){ // a namlo porter with a doko basket stacked with goods, swaying between lanes
+  return mkModel(k=>{
+    const sk=pick(SKIN),cl=pick([0x5d4037,0x455a64,0x6d4c41,0x37474f]);
+    k.box(0.12,0.75,0.12,0x2d2d3a,-0.1,0.38,0); k.box(0.12,0.75,0.12,0x2d2d3a,0.1,0.38,0);
+    k.cyl(0.21,0.7,cl,0,1.08,0.05,8,0.35,0,0,1.15); k.sph(0.14,sk,0,1.52,-0.12,8); k.cyl(0.14,0.13,0x5a3a7a,0,1.64,-0.1,8,0,0,0,1.1);
+    k.box(0.09,0.5,0.09,cl,-0.24,1.05,-0.08,0.5,0,0); k.box(0.09,0.5,0.09,cl,0.24,1.05,-0.08,0.5,0,0);
+    k.cyl(0.38,0.9,0xb08a52,0,1.35,0.42,10,0.3,0,0,0.75);                        // the doko
+    for(let i=0;i<4;i++) k.cyl(0.39-i*0.02,0.03,0x8a6a3a,0,1.0+i*0.25,0.33+i*0.07,10,0.3,0,0);
+    k.box(0.6,0.4,0.5,pick([0xd84315,0xfbc02d,0x8d6e63]),0,2.0,0.58,0.3,0,0); k.box(0.45,0.3,0.4,pick([0x1976d2,0x388e3c,0xc2185b]),0.05,2.32,0.62,0.3,0.3,0);
+    k.box(0.04,0.04,0.5,0x6b4220,0,1.62,0.12,-0.9,0,0);});                         // the namlo strap over the forehead
+}
+function buildShutter(){ // a shop front frame across a lane; its rolling shutter goes up and down on a rhythm
+  const g=mkModel((k,gk)=>{
+    for(const x of [-1.0,1.0]) k.box(0.16,2.9,0.3,0x6d6d6d,x,1.45,0);
+    k.box(2.2,0.4,0.4,0x8a8a8a,0,2.95,0); k.box(2.1,0.36,0.05,pick([0xe8202a,0x1e4fd8,0x1b8a3a,0xff7a00]),0,2.95,0.22);
+    gk.box(0.08,0.08,0.04,0xffd400,-0.85,2.6,0.2); gk.box(0.08,0.08,0.04,0x3dff8a,0.85,2.6,0.2);});
+  const mat=new THREE.MeshLambertMaterial({map:shutterTex});
+  const panel=new THREE.Mesh(G_BOX,mat); panel.scale.set(1.85,2.6,0.06); panel.position.set(0,1.3,0); g.add(panel); g.userData.panel=panel;
+  return g;
+}
+function buildFlyers(){ // coaching-centre flyers blowing about at head height (slide under)
+  const g=new THREE.Group(),mats=FLYER_COLS.map(c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide})),sheets=[];
+  for(let i=0;i<9;i++){const m=new THREE.Mesh(FLYER_GEO,pick(mats));m.position.set(rand(-0.8,0.8),rand(1.15,2.1),rand(-0.4,0.4));m.rotation.set(rand(-1,1),rand(-1,1),rand(-1,1));g.add(m);sheets.push({m,ph:rand(0,6),y:m.position.y,x:m.position.x});}
+  g.userData.sheets=sheets; return g;
+}
+const FLYER_GEO=new THREE.PlaneGeometry(0.32,0.44), FLYER_COLS=[0xffffff,0xfff59d,0xffcdd2,0xb3e5fc,0xc8e6c9];
+function buildLaundry(){return mkModel(k=>{ // washing line across the street: slide under the clothes
+  for(const x of [-4.4,4.4]) k.cyl(0.06,3.0,0x8b5a2b,x,1.5,0,6);
+  cableParts(k,new THREE.Vector3(-4.4,2.7,0),new THREE.Vector3(4.4,2.6,0),0.35,0.02,0xeeeeee);
+  for(let x=-4.0;x<4.0;x+=rand(0.55,0.8)){const sag=0.35*(1-Math.pow(x/4.4,2)),y=2.65-sag,c=pick(CLOTH.concat([0xffffff,0x90caf9])),kind=Math.random();
+    if(kind<0.35){k.box(0.5,0.6,0.03,c,x,y-0.3,0);k.box(0.7,0.2,0.03,c,x,y-0.1,0);}            // shirt
+    else if(kind<0.6) k.box(0.42,1.05,0.03,c,x,y-0.52,0);                                           // kurta / sari length
+    else if(kind<0.8){k.box(0.17,0.7,0.03,c,x-0.11,y-0.35,0);k.box(0.17,0.7,0.03,c,x+0.11,y-0.35,0);} // trousers
+    else k.box(0.3,0.3,0.03,c,x,y-0.15,0);}});}
+function buildDhara(){ // a stone dhunge dhara: a carved makara spout pouring into a sunken basin; run through the spray
+  const g=mkModel((k,gk)=>{
+    k.box(1.8,0.06,2.0,0x6f6a60,0,0.03,0); k.box(1.5,0.04,1.7,0x4a90c0,0,0.06,0);
+    k.box(0.5,1.5,0.7,0x8d8476,1.05,0.75,0); k.box(0.6,0.2,0.8,0x9a9283,1.05,1.55,0);
+    k.box(0.5,0.22,0.22,0xd4a72c,0.75,1.25,0); k.cone(0.12,0.3,0xd4a72c,0.45,1.25,0,6,0,0,Math.PI/2);
+    k.sph(0.08,0x1a1a1a,0.8,1.32,0.1,6);
+    gk.cyl(0.06,1.2,0x9fd8ff,0.3,0.65,0,6,0,0,0.25);});
+  return g;
+}
+function buildTank(){return mkModel(k=>{ // black Sintex water tanks on a steel stand: run along the lids
+  for(const x of [-0.8,0.8])for(const z of [-1.1,1.1]) k.box(0.08,1.0,0.08,0x7a7a7a,x,0.5,z);
+  k.box(1.8,0.1,2.4,0x6a6a6a,0,1.0,0);
+  for(const z of [-0.6,0.6]){k.cyl(0.85,1.25,0x1a1a1a,0,1.68,z,14);k.cyl(0.5,0.06,0x2a2a2a,0,2.31,z,12);k.box(0.06,1.1,0.02,0x333333,0,1.65,z+0.86);}
+  k.box(1.75,0.04,2.3,0x222222,0,2.28,0);});}
+function buildPagoda(){ // a Newari house with a tiled roof: a platform at 2.3 m you run along in Patan
+  return mkModel(k=>{
+    k.box(1.9,2.1,5.0,0x9c3b25,0,1.05,0); for(let z=-2;z<=2;z+=1.3){k.box(1.92,0.6,0.7,0x3b2314,0,1.3,z);k.box(1.95,0.08,0.82,0x5d4030,0,1.62,z);}
+    k.box(2.3,0.12,5.4,0x5d4030,0,2.14,0); k.box(2.1,0.1,5.2,0x7a3326,0,2.25,0);
+    for(let z=-2.4;z<=2.4;z+=0.6) k.box(2.3,0.04,0.08,0x5c2a20,0,2.31,z);
+    k.box(0.1,0.5,0.1,0xd4a72c,0.9,2.5,2.4); k.box(0.1,0.5,0.1,0xd4a72c,-0.9,2.5,-2.4);});}
+function buildSteps(){return mkModel(k=>{ // stone temple steps up onto the roofs (a ramp)
+  for(let i=0;i<8;i++){const h=(i+1)*2.3/8;k.box(1.7,h,0.5,i%2?0x9a9283:0x8d8476,0,h/2,1.75-i*0.5);}
+  for(const x of [-0.95,0.95]){k.box(0.25,0.8,0.6,0x8d8476,x,0.4,1.8);k.sph(0.22,0xd4a72c,x,0.95,1.8,6);}});}   // little lion guardians
 const OBS={
   tempo:{len:3.3,hw:0.85,y1:2.0,build:buildTempo,sound:'tempo'},
   microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,build:buildBus,sound:'bus'},
@@ -171,13 +229,21 @@ const OBS={
   chaitya:{len:1.6,hw:0.9,y1:1.95,build:buildChaitya},
   wheels:{len:3.0,hw:0.85,boost:true,build:buildWheels},
   gate:{len:1.0,hw:0,decor:true,full:true,build:buildGate},
+  porter:{len:1.4,hw:0.75,y1:2.5,build:buildPorter,porter:true},
+  shutter:{len:0.6,hw:0.95,y1:2.6,build:buildShutter,shutter:true},
+  flyers:{len:1.0,hw:0.85,y0:1.05,y1:2.3,build:buildFlyers},
+  laundry:{len:0.6,hw:3.8,y0:1.05,y1:2.7,full:true,build:buildLaundry},
+  dhara:{len:2.0,hw:0.9,dhara:true,build:buildDhara},
+  tank:{len:2.4,hw:0.9,y1:2.3,top:2.3,platform:true,build:buildTank},
+  pagoda:{len:5.0,hw:0.95,y1:2.3,top:2.3,platform:true,build:buildPagoda},
+  steps:{len:4,hw:0.8,ramp:true,top:2.3,build:buildSteps},
 };
 const pools={}, activeObs=[];
 function spawnObs(type,lane,dCenter,xOverride){
   const def=OBS[type],pool=pools[type]||(pools[type]=[]);
   let o=pool.find(p=>!p.active);
   if(!o){o={type,def,mesh:def.build(),active:false};pool.push(o);world.add(o.mesh);}
-  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0});
+  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0});
   o.mesh.visible=true; o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
 }

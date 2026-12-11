@@ -16,7 +16,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOG = (m) => process.stdout.write(m + '\n');
 // watchdog: never hang, whatever happens to the browser
-const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 420 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 420000);
+const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 600 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 600000);
 
 // --- tiny static server
 const server = http.createServer(async (req, res) => {
@@ -97,6 +97,16 @@ try {
     ['  finish', `__kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, null],
     ['level: Swayambhu Stairs', `__kd.level('swayambhu'); ${untilPlay}; __kd.god(); ${wait(4)}; __kd.thief(); ${wait(1.5)}; __kd.state`, 'lvl-swayambhu'],
     ['  finish', `${wait(4)}; __kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, null],
+    ['level: Asan Bazaar', `__kd.level('asan'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-asan'],
+    ['level: Putalisadak', `__kd.level('putali'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-putali'],
+    ['level: Patan Durbar Square', `__kd.level('patan'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-patan'],
+    ['level: Samakhusi Lanes', `__kd.level('samakhusi'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-samakhusi'],
+    ['  second set piece', `__kd.piece(); ${wait(2.4)}; __kd.state`, 'lvl-samakhusi-2'],
+    ['level: Sundhara & Dharahara', `__kd.level('dharahara'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-dharahara'],
+    ['  the tower climb', `__kd.at(0.66); ${wait(4)}; if(__kd.climb<0.5) throw new Error('no climb'); __kd.state`, 'lvl-climb'],
+    ['  finish at the top', `__kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, 'lvl-top'],
+    ['settings with volume sliders', `__kd.show('settings'); ${wait(0.8)}; __kd.state`, 'settings'],
+    ['the title skyline', `__kd.show('title'); ${wait(1)}; __kd.state`, 'title'],
     ['the Valley Map', `__kd.show('map'); ${wait(1)}; __kd.state`, 'map'],
     ['lose a life, then the run', `__kd.start(); ${untilPlay}; __kd.activatePower('dalbhat'); ${wait(0.8)}; __kd.die('crash'); ${wait(0.6)}; if(__kd.lives!==1) throw new Error('expected 1 life left, got '+__kd.lives); __kd.ungod(); for(let i=0;i<6&&__kd.state==='play';i++){ __kd.die('crash'); ${wait(0.3)}; } ${wait(2.5)}; __kd.state`, 'results'],
   ];

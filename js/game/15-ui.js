@@ -39,6 +39,7 @@ const QUIPS={
   folk:['रेशम फिरिरी','Resham firiri ♪','Easter egg: folk tune unlocked'],
   kalanki:['','Kalanki! Kalanki!','Jam ahead: take the ramp onto the bus roofs'],
   thief:['बाँदर!','Bandar!','A monkey is stealing your momos: run into it!'],
+  rooftops:['','Up the steps!','Run along the rooftops'],
   dalbhat:['दाल भात पावर!','Dal bhat power, 24 hour!','Hulk strength + 2 extra lives'],
   life:['बाँचियो!','Bachiyo!','Saved! You used one life'],
   andolan:['आन्दोलन!','Andolan!','Protest ahead: find the gap, jump the burning tyres'],
@@ -152,13 +153,18 @@ const SETTINGS=[
   ['shake','Screen shake','Subtle camera shake on crashes and smashes'],
   ['reducedMotion','Reduced motion','No flicker, flashing colours or paint splats'],
 ];
+const VOLUMES=[['volMaster','Master volume'],['volMusic','Music volume'],['volSfx','Effects volume']];
 function refreshSettings(){
-  $('setList').innerHTML=SETTINGS.map(([k,l,d])=>`<div class="row"><div><div><b>${l}</b></div><div class="sub">${d}</div></div><button class="toggle ${SAVE.set[k]?'on':''}" data-set="${k}">${SAVE.set[k]?'ON':'OFF'}</button></div>`).join('')
+  $('setList').innerHTML=VOLUMES.map(([k,l])=>`<div class="row vol"><label for="r_${k}"><b>${l}</b></label><input type="range" id="r_${k}" data-vol="${k}" min="0" max="100" step="5" value="${Math.round(SAVE.set[k]*100)}" aria-valuetext="${Math.round(SAVE.set[k]*100)}%"><span class="pct">${Math.round(SAVE.set[k]*100)}%</span></div>`).join('')
+    +SETTINGS.map(([k,l,d])=>`<div class="row"><div><div><b>${l}</b></div><div class="sub">${d}</div></div><button class="toggle ${SAVE.set[k]?'on':''}" data-set="${k}">${SAVE.set[k]?'ON':'OFF'}</button></div>`).join('')
     +`<div class="row"><div><div><b>Tutorial</b></div><div class="sub">Show the how-to-play hints again</div></div><button class="toggle" id="tutReset">${SAVE.tut?'REPLAY':'QUEUED'}</button></div>`;
   $('setList').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;SAVE.set[k]=!SAVE.set[k];save();Snd.init();Snd.apply();
     if(k==='saver')renderer.setPixelRatio(SAVE.set.saver?1:DPR); if(k==='dev'){for(const x in hudCache)delete hudCache[x];refreshTitle();}
-    if(k==='haptics'&&SAVE.set.haptics)buzz(30); refreshSettings(); refreshMuteBtn();});
+    if(k==='haptics'&&SAVE.set.haptics)buzz(30); if(k==='reducedMotion')$('skyline').classList.toggle('still',SAVE.set.reducedMotion); refreshSettings(); refreshMuteBtn();});
   $('tutReset').onclick=()=>{SAVE.tut=false;save();refreshSettings();};
+  $('setList').querySelectorAll('[data-vol]').forEach(r=>{
+    r.oninput=()=>{const k=r.dataset.vol,v=r.value/100;SAVE.set[k]=v;r.setAttribute('aria-valuetext',r.value+'%');r.nextElementSibling.textContent=r.value+'%';Snd.init();Snd.apply();};
+    r.onchange=()=>{save();if(r.dataset.vol!=='volMusic')Snd.pop(1);};});
 }
 function refreshMuteBtn(){$('btnMute').textContent=(SAVE.set.music||SAVE.set.sfx)?'🔊':'🔇';}
 $('btnMute').addEventListener('click',e=>{e.stopPropagation();Snd.init();const on=!(SAVE.set.music||SAVE.set.sfx);SAVE.set.music=SAVE.set.sfx=on;save();Snd.apply();refreshMuteBtn();});
@@ -171,3 +177,26 @@ $('btnMenu1').onclick=()=>{const lv=mode==='level';toTitle();if(lv)show('map');}
 let logoTaps=0,logoT=0,typed='';
 function folkEgg(){if(MEL===MEL_FOLK)return;MEL=MEL_FOLK;Snd.init();quip('folk',2.6);Snd.cheer();}
 $('logo').addEventListener('click',()=>{const n=performance.now();if(n-logoT>1200)logoTaps=0;logoT=n;if(++logoTaps>=5)folkEgg();});
+
+// ----- animated title skyline (SVG, built once; three layers drift at different speeds) -----
+function buildSkyline(){
+  const R=KDCore.makeRand(KDCore.mulberry32(108)),W=800,Hh=200;
+  const layer=(col,minH,maxH,extra)=>{let d=`M0 ${Hh}`,x=0;
+    while(x<W){const w=R.rand(26,58),h=R.rand(minH,maxH);d+=` L${x.toFixed(0)} ${Hh-h} L${(x+w).toFixed(0)} ${Hh-h}`;
+      if(R.r()<0.3)d+=` M${(x+w*0.3).toFixed(0)} ${Hh-h} h10 v-9 h-10 Z M${(x+w).toFixed(0)} ${Hh-h}`;  // water tank
+      x+=w;}
+    d+=` L${W} ${Hh} Z`; return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><path d="${d}" fill="${col}"/>${extra||''}</svg>`;};
+  const pagoda=(x,base,s,col)=>{let y=base,o='';for(let i=0;i<3;i++){const w=(46-i*11)*s;o+=`<rect x="${x-w*0.3}" y="${y-14*s}" width="${w*0.6}" height="${14*s}" fill="${col}"/><path d="M${x-w/2} ${y-14*s} L${x} ${y-26*s} L${x+w/2} ${y-14*s}Z" fill="${col}"/>`;y-=22*s;}
+    return o+`<rect x="${x-1.5}" y="${y-8*s}" width="3" height="${10*s}" fill="${col}"/>`;};
+  const far=`<path d="M560 200 L560 150 A40 40 0 0 1 640 150 L640 200Z M592 110 h16 v-22 h-16Z M594 88 L600 64 L606 88Z" fill="#3a3f6e"/>`
+    +`<path d="M250 200 V80 Q256 60 262 80 V200Z M252 66 h8 v-6 h-8Z M255 60 L256 44 L257 60Z" fill="#3a3f6e"/>`;   // a stupa and the Dharahara tower
+  const mid=pagoda(140,170,1.1,'#2a2c55')+pagoda(470,172,1.3,'#2a2c55')+pagoda(700,170,0.9,'#2a2c55');
+  const flags=`<path d="M0 120 Q200 150 400 118 T800 122" fill="none" stroke="#ffffff55" stroke-width="1.5"/>`
+    +Array.from({length:40},(_,i)=>{const x=i*20+4,y=124+Math.sin(i*0.32)*10;return `<rect x="${x}" y="${y}" width="10" height="9" fill="${['#2a6fdb','#fff','#e8202a','#1fa34a','#ffd400'][i%5]}" opacity=".8"/>`;}).join('');
+  const L0=layer('#3a3f6e',40,90,far),L1=layer('#2a2c55',30,70,mid),L2=layer('#16163a',18,46,flags);
+  const kites=[[12,18,'#ff2d8a'],[78,10,'#ffc928'],[58,30,'#19c37d']].map(([x,y,c],i)=>`<svg class="kite" style="left:${x}%;top:${y}%;animation-delay:${-i*1.1}s" viewBox="0 0 20 20"><path d="M10 0 L20 10 L10 20 L0 10Z" fill="${c}"/><path d="M10 20 q4 6 -2 12" stroke="#fff8" fill="none"/></svg>`).join('');
+  const birds=[0,1,2].map(i=>`<svg class="bird" style="top:${8+i*6}%;animation-delay:${-i*7}s" viewBox="0 0 30 10"><path d="M0 6 Q7 0 15 6 Q23 0 30 6" stroke="#16163a" stroke-width="2" fill="none"/></svg>`).join('');
+  $('skyline').innerHTML=[L0,L1,L2].map((svg,i)=>`<div class="ly l${i}">${svg}${svg}</div>`).join('')+kites+birds;
+  $('skyline').classList.toggle('still',SAVE.set.reducedMotion);
+}
+buildSkyline();

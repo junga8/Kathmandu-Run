@@ -11,6 +11,11 @@ A 3D endless runner through the streets of Kathmandu, built with Three.js. Grab 
 
 Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump higher), Down/S to slide, P to pause. On phones, swipe (keep your finger down after swiping up to jump higher).
 
+## Two ways to play
+
+- **Endless:** run as far as you can through nine parts of the city, with festivals, load-shedding and traffic jams along the way.
+- **Levels (Valley Map):** eight places in the Kathmandu Valley, each a set distance with its own challenge and music: Thamel Nights, Asan Bazaar, Putalisadak, Kalanki Jam, Patan Durbar Square, Sundhara & Dharahara, Samakhusi Lanes and Swayambhu Stairs. Earn up to three stars on each by reaching the finish, collecting 60% of the momos and not getting hit.
+
 ## Files
 
 No build step: the browser loads the files as they are.

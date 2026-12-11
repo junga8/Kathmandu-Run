@@ -8,7 +8,7 @@ import {
   tickTimers, createCombo, comboHit, comboReset, grantLives,
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
   SAVE_KEY, defaults, migrate, loadSave, writeSave,
-  planRow, planSetPiece, checkPassable, LEN, planLevelPiece, levelStars, levelUnlocked,
+  planRow, planSetPiece, checkPassable, LEN, PASS, planLevelPiece, levelStars, levelUnlocked,
 } from '../js/core/index.js';
 
 const DT = 1 / 120;
@@ -253,4 +253,41 @@ test('Swayambhu set pieces always leave a way through (springs over chaitya wall
   }
   const wallOnly = [0, 1, 2].map((lane) => ({ k: 'obs', type: 'chaitya', lane, front: 50 }));
   assert.equal(checkPassable(wallOnly).ok, false, 'a chaitya wall without a spring is a dead end');
+});
+
+// ---------------------------------------------------------------- Phase 4 levels
+test('unlocks survive new levels being added in between', () => {
+  const order = ['thamel', 'asan', 'putali', 'kalanki', 'patan'];
+  assert.ok(levelUnlocked({ thamel: { stars: 1 } }, order, 'asan'));
+  assert.ok(!levelUnlocked({ thamel: { stars: 1 } }, order, 'putali'));
+  assert.ok(levelUnlocked({ kalanki: { stars: 2 } }, order, 'kalanki'));          // finished it before asan existed
+  assert.ok(levelUnlocked({ kalanki: { stars: 2 } }, order, 'putali'));           // a later level is done
+  assert.ok(levelUnlocked({ kalanki: { stars: 2 } }, order, 'patan'));             // patan follows kalanki
+});
+
+test('every Phase 4 set piece leaves a way through', () => {
+  const R = makeRand(mulberry32(4242));
+  for (const kind of ['porters', 'shutters', 'flyers', 'rooftops', 'dhara', 'laundry', 'tanks', 'springwall', 'wheels']) {
+    for (let i = 0; i < 2000; i++) {
+      const p = planLevelPiece(kind, { d0: 100, runSpeed: R.rand(14, 30) }, R);
+      for (const it of p.items) if (it.k === 'obs' || it.k === 'obsC') assert.ok(it.type in LEN && it.type in PASS, `${kind}: unknown ${it.type}`);
+      const r = checkPassable(p.items);
+      assert.ok(r.ok, `${kind} #${i} blocked at ${r.at}`);
+      assert.ok(p.next > 100, `${kind} has no spacing`);
+    }
+  }
+});
+
+test('a porter blocks both lanes it sways across', () => {
+  const items = [{ k: 'obs', type: 'porter', lane: 0, to: 1, front: 10 }, { k: 'obs', type: 'tempo', lane: 2, front: 9 }];
+  assert.equal(checkPassable(items).ok, false);
+});
+
+test('pagoda roofs chain across jumpable gaps, but not long ones', () => {
+  const wall = (x) => [{ k: 'obs', type: 'tempo', lane: 1, front: 0 }, { k: 'obs', type: 'tempo', lane: 2, front: 0 },
+    { k: 'obs', type: 'tempo', lane: 1, front: 4 }, { k: 'obs', type: 'tempo', lane: 2, front: 4 },
+    { k: 'obs', type: 'tempo', lane: 1, front: 8 }, { k: 'obs', type: 'tempo', lane: 2, front: 8 },
+    { k: 'obs', type: 'steps', lane: 0, front: -4 }, { k: 'obs', type: 'pagoda', lane: 0, front: 0 }, { k: 'obs', type: 'pagoda', lane: 0, front: 5 + x }];
+  assert.ok(checkPassable(wall(2.5)).ok);
+  assert.ok(!checkPassable(wall(6)).ok);
 });
