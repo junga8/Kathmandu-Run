@@ -86,9 +86,12 @@ try {
   if (!tut || !tut.done || !tut.saved || tut.state !== 'play') errors.push('tutorial did not complete: ' + JSON.stringify(tut));
   const steps = [
     ['Sketchfab models', `const n=Object.keys(MODELS).length; if(n!==MODEL_CREDITS.length) throw new Error('only '+n+' models loaded');
-      const rs=Math.random; try{ for(const r of [0.1,0.5,0.9]){ Math.random=()=>r; buildTempo(); buildSajha(); buildCow(); buildStall(); buildWheels(); buildGate(); } } finally { Math.random=rs; }
+      const rs=Math.random; try{ for(const r of [0.1,0.5,0.9]){ Math.random=()=>r; buildTempo(); buildSajha(); buildCow(); buildStall(); buildWheels(); buildGate(); buildChaitya(); for(const z of Object.values(Z)) for(let i=0;i<8;i++) buildDecor(z,new THREE.Group(),i%2?1:-1,i); } } finally { Math.random=rs; }
+      if(!monkeys.every(m=>m.sync)) throw new Error('monkeys are not the skinned model');
+      const keep=[SAVE.runner,SAVE.outfit]; try{ for(const r of Object.keys(RUNNERS)) for(const o of Object.keys(OUTFITS)){ SAVE.runner=r; SAVE.outfit=o; rebuildRunner(); poseRunner(0.1,1); } } finally { [SAVE.runner,SAVE.outfit]=keep; rebuildRunner(); }
+      if(!RUNNERS.raju||!R) throw new Error('Raju missing');
       show('credits'); if(document.querySelectorAll('#credList .cred').length!==n) throw new Error('credits list incomplete'); show('title'); n+' models'`, null],
-    ['start a run', `__kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
+    ['start a run as Raju', `SAVE.runner='raju'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
     ['every power-up', `for(const t of ['shield','chiya','magnet','multi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
     ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],

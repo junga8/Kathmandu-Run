@@ -5,7 +5,8 @@
    ===================================================================== */
 // Sketchfab models (04b-models.js) mixed in with the hand-built ones; each falls back to the hand-built version
 function modelGroup(id,fit){const m=modelMesh(id,fit); if(!m) return null; const g=new THREE.Group(); g.add(m); return g;}
-function buildTempo(){return (Math.random()<0.6&&modelGroup('tempo',{ry:Math.PI,len:3.3,w:1.5,h:2.0,stretch:true}))||buildTempoKit();}
+function buildTempo(){const r=Math.random(); // Safa tempo, a white Kathmandu taxi, or the hand-built tempo
+  return (r<0.45&&modelGroup('tempo',{ry:Math.PI,len:3.3,w:1.5,h:2.0,stretch:true}))||(r>=0.45&&r<0.75&&modelGroup('taxi',{len:3.3,w:1.6,h:1.95,stretch:true}))||buildTempoKit();}
 function buildTempoKit(){return mkModel((k,gk)=>{const sc=pick([[0x2e9e4f,0xf2f2f2],[0x1d1d1d,0xf2f2f2],[0x2c7fb8,0xf5f5f5]]);
   k.box(1.6,0.25,3.0,0x333333,0,0.45,-0.2); k.box(1.5,1.3,2.2,sc[0],0,1.1,-0.45); k.box(1.52,0.18,2.22,0xffd400,0,0.78,-0.45);
   k.box(1.54,0.42,1.5,0x2a3a4a,0,1.42,-0.5); k.box(1.35,1.15,1.0,sc[1],0,1.0,1.05); k.box(1.15,0.55,0.05,0x223344,0,1.3,1.56);
@@ -137,7 +138,9 @@ function buildSpring(){return mkModel(k=>{ // prayer-flag spring: a springy wove
   k.box(1.5,0.14,1.0,0x7a1f1f,0,0.28,0); k.box(1.4,0.05,0.9,0xffc928,0,0.37,0);
   for(let i=0;i<4;i++) k.add(gCyl(1,1,8),0x333333,-0.6+i*0.4,0.15,0,0.07,0.28,0.07);
   flagStringParts(k,new THREE.Vector3(-0.75,0.9,0),new THREE.Vector3(0.75,0.9,0),6,0.15,0.24,true);});}
-function buildChaitya(){return mkModel(k=>{ // small stone chaitya
+function buildChaitya(){const r=Math.random(); // a stone shikhara shrine, a whitewashed stupa, or the hand-built chaitya
+  return (r<0.35&&modelGroup('shrine',{h:2.1,w:1.5}))||(r>=0.35&&r<0.65&&modelGroup('stupa',{h:2.0,w:1.6}))||buildChaityaKit();}
+function buildChaityaKit(){return mkModel(k=>{ // small stone chaitya
   k.box(1.4,0.5,1.4,0x9a9283,0,0.25,0); k.box(1.1,0.35,1.1,0xb0a898,0,0.67,0);
   k.add(gHemi,0xece6d8,0,0.85,0,0.55,0.5,0.55); k.box(0.42,0.32,0.42,0xd4a72c,0,1.48,0);
   k.cone(0.26,0.6,0xd4a72c,0,1.92,0,8); k.sph(0.06,0xffe066,0,2.25,0,6);

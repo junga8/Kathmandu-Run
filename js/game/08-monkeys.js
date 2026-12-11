@@ -3,7 +3,42 @@
 /* =====================================================================
    8. MONKEYS
    ===================================================================== */
+// Swayambhu monkeys: the CC-BY "Monkey" model (see MODEL_CREDITS), recoloured to a rhesus macaque's grey-brown,
+// given a tail, and posed on all fours in code. Same controls as the hand-built monkey (limbs, tail, body).
+const MONKEY_MAT=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true});
+let monkeyCols=null;
+function monkeyColours(){
+  if(monkeyCols) return monkeyCols;
+  const src=MODELS.monkey.geo.attributes.color.array, n=src.length/3, out=new Float32Array(src.length), fur=new THREE.Color(0x9a8068), face=new THREE.Color(0xe0a890);
+  for(let i=0;i<n;i++){const r=src[i*3],g=src[i*3+1],b=src[i*3+2],l=0.3*r+0.59*g+0.11*b, skin=r>0.42&&r>b*1.25, c=skin?face:fur, k=skin?0.75+l*0.5:0.55+l*1.6, m=skin?0.5:0.8;
+    out[i*3]=r+(c.r*k-r)*m; out[i*3+1]=g+(c.g*k-g)*m; out[i*3+2]=b+(c.b*k-b)*m;}
+  return monkeyCols=out;
+}
+function buildMonkeySkinned(){
+  const g=new THREE.Group(), body=new THREE.Group(); g.add(body);
+  const rig=skinnedRig('monkey',monkeyColours(),MONKEY_MAT,null), hipY=rig.restP[rig.ix('Hips')].y, LEAN=0.95;
+  const pose=new THREE.Group(); pose.position.y=hipY; pose.rotation.x=-LEAN; body.add(pose);
+  rig.body.position.y=-hipY; pose.add(rig.body);
+  const G=()=>new THREE.Group(), limbs=[G(),G(),G(),G()], baseHip=G(), baseArm=G(), knee=G(), elbow=G();
+  baseHip.rotation.x=LEAN-0.15; baseArm.rotation.x=LEAN+0.2; knee.rotation.x=-0.5; elbow.rotation.x=-0.25;
+  const align=['Left','Right'].map(rig.armDown), chains=[];
+  ['Left','Right'].forEach((p,s)=>{chains.push([p+'Arm',[baseArm,limbs[s]],align[s]],[p+'ForeArm',[baseArm,limbs[s],elbow],align[s]],
+    [p+'UpLeg',[baseHip,limbs[2+s]]],[p+'Leg',[baseHip,limbs[2+s],knee]]);});
+  const head=G(); head.rotation.x=LEAN*0.8; chains.push(['Head',[head]]);   // look ahead, not at the ground
+  const sync=rig.drive(chains);
+  // a macaque's tail, curving up from the rump
+  const tail=G(), th=rig.holder('Hips'); tail.position.set(0,hipY+0.02,0.1); th.add(tail);
+  const k=new Kit(); for(let i=0;i<6;i++){const a=0.5+i*0.18;k.box(0.045-i*0.004,0.13,0.045-i*0.004,0x7d6650,0,0.06+Math.sin(a)*i*0.11*0.9,0.06+Math.cos(a)*i*0.11,-a+Math.PI/2);}
+  tail.add(k.build(MONKEY_TAIL_MAT));
+  g.scale.setScalar(0.9); scene.add(g);
+  return {g,body,limbs,tail,ph:rand(0,6),ox:0,oz:0,sync};
+}
+const MONKEY_TAIL_MAT=new THREE.MeshLambertMaterial({vertexColors:true});
 function buildMonkey(){
+  if(MODELS.monkey&&MODELS.monkey.bones) return buildMonkeySkinned();
+  return buildMonkeyKit();
+}
+function buildMonkeyKit(){
   const fur=lam(0x7a5f45),face=lam(0xd9a07a),dark=lam(0x5e4834),g=new THREE.Group(),body=new THREE.Group(); g.add(body);
   const add=(geom,mat,sx,sy,sz,x,y,z,parent)=>{const m=new THREE.Mesh(geom,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);(parent||body).add(m);return m;};
   add(gSph(8),fur,0.32,0.3,0.42,0,0.62,0); add(gSph(8),fur,0.22,0.22,0.22,0,0.95,-0.36); add(gSph(8),face,0.15,0.13,0.08,0,0.93,-0.55);

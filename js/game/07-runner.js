@@ -6,6 +6,7 @@
 const RUNNERS={
   aarav:{name:'Aarav',tag:'Daura-suruwal, Dhaka topi & a plate of momos'},
   maya:{name:'Maya',tag:'Kurta & shawl, swinging braid, green pote'},
+  raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
 };
 const OUTFITS={
   classic:{name:'Classic',price:0},
@@ -27,7 +28,14 @@ const LOOKS={
     school:{top:0xf4f4f4,skirt:0x23305e,legs:0xf4f4f4,shoes:0x111111,ribbon:0x23305e,tie:0x23305e},
     trekker:{top:0x00a0b0,legs:0x37474f,shoes:0x6b4220,hat:'beanie',beanie:0x7b1fa2,pack:0xff7043,ribbon:0x7b1fa2},
   },
+  raju:{ // top = daura sleeves, vest = istakot over the chest, legs = suruwal; school keeps his own sweater
+    classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,sash:0xe8202a,hat:'topi',daura:true},
+    dashain:{top:0x1e88e5,vest:0xd4a72c,legs:0x23305e,sash:0xffd400,hat:'topi',daura:true,tika:true},
+    school:{orig:true},
+    trekker:{top:0xff7a00,vest:0x37474f,legs:0x2b2d42,shoes:0x6b4220,hat:'beanie',beanie:0xd32f2f,pack:0x37474f},
+  },
 };
+if(!MODELS.raju||!MODELS.raju.bones){delete RUNNERS.raju; if(SAVE.runner==='raju') SAVE.runner='aarav';}  // model missing: hide him
 const topiMat=new THREE.MeshLambertMaterial({map:topiTex});
 const topiGold=new THREE.MeshLambertMaterial({map:topiTex,color:0xffe680,emissive:0x664400});
 const omMat=new THREE.MeshLambertMaterial({map:omTex});
@@ -165,11 +173,121 @@ function buildRunner(kind,outfit){
   const hulls=[];
   const addMerged=(parts,mat,parent)=>{const m=new THREE.Mesh(mergeParts(parts),mat);parent.add(m);const h=new THREE.Mesh(m.geometry,OUTLINE_MAT);h.visible=false;parent.add(h);hulls.push(h);};
   for(const [parent,b] of bones){if(b.s.length)addMerged(b.s,RUNNER_MAT,parent);if(b.d.length)addMerged(b.d,RUNNER_MAT_DS,parent);}
-  return {root,body,legs,arms,head,braid,shawlTail,hat,mask,plate,selfie,girl,hulls};
+  const cape=addHeroSuit(body,body,girl?0.27:0.29,0.58); cape.position.set(0,1.3,0.15); cape.userData.emblem.position.set(0,1.12,-0.155);
+  return {root,body,legs,arms,head,braid,shawlTail,hat,mask,plate,selfie,girl,hulls,cape};
+}
+/* Dal Bhat hero suit: an original red-and-gold cape with a thali emblem, shown only during Dal Bhat Power.
+   back / chest are groups in the runner's own space; w = shoulder width. Returns the cape pivot. */
+const HERO_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+function addHeroSuit(back,chest,w,len){
+  const cape=new THREE.Group(); back.add(cape); cape.visible=false;
+  const k=new Kit(), RED=0xc8102e, GOLD=0xf2b51e;
+  for(let i=0;i<6;i++){const t=i/5,y=-len*(i+0.5)/6,wd=w*(1+t*0.35);k.box(wd,len/6+0.01,0.018,RED,0,y,t*t*0.04);}
+  k.box(w*1.38,0.05,0.024,GOLD,0,-len+0.01,0.045);
+  k.cyl(0.085,0.012,GOLD,0,-len*0.42,0.03,18,Math.PI/2,0,0);                 // the thali: a brass plate…
+  k.sph(0.035,0xfafafa,-0.03,-len*0.42+0.02,0.042,8,1,1,0.4);              // …rice,
+  k.sph(0.025,0xf2c230,0.04,-len*0.42+0.03,0.042,8,1,1,0.4);               // dal,
+  k.sph(0.022,0x2e9e3e,0.01,-len*0.42-0.045,0.042,8,1,1,0.4);              // saag
+  k.box(w*0.95,0.04,0.05,GOLD,0,0,0);
+  cape.add(k.build(HERO_MAT));
+  const e=new Kit(); e.cyl(0.075,0.014,GOLD,0,0,0,18,Math.PI/2,0,0); e.cyl(0.055,0.016,RED,0,0,-0.002,18,Math.PI/2,0,0);
+  e.sph(0.024,0xfafafa,-0.017,0.01,-0.01,8,1,1,0.4); e.sph(0.018,0xf2c230,0.022,0.012,-0.01,8,1,1,0.4); e.sph(0.016,0x2e9e3e,0.002,-0.024,-0.01,8,1,1,0.4);
+  const emb=e.build(HERO_MAT); emb.visible=false; chest.add(emb);
+  cape.userData.emblem=emb; return cape;
+}
+
+/* Raju: a skinned CC-BY character (see MODEL_CREDITS). His bones follow the same pose controls as the
+   hand-built runners (hip/knee/ankle, shoulder/elbow, head groups), so every run, jump, slide and cheer
+   pose works unchanged: sync() turns those rotations into bone rotations each frame. */
+const SKIN_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,skinning:true});
+const SKIN_OUTLINE=new THREE.MeshBasicMaterial({color:0xffd23a,side:THREE.BackSide,transparent:true,opacity:0.9,depthWrite:false,skinning:true});
+SKIN_OUTLINE.onBeforeCompile=OUTLINE_MAT.onBeforeCompile;
+const RUNNER_MATS=[RUNNER_MAT,RUNNER_MAT_DS,SKIN_MAT];
+/** Vertex colours for an outfit: clothing regions are repainted but keep the texture's folds and shading. */
+function rajuColours(m,L){
+  const src=m.geo.attributes.color.array, reg=m.geo.userData.region, n=reg.length, out=new Float32Array(src.length), c=new THREE.Color();
+  const P=m.geo.attributes.position, tint=[null,L.top,L.vest||L.top,L.legs,L.shoes], sum=[0,0,0,0,0], cnt=[0,0,0,0,0];
+  const lum=i=>0.3*src[i*3]+0.59*src[i*3+1]+0.11*src[i*3+2];
+  for(let i=0;i<n;i++){sum[reg[i]]+=lum(i);cnt[reg[i]]++;}
+  for(let i=0;i<n;i++){
+    let r=reg[i];
+    // the istakot is open at the front: a strip of daura shows down the chest, and its hem shows below
+    if(r===2&&L.daura&&((Math.abs(P.getX(i))<0.035&&P.getZ(i)<-0.05)||P.getY(i)<0.97)) r=1;
+    const t=L.orig?null:tint[r];
+    if(t==null){out[i*3]=src[i*3];out[i*3+1]=src[i*3+1];out[i*3+2]=src[i*3+2];continue;}
+    const k=clamp(0.45+0.55*lum(i)/(sum[reg[i]]/cnt[reg[i]]),0.45,1.2); c.set(t);
+    out[i*3]=c.r*k; out[i*3+1]=c.g*k; out[i*3+2]=c.b*k;
+  }
+  return out;
+}
+/** A skinned model from MODELS[id] with its own skeleton. colours = vertex colours (shared geometry otherwise).
+    holder(bone) gives a group on that bone whose children are placed in the model's own space (as at rest);
+    drive(chains) returns a sync() that turns pose-control groups into bone rotations: each chain is
+    [boneName, [groups…], extraQuat|null], meaning bone rotation (in model space) = groups' rotations × extra. */
+function skinnedRig(id,colours,mat,outlineMat){
+  const M=MODELS[id], src=M.geo, body=new THREE.Group(), geo=new THREE.BufferGeometry();
+  for(const k of ['position','normal','skinIndex','skinWeight']) geo.setAttribute(k,src.attributes[k]);
+  geo.setIndex(src.index); geo.setAttribute('color',colours?new THREE.BufferAttribute(colours,3):src.attributes.color);
+  const bones=M.bones.map(b=>{const o=new THREE.Bone();o.name=b.n;o.position.fromArray(b.t);o.quaternion.fromArray(b.q);return o;});
+  M.bones.forEach((b,i)=>{if(b.p>=0)bones[b.p].add(bones[i]);}); body.add(bones[0]);
+  body.updateMatrixWorld(true);
+  const skel=new THREE.Skeleton(bones), mesh=new THREE.SkinnedMesh(geo,mat); mesh.frustumCulled=false; body.add(mesh); mesh.bind(skel);
+  let hull=null; if(outlineMat){hull=new THREE.SkinnedMesh(geo,outlineMat); hull.frustumCulled=false; hull.visible=false; body.add(hull); hull.bind(skel,mesh.matrixWorld);}
+  const ix=n=>bones.findIndex(b=>b.name===n), par=M.bones.map(b=>b.p);
+  const restW=bones.map(b=>b.getWorldQuaternion(new THREE.Quaternion())), restP=bones.map(b=>b.getWorldPosition(new THREE.Vector3()));
+  const holder=name=>{const b=bones[ix(name)],h=new THREE.Group();h.matrix.copy(b.matrixWorld).invert();h.matrix.decompose(h.position,h.quaternion,h.scale);b.add(h);return h;};
+  /** rotation that lowers a T/A-posed arm to hang down (slightly out) */
+  const armDown=side=>{const a=ix(side+'Arm'),f=ix(side+'ForeArm'),d=new THREE.Vector3().subVectors(restP[f],restP[a]).normalize();
+    return new THREE.Quaternion().setFromUnitVectors(d,new THREE.Vector3(Math.sign(restP[a].x)*0.12,-1,0).normalize());};
+  function drive(chains){
+    const C=chains.map(([n,groups,extra])=>({b:ix(n),groups,extra})).filter(c=>c.b>=0), on=bones.map(()=>false); for(const c of C) on[c.b]=true;
+    const D=bones.map(()=>new THREE.Quaternion()), W=bones.map(()=>new THREE.Quaternion()), q1=new THREE.Quaternion(), q2=new THREE.Quaternion();
+    return function sync(){
+      for(const c of C){const q=D[c.b].identity(); for(const g of c.groups) q.multiply(q1.setFromEuler(g.rotation)); if(c.extra) q.multiply(c.extra);}
+      for(let i=0;i<bones.length;i++){
+        const p=par[i]; if(!on[i]){if(p>=0)D[i].copy(D[p]);else D[i].identity();}
+        W[i].copy(D[i]).multiply(restW[i]);
+        if(p<0) bones[i].quaternion.copy(W[i]); else bones[i].quaternion.copy(q2.copy(W[p]).invert().multiply(W[i]));
+      }
+    };
+  }
+  return {body,mesh,hull,bones,ix,restW,restP,holder,armDown,drive};
+}
+function buildRaju(outfit){
+  const L=LOOKS.raju[outfit]||LOOKS.raju.classic, M=MODELS.raju;
+  const root=new THREE.Group(), rig=skinnedRig('raju',rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
+  const {ix,restW,holder}=rig, bones=rig.bones, hulls=[rig.hull];
+  const addKit=(h,k,mat)=>{if(!k.parts.length)return;const m=new THREE.Mesh(mergeParts(k.parts),mat);h.add(m);const o=new THREE.Mesh(m.geometry,OUTLINE_MAT);o.visible=false;h.add(o);hulls.push(o);};
+  const hips=holder('Hips'), headH=holder('Head'), chestH=holder('Spine2');
+  const kh=new Kit(), khd=new Kit(), kc=new Kit(), khead=new Kit();
+  if(L.daura) khd.add(LG([[0.232,-0.36],[0.2,-0.18],[0.176,0]]),L.top,0,0.95,0.012,1,1,0.88);
+  if(L.sash){kh.add(gTor(1,0.17),L.sash,0,0.93,0.012,0.185,0.155,0.2,Math.PI/2,0,0);
+    kh.sph(0.035,L.sash,0.13,0.92,-0.1,8); kh.box(0.045,0.17,0.014,L.sash,0.14,0.82,-0.115,0,0,0.12);}
+  if(L.tika) khead.box(0.02,0.032,0.006,0xd81b1b,0,1.63,-0.142);
+  if(L.hat==='beanie'){khead.add(gHemi,L.beanie,0,1.6,-0.045,0.112,0.15,0.14,0.15,0,0); khead.add(gTor(1,0.2),L.beanie,0,1.6,-0.045,0.11,0.13,0.135,Math.PI/2+0.15,0,0); khead.sph(0.04,0xffffff,0,1.76,-0.02);}
+  if(L.pack){kc.box(0.3,0.38,0.14,L.pack,0,1.2,0.2); kc.box(0.24,0.12,0.06,L.pack,0,1.08,0.29);
+    for(const s of [-1,1]) kc.box(0.035,0.34,0.02,0x222222,s*0.11,1.25,-0.13);}
+  addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(chestH,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
+  let hat=null;
+  if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
+  const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(0,1.535,-0.135); mask.visible=false; headH.add(mask);
+  const cape=addHeroSuit(holder('Spine2'),chestH,0.3,0.74); cape.position.set(0,1.42,0.11); cape.userData.emblem.position.set(0,1.27,-0.135);
+  let selfie=null;
+  if(SAVE.selfie){const hb=bones[ix('RightHand')];selfie=new THREE.Group();hb.add(selfie);
+    const k=new Kit(); k.cyl(0.012,0.62,0x222222,0,-0.33,0,8); k.box(0.09,0.16,0.012,0x111111,0,-0.68,0); k.box(0.075,0.13,0.004,0x6ec6ff,0,-0.68,-0.008);
+    selfie.add(k.build(RUNNER_MAT)); selfie.userData.hand=ix('RightHand');}
+  // pose controls (not in the scene): the same shape as the hand-built rig
+  const G=()=>new THREE.Group(), legs=[0,1].map(()=>({hip:G(),knee:G(),ankle:G()})), arms=[0,1].map(()=>({sh:G(),el:G()})), head=G();
+  const LR=['Left','Right'], align=LR.map(rig.armDown);
+  if(selfie){const h=selfie.userData.hand;selfie.quaternion.copy(align[1]).multiply(restW[h]).invert();}  // the stick hangs along the lowered arm
+  const chains=[['Head',[head]]];
+  LR.forEach((p,s)=>{const l=legs[s],a=arms[s];chains.push([p+'UpLeg',[l.hip]],[p+'Leg',[l.hip,l.knee]],[p+'Foot',[l.hip,l.knee,l.ankle]],[p+'Arm',[a.sh],align[s]],[p+'ForeArm',[a.sh,a.el],align[s]]);});
+  const sync=rig.drive(chains);
+  return {root,body,legs,arms,head,braid:null,shawlTail:null,hat,mask,plate:null,selfie,girl:false,hulls,cape,sync,skinned:rig.mesh};
 }
 function rebuildRunner(){
-  if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters)o.geometry.dispose();});}
-  R=buildRunner(SAVE.runner,SAVE.outfit); player.add(R.root);
+  if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}
+  R=SAVE.runner==='raju'&&RUNNERS.raju?buildRaju(SAVE.outfit):buildRunner(SAVE.runner,SAVE.outfit); player.add(R.root);
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);

@@ -18,6 +18,14 @@ const MODEL_CREDITS=[
   {id:'cart',  title:'Low Poly Street Food Cart', author:'chongdashu', url:'https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977'},
   {id:'bell',  title:'Hindu Temple Bell', author:'Rush At Games', url:'https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d'},
   {id:'bull',  title:'Bull Low Poly Game Asset', author:'kane_sk06', url:'https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1'},
+  {id:'raju',  title:'Raju Sitting Talking', author:'faizalramlan', url:'https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2'},
+  {id:'topi',  title:'Nepali Dhaka Topi 3D Model', author:'Zarus.m', url:'https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9'},
+  {id:'monkey',title:'Monkey', author:'charles.tizon250', url:'https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6'},
+  {id:'taxi',  title:'Kia Picanto as an Indonesian Taxi(Blue Bird)', author:'asian3dmodel', url:'https://sketchfab.com/3d-models/kia-picanto-as-an-indonesian-taxiblue-bird-1c4f0c9dafa6404aaf14adf2c7e82a70'},
+  {id:'shrine',title:'Shrine (Temple) Low Poly Photogrammetry', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d'},
+  {id:'stupa', title:'Buddhist Stupa Shrine Realistic Low Poly', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/buddhist-stupa-shrine-realistic-low-poly-bf73366362cb42bba9d10fd96568741a'},
+  {id:'bhairav',title:'Kala Bhairava w/ 2 LOD - Nepal Heritage', author:'3Dystopia', url:'https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7'},
+  {id:'kastha',title:'Kasthamandap || Nepali Temple', author:'RPSMABT', url:'https://sketchfab.com/3d-models/kasthamandap-nepali-temple-f9b6e7c807a04690beb3a071236ada3f'},
 ];
 const MODELS={}; // id -> {geo, mat, size:Vector3}
 function decodeKDM(buf){
@@ -28,13 +36,18 @@ function decodeKDM(buf){
   const q=new Int16Array(buf.slice(o,o+n*6)); o+=n*6; al();
   let uv=null; if(h.uv){const u=new Uint16Array(buf.slice(o,o+n*4)); o+=n*4; al(); uv=new Float32Array(n*2); for(let i=0;i<n*2;i++)uv[i]=u[i]/65535;}
   const nq=new Int8Array(buf.slice(o,o+n*3)); o+=n*3; al();
-  const cq=new Uint8Array(buf.slice(o,o+n*3));
+  const cq=new Uint8Array(buf.slice(o,o+n*3)); o+=n*3; al();
   const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);
   for(let i=0;i<n*3;i++){const k=i%3; pos[i]=h.min[k]+(q[i]+32768)/65535*(h.max[k]-h.min[k]); nor[i]=nq[i]/127; col[i]=cq[i]/255;}
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
   if(uv) g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setIndex(new THREE.BufferAttribute(idx,1));
+  if(h.sk){ // skinned character: 4 bone ids + 4 weights per vertex, then a clothing-region id per vertex
+    g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(buf.slice(o,o+n*4)),4)); o+=n*4;
+    g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(buf.slice(o,o+n*4)),4,true)); o+=n*4;
+    g.userData.region=new Uint8Array(buf.slice(o,o+n));
+  }
   return {g,h};
 }
 // fit: {ry, rx, len (size along z), h (height), w (width along x)}: uniform scale to the smallest fit, base at y=0, centred
@@ -75,6 +88,7 @@ function modelCopies(id,fit,at){
   g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere();
   return new THREE.Mesh(g,MODELS[id].mat);
 }
+const BRIGHT_UP={shrine:1.8,bhairav:1.15,stupa:1.05};
 (function initModels(){
   const data=window.KD_MODEL_DATA||{};
   for(const id in data){
@@ -82,7 +96,8 @@ function modelCopies(id,fit,at){
       const d=data[id], r=decodeKDM(d.buf); if(!r) continue;
       let mat=VC;
       if(d.img){const tex=new THREE.Texture(d.img); tex.flipY=false; tex.needsUpdate=true; mat=new THREE.MeshLambertMaterial({vertexColors:true,map:tex});}
-      MODELS[id]={geo:r.g,mat};
+      if(BRIGHT_UP[id]) mat.color.setScalar(BRIGHT_UP[id]);   // dark photo-scanned stone reads better a little lifted
+      MODELS[id]={geo:r.g,mat,bones:r.h.sk||null};
     }catch(e){ /* keep the hand-built fallback */ }
   }
   window.KD_MODEL_DATA=null;

@@ -122,7 +122,7 @@ function updateThieves(dt,t){
     m.ph+=dt*15; const s=Math.sin(m.ph);
     m.limbs[0].rotation.x=s*0.9; m.limbs[1].rotation.x=Math.sin(m.ph+0.5)*0.9; m.limbs[2].rotation.x=-s*0.9; m.limbs[3].rotation.x=-Math.sin(m.ph+0.5)*0.9;
     const y=th.phase==='bopped'?1.2*Math.sin(Math.PI*(1-th.t/0.8)):Math.abs(s)*0.28;
-    m.g.position.set(th.x,y,-(th.d-dist));
+    m.g.position.set(th.x,y,-(th.d-dist)); if(m.sync) m.sync();
   }
 }
 /** Running into a thief bops it: it drops everything it stole just ahead of you and scampers off. */

@@ -1,6 +1,6 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
 // Updates arrive automatically (network first); bump CACHE when files are added or removed so old copies are cleared.
-const CACHE = 'momo-run-v8';
+const CACHE = 'momo-run-v10';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js', 'js/boot.js', 'js/core/collide.js',
   'js/core/index.js', 'js/core/physics.js', 'js/core/powerups.js', 'js/core/rng.js', 'js/core/save.js',
@@ -13,7 +13,9 @@ const SHELL = [
   'icons/favicon-32.png',
   'assets/models/tempo.kdm', 'assets/models/bus.kdm', 'assets/models/bus.jpg', 'assets/models/truck.kdm',
   'assets/models/temple.kdm', 'assets/models/wheel.kdm', 'assets/models/wheel.jpg', 'assets/models/momo.kdm',
-  'assets/models/chiya.kdm', 'assets/models/cart.kdm', 'assets/models/bell.kdm', 'assets/models/bull.kdm'
+  'assets/models/chiya.kdm', 'assets/models/cart.kdm', 'assets/models/bell.kdm', 'assets/models/bull.kdm', 'assets/models/raju.kdm', 'assets/models/topi.kdm', 'assets/models/topi.jpg',
+  'assets/models/monkey.kdm', 'assets/models/taxi.kdm', 'assets/models/taxi.jpg', 'assets/models/shrine.kdm', 'assets/models/shrine.jpg',
+  'assets/models/stupa.kdm', 'assets/models/stupa.jpg', 'assets/models/bhairav.kdm', 'assets/models/bhairav.jpg', 'assets/models/kastha.kdm'
 ];
 
 self.addEventListener('install', e => {

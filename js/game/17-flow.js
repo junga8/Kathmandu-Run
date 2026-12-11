@@ -245,7 +245,7 @@ function startStarPower(){
 }
 /** Ends the power: palette, outline, combo and music back to normal. quiet = no sound (run reset). */
 function endStarPower(quiet){
-  RUNNER_MAT.emissive.setRGB(0,0,0); RUNNER_MAT_DS.emissive.setRGB(0,0,0);
+  for(const m of RUNNER_MATS) m.emissive.setRGB(0,0,0);
   if(R&&R.hulls) for(const h of R.hulls) h.visible=false;
   Snd.setTrack(Snd.base); Snd.bpmMul=1; comboT=0; KDCore.comboReset(combo); showCombo(0);
   if(!quiet&&state==='play'){Snd.powerDown();grace=Math.max(grace,1.0);}
@@ -256,8 +256,8 @@ function updateStarPower(dt,t){
   const warn=PW.dalbhat<2, blinkOff=warn&&Math.floor(PW.dalbhat*8)%2===0;
   if(reducedMotion()) RUNNER_MAT.emissive.setHSL(0.12,0.9,0.28);
   else RUNNER_MAT.emissive.setHSL((t*0.9)%1,0.95,blinkOff?0.12:0.33);
-  RUNNER_MAT_DS.emissive.copy(RUNNER_MAT.emissive);
-  OUTLINE_MAT.color.setHSL(reducedMotion()?0.13:(0.13+0.06*Math.sin(t*6)),1,0.6);
+  for(const m of RUNNER_MATS) m.emissive.copy(RUNNER_MAT.emissive);
+  OUTLINE_MAT.color.setHSL(reducedMotion()?0.13:(0.13+0.06*Math.sin(t*6)),1,0.6); SKIN_OUTLINE.color.copy(OUTLINE_MAT.color);
   if(R&&R.hulls) for(const h of R.hulls) h.visible=!blinkOff;
   sparkAcc+=dt;
   while(sparkAcc>0.03){sparkAcc-=0.03;
@@ -369,6 +369,8 @@ function poseRunner(dt,t){
   if(r.braid){r.braid.rotation.x=0.25+(running?0.35+Math.abs(s)*0.25:Math.sin(t*2)*0.06)+(air?0.5:0);r.braid.rotation.z=running?Math.cos(p)*0.22:0;}
   if(r.shawlTail) r.shawlTail.rotation.x=0.25+(running?0.45+Math.sin(t*14)*0.12:0.05);
   r.mask.visible=PW.mask>0;
+  if(r.cape){const hero=PW.dalbhat>0&&state==='play'; r.cape.visible=r.cape.userData.emblem.visible=hero;   // Dal Bhat hero suit
+    if(hero) r.cape.rotation.x=-(0.12+(running&&!slide?0.32+Math.sin(t*16)*0.1:0.02)+(air?0.35:0));}
   if(r.hat&&(r.hat.material===topiMat||r.hat.material===topiGold)) r.hat.material=PW.multi>0?topiGold:topiMat;
   let rx=0; if(slide)rx=1.15; if(down)rx=1.45;
   P.rotX+=(rx-P.rotX)*damp(14,dt);
@@ -376,6 +378,7 @@ function poseRunner(dt,t){
   if(P.tumbleT>0) r.body.rotation.y+=Math.PI*4*(1-P.tumbleT/0.55);   // losing a life: a dizzy double spin, then back to running
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
+  if(r.sync) r.sync();   // skinned runner: copy the pose onto the bones
   // Dal Bhat Power: flicker between small and big for 0.6 s (mushroom-style), then stay big; shrink smoothly after
   const hulk=PW.dalbhat>0&&state==='play';
   let cs=r.root.userData.cs||1;
@@ -426,6 +429,7 @@ function updateMonkeys(dt,t){
     const gx=state==='over'&&!levelWon?P.x+(i-1)*0.45:P.x*0.75+m.ox;
     m.g.position.x+=(gx-m.g.position.x)*damp(4,dt);
     m.g.position.y=y; m.g.position.z=monkeyGap+m.oz*(state==='over'?0.3:1);
+    if(m.sync&&m.g.visible) m.sync();
   });
 }
 function updateObstacles(dt){

@@ -62,15 +62,18 @@ function buildDecor(zi,grp,side,idx){
     for(let j=0;j<2;j++) person(k,fx+o*rand(1.2,1.9),SW,rand(-2.4,0.6),pick(CLOTH));
     addSign(grp,'newroad',fx+o*0.07,SW+3.1,0,o);
   } else if(key==='basantapur'){
-    if(idx%2===0){ if(!(idx%4===0&&k.model('temple',{w:5.0,h:8.2,ry:o*Math.PI/2},-side*0.9,0,0))) pagodaParts(k,1.1,-side*0.9,0,0);
+    if(idx%2===0){ if(!(idx%4===0&&k.model('temple',{w:5.0,h:8.2,ry:o*Math.PI/2},-side*0.9,0,0))&&!(idx%8===2&&k.model('kastha',{w:6.2,h:8.6,ry:o*Math.PI/2},-side*0.9,0,0))) pagodaParts(k,1.1,-side*0.9,0,0);
       grp.userData.temple=true; grp.userData.emit=new THREE.Vector3(fx+o*0.2,1.4,0); }
+    else if(idx%8===3&&MODELS.bhairav){ // Kala Bhairav, as at Hanuman Dhoka, on a stone plinth with offerings
+      k.box(1.5,0.45,1.0,0x8a8174,fx+o*0.75,SW+0.22,0); const m=modelMesh('bhairav',{h:3.1,ry:o*Math.PI/2}); m.position.set(fx+o*0.55,SW+0.45,0); grp.add(m);
+      for(let i=0;i<6;i++) k.sph(0.07,i%2?0xff9800:0xd81b1b,fx+o*(1.2+rand(0,.2)),SW+0.5,rand(-.4,.4),5); grp.userData.emit=new THREE.Vector3(fx+o*1.2,1.2,0); }
     else{ k.box(0.8,1.0,0.8,0x8a8174,fx+o*0.8,SW+0.5,0); k.box(0.95,0.12,0.95,0x6b6358,fx+o*0.8,SW+1.06,0); k.sph(0.2,0xd84315,fx+o*0.8,SW+1.32,0,8);
       if(modelGeo('bell',{h:0.4})){ // a temple bell on a little wooden frame
         for(const pz of [-1.6,-0.8]) k.box(0.08,1.9,0.08,0x3b2314,fx+o*1.5,SW+0.95,pz);
         k.box(0.1,0.1,0.95,0x3b2314,fx+o*1.5,SW+1.9,-1.2); k.model('bell',{h:0.4},fx+o*1.5,SW+1.45,-1.2); }
       for(let i=0;i<5;i++) k.sph(0.07,0xff9800,fx+o*(0.5+i*0.12),SW+1.15,rand(-.3,.3),5); grp.userData.emit=new THREE.Vector3(fx+o*0.8,1.6,0); }
   } else if(key==='patan'){
-    if(idx%2===0){ shikharaParts(k,1.0,-side*0.9,0); grp.userData.temple=true; }
+    if(idx%2===0){ const m=idx%4===2&&modelMesh('shrine',{h:6.0,ry:o*Math.PI/2}); if(m){m.position.set(-side*0.9,0,0);grp.add(m);} else shikharaParts(k,1.0,-side*0.9,0); grp.userData.temple=true; }
     else{ // sunken stone water spout (hiti)
       k.box(1.6,0.3,2.4,0x8f8571,fx+o*1.1,SW+0.05,0); k.box(1.2,0.08,2.0,0x3d6b6a,fx+o*1.1,SW+0.12,0); k.box(0.3,0.8,0.5,0x9a8f7c,fx+o*0.3,SW+0.4,0);
       k.cone(0.12,0.45,0xa8a088,fx+o*0.55,SW+0.6,0,6,0,0,o*Math.PI/2); person(k,fx+o*1.6,SW,1.6,pick(CLOTH)); }
@@ -96,7 +99,8 @@ function buildDecor(zi,grp,side,idx){
     k.box(0.1,0.1,7.8,0x77736a,fx+o*2.1,SW+1.0,0);
     const nm=randi(0,2); for(let j=0;j<nm;j++) miniMonkey(k,fx+o*2.1,SW+1.05,rand(-2.6,2.6),o);
     for(let j=0;j<2;j++) tree(k,side*rand(-0.5,1.8),3.2,rand(-2.6,2.6));
-    if(Math.random()<0.5){const cx=fx+o*0.9,cz=rand(-2,2);k.box(0.7,0.5,0.7,0xe8e4da,cx,SW+0.25,cz);k.add(gHemi,0xf5f3ec,cx,SW+0.5,cz,0.33,0.3,0.33);
+    if(Math.random()<0.3&&MODELS.stupa){const m=modelMesh('stupa',{h:1.7,ry:o*Math.PI/2});m.position.set(fx+o*1.0,SW,rand(-2,2));grp.add(m);}
+    else if(Math.random()<0.5){const cx=fx+o*0.9,cz=rand(-2,2);k.box(0.7,0.5,0.7,0xe8e4da,cx,SW+0.25,cz);k.add(gHemi,0xf5f3ec,cx,SW+0.5,cz,0.33,0.3,0.33);
       k.box(0.22,0.2,0.22,0xd4a72c,cx,SW+0.9,cz);k.cone(0.12,0.45,0xd4a72c,cx,SW+1.2,cz,6);gk.sph(0.05,0xffb020,cx+o*0.38,SW+0.15,cz,5);}
   } else if(key==='ring'){
     if(idx%2===0){ // billboard on poles
