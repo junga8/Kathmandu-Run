@@ -1,6 +1,6 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
-// Bump CACHE when you change any game file so players get the new version.
-const CACHE = 'momo-run-v4';
+// Updates arrive automatically (network first); bump CACHE when files are added or removed so old copies are cleared.
+const CACHE = 'momo-run-v5';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js', 'js/boot.js', 'js/core/collide.js',
   'js/core/index.js', 'js/core/physics.js', 'js/core/powerups.js', 'js/core/rng.js', 'js/core/save.js',
@@ -27,14 +27,22 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !fonts) return;
-  // Network first for the page itself (so updates show up), cache first for everything else.
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return res; })
-      .catch(() => caches.match('index.html')));
+  // Fonts never change: serve them from the cache when we have them.
+  if (fonts) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-    if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-    return res;
-  })));
+  // The game itself: network first, so every update arrives on the next visit with the page and its scripts
+  // always matching. Offline, or if the network takes more than 4 s, the cached copy is used instead.
+  const key = req.mode === 'navigate' ? 'index.html' : req;
+  e.respondWith(new Promise(resolve => {
+    let done = false;
+    const fallback = () => caches.match(key).then(hit => { if (hit && !done) { done = true; resolve(hit); } return hit; });
+    const timer = setTimeout(fallback, 4000);
+    fetch(req).then(res => {
+      clearTimeout(timer);
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
+      if (!done) { done = true; resolve(res); }
+    }).catch(() => { clearTimeout(timer); fallback().then(hit => { if (!hit && !done) { done = true; resolve(Response.error()); } }); });
+  }));
 });
