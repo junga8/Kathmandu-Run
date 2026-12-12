@@ -10,6 +10,8 @@ const RUNNERS={
   hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
   kanchha:{name:'Kanchha',tag:'Bandana, gold chain & a mic: the street rapper of Thamel',model:'kanchha'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
+  boksi:{name:'Boksi',tag:'The witch of the old tales: long black hair and a pale gown',model:'boksi'},
+  lama:{name:'Dorje Lama',tag:'Maroon zen, saffron dhonka & rope sandals: the fastest monk in Boudha',model:'lama'},
 };
 /** The skinned model a runner is built from, or null for the hand-built Aarav and Maya. */
 const RIG_OF=id=>id==='raju'||id==='hero'?'raju':(RUNNERS[id]&&RUNNERS[id].model)||null;
@@ -47,7 +49,7 @@ const LOOKS={
   },
 };
 const ORIG4={classic:{orig:true},dashain:{orig:true},school:{orig:true},trekker:{orig:true}};   // their own clothes in every outfit
-LOOKS.kanchha=ORIG4; LOOKS.biralo=ORIG4;
+LOOKS.kanchha=ORIG4; LOOKS.biralo=ORIG4; LOOKS.boksi=ORIG4; LOOKS.lama=ORIG4;
 const rigLater=m=>!MODELS[m]&&(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave
 /** Hide runners whose model failed to load (or never will); falls back to Aarav if the saved runner is one of them. */
 function dropMissingRunners(final){

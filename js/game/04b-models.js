@@ -35,6 +35,8 @@ const MODEL_CREDITS=[
   {id:'people', title:'Free Pack - Lowpoly People', author:'PolyOne Studio (polyone)', url:'https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548'},
   {id:'kanchha', title:'2PAC', author:'sherif shawky', url:'https://sketchfab.com/3d-models/2pac-18cc6b7d229d406b820330f9ab13e837'},
   {id:'biralo', title:'Catwoman', author:'DshGames', url:'https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc'},
+  {id:'boksi', title:'Lady of the Asylum', author:'Nvikelo.Nyathi', url:'https://sketchfab.com/3d-models/lady-of-the-asylum-03c5802f43bb4fa7b7aef87ae290b9e6'},
+  {id:'lama', title:'WARRIOR MONK [Stylized] IDLE animation', author:'nottodayrender', url:'https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4'},
   {id:'puppy', title:'Baby Dog', author:'noahmostafa664', url:'https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab'},
   {id:'move-drunk',title:'Drunk Walk (motion only)', author:'nico.chevalier', url:'https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296'},
   {id:'move-rumba',title:'Rumba Dancing (motion only)', author:'kiritouJert', url:'https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f'},
