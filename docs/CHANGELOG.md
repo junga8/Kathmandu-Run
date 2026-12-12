@@ -48,11 +48,21 @@ Measured on this Mac (M5 Pro, on battery, so frames were capped at 30 fps), old 
 
 The service-worker cache is now `momo-run-v17`.
 
+## Round 3: a hand-crafted look (audit items 11 and 12)
+
+Same method as round 2: the old and new builds measured back to back on this Mac in Chrome's phone profile (on battery, so frames are capped at 30 fps). `docs/look-before-after.jpg` shows the same Thamel view in both builds.
+
+| Commit | Change | Before → after | Why it's better for the player |
+| --- | --- | --- | --- |
+| `eb4541b` | Thamel shops sell what their sign says (pashminas, trekking jackets and boots, brass bowls with thangkas, books, a momo steamer, a sekuwa grill, a chiya kettle with tea glasses, a guest-house door), behind concrete pillars, a step and a rolled-up shutter. | Draw calls 258 → 258 (built into the slot's existing merged mesh). Triangles 147k → 178k. No frame hitches. | Shops read as real Thamel shops instead of coloured cubes and giant T-shirts. |
+| `fb53d75` | Pavements are worn grey concrete slabs with stains, cracks and dust; walls get rain streaks, faded patches, soot and hairline cracks. | Draw calls unchanged (texture only). Longest start-up task 204 → 215 ms. No frame hitches. | The street looks lived in instead of freshly tiled. |
+
+The service-worker cache is now `momo-run-v18`.
+
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
 2. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.
 3. A real-phone pass: budget Android, iPhone, and in-app browsers (Facebook, Messenger, TikTok).
-4. Believable shopfronts instead of rows of coloured cubes.
-5. Kathmandu pavements and wall wear.
-6. Swipe threshold scaled to the screen, plus a left-edge guard.
-7. Free decor for places already passed.
+4. Shopfronts for the other zones (Asan, New Road and Ring Road still use the older props).
+5. Swipe threshold scaled to the screen, plus a left-edge guard.
+6. Free decor for places already passed.
