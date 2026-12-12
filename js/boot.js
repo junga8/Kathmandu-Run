@@ -47,7 +47,11 @@
   }
   // First wave: models the game reads while starting up (runners, chasing monkeys and dogs, the pet).
   // Everything else (temples, vehicles, animals) loads after the title is up: see loadLateModels() in 04b-models.js.
-  var FIRST = ['raju', 'topi', 'monkey', 'dog', 'puppy'];
+  var FIRST = ['topi', 'monkey', 'dog', 'puppy'];
+  try {   // Raju's model (the biggest) is needed up front only by a player who runs as Raju or Hero Dai
+    var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
+    if (saved.runner === 'raju' || saved.runner === 'hero') FIRST.push('raju');
+  } catch (e) { FIRST.push('raju'); }
   window.KD_LATE_IDS = MODEL_IDS.filter(function (id) { return FIRST.indexOf(id) < 0; });
   window.KD_LOAD_MODEL = loadModel;
   var models = Promise.race([

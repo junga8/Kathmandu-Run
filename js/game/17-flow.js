@@ -209,6 +209,8 @@ const reserved=(l,d)=>d<bikeBlock[l];
 /** The second wave of models has arrived: drop pooled obstacles and decor that were built from the hand-made
  *  fallbacks so they are rebuilt with the real models. What is on screen now stays until it is recycled. */
 function refreshAfterModels(){
+  if(!MODELS.raju||!MODELS.raju.bones){delete RUNNERS.raju; delete RUNNERS.hero; if(SAVE.runner==='raju'||SAVE.runner==='hero'){SAVE.runner='aarav'; rebuildRunner();}}
+  else if((SAVE.runner==='raju'||SAVE.runner==='hero')&&!R.rig) rebuildRunner();   // picked while his model was still on its way
   for(const t in pools){const p=pools[t]; for(let i=p.length-1;i>=0;i--){const o=p[i]; if(o.active){o.stale=true;continue;} world.remove(o.mesh); p.splice(i,1);}}
   for(const s of slots) for(let zi=0;zi<s.zg.length;zi++) if(s.zg[zi]&&zi!==s.zone){s.g.remove(s.zg[zi]);s.zg[zi]=null;}
   decorZ=0; decorI=0;   // the background builder makes the other places' decor again

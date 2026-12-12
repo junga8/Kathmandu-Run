@@ -42,7 +42,8 @@ const LOOKS={
     trekker:{top:0x1d3a2a,vest:0x2b2b2b,legs:0x3a3a30,shoes:0x6b4220,shades:true,mous:true,hat:'beanie',beanie:0x111111,pack:0x37474f},
   },
 };
-if(!MODELS.raju||!MODELS.raju.bones){delete RUNNERS.raju; delete RUNNERS.hero; if(SAVE.runner==='raju'||SAVE.runner==='hero') SAVE.runner='aarav';}  // model missing: hide him
+const rajuLater=()=>!MODELS.raju&&(window.KD_LATE_IDS||[]).includes('raju')&&!lateModelsDone;   // arriving with the second wave
+if((!MODELS.raju||!MODELS.raju.bones)&&!rajuLater()){delete RUNNERS.raju; delete RUNNERS.hero; if(SAVE.runner==='raju'||SAVE.runner==='hero') SAVE.runner='aarav';}  // model missing: hide him
 const topiMat=new THREE.MeshLambertMaterial({map:topiTex});
 const topiGold=new THREE.MeshLambertMaterial({map:topiTex,color:0xffe680,emissive:0x664400});
 const omMat=new THREE.MeshLambertMaterial({map:omTex});
@@ -300,7 +301,8 @@ function buildRaju(outfit,id='raju'){
 }
 function rebuildRunner(){
   if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}
-  R=(SAVE.runner==='raju'||SAVE.runner==='hero')&&RUNNERS[SAVE.runner]?buildRaju(SAVE.outfit,SAVE.runner):buildRunner(SAVE.runner,SAVE.outfit); player.add(R.root);
+  const rj=SAVE.runner==='raju'||SAVE.runner==='hero';   // Raju's model; Aarav stands in while it is still loading
+  R=rj&&RUNNERS[SAVE.runner]&&MODELS.raju?buildRaju(SAVE.outfit,SAVE.runner):buildRunner(rj?'aarav':SAVE.runner,SAVE.outfit); player.add(R.root);
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);
