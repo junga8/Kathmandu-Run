@@ -243,7 +243,7 @@ function buildPlan(items,row){
   for(const it of items){
     switch(it.k){
       case 'obs': {let type=it.type;
-        if(kalanki){if(type==='pothole')type='manhole';else if(type==='tempo'&&Math.random()<0.4)type='sajha';}   // Kalanki: potholes are open manholes, Sajha buses join the jam
+        if(kalanki){if(type==='pothole')type='manhole';else if(type==='tempo'&&Math.random()<0.4)type='sajha';}   // Kalanki: potholes are open manholes, city buses join the jam
         const o=spawnAt(type,it.lane,it.front);
         if(it.to!==undefined){o.to=it.to;o.ph=Math.floor(Math.random()*4)/8;}   // porters: start on a beat
         if(type==='shutter') o.ph=Math.random();

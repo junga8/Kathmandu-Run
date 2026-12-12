@@ -213,13 +213,13 @@ function buildTanker(){
   for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.65),WATER_MAT); p.position.set(s*0.99,1.9,-0.8); p.rotation.y=s*Math.PI/2; g.add(p);}
   return g;
 }
-function buildSajhaKit(){ // green-and-cream Sajha Yatayat bus
+function buildSajhaKit(){ // a blue-and-cream city bus. Generic on purpose: no real operator's name or livery
   const g=mkModel((k,gk)=>{
-    k.box(2.0,2.3,7.0,0x1b8a3a,0,1.45,0); k.box(2.02,0.5,6.0,0x14202c,0,1.85,-0.2); k.box(1.8,0.75,0.03,0x14202c,0,1.8,3.51);
+    k.box(2.0,2.3,7.0,0x2f5d8a,0,1.45,0); k.box(2.02,0.5,6.0,0x14202c,0,1.85,-0.2); k.box(1.8,0.75,0.03,0x14202c,0,1.8,3.51);
     k.box(2.03,0.3,7.02,0xf3e6c4,0,1.05,0); k.box(1.9,0.12,6.8,0x3a3a3a,0,2.66,0); k.box(2.0,0.25,0.1,0x2a2a2a,0,0.55,3.52);
     for(const x of [-0.95,0.95])for(const z of [-2.6,2.4]) k.cyl(0.42,0.28,0x151515,x,0.42,z,10,0,0,Math.PI/2);
     for(const x of [-0.7,0.7]) gk.sph(0.12,0xfff3b0,x,0.85,3.52,8);});
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.42),signMat('साझा यातायात','#1b8a3a','#ffffff'));
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.42),signMat('सार्वजनिक यातायात','#2f5d8a','#ffffff'));
   sign.position.set(0,2.4,3.52); g.add(sign); return g;
 }
 function buildSpring(){return mkModel(k=>{ // prayer-flag spring: a springy woven bed under a bunch of flags
