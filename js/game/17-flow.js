@@ -398,7 +398,7 @@ function poseRunner(dt,t){
   const r=R; if(!r) return;
   const sel=state==='title'&&screen==='select';
   const running=state==='play'||(state==='intro'&&introT>1.3)||(state==='title'&&!sel);
-  const cheer=sel||(state==='intro'&&introT<1.3)||levelWon;
+  const cheer=!(r.rigId&&r.rigId!=='raju')&&(sel||(state==='intro'&&introT<1.3)||levelWon);   // the runners in their own models' clothes just stand, like people
   P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8):2.5);
   const p=P.runPhase,s=Math.sin(p);
   const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon,kite=PW.kite>0&&state==='play';
