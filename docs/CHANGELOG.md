@@ -21,10 +21,29 @@ Changes made after the audit (`docs/AUDIT.md`), one per commit. Numbers are from
 
 The service-worker cache is now `momo-run-v15`, so returning players get these fixes.
 
+## Round 2: performance
+
+Measured on this Mac (M5 Pro, on battery, so frames were capped at 30 fps), old and new build back to back. "Fast 3G" is Chrome's network emulation against a local server **without gzip**, so its absolute times are longer than on GitHub Pages (live, gzipped: 13.1 s before this round).
+
+| Commit | Change | Before → after | Why it's better for the player |
+| --- | --- | --- | --- |
+| `6119fde` | Each building's roof, water tank and shop decor are merged into one mesh. | Draw calls on the title 295 → 242; while running 310 avg / 330 max → 260 / 277 (−16%). Looks identical. | Less CPU per frame on budget phones, more headroom before frames drop. |
+| `5421449` | Models load in two waves, and the offline cache registers after the title. | Fast 3G (no gzip) to the title: 25.4 s → 13.4 s. 5 of 25 models load first; the other 20 arrive after the title, and anything built from a fallback meanwhile is rebuilt when next reused (tested). | The title shows up about twice as fast on a slow connection. |
+| `0c9c347` | Baloo 2 is bundled instead of loaded from Google Fonts; `docs/LICENSES.md` added. | Third-party requests 2 → 0. Time to title unchanged (13.4 → 13.3 s). Latin 33 KB, Devanagari 115 KB, SIL OFL 1.1. | Works without Google, no IP sent to a third party, one less DNS and TLS handshake. |
+| `1145c62` | 18 of 25 models packed losslessly into a smaller KDM2 layout. | Models 1,328 → 1,110 KB gzipped (−16%); every vertex decodes bit-identical; decoding all models 2.6 → 4.5 ms. Fast 3G transfer 1,707 → 1,645 KB. | Less data for the player to download. |
+| `3307062` | The pet husky is replaced by the Baby Dog puppy (your request), still in its Tihar garland and tika. | 3.4k vertices, 65 KB gzipped. | A cuter pet that looks nothing like the street dogs. |
+
+**Not done this round:**
+- **Sans (girl_explorer.glb):** Sketchfab's converted glTF is internally inconsistent: her head and her hair are bound to the same bone but stored at scales about 8 times apart, so she can't be reassembled correctly. The code for her (runner entry and four modern-only outfits) is saved in `git stash` ("Sans runner wiring"). It needs the model re-exported from the original download, for example through Blender.
+- **realistic_female_kick.glb:** not added. Its Sketchfab description says it is a model of a real, named Nepali actress, and the brief rules out any real person's likeness.
+- Meshopt-style lossy compression was not used. It would shrink models more, but it changes vertex data, and there's no tool for it here without new packages.
+
+The service-worker cache is now `momo-run-v17`.
+
 ## Ideas not implemented yet, ranked by player impact
-1. Merge building slots into 1–2 meshes each (about 300 → about 120 draw calls). The biggest frame-rate win on budget phones.
-2. Lazy-load models and bundle the font (target: under 1 MB and under 6 s to the title on Fast 3G, from 2.0 MB and 13.1 s).
-3. Meshopt-compress the models (an estimated −40–60% of model bytes).
+1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
+2. Defer the remaining first-wave models: Raju (140 KB) is only needed when Raju, Hero Dai or the street people appear.
+3. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.
 4. A real-phone pass: budget Android, iPhone, and in-app browsers (Facebook, Messenger, TikTok).
 5. Find the 1.7 s boot freeze (shader compilation and model parsing).
 6. Believable shopfronts instead of rows of coloured cubes.
