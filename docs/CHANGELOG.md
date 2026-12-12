@@ -33,6 +33,14 @@ Measured on this Mac (M5 Pro, on battery, so frames were capped at 30 fps), old 
 | `1145c62` | 18 of 25 models packed losslessly into a smaller KDM2 layout. | Models 1,328 → 1,110 KB gzipped (−16%); every vertex decodes bit-identical; decoding all models 2.6 → 4.5 ms. Fast 3G transfer 1,707 → 1,645 KB. | Less data for the player to download. |
 | `3307062` | The pet husky is replaced by the Baby Dog puppy (your request), still in its Tihar garland and tika. | 3.4k vertices, 65 KB gzipped. | A cuter pet that looks nothing like the street dogs. |
 
+| `dfb8768` | No more frames drawn than needed: 60 fps while running, 30 in menus, 5 while paused. | Frames drawn per second, 60 Hz screen: title 60 → 30, running 60 → 60, paused 60 → 5. Simulated 120 Hz screen: title 125 → 30, running 125 → 62, paused 125 → 5. Battery saver still 30; the resume countdown is unchanged (tested). | Less battery and heat, most of all on 120 Hz phones and with the game left paused. |
+| `22883e6` | Raju's model (the largest, 140 KB) loads before the title only for players who run as Raju or Hero Dai. | Fast 3G (no gzip) to the title: 12.9 s → 11.5 s (−11%). Picked before it arrives: Aarav stands in, then Raju appears (tested). | Faster first load for everyone else. |
+
+**Measured, no change needed:**
+- **Garbage collection:** 4 MB/s of short-lived garbage while running, mostly inside three.js. At phone CPU speed (4× slower), 15 s of running costs 4–5 minor collections of at most 1.6 ms and one major collection of at most 6.4 ms, which fits inside one 16.7 ms frame. Rewriting the hot paths for zero allocations would not change anything a player sees.
+- **Start-up freeze:** the 1.7 s freeze from the audit no longer happens. The longest start-up task is 121 ms on desktop and 300 ms at phone CPU speed, while the loading screen is still up (previous build: 321 ms).
+- **Mid-run shader hitches:** none. 40 s of running at phone CPU speed had every frame within 17 ms, and all 34 shaders are compiled before the title appears.
+
 **Not done this round:**
 - **Sans (girl_explorer.glb):** Sketchfab's converted glTF is internally inconsistent: her head and her hair are bound to the same bone but stored at scales about 8 times apart, so she can't be reassembled correctly. The code for her (runner entry and four modern-only outfits) is saved in `git stash` ("Sans runner wiring"). It needs the model re-exported from the original download, for example through Blender.
 - **realistic_female_kick.glb:** not added. Its Sketchfab description says it is a model of a real, named Nepali actress, and the brief rules out any real person's likeness.
@@ -42,12 +50,9 @@ The service-worker cache is now `momo-run-v17`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
-2. Defer the remaining first-wave models: Raju (140 KB) is only needed when Raju, Hero Dai or the street people appear.
-3. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.
-4. A real-phone pass: budget Android, iPhone, and in-app browsers (Facebook, Messenger, TikTok).
-5. Find the 1.7 s boot freeze (shader compilation and model parsing).
-6. Believable shopfronts instead of rows of coloured cubes.
-7. Kathmandu pavements and wall wear.
-8. Swipe threshold scaled to the screen, plus a left-edge guard.
-9. Battery: lower frame rate in menus and pause; cap at 60 on 120 Hz screens.
-10. Free decor for places already passed.
+2. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.
+3. A real-phone pass: budget Android, iPhone, and in-app browsers (Facebook, Messenger, TikTok).
+4. Believable shopfronts instead of rows of coloured cubes.
+5. Kathmandu pavements and wall wear.
+6. Swipe threshold scaled to the screen, plus a left-edge guard.
+7. Free decor for places already passed.
