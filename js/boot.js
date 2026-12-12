@@ -6,9 +6,13 @@
  */
 (function () {
   'use strict';
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
-  }
+  // The offline cache downloads every file, so it is registered only once the game is running (js/game/18-loop.js):
+  // on a slow connection it must not compete with the files the title screen needs.
+  window.KD_REGISTER_SW = function () {
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
+    }
+  };
   var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '06-track', '07-runner', '08-monkeys', '08a-moves', '08b-street',
     '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '17b-levels', '18-loop'];
   var bar = document.getElementById('loadBar');
@@ -41,8 +45,13 @@
     });
     return Promise.all([buf, img]).then(function (r) { window.KD_MODEL_DATA[id] = { buf: r[0], img: r[1] }; }).catch(function () {});
   }
+  // First wave: models the game reads while starting up (runners, chasing monkeys and dogs, the pet).
+  // Everything else (temples, vehicles, animals) loads after the title is up: see loadLateModels() in 04b-models.js.
+  var FIRST = ['raju', 'topi', 'monkey', 'dog', 'husky'];
+  window.KD_LATE_IDS = MODEL_IDS.filter(function (id) { return FIRST.indexOf(id) < 0; });
+  window.KD_LOAD_MODEL = loadModel;
   var models = Promise.race([
-    Promise.all(MODEL_IDS.map(loadModel)),
+    Promise.all(FIRST.map(loadModel)),
     new Promise(function (ok) { setTimeout(ok, 8000); })
   ]);
 

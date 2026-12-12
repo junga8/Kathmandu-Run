@@ -206,6 +206,13 @@ const RNG=KDCore.makeRand(Math.random);
 const ZONE_AMB={asan:'market',newroad:'street',thamel:'street',basantapur:'temple',patan:'temple',pashupati:'temple',boudha:'temple',swayambhu:'temple',ring:'ring'};
 const difficulty=()=>clamp((runSpeed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1);
 const reserved=(l,d)=>d<bikeBlock[l];
+/** The second wave of models has arrived: drop pooled obstacles and decor that were built from the hand-made
+ *  fallbacks so they are rebuilt with the real models. What is on screen now stays until it is recycled. */
+function refreshAfterModels(){
+  for(const t in pools){const p=pools[t]; for(let i=p.length-1;i>=0;i--){const o=p[i]; if(o.active){o.stale=true;continue;} world.remove(o.mesh); p.splice(i,1);}}
+  for(const s of slots) for(let zi=0;zi<s.zg.length;zi++) if(s.zg[zi]&&zi!==s.zone){s.g.remove(s.zg[zi]);s.zg[zi]=null;}
+  decorZ=0; decorI=0;   // the background builder makes the other places' decor again
+}
 /** Places an obstacle by its front edge. Animals walk towards you, so they start further on and meet you where planned. */
 function spawnAt(type,lane,dFront){if(type==='tempo'&&MODELS.maruti&&Math.random()<0.3) type='taxi';   // a Kathmandu taxi now and then
   const v=OBS[type].vel; if(v&&type!=='bike'&&type!=='chariot') dFront+=v*Math.max(0,dFront-dist)/Math.max(runSpeed,8); return spawnObs(type,lane,dFront+OBS[type].len/2);}

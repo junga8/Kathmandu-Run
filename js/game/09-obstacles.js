@@ -364,7 +364,8 @@ function spawnObs(type,lane,dCenter,xOverride){
   o.mesh.visible=true; o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
 }
-function releaseObs(o){o.active=false;o.mesh.visible=false;}
+function releaseObs(o){o.active=false;o.mesh.visible=false;
+  if(o.stale){world.remove(o.mesh);const p=pools[o.type],i=p.indexOf(o);if(i>=0)p.splice(i,1);}}   // built before its model arrived: rebuild next time
 function clearObstacles(){for(const o of activeObs)releaseObs(o);activeObs.length=0;}
 
 // The pet puppy and the chasing street dogs (built in 07-runner.js before the models' helpers existed) switch to the

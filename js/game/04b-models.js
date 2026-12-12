@@ -98,8 +98,7 @@ function modelCopies(id,fit,at){
   return new THREE.Mesh(g,MODELS[id].mat);
 }
 const BRIGHT_UP={shrine:1.8,bhairav:1.15,stupa:1.05};
-(function initModels(){
-  const data=window.KD_MODEL_DATA||{};
+function registerModels(data){
   for(const id in data){
     try{
       const d=data[id], r=decodeKDM(d.buf); if(!r) continue;
@@ -109,5 +108,16 @@ const BRIGHT_UP={shrine:1.8,bhairav:1.15,stupa:1.05};
       MODELS[id]={geo:r.g,mat,bones:r.h.sk||null};
     }catch(e){ /* keep the hand-built fallback */ }
   }
-  window.KD_MODEL_DATA=null;
-})();
+}
+registerModels(window.KD_MODEL_DATA||{}); window.KD_MODEL_DATA={};
+/** Second wave (see js/boot.js): fetched once the title is up, then anything already built from the hand-made
+ *  fallbacks is rebuilt with the real models (refreshAfterModels in 17-flow.js). Gives up on a model after 25 s. */
+let lateModelsDone=false;
+function loadLateModels(){
+  const ids=window.KD_LATE_IDS||[], load=window.KD_LOAD_MODEL;
+  if(!ids.length||!load){lateModelsDone=true;return;}
+  Promise.race([Promise.all(ids.map(load)),new Promise(ok=>setTimeout(ok,25000))]).then(()=>{
+    registerModels(window.KD_MODEL_DATA||{}); window.KD_MODEL_DATA={}; lateModelsDone=true;
+    if(typeof refreshAfterModels==='function') refreshAfterModels();
+  });
+}

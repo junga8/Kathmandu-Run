@@ -118,6 +118,7 @@ function bootStep(){
   if(LOAD_INFO.recovered==='backup') toast('Your save was damaged, so we restored your last good one.');
   else if(LOAD_INFO.recovered==='damaged') toast('Your save was damaged. A copy is kept; starting fresh.');
   last=performance.now(); requestAnimationFrame(frame); window.KD_RUNNING=true;
+  loadLateModels(); if(window.KD_REGISTER_SW) window.KD_REGISTER_SW();
   const l=$('loading'); l.style.opacity='0'; setTimeout(()=>l.remove(),550);
 }
 requestAnimationFrame(bootStep);
