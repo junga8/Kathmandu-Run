@@ -333,6 +333,8 @@ const OBS={
   bandh:{len:1.0,hw:0,decor:true,full:true,build:buildBandh},
   goats:{len:2.4,hw:0.8,y1:0.95,vel:2.4,build:()=>buildGoats()||buildDogsKit(),sound:'goat'},
   hens:{len:1,hw:0,decor:true,vel:0.5,build:buildHens},
+  dancers:{len:1.4,hw:0,decor:true,build:buildDancers},
+  matwala:{len:0.8,hw:0.6,y1:1.85,vel:1.0,build:buildMatwala,sound:'hiccup'},
   pavedog:{len:1,hw:0,decor:true,vel:1.8,build:buildPaveDog},
   pavegoat:{len:1,hw:0,decor:true,vel:1.2,build:buildPaveGoat},
   scooters:{len:1,hw:0,decor:true,build:buildScooters},

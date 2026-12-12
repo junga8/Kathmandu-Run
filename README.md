@@ -17,6 +17,7 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **Places:** start a run from any place you have reached before.
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
 - **Street life:** street dogs and goat herds trotting down the road towards you, cows ambling along, chickens, dogs and goats walking the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
+- **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Raju and Hero Dai dancing on the runner screen.
 - **Hero Dai:** a fourth runner, an old-school Nepali film hero in a leather jacket and dark glasses. **Pet Husky:** your own dog, wearing a Kukur Tihar garland and tika.
 - **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
 
@@ -71,7 +72,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Buddhist Stupa Shrine Realistic Low Poly](https://sketchfab.com/3d-models/buddhist-stupa-shrine-realistic-low-poly-bf73366362cb42bba9d10fd96568741a) | nepalvr360 | Stupa walls and Swayambhu roadside stupas |
 | [Kala Bhairava w/ 2 LOD - Nepal Heritage](https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7) | Dystopia | Kala Bhairav in Basantapur |
 | [Kasthamandap \|\| Nepali Temple](https://sketchfab.com/3d-models/kasthamandap-nepali-temple-f9b6e7c807a04690beb3a071236ada3f) | rpsmabt | Kasthamandap in Basantapur |
-| [Low poly doggy](https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a) | Joe McDowall | Street dogs, the chasing pack and the pet puppy |
+| [Low poly doggy](https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a) | Joe McDowall | Street dogs and the chasing pack |
 | [Goat](https://sketchfab.com/3d-models/goat-a1008ad98bdf420e80d46c29af1928c4) | sambasivarao | Goat herds in the road and goats tied up on the pavement |
 | [Handpainted rooster and hen](https://sketchfab.com/3d-models/handpainted-rooster-and-hen-34b79d3f8adb43c583d08babf3ef6dc0) | Enkarra | Chickens on the pavement |
 | [1990 Toyota Hiace (H100)](https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71) | ImperialBlue3D | Microbuses |
@@ -80,3 +81,5 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Police Shield / RiotShield](https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1) | StVoronckov | Riot-police shields in a bandh |
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
 | [Siberian Husky](https://sketchfab.com/3d-models/siberian-husky-f9aef02accaf4f83972d5e4b88e8287a) | toofball | Your pet dog, in a Kukur Tihar garland |
+| [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
+| [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Hero Dai on the runner screen |

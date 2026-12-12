@@ -213,7 +213,7 @@ function genRow(d){
   nextRowD=plan.next;
 }
 /** Life on the pavement beside a row: chickens, a dog or goats walking along, parked scooters. Decoration only. */
-const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavegoat',1]];
+const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavegoat',1],['dancers',0.9]];
 function pavement(d,len){
   if(Math.random()>0.42) return;
   const t=weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
@@ -401,6 +401,7 @@ function poseRunner(dt,t){
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
   if(r.sync) r.sync();   // skinned runner: copy the pose onto the bones
+  if(r.rig&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Raju and Hero Dai dance on the runner screen and at a finish
   // Dal Bhat Power: flicker between small and big for 0.6 s (mushroom-style), then stay big; shrink smoothly after
   const hulk=PW.dalbhat>0&&state==='play';
   let cs=r.root.userData.cs||1;
@@ -474,7 +475,7 @@ function updateObstacles(dt){
       o.alerted=true; const s=o.def.sound;
       if(s==='tempo'){if(Math.random()<0.5)Snd.putter();else if(Math.random()<0.5)Snd.honk();}
       else if(s==='bus'){if(Math.random()<0.35)Snd.busTune();else if(Math.random()<0.5)Snd.honk();}
-      else if(s==='moo'&&Math.random()<0.75)Snd.moo(); else if(s==='goat')Snd.bleat(); else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
+      else if(s==='moo'&&Math.random()<0.75)Snd.moo(); else if(s==='goat')Snd.bleat(); else if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
     }
   }
 }

@@ -29,6 +29,7 @@ const QUIPS={
   best:['धेरै राम्रो!','Dherai ramro!','New best score!'],
   intro:['मोमो चोर!','Momo chor!','Momo thief! Run!'],
   dog:['कुकुर!','Kukur!','A street dog is on your tail!'],
+  matwala:['मातेको दाइ!','Maateko dai!','An uncle weaving home from Thamel. Go round him'],
   hero:['हिरो दाइ आइपुगे!','Hero dai aaipuge!','The hero has arrived. The monkeys are in trouble'],
   police:['रोक्नुस्!','Roknus!','Traffic police! Follow his hand signal'],
   rain:['पानी पर्यो!','Paani paryo!','Monsoon rain: puddles slow you down'],

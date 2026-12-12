@@ -89,12 +89,12 @@ try {
   LOG(`✓ ${'tutorial (real key presses)'.padEnd(26)} ${JSON.stringify(tut)}`);
   if (!tut || !tut.done || !tut.saved || tut.state !== 'play') errors.push('tutorial did not complete: ' + JSON.stringify(tut));
   const steps = [
-    ['Sketchfab models', `const n=Object.keys(MODELS).length; if(n!==MODEL_CREDITS.length) throw new Error('only '+n+' models loaded');
+    ['Sketchfab models', `const n=Object.keys(MODELS).length; if(n!==MODEL_CREDITS.filter(c=>!c.id.startsWith('move-')).length) throw new Error('only '+n+' models loaded');
       const rs=Math.random; try{ for(const r of [0.1,0.5,0.9]){ Math.random=()=>r; buildTempo(); buildSajha(); buildCow(); buildStall(); buildWheels(); buildGate(); buildChaitya(); for(const z of Object.values(Z)) for(let i=0;i<8;i++) buildDecor(z,new THREE.Group(),i%2?1:-1,i); } } finally { Math.random=rs; }
       if(!monkeys.every(m=>m.sync)) throw new Error('monkeys are not the skinned model');
       const keep=[SAVE.runner,SAVE.outfit]; try{ for(const r of Object.keys(RUNNERS)) for(const o of Object.keys(OUTFITS)){ SAVE.runner=r; SAVE.outfit=o; rebuildRunner(); poseRunner(0.1,1); } } finally { [SAVE.runner,SAVE.outfit]=keep; rebuildRunner(); }
       if(!RUNNERS.raju||!R) throw new Error('Raju missing');
-      show('credits'); if(document.querySelectorAll('#credList .cred').length!==n) throw new Error('credits list incomplete'); show('title'); n+' models'`, null],
+      show('credits'); if(document.querySelectorAll('#credList .cred').length!==MODEL_CREDITS.length) throw new Error('credits list incomplete'); show('title'); n+' models'`, null],
     ['start a run as Raju', `SAVE.runner='raju'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
     ['every power-up', `for(const t of ['shield','chiya','magnet','multi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
@@ -111,6 +111,9 @@ try {
       if(!activeObs.some(o=>o.type==='goats'&&o.mesh.userData.herd)) throw new Error('goats are not the model');
       if(!chaseDogs.every(d=>d.legs.length===4)) throw new Error('chasing dogs broken');
       ${wait(1.5)}; __kd.state`, 'street'],
+    ['people moving to motion capture: a drunk uncle, wedding dancers', `clearObstacles(); const m=spawnObs('matwala',1,dist+40), d=spawnObs('dancers',1,dist+40,3.9);
+      if(!m.mesh.userData.person) throw new Error('no matwala'); await new Promise(r=>setTimeout(r,600));
+      const h=m.mesh.userData.person.children[0].getObjectByProperty('isBone',true); if(!h) throw new Error('no bones'); __kd.state`, null],
     ['run through tear gas (no god)', `clearObstacles(); nextRowD=Infinity; __kd.ungod(); P.lane=1; P.laneT=1; P.laneFromX=0; monkeyGap=20; chaseClose=0;
       spawnObs('teargas',1,dist+20); const end=dist+26; for(let i=0;i<200&&__kd.state==='play'&&dist<end;i++){ ${wait(0.05)}; } __kd.god();
       if(__kd.state!=='play') throw new Error('tear gas killed the runner: '+__kd.state); __kd.state`, null],

@@ -20,9 +20,9 @@ export const LEN = {
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
   porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
-  taxi: 3.3, goats: 2.4, riot: 1.2, teargas: 4.0, bandh: 1.0,
+  taxi: 3.3, matwala: 0.8, goats: 2.4, riot: 1.2, teargas: 4.0, bandh: 1.0,
 };
-export const VEL = { bike: 7, chariot: 3.2, cow: 2.4, goats: 2.4, dog: 2.2 };   // animals walk towards you (placed so they meet you where planned)
+export const VEL = { bike: 7, chariot: 3.2, cow: 2.4, goats: 2.4, dog: 2.2, matwala: 1.0 };   // animals walk towards you (placed so they meet you where planned)
 
 /** How each obstacle can be passed: 'block' = change lanes, 'jump', 'slide', 'ramp', or 'free' (no wall). */
 export const PASS = {
@@ -34,7 +34,7 @@ export const PASS = {
   // it opens on a rhythm; tanks and pagoda roofs are platforms you reach by a ramp or the steps.
   porter: 'block', shutter: 'block', flyers: 'slide', laundry: 'slide', dhara: 'free', tank: 'block', pagoda: 'block', steps: 'ramp',
   // street life and the bandh: a herd of goats to jump, a riot-police line (a wall), a tear-gas cloud (slows you), the banner
-  taxi: 'block', goats: 'jump', riot: 'block', teargas: 'free', bandh: 'free',
+  taxi: 'block', matwala: 'block', goats: 'jump', riot: 'block', teargas: 'free', bandh: 'free',
 };
 /** Platforms you can run along on top of, and the biggest gap (m) you can be expected to jump between two of them. */
 export const PLATFORMS = { microbus: 1.0, tank: 1.0, pagoda: 3.5 };
@@ -68,7 +68,7 @@ export function planRow(c, R) {
 
   if (type === 'single') {
     const l = R.pick(open);
-    const t = R.pick(diff < 0.35 ? ['tempo', 'cow', 'dog', 'cart', 'bricks', 'pothole', 'stall', 'goats'] : ['tempo', 'cow', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'goats']);
+    const t = R.pick(diff < 0.35 ? ['tempo', 'cow', 'dog', 'cart', 'bricks', 'pothole', 'stall', 'goats'] : ['tempo', 'cow', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'goats', 'matwala']);
     obs(t, l, d); blocked[l] = true; rowLen = LEN[t];
     if (JUMPERS.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
     else { const fl = others(l); if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 4, n: 6, y: 0.6, gap: 2 }); }

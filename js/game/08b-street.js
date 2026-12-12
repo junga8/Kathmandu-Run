@@ -177,5 +177,46 @@ function walker(frames,tint,id){const g=new THREE.Group(), m=new THREE.Mesh(fram
   g.userData.anim=(o)=>{const f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*frames.length); if(m.geometry!==frames[f]) m.geometry=frames[f];}; return g;}
 function buildPaveDog(){_paveDog=_paveDog||gaitFrames('dog',DOG_FIT,0.34,[[0,0,DOG_RY,1.15,0]],6,0.6); return _paveDog?walker(_paveDog,pick(DOG_TINTS),'dog'):buildScooters();}
 function buildPaveGoat(){_paveGoat=_paveGoat||gaitFrames('goat',GOAT_FIT,0.45,[[0,0,0,1,0],[0.35,-0.9,0.1,0.8,2]],6,0.45); return _paveGoat?walker(_paveGoat,0xffffff,'goat'):buildScooters();}
+
+/* ---- People moving to real motion capture (MOVES, 08a-moves.js) on the Raju rig: one skinned mesh each, keyframes blended live ---- */
+const _moveQ={}, _lookCols={};
+function moveTrack(key){
+  if(_moveQ[key]) return _moveQ[key]; const m=MOVES[key];
+  return _moveQ[key]={n:m.n, names:Object.keys(m.q), q:Object.values(m.q).map(fs=>fs.map(a=>new THREE.Quaternion().fromArray(a))), hips:m.hips.map(a=>new THREE.Vector3().fromArray(a))};
+}
+/** A person (Raju's model in the given colours) playing a captured motion. Faces +z, towards the runner. */
+function movingPerson(look,key){
+  const M=MODELS.raju; if(!M||!M.bones||typeof MOVES==='undefined') return null;
+  const ck=JSON.stringify(look), cols=_lookCols[ck]||(_lookCols[ck]=rajuColours(M,look));
+  const rig=skinnedRig('raju',cols,SKIN_MAT,null), g=new THREE.Group(); g.add(rig.body);   // the captured motions already face +z
+  g.userData.play=rigPlayer(rig,key,false); g.userData.play(0); return g;
+}
+/** Returns play(p) that poses a Raju-model rig at phase p (in cycles) of a captured motion, blending between keyframes.
+ *  turn: spin the motion round to face -z, the way the runner faces. */
+function rigPlayer(rig,key,turn){
+  const T=moveTrack(key), bi=T.names.map(n=>rig.ix(n)), hip=rig.bones[rig.ix('Hips')], hy=hip.position.y, yaw=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
+  return p=>{const f=((p%1)+1)%1*T.n, a=Math.floor(f), b=(a+1)%T.n, u=f-a;
+    for(let k=0;k<bi.length;k++){if(bi[k]<0) continue; const Q=T.q[k]; rig.bones[bi[k]].quaternion.copy(Q[a]).slerp(Q[b],u);}
+    hip.position.copy(T.hips[a]).lerp(T.hips[b],u).multiplyScalar(hy);
+    if(turn){hip.quaternion.premultiply(yaw); hip.position.x*=-1; hip.position.z*=-1;}};
+}
+const PARTY_LOOKS=[   // wedding-party best: a red sari-like kurta, a daura-suruwal, a shiny shirt, a blue kurta
+  {top:0xc8102e,vest:0xc8102e,legs:0xc8102e,shoes:0x6b1a1a},{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x2a2420,daura:true,hat:'topi'},
+  {top:0xe0b400,vest:0xe0b400,legs:0x2b2b2e,shoes:0x2a2420},{top:0x1e6fd0,vest:0x1e6fd0,legs:0xf2e6d0,shoes:0x7a1f1f}];
+const NIGHT_LOOKS=[{top:0x7a8a96,vest:0x7a8a96,legs:0x2a2f3a,shoes:0x2a2420},{top:0x5a3b2a,vest:0xd9c9a3,legs:0x2b2b2e,shoes:0x2a2420}];
+/** "Maateko dai": an uncle weaving his way home down the middle of the road after a night out in Thamel. */
+function buildMatwala(){
+  const p=movingPerson(pick(NIGHT_LOOKS),'drunk'); if(!p) return buildCrowdKit();
+  const g=new THREE.Group(); g.add(p); g.userData.person=p;
+  g.userData.anim=(o,t)=>{p.userData.play(t/3+o.ph); p.position.x=Math.sin(t*0.9+o.ph*6)*0.22; p.rotation.y=Math.sin(t*0.9+o.ph*6+1.2)*0.25;};
+  return g;
+}
+/** A wedding party dancing on the pavement while the baja band plays: two guests in their best. Decoration only. */
+function buildDancers(){
+  const g=new THREE.Group(), ls=PARTY_LOOKS.slice().sort(()=>Math.random()-0.5);
+  for(let i=0;i<2;i++){const p=movingPerson(ls[i],'rumba'); if(!p) return buildScooters(); p.position.set(i?0.4:-0.4,0,i?0.5:-0.4); p.rotation.y=i?-0.5:0.4; g.add(p);}
+  g.userData.anim=(o,t)=>o.mesh.children.forEach((p,i)=>p.userData.play(t/2.37+o.ph+i*0.37));
+  return g;
+}
 function buildScooters(){return mkModel(k=>{const n=randi(2,4); for(let i=0;i<n;i++){
   if(!k.model('scooter',{len:1.8},0,0,(i-(n-1)/2)*0.85,Math.PI/2+0.45)){k.box(0.3,0.6,1.5,pick(CLOTH),0,0.45,(i-(n-1)/2)*0.85);}}});}
