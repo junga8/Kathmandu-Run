@@ -210,7 +210,7 @@ const reserved=(l,d)=>d<bikeBlock[l];
  *  fallbacks so they are rebuilt with the real models. What is on screen now stays until it is recycled. */
 function refreshAfterModels(){
   dropMissingRunners(true);
-  if(RIG_OF(SAVE.runner)&&!R.rig) rebuildRunner();   // picked while the model was still on its way
+  if(R.who!==SAVE.runner) rebuildRunner();   // picked while the model was still on its way (Raju stood in)
   for(const t in pools){const p=pools[t]; for(let i=p.length-1;i>=0;i--){const o=p[i]; if(o.active){o.stale=true;continue;} world.remove(o.mesh); p.splice(i,1);}}
   for(const s of slots) for(let zi=0;zi<s.zg.length;zi++) if(s.zg[zi]&&zi!==s.zone){s.g.remove(s.zg[zi]);s.zg[zi]=null;}
   decorZ=0; decorI=0;   // the background builder makes the other places' decor again

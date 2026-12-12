@@ -18,7 +18,7 @@ export const DEFAULT_KEYS = {
 const DEFAULTS = {
   v: 3,
   best: 0, bank: 0, bill: 1,
-  runner: 'aarav', outfit: 'classic', owned: ['classic'],
+  runner: 'raju', outfit: 'classic', owned: ['classic'],
   pet: false, selfie: false, tut: false,
   missions: { prog: {}, done: [] },
   levels: {},                                  // per-level best: { stars, score, time }

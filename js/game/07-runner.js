@@ -4,16 +4,13 @@
    7. RUNNERS — Aarav & Maya, outfits, extras
    ===================================================================== */
 const RUNNERS={
-  aarav:{name:'Aarav',tag:'Daura-suruwal, Dhaka topi & a plate of momos'},
-  maya:{name:'Maya',tag:'Kurta & shawl, swinging braid, green pote'},
   raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
   hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
-  kanchha:{name:'Kanchha',tag:'Bandana, gold chain & a mic: the street rapper of Thamel',model:'kanchha'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
   boksi:{name:'Boksi',tag:'The witch of the old tales: long black hair and a pale gown',model:'boksi'},
   lama:{name:'Dorje Lama',tag:'Maroon zen, saffron dhonka & rope sandals: the fastest monk in Boudha',model:'lama'},
 };
-/** The skinned model a runner is built from, or null for the hand-built Aarav and Maya. */
+/** The skinned model a runner is built from. (Aarav, Maya and Kanchha were removed at the owner's request; old saves become Raju.) */
 const RIG_OF=id=>id==='raju'||id==='hero'?'raju':(RUNNERS[id]&&RUNNERS[id].model)||null;
 const OUTFITS={
   classic:{name:'Classic',price:0},
@@ -49,12 +46,13 @@ const LOOKS={
   },
 };
 const ORIG4={classic:{orig:true},dashain:{orig:true},school:{orig:true},trekker:{orig:true}};   // their own clothes in every outfit
-LOOKS.kanchha=ORIG4; LOOKS.biralo=ORIG4; LOOKS.boksi=ORIG4; LOOKS.lama=ORIG4;
+LOOKS.biralo=ORIG4; LOOKS.boksi=ORIG4; LOOKS.lama=ORIG4;
 const rigLater=m=>!MODELS[m]&&(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave
-/** Hide runners whose model failed to load (or never will); falls back to Aarav if the saved runner is one of them. */
+if(!RUNNERS[SAVE.runner]) SAVE.runner='raju';
+/** Hide runners whose model failed to load (or never will); falls back to Raju if the saved runner is one of them. */
 function dropMissingRunners(final){
   for(const id of Object.keys(RUNNERS)){const m=RIG_OF(id); if(!m||(MODELS[m]&&MODELS[m].bones)||(!final&&rigLater(m))) continue;
-    delete RUNNERS[id]; if(SAVE.runner===id){SAVE.runner='aarav'; if(final) rebuildRunner();}}
+    delete RUNNERS[id]; if(SAVE.runner===id){SAVE.runner='raju'; if(final) rebuildRunner();}}
 }
 dropMissingRunners(false);
 const topiMat=new THREE.MeshLambertMaterial({map:topiTex});
@@ -317,8 +315,9 @@ function buildRaju(outfit,id='raju'){
 }
 function rebuildRunner(){
   if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}
-  const mid=RUNNERS[SAVE.runner]?RIG_OF(SAVE.runner):null;   // a skinned model; Aarav stands in while it is still loading
-  R=mid&&MODELS[mid]&&MODELS[mid].bones?buildRaju(SAVE.outfit,SAVE.runner):buildRunner(mid||!RUNNERS[SAVE.runner]?'aarav':SAVE.runner,SAVE.outfit); player.add(R.root);
+  // the chosen runner's model; while it is still loading, Raju stands in (the hand-built figure only if no model loaded at all)
+  const ready=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&MODELS[m].bones);}, id=ready(SAVE.runner)?SAVE.runner:ready('raju')?'raju':null;
+  R=id?buildRaju(SAVE.outfit,id):buildRunner('aarav',SAVE.outfit); R.who=id; player.add(R.root);
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);

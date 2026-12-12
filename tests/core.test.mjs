@@ -142,13 +142,13 @@ const memStore = (init = {}) => { const m = { ...init }; return { get: (k, d) =>
 
 test('a v2 save migrates to v3 without losing progress', () => {
   const v2 = {
-    best: 4210, bank: 380, runner: 'maya', outfit: 'dashain', owned: ['classic', 'dashain', 'pet'], pet: true, selfie: false, tut: true, bill: 7,
+    best: 4210, bank: 380, runner: 'boksi', outfit: 'dashain', owned: ['classic', 'dashain', 'pet'], pet: true, selfie: false, tut: true, bill: 7,
     missions: { prog: { dogs10: 4, gold3: 1 }, done: ['run500', 'cut'] },
     set: { music: false, sfx: true, dev: true, saver: false, haptics: true },
   };
   const s = loadSave(memStore({ kd_save_v2: JSON.stringify(v2) }));
   assert.equal(s.v, 3);
-  assert.equal(s.best, 4210); assert.equal(s.bank, 380); assert.equal(s.runner, 'maya'); assert.equal(s.outfit, 'dashain');
+  assert.equal(s.best, 4210); assert.equal(s.bank, 380); assert.equal(s.runner, 'boksi'); assert.equal(s.outfit, 'dashain');
   assert.deepEqual(s.owned, ['classic', 'dashain', 'pet']); assert.equal(s.pet, true); assert.equal(s.tut, true);
   assert.deepEqual(s.missions.done, ['run500', 'cut']); assert.equal(s.missions.prog.dogs10, 4);
   assert.equal(s.set.music, false); assert.equal(s.set.dev, true);
