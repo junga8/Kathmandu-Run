@@ -37,8 +37,34 @@ const MODEL_CREDITS=[
   {id:'shield',title:'Police Shield / RiotShield', author:'StVoronckov', url:'https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1'},
 ];
 const MODELS={}; // id -> {geo, mat, size:Vector3}
+/** KDM2: the same data as KDM1, losslessly packed smaller for gzip (tools/kdm2.py): vertices in first-use order,
+ *  each attribute stored as running differences, triangle indices as varint distances back from the newest vertex. */
+function decodeKDM2(buf){
+  const dv=new DataView(buf), hl=dv.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,hl)));
+  const n=h.n, t=h.t, B=new Uint8Array(buf); let o=8+hl; const al=()=>{o=(o+3)&~3;};
+  const idx=n>65535?new Uint32Array(t*3):new Uint16Array(t*3);
+  for(let k=0,hw=0;k<t*3;k++){let c=0,sh=0,b; do{b=B[o++]; c+=(b&127)*2**sh; sh+=7;}while(b&128); idx[k]=hw-c; if(c===0)hw++;}
+  al();
+  const u16=(comp)=>{const out=new Uint16Array(n*comp); for(let k=0;k<comp;k++){let a=0; for(let i=0;i<n;i++){a=(a+dv.getUint16(o,true))&65535; o+=2; out[i*comp+k]=a;}} al(); return out;};
+  const u8=(comp)=>{const out=new Uint8Array(n*comp); for(let k=0;k<comp;k++){let a=0; for(let i=0;i<n;i++){a=(a+B[o++])&255; out[i*comp+k]=a;}} al(); return out;};
+  const q=u16(3), uvq=h.uv?u16(2):null, nq=u8(3), cq=u8(3);
+  const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);
+  for(let i=0;i<n*3;i++){const k=i%3, s=q[i]>32767?q[i]-65536:q[i], m=nq[i]>127?nq[i]-256:nq[i];
+    pos[i]=h.min[k]+(s+32768)/65535*(h.max[k]-h.min[k]); nor[i]=m/127; col[i]=cq[i]/255;}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  if(uvq){const uv=new Float32Array(n*2); for(let i=0;i<n*2;i++)uv[i]=uvq[i]/65535; g.setAttribute('uv',new THREE.BufferAttribute(uv,2));}
+  g.setIndex(new THREE.BufferAttribute(idx,1));
+  if(h.sk){
+    g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(buf.slice(o,o+n*4)),4)); o+=n*4;
+    g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(buf.slice(o,o+n*4)),4,true)); o+=n*4;
+    g.userData.region=new Uint8Array(buf.slice(o,o+n));
+  }
+  return {g,h};
+}
 function decodeKDM(buf){
-  const dv=new DataView(buf); if(dv.getUint32(0,true)!==0x314d444b) return null; // 'KDM1'
+  const dv=new DataView(buf); if(dv.getUint32(0,true)===0x324d444b) return decodeKDM2(buf);   // 'KDM2'
+  if(dv.getUint32(0,true)!==0x314d444b) return null; // 'KDM1'
   const hl=dv.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,hl)));
   let o=8+hl; const al=()=>{o=(o+3)&~3;}, n=h.n, t=h.t, big=n>65535;
   const idx=big?new Uint32Array(buf.slice(o,o+t*12)):new Uint16Array(buf.slice(o,o+t*6)); o+=t*(big?12:6); al();
