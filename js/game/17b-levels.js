@@ -97,7 +97,7 @@ const LEVEL_PIECES={
 /** Arriving in a new place: banner, music, a note that you have been here (so you can start here next time). */
 function enterStage(i){
   const info=stageInfo(i), S=TOUR[i], L=info.lv; curStage=i;
-  if(state==='play'){banner(info.name.toUpperCase(),info.np+(L?' · '+L.desc.split(/[,.:]/)[0]:''),2.6);Snd.bell();}
+  if(state==='play'){banner(info.name.toUpperCase(),info.desc.split(/[,.:]/)[0],2.6);Snd.bell();}
   Snd.base=L&&TRACKS[L.id]?L.id:'main'; if(PW.dalbhat<=0) Snd.setTrack(Snd.base);
   const rec=SAVE.levels[S.id]||{stars:0,score:0}; if(!rec.reached){rec.reached=true;SAVE.levels[S.id]=rec;save();}
   maxStage=Math.max(maxStage,i);
@@ -124,7 +124,7 @@ function updateLevel(dt,t){
   if(L&&L.mech==='swayambhu'){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<s0+S.len-120)spawnThief();}}
   updateThieves(dt,t);
   const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);
-  if(wantClimb&&!climbing){banner('DHARAHARA','धरहरा · Up the tower!',2.4);Snd.bell();}
+  if(wantClimb&&!climbing){banner('DHARAHARA','Up the tower!',2.4);Snd.bell();}
   climbing=wantClimb; climbF+=((climbing?1:0)-climbF)*damp(0.6,dt);
 }
 /** Kalanki: a bus or tempo revs (black smoke) for 0.6 s, then lurches 4 m towards you. */
@@ -233,7 +233,7 @@ function refreshMap(){
 }
 function refreshMapCard(){
   const L=stageInfo(mapSel), open=stageOpen(mapSel), best=(SAVE.levels[L.id]||{}).score;
-  $('mapCard').innerHTML=`<div class="mt"><b>${L.i+1}. ${escHtml(L.name)}</b> <span class="np">${L.np}</span></div><div class="md">${escHtml(L.desc)}</div>
+  $('mapCard').innerHTML=`<div class="mt"><b>${L.i+1}. ${escHtml(L.name)}</b></div><div class="md">${escHtml(L.desc)}</div>
     <div class="ms">${open?'The run carries on through every place after this one.':'Reach this place in a run to start here next time.'}</div>
     ${open?'<button class="btn" id="btnLevelGo">Start here</button>':''}`;
   if(open) $('btnLevelGo').onclick=()=>startEndless(mapSel);

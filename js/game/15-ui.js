@@ -20,37 +20,38 @@ function refreshTitle(){$('tBest').textContent=fmt(SAVE.best);$('tBank').textCon
 let bannerT=0,quipT=0,toastT=0,toastQ=[];
 function banner(title,sub,dur=2.6){ui.banner.querySelector('.t').textContent=title;ui.banner.querySelector('.s').textContent=sub||'';ui.banner.className='show';bannerT=dur;}
 const QUIPS={
-  ls:['बत्ती गयो!','Batti gayo!','Power cut! Load-shedding for a few seconds'],
-  caught:['ओहो! बाँदरले समात्यो!','Oho! Bandar le samatyo!','The monkeys caught you!'],
-  streak:['सस्तो र मीठो!','Sasto ra mitho!','Cheap and tasty: momo streak bonus!'],
-  rush:['गाडी नै गाडी!','Gaadi nai gaadi!','Rush hour: vehicles everywhere'],
-  conductor:['','Kalanki! Kalanki!','A bus conductor shouts his route'],
-  stumble:['के गर्ने…','Ke garne…','Oops! What to do?'],
-  best:['धेरै राम्रो!','Dherai ramro!','New best score!'],
-  intro:['मोमो चोर!','Momo chor!','Momo thief! Run!'],
-  dog:['कुकुर!','Kukur!','A street dog is on your tail!'],
-  matwala:['मातेको दाइ!','Maateko dai!','An uncle weaving home from Thamel. Go round him'],
-  hero:['हिरो दाइ आइपुगे!','Hero dai aaipuge!','The hero has arrived. The monkeys are in trouble'],
-  police:['रोक्नुस्!','Roknus!','Traffic police! Follow his hand signal'],
-  rain:['पानी पर्यो!','Paani paryo!','Monsoon rain: puddles slow you down'],
-  fog:['हुस्सु!','Hussu!','Thick morning fog'],
-  dashain:['दशैं आयो!','Dashain aayo!','Dashain: kites fill the sky'],
-  tihar:['शुभ दीपावली!','Shubha Deepawali!','Tihar: grab the marigold garlands'],
-  holi:['फागु पूर्णिमा!','Fagu Purnima!','Holi: watch out for colour!'],
-  indra:['इन्द्रजात्रा!','Indra Jatra!','The chariot is rolling through!'],
-  ring:['धुलो!','Dhulo!','Dusty Ring Road: grab a mask!'],
-  golden:['सुनको मोमो!','Sun ko momo!','Golden momo: +100'],
-  folk:['रेशम फिरिरी','Resham firiri ♪','Easter egg: folk tune unlocked'],
-  kalanki:['','Kalanki! Kalanki!','Jam ahead: take the ramp onto the bus roofs'],
-  thief:['बाँदर!','Bandar!','A monkey is stealing your momos: run into it!'],
-  rooftops:['','Up the steps!','Run along the rooftops'],
-  dalbhat:['दाल भात पावर!','Dal bhat power, 24 hour!','Hulk strength + 2 extra lives'],
-  life:['बाँचियो!','Bachiyo!','Saved! You used one life'],
-  andolan:['आन्दोलन!','Andolan!','Protest ahead: find the gap, jump the burning tyres'],
-  jam:['जाम छ, दाइ!','Jam chha, dai!','Total jam! Take the ramp and run across the bus roofs'],
+  ls:['Batti gayo!','Power cut! Load-shedding for a few seconds'],
+  caught:['Oho! Bandar le samatyo!','The monkeys caught you!'],
+  streak:['Sasto ra mitho!','Cheap and tasty: momo streak bonus!'],
+  rush:['Gaadi nai gaadi!','Rush hour: vehicles everywhere'],
+  conductor:['Kalanki! Kalanki!','A bus conductor shouts his route'],
+  stumble:['Ke garne…','Oops! What to do?'],
+  best:['Dherai ramro!','New best score!'],
+  intro:['Momo chor!','Momo thief! Run!'],
+  dog:['Kukur!','A street dog is on your tail!'],
+  matwala:['Maateko dai!','An uncle weaving home from Thamel. Go round him'],
+  hero:['Hero dai aaipuge!','The hero has arrived. The monkeys are in trouble'],
+  police:['Roknus!','Traffic police! Follow his hand signal'],
+  rain:['Paani paryo!','Monsoon rain: puddles slow you down'],
+  fog:['Hussu!','Thick morning fog'],
+  dashain:['Dashain aayo!','Dashain: kites fill the sky'],
+  tihar:['Shubha Deepawali!','Tihar: grab the marigold garlands'],
+  holi:['Fagu Purnima!','Holi: watch out for colour!'],
+  indra:['Indra Jatra!','The chariot is rolling through!'],
+  ring:['Dhulo!','Dusty Ring Road: grab a mask!'],
+  golden:['Sun ko momo!','Golden momo: +100'],
+  folk:['Resham firiri ♪','Easter egg: folk tune unlocked'],
+  kalanki:['Kalanki! Kalanki!','Jam ahead: take the ramp onto the bus roofs'],
+  thief:['Bandar!','A monkey is stealing your momos: run into it!'],
+  rooftops:['Up the steps!','Run along the rooftops'],
+  dalbhat:['Dal bhat power, 24 hour!','Hulk strength + 2 extra lives'],
+  life:['Bachiyo!','Saved! You used one life'],
+  andolan:['Andolan!','Protest ahead: find the gap, jump the burning tyres'],
+  jam:['Jam chha, dai!','Total jam! Take the ramp and run across the bus roofs'],
 };
-function quip(key,dur=2.0){const q=QUIPS[key];if(!q)return;const np=ui.quip.querySelector('.np');np.textContent=q[0];np.style.display=q[0]?'':'none';
-  ui.quip.querySelector('.rom').textContent=q[1];ui.quip.querySelector('.en').textContent=q[2];ui.quip.className='show';quipT=dur;}
+/** A call-out: the line in big letters, what it means underneath. On-screen text is in English letters only (Devanagari stays on the street's signs). */
+function quip(key,dur=2.0){const q=QUIPS[key];if(!q)return;ui.quip.querySelector('.np').textContent=q[0];ui.quip.querySelector('.rom').textContent='';
+  ui.quip.querySelector('.en').textContent=q[1];ui.quip.className='show';quipT=dur;}
 function toast(msg){if(toastQ[toastQ.length-1]===msg||(toastT>0&&ui.toast.textContent===msg))return;toastQ.push(msg);}
 function hint(msg){if(msg){ui.hint.textContent=msg;ui.hint.className='show';}else ui.hint.className='';}
 
