@@ -15,7 +15,7 @@ const OUTFITS={
   school:{name:'School Uniform',price:300},
   trekker:{name:'Everest Trekker',price:500},
 };
-const EXTRAS={pet:{name:'Pet Husky',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
+const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
     classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x3a2a20,sash:0xe8202a,hat:'topi'},

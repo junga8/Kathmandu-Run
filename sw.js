@@ -17,7 +17,7 @@ const SHELL = [
   'assets/models/monkey.kdm', 'assets/models/shrine.kdm', 'assets/models/shrine.jpg',
   'assets/models/stupa.kdm', 'assets/models/stupa.jpg', 'assets/models/bhairav.kdm', 'assets/models/bhairav.jpg', 'assets/models/kastha.kdm',
   'assets/models/dog.kdm', 'assets/models/goat.kdm', 'assets/models/hen.kdm', 'assets/models/hiace.kdm', 'assets/models/tanker.kdm',
-  'assets/models/scooter.kdm', 'assets/models/shield.kdm', 'assets/models/maruti.kdm', 'assets/models/husky.kdm',
+  'assets/models/scooter.kdm', 'assets/models/shield.kdm', 'assets/models/maruti.kdm', 'assets/models/puppy.kdm',
   'assets/fonts/baloo2-latin.woff2', 'assets/fonts/baloo2-devanagari.woff2'
 ];
 

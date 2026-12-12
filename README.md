@@ -18,7 +18,7 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
 - **Street life:** street dogs and goat herds trotting down the road towards you, cows ambling along, chickens, dogs and goats walking the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
 - **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Raju and Hero Dai dancing on the runner screen.
-- **Hero Dai:** a fourth runner, an old-school Nepali film hero in a leather jacket and dark glasses. **Pet Husky:** your own dog, wearing a Kukur Tihar garland and tika.
+- **Hero Dai:** a fourth runner, an old-school Nepali film hero in a leather jacket and dark glasses. **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
 - **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
 
 ## Files
@@ -80,6 +80,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Old Scooter](https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9) | Nadia Ribitis | Scooters, ridden and parked |
 | [Police Shield / RiotShield](https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1) | StVoronckov | Riot-police shields in a bandh |
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
-| [Siberian Husky](https://sketchfab.com/3d-models/siberian-husky-f9aef02accaf4f83972d5e4b88e8287a) | toofball | Your pet dog, in a Kukur Tihar garland |
+| [Baby Dog](https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab) | noahmostafa664 | Your pet puppy, in a Kukur Tihar garland |
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
 | [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Hero Dai on the runner screen |

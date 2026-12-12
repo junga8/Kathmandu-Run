@@ -35,7 +35,7 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'bull', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'goat', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'husky'];
+  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'bull', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'goat', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy'];
   var MODEL_TEX = { bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1 };
   window.KD_MODEL_DATA = {};
   function loadModel(id) {
@@ -47,7 +47,7 @@
   }
   // First wave: models the game reads while starting up (runners, chasing monkeys and dogs, the pet).
   // Everything else (temples, vehicles, animals) loads after the title is up: see loadLateModels() in 04b-models.js.
-  var FIRST = ['raju', 'topi', 'monkey', 'dog', 'husky'];
+  var FIRST = ['raju', 'topi', 'monkey', 'dog', 'puppy'];
   window.KD_LATE_IDS = MODEL_IDS.filter(function (id) { return FIRST.indexOf(id) < 0; });
   window.KD_LOAD_MODEL = loadModel;
   var models = Promise.race([

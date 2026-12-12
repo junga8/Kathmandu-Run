@@ -370,15 +370,15 @@ function clearObstacles(){for(const o of activeObs)releaseObs(o);activeObs.lengt
 
 // The pet puppy and the chasing street dogs (built in 07-runner.js before the models' helpers existed) switch to the
 // dog model here, keeping the same controls (g, legs, tail).
-const HUSKY_RY=0, HUSKY_NECK=-0.22;   // the husky model faces -z (like the runner); neck position for the garland
+const PUP_RY=Math.PI, PUP_NECK=0.2, PUP_Y=0.4, PUP_TIKA=[0.56,0.33];   // the puppy model faces +z, so it is turned to run ahead; garland and tika positions on the model
 (function(){
   if(!MODELS.dog) return;
   const swap=(d,tint,sc)=>{const w=streetDog(tint); if(!w) return; scene.remove(d.g);   // the model faces -z: running ahead with the runner
     const g=new THREE.Group(); g.add(w); g.scale.setScalar(sc); g.visible=false; scene.add(g); d.g=g; d.legs=w.userData.walk.legs; d.tail=new THREE.Group();};
-  const husky=MODELS.husky&&walkingModel('husky',{h:0.66},0.42);
-  if(husky){scene.remove(pup.g); const g=new THREE.Group(); husky.rotation.y=HUSKY_RY; g.add(husky); husky.userData.walk.body.add(mkModel(k=>{   // Kukur Tihar: marigold mala and a red tika
-      for(let i=0;i<10;i++){const a=i/10*Math.PI*2; k.sph(0.035,i%2?0xff8c00:0xffc400,Math.cos(a)*0.085,0.47+Math.sin(a)*0.05,HUSKY_NECK+Math.sin(a)*0.02,6);}
-      k.box(0.03,0.04,0.01,0xd81b1b,0,0.64,HUSKY_NECK+0.17);}));
-    g.visible=false; scene.add(g); pup.g=g; pup.legs=husky.userData.walk.legs; pup.tail=new THREE.Group();}
+  const dogM=MODELS.puppy&&walkingModel('puppy',{h:0.6},0.42);
+  if(dogM){scene.remove(pup.g); const g=new THREE.Group(); dogM.rotation.y=PUP_RY; g.add(dogM); dogM.userData.walk.body.add(mkModel(k=>{   // Kukur Tihar: marigold mala and a red tika
+      for(let i=0;i<10;i++){const a=i/10*Math.PI*2; k.sph(0.035,i%2?0xff8c00:0xffc400,Math.cos(a)*0.12,PUP_Y+Math.sin(a)*0.08,PUP_NECK-Math.sin(a)*0.03,6);}
+      k.box(0.03,0.04,0.01,0xd81b1b,0,PUP_TIKA[0],PUP_TIKA[1]);}));
+    g.visible=false; scene.add(g); pup.g=g; pup.legs=dogM.userData.walk.legs; pup.tail=new THREE.Group();}
   else swap(pup,0xffffff,1.0); chaseDogs.forEach((d,i)=>swap(d,DOG_TINTS[1+i%3],[1.2,1.1,1.0][i]));
 })();

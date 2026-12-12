@@ -31,7 +31,7 @@ const MODEL_CREDITS=[
   {id:'tanker',title:'10,000L Clean Water Bowser Truck', author:'KABURA KURIA', url:'https://sketchfab.com/3d-models/10000l-clean-water-bowser-truck-dec9adee220b4bc186a07a75d83a9210'},
   {id:'scooter',title:'Old Scooter', author:'Nadia Ribitis', url:'https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9'},
   {id:'maruti',title:'PS1-Style Maruti 800 - Game Ready', author:'PROJEKTSANSSTUDIOS', url:'https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0'},
-  {id:'husky', title:'Siberian Husky', author:'toofball', url:'https://sketchfab.com/3d-models/siberian-husky-f9aef02accaf4f83972d5e4b88e8287a'},
+  {id:'puppy', title:'Baby Dog', author:'noahmostafa664', url:'https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab'},
   {id:'move-drunk',title:'Drunk Walk (motion only)', author:'nico.chevalier', url:'https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296'},
   {id:'move-rumba',title:'Rumba Dancing (motion only)', author:'kiritouJert', url:'https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f'},
   {id:'shield',title:'Police Shield / RiotShield', author:'StVoronckov', url:'https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1'},
