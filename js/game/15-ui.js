@@ -36,7 +36,7 @@ const QUIPS={
   fog:['हुस्सु!','Hussu!','Thick morning fog'],
   dashain:['दशैं आयो!','Dashain aayo!','Dashain: kites fill the sky'],
   tihar:['शुभ दीपावली!','Shubha Deepawali!','Tihar: grab the marigold garlands'],
-  holi:['होली है!','Holi hai!','Holi: watch out for colour!'],
+  holi:['फागु पूर्णिमा!','Fagu Purnima!','Holi: watch out for colour!'],
   indra:['इन्द्रजात्रा!','Indra Jatra!','The chariot is rolling through!'],
   ring:['धुलो!','Dhulo!','Dusty Ring Road: grab a mask!'],
   golden:['सुनको मोमो!','Sun ko momo!','Golden momo: +100'],

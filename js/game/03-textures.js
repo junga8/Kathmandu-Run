@@ -109,9 +109,9 @@ const SIGN_SETS={
   thamel:[['MOMO HOUSE','#e8202a','#ffd400'],['TREKKING GEAR','#1e4fd8','#fff'],['PASHMINA','#19c37d','#fff'],['चिया पसल','#ffd400','#e8202a'],['SINGING BOWLS','#7a1fa2','#ffd400'],
     ['BOOK SHOP','#ff2d8a','#fff'],['मोमो','#ff7a00','#fff'],['GUEST HOUSE','#00a0b0','#fff'],['थकाली भान्सा','#c2185b','#fff'],['ROOFTOP CAFE','#2e7d32','#ffd400'],['सेकुवा','#e8202a','#fff']],
   newroad:[['MOBILE BAZAAR','#1e4fd8','#fff'],['ELECTRONICS','#111111','#ffd400'],['SALE! 50% OFF','#e8202a','#fff'],['CYBER CAFE','#00a0b0','#fff'],['PHOTO STUDIO','#7a1fa2','#fff'],
-    ['न्यूरोड','#ffd400','#e8202a'],['SAREE PALACE','#c2185b','#ffd400'],['SWEETS & BAKERY','#ff7a00','#fff'],['GOLD & SILVER','#3b2314','#ffd400']],
+    ['न्युरोड','#ffd400','#e8202a'],['SAREE PALACE','#c2185b','#ffd400'],['SWEETS & BAKERY','#ff7a00','#fff'],['GOLD & SILVER','#3b2314','#ffd400']],
   ring:[['CEMENT · EXTRA STRONG','#9e9e9e','#111'],['INSTANT NOODLES','#e8202a','#ffd400'],['4G DATA PACK','#1e4fd8','#fff'],['DRIVING SCHOOL','#ffd400','#111'],
-    ['HOTEL & LODGE','#2e7d32','#fff'],['ईंटा भट्टा','#8d4e2a','#fff'],['TYRE PUNCTURE','#111','#ff7a00']],
+    ['HOTEL & LODGE','#2e7d32','#fff'],['इँटा भट्टा','#8d4e2a','#fff'],['TYRE PUNCTURE','#111','#ff7a00']],
 };
 const signMats=[]; const SIGN_MATS={};
 for(const k in SIGN_SETS) SIGN_MATS[k]=SIGN_SETS[k].map(s=>{const m=k==='ring'?signMat(s[0],s[1],s[2],384,128):signMat(s[0],s[1],s[2]);signMats.push(m);return m;});
