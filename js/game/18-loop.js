@@ -43,6 +43,7 @@ function frame(now){
   let dt=(now-last)/1000; last=now; if(!(dt>0)) dt=0.001;
   if(dbg) updateDebug(dt);
   adaptResolution(dt);
+  updateResume(Math.min(dt,0.1));
   if(decorZ<ZONES.length) buildDecorStep(state==='play'?1.5:5);   // remaining zones build in the background
   if(SAVE.set.saver){saverAcc+=dt;if(saverAcc<1/31)return;dt=saverAcc;saverAcc=0;}
   if(dt>0.05) dt=0.05;

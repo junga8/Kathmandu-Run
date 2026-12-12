@@ -59,10 +59,26 @@ function toTitle(){
   for(const k in pwEls) pwEls[k].el.classList.add('hidden'); ui.evt.innerHTML=''; ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
   Snd.musicLevel(0.22); Snd.setRain(0); show('title');
 }
+/** Resuming counts 3-2-1 before the run moves again, so coming back from a call or another app is never an instant crash.
+ *  Pausing (or leaving the app) during the count goes back to the pause screen. */
+let resumeT=0, resumeN=0; const COUNT_STEP=0.7;
 function togglePause(){
-  if(state==='play'){state='paused';show('pause');Snd.musicLevel(0.08);}
-  else if(state==='paused'){state='play';hideScreens();Snd.musicLevel(0.3);}
+  const c=$('count');
+  if(state==='play'){state='paused';resumeT=0;c.className='';show('pause');Snd.musicLevel(0.08);}
+  else if(state==='paused'){
+    if(resumeT>0){resumeT=0;c.className='';show('pause');return;}
+    hideScreens(); resumeT=3*COUNT_STEP; resumeN=0;
+  }
 }
+/** Ticks the resume countdown on real time (called every frame by the loop). */
+function updateResume(rawDt){
+  if(state!=='paused'||resumeT<=0) return;
+  resumeT-=rawDt; const n=Math.ceil(resumeT/COUNT_STEP), c=$('count');
+  if(resumeT<=0){resumeT=0;c.className='';state='play';Snd.musicLevel(0.3);Snd.whoosh();return;}
+  if(n!==resumeN){resumeN=n; c.textContent=fmt(n); c.className=''; void c.offsetWidth; c.className=SAVE.set.reducedMotion?'still':'pop'; Snd.pop(2); buzz(15);}
+}
+/** The game stopped being in front (tab hidden, app switched, window unfocused): pause, or stop a running countdown. */
+function interrupted(){if(state==='play'||(state==='paused'&&resumeT>0))togglePause();}
 function die(reason,o){
   if(state!=='play') return;
   if(tutorial){if(o)o.ignore=true;grace=1.2;blinkT=1.2;flash(0.5);Snd.thud();return;}   // the first run is forgiving

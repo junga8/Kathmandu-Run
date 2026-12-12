@@ -38,6 +38,12 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 #vignette{background:radial-gradient(ellipse at 50% 60%,transparent 35%,rgba(0,0,12,.88) 100%)}
 #dust{background:radial-gradient(ellipse at 50% 55%,rgba(196,160,110,.35),rgba(150,115,70,.85));transition:opacity .6s}
 #splat{opacity:1}
+#count{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:30;font-size:clamp(72px,24vw,150px);font-weight:800;color:#fff8e8;
+  text-shadow:0 5px 0 var(--brick),0 10px 28px rgba(0,0,0,.45);opacity:0}
+#count.pop{animation:cpop .8s cubic-bezier(.2,.9,.3,1)}
+#count.still{animation:cfade .8s linear}
+@keyframes cpop{0%{opacity:0;transform:scale(1.5)}18%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.92)}}
+@keyframes cfade{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
 #haze{background:radial-gradient(ellipse at center,rgba(236,238,232,.55) 20%,rgba(226,230,224,.95) 100%);opacity:0}
 #flash{background:radial-gradient(ellipse at center,rgba(168,50,31,0) 50%,rgba(168,50,31,.42) 100%);transition:none}
 #splat i{position:absolute;border-radius:50%;filter:blur(2px);animation:splat 1.8s ease-out forwards}
@@ -225,7 +231,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 <div id="vignette" class="fx"></div>
 <div id="dust" class="fx"></div>
 <div id="splat" class="fx"></div>
-<div id="flash" class="fx"></div><div id="haze" class="fx"></div>
+<div id="flash" class="fx"></div><div id="haze" class="fx"></div><div id="count" role="status" aria-live="assertive"></div>
 <div id="loading"><div class="l1">Kathmandu Dash</div><div class="l2">Steaming the momos…</div><div class="lb"><i id="loadBar"></i></div></div>
 
 <div id="ui">

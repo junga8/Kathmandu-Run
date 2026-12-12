@@ -26,7 +26,7 @@ addEventListener('keydown',e=>{
   if(state==='intro'){skipIntro();return;}
   if(state==='title'){if(k==='Enter'&&(screen==='title'||screen==='select'))startEndless();if(screen==='select'&&(dir==='left'||dir==='right'))cycleRunner(dir==='left'?-1:1);return;}
   if(state==='over'){if(k==='Enter'&&overT>0.8)startGame();return;}
-  if(state==='paused'){if(k==='Enter')togglePause();return;}
+  if(state==='paused'){if(k==='Enter'&&resumeT<=0)togglePause();return;}
   if(e.repeat) return;
   if(dir) handleAction(dir);
 });
@@ -43,6 +43,6 @@ addEventListener('click',()=>Snd.init());
 canvasEl.addEventListener('contextmenu',e=>e.preventDefault());
 if(window.visualViewport) visualViewport.addEventListener('resize',onResize);
 // pause whenever the game stops being in front: tab hidden, app switched, window unfocused
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
-addEventListener('blur',()=>{if(state==='play'&&!DEBUG)togglePause();});   // ?debug skips this so tools can inspect a live run
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted();});
+addEventListener('blur',()=>{if(!DEBUG)interrupted();});   // ?debug skips this so tools can inspect a live run
 document.addEventListener('gesturestart',e=>e.preventDefault());
