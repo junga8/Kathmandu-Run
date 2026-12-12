@@ -10,6 +10,11 @@ catch(e){const er=document.getElementById('err');er.style.display='block';er.tex
 renderer.setPixelRatio(SAVE.set.saver?1:DPR);
 renderer.setSize(innerWidth,innerHeight);
 document.getElementById('game').appendChild(renderer.domElement);
+/* The GPU can drop the WebGL context (Android app switching, a driver reset). Three.js re-uploads everything when it comes back;
+ * meanwhile the run pauses so nobody plays blind, and the canvas never stays black. */
+let ctxLost=false;
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ctxLost=true;if(typeof interrupted==='function')interrupted();},false);
+renderer.domElement.addEventListener('webglcontextrestored',()=>{ctxLost=false;},false);
 const MAX_ANISO=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();
 const skyCol=new THREE.Color(0xffc890);

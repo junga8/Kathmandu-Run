@@ -49,6 +49,7 @@ function frame(now){
   if(dt>0.05) dt=0.05;
   if(freezeT>0&&state!=='paused'){freezeT-=dt;updateOverlays(dt);renderer.render(scene,camera);return;}   // hit-stop
   if(slowT>0&&state==='play'){const ts=0.35+0.65*(1-slowT/0.7);slowT=Math.max(0,slowT-dt);dt*=ts;}       // slow motion after losing a life
+  try{
   if(state!=='paused'){
     tSec+=dt;
     if(state==='play') updatePlay(dt,tSec);
@@ -63,6 +64,18 @@ function frame(now){
     updateOverlays(dt);
   }
   renderer.render(scene,camera);
+  }catch(e){recoverFromError(e);}
+}
+/** A bug must never freeze the game or lose progress: bank the run so far, save, and go back to the title.
+ *  If errors keep coming (more than 3 within 5 s), stop and offer a reload instead of looping on a broken frame. */
+let errN=0, errLast=-99, errFatal=false;
+function recoverFromError(e){
+  if(errFatal) return;
+  console.error('Recovered from an error:',e);
+  const now=performance.now()/1000; errN=now-errLast<5?errN+1:1; errLast=now;
+  try{ if(state!=='title'&&state!=='over'){ if(momos>0){SAVE.bank+=momos;momos=0;} const fs=Math.floor(score); if(mode==='endless'&&fs>SAVE.best)SAVE.best=fs; } save(); }catch(_){}
+  if(errN<=3){ try{ resumeT=0; $('count').className=''; toTitle(); toast('Oops, the road got jammed. Your momos are safe.'); return; }catch(_){} }
+  errFatal=true; const er=$('err'); er.style.display='block'; er.style.cursor='pointer'; er.textContent='Something went wrong. Your progress is saved. Tap here to reload.'; er.onclick=()=>location.reload();
 }
 
 // ----- debug overlay (?debug): frame rate, worst frame, draw calls -----
@@ -102,7 +115,7 @@ function bootStep(){
   if(loadBar) loadBar.style.width=Math.round(35+65*Math.min(1,(decorZ+decorI/slots.length)))+'%';
   if(decorZ<1){requestAnimationFrame(bootStep);return;}
   rebuildRunner(); resetTrack(); refreshTitle(); refreshMuteBtn(); prewarm();
-  last=performance.now(); requestAnimationFrame(frame);
+  last=performance.now(); requestAnimationFrame(frame); window.KD_RUNNING=true;
   const l=$('loading'); l.style.opacity='0'; setTimeout(()=>l.remove(),550);
 }
 requestAnimationFrame(bootStep);

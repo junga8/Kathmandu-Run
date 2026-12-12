@@ -14,9 +14,12 @@
   var bar = document.getElementById('loadBar');
 
   function fail(msg) {
-    var e = document.getElementById('err'); e.style.display = 'block'; e.textContent = msg;
+    var e = document.getElementById('err'); e.style.display = 'block'; e.textContent = msg + ' Tap here to reload.';
+    e.style.cursor = 'pointer'; e.onclick = function () { location.reload(); };
     var l = document.getElementById('loading'); if (l) l.style.display = 'none';
   }
+  // a script error before the game is running would otherwise leave the loading screen up forever
+  window.addEventListener('error', function () { if (!window.KD_RUNNING && document.getElementById('loading')) fail('Something went wrong while starting the game.'); });
   if (!window.THREE) { fail('Could not load Three.js. Check your internet connection and reload.'); return; }
   try {
     var c = document.createElement('canvas');
