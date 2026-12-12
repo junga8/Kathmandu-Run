@@ -78,6 +78,28 @@ const roadTex=[
     for(let i=0;i<4;i++){g.fillStyle='rgba(60,50,40,.4)';g.beginPath();g.ellipse(rand(20,236),rand(20,236),rand(8,18),rand(5,10),0,0,7);g.fill();}
     laneLines(g,0.12);},1,3),
 ];
+// Prayer flags (lungta): one woodblock print, tinted per flag by vertex colour. A border, the wind horse carrying the
+// jewel in the middle, a guardian roundel in each corner and rows of print. The print stands for the mantra text
+// without spelling it out. The bottom edge is frayed (transparent notches, cut with alphaTest). The top strip of
+// pixels stays plain white for the cord.
+const flagTex=canvasTex(128,128,(g,w,h)=>{
+  g.clearRect(0,0,w,h); g.fillStyle='#fff'; g.fillRect(0,0,w,118);
+  for(let x=0;x<w;x+=4){const d=rand(0,10); g.fillRect(x,118,4,d);}   // frayed threads
+  speckle(g,w,118,260,['rgba(0,0,0,.05)','rgba(255,255,255,.6)'],1,3);   // weathered cotton
+  g.globalAlpha=0.78; g.strokeStyle='#202020'; g.fillStyle='#202020'; g.lineWidth=2.5; g.strokeRect(10,12,108,98);
+  for(const [cx,cy] of [[22,24],[106,24],[22,98],[106,98]]){g.beginPath();g.arc(cx,cy,6,0,7);g.fill();}
+  for(let y=20;y<104;y+=7) if(y<40||y>84) for(let x=32;x<96;x+=rand(5,9)) g.fillRect(x,y,rand(2,5),3);   // lines of print
+  g.save(); g.translate(64,63); g.lineCap='round';   // the wind horse galloping, with the jewel on its back
+  g.beginPath(); g.ellipse(2,0,17,8,0,0,7); g.fill();   // body
+  g.beginPath(); g.moveTo(-10,-4); g.lineTo(-20,-17); g.lineTo(-13,-20); g.lineTo(-6,-6); g.closePath(); g.fill();   // neck
+  g.beginPath(); g.ellipse(-20,-18,7,3.5,-0.5,0,7); g.fill();   // head
+  g.lineWidth=4; g.beginPath(); g.moveTo(-10,4); g.lineTo(-20,12); g.moveTo(-6,5); g.lineTo(-8,17); g.moveTo(12,4); g.lineTo(22,14); g.moveTo(15,3); g.lineTo(14,17);   // legs mid-gallop
+  g.moveTo(18,-3); g.quadraticCurveTo(28,-8,30,2); g.stroke();   // tail
+  g.beginPath(); g.moveTo(2,-9); g.lineTo(6,-20); g.lineTo(10,-9); g.closePath(); g.fill(); g.beginPath(); g.arc(6,-21,3.5,0,7); g.fill();   // the jewel
+  g.restore();
+  g.globalAlpha=1;
+},1,1);
+flagTex.anisotropy=1;
 const swTex=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#6e675d'; g.fillRect(0,0,w,h);   // Kathmandu pavement: 60 cm concrete slabs, none quite the same
   for(let y=0;y<h;y+=64)for(let x=0;x<w;x+=64){const v=rand(-16,14), old=Math.random()<0.15, c=old?[128,120,108]:[156,151,142];
     g.fillStyle=`rgb(${c[0]+v|0},${c[1]+v|0},${c[2]+v|0})`; g.fillRect(x+2+rand(-1,1),y+2+rand(-1,1),60,60);

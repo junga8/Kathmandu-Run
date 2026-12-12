@@ -182,15 +182,33 @@ function buildDecorStep(budgetMs){const t0=performance.now();
   return decorZ>=ZONES.length;}
 
 // Overheads: prayer flags / tangled wires / Tihar marigold garlands
-const FLAG_GEOS=[0,1,2].map(()=>{const k=new Kit();flagStringParts(k,new THREE.Vector3(-6.1,0,0),new THREE.Vector3(6.1,rand(-.4,.4),rand(-2.5,2.5)),17,rand(0.8,1.3),0.42);return mergeParts(k.parts);});
+// Prayer flags across the street: square cotton flags in the fixed order blue, white, red, green, yellow, sun-faded,
+// each hanging a little differently. One draw call per string, with the cord.
+const LUNGTA=[0x3f6db5,0xf0ece2,0xc23a30,0x2f8f55,0xe3bd3a];
+function prayerFlagGeo(p0,p1,n,sag,size){
+  const pts=catPts(p0,p1,sag,n+1),pos=[],uv=[],col=[],nor=[],idx=[],c=new THREE.Color();
+  const quad=(a,b,cc,d,ua,col3)=>{const o=pos.length/3; for(const [v,u] of [[a,ua[0]],[b,ua[1]],[cc,ua[2]],[d,ua[3]]]){pos.push(v.x,v.y,v.z);uv.push(u[0],u[1]);col.push(col3.r,col3.g,col3.b);nor.push(0,0,1);} idx.push(o,o+1,o+2,o,o+2,o+3);};
+  for(let i=1;i<=n;i++){
+    const a=pts[i].clone(),dir=new THREE.Vector3().subVectors(pts[i+1],pts[i-1]).normalize(),w=size*0.9,h=size*rand(1.0,1.12);
+    const l=a.clone().addScaledVector(dir,-w/2), r=a.clone().addScaledVector(dir,w/2), sw=new THREE.Vector3(0,0,rand(-.12,.12)*size), sk=rand(-.08,.08)*size;
+    c.set(LUNGTA[(i-1)%5]).multiplyScalar(rand(0.86,1.0));
+    quad(l,r,r.clone().add(new THREE.Vector3(sk,-h,0)).add(sw),l.clone().add(new THREE.Vector3(sk,-h,0)).add(sw),[[0,1],[1,1],[1,0],[0,0]],c);
+  }
+  c.set(0xe8e0d0);   // the cord: thin ribbons on the white top strip of the print
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],t=new THREE.Vector3(0,0.025,0);quad(a.clone().add(t),b.clone().add(t),b.clone().sub(t),a.clone().sub(t),[[0.5,0.99],[0.5,0.99],[0.5,0.98],[0.5,0.98]],c);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.setIndex(idx); return g;
+}
+const LUNGTA_MAT=new THREE.MeshLambertMaterial({map:flagTex,vertexColors:true,side:THREE.DoubleSide,alphaTest:0.5,emissive:0x2a2a2a,emissiveMap:flagTex});   // thin cotton: lit from behind, it glows
+const FLAG_GEOS=[0,1,2].map(()=>prayerFlagGeo(new THREE.Vector3(-6.1,0,0),new THREE.Vector3(6.1,rand(-.4,.4),rand(-2.5,2.5)),17,rand(0.8,1.3),0.42));
 const MARI_GEOS=[0,1].map(()=>{const k=new Kit();for(let j=0;j<2;j++)flagStringParts(k,new THREE.Vector3(-6.1,j*0.4,0),new THREE.Vector3(6.1,j*0.4,rand(-1.5,1.5)),34,rand(0.9,1.4),0.2,true,[0xff8c00,0xffc107,0xff6f00],true);return mergeParts(k.parts);});
 const WIRE_GEOS=[0,1,2].map(()=>{const k=new Kit();const n=randi(4,6);for(let i=0;i<n;i++)cableParts(k,new THREE.Vector3(-6.1,rand(-.6,.6),rand(-2,2)),new THREE.Vector3(6.1,rand(-.6,.6),rand(-2,2)),rand(0.4,1.4),0.03,0x151515);return mergeParts(k.parts);});
 const overheads=[]; let nextOverD=0;
 for(let i=0;i<9;i++){const g=new THREE.Group();world.add(g);const fg=pick(FLAG_GEOS);
-  const fl=new THREE.Mesh(fg,FLAG_MAT),wires=new THREE.Mesh(pick(WIRE_GEOS),VC);g.add(fl,wires);overheads.push({g,fl,wires,flagGeo:fg,d:0,phase:rand(0,6)});}
+  const fl=new THREE.Mesh(fg,LUNGTA_MAT),wires=new THREE.Mesh(pick(WIRE_GEOS),VC);g.add(fl,wires);overheads.push({g,fl,wires,flagGeo:fg,d:0,phase:rand(0,6)});}
 function placeOverhead(o,d){
   o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar';
-  o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo;
+  o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo; o.fl.material=tihar?FLAG_MAT:LUNGTA_MAT;   // marigold garlands are plain vertex colour
   o.fl.visible=tihar||key==='boudha'||key==='pashupati'||Math.random()<(key==='ring'?0.2:0.72);
   o.wires.visible=(key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.85;
   if(!o.fl.visible&&!o.wires.visible) o.fl.visible=true;
