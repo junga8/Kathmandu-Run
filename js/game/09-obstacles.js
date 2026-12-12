@@ -5,14 +5,35 @@
    ===================================================================== */
 // Sketchfab models (04b-models.js) mixed in with the hand-built ones; each falls back to the hand-built version
 function modelGroup(id,fit){const m=modelMesh(id,fit); if(!m) return null; const g=new THREE.Group(); g.add(m); return g;}
-function buildTempo(){const r=Math.random(); // Safa tempo, a white Kathmandu taxi, or the hand-built tempo
-  return (r<0.45&&modelGroup('tempo',{ry:Math.PI,len:3.3,w:1.5,h:2.0,stretch:true}))||(r>=0.45&&r<0.75&&modelGroup('taxi',{len:3.3,w:1.6,h:1.95,stretch:true}))||buildTempoKit();}
-function buildTempoKit(){return mkModel((k,gk)=>{const sc=pick([[0x2e9e4f,0xf2f2f2],[0x1d1d1d,0xf2f2f2],[0x2c7fb8,0xf5f5f5]]);
-  k.box(1.6,0.25,3.0,0x333333,0,0.45,-0.2); k.box(1.5,1.3,2.2,sc[0],0,1.1,-0.45); k.box(1.52,0.18,2.22,0xffd400,0,0.78,-0.45);
-  k.box(1.54,0.42,1.5,0x2a3a4a,0,1.42,-0.5); k.box(1.35,1.15,1.0,sc[1],0,1.0,1.05); k.box(1.15,0.55,0.05,0x223344,0,1.3,1.56);
-  k.box(1.66,0.1,3.3,sc[1],0,1.82,-0.1); k.box(0.7,0.18,0.03,0xf5f5f5,0,0.7,1.56); k.box(0.65,0.12,0.04,0x19c37d,0,0.7,1.575);
-  k.cyl(0.32,0.22,0x1a1a1a,0,0.32,1.25,10,0,0,Math.PI/2); k.cyl(0.32,0.22,0x1a1a1a,-0.72,0.32,-1.0,10,0,0,Math.PI/2); k.cyl(0.32,0.22,0x1a1a1a,0.72,0.32,-1.0,10,0,0,Math.PI/2);
-  gk.sph(0.12,0xfff3b0,0,0.92,1.57,8);});}
+function buildTempo(){ // a white Kathmandu taxi now and then; mostly the Safa tempo
+  return (Math.random()<0.3&&modelGroup('taxi',{len:3.3,w:1.6,h:1.95,stretch:true}))||buildTempoKit();}
+const TEMPO_STRIPES=[0x1f8a4c,0x1f6fb2,0x0f7d7a];
+const tempoSigns={};
+/** Safa tempo: Kathmandu's electric three-wheeler. A tall white box cabin with a coloured band, a narrow driver's cab
+ *  with one front wheel, a roof rail, and the name painted down each side. Faces the player (+z). */
+function buildTempoKit(){
+  const band=pick(TEMPO_STRIPES), W=0xf1efe8, D=0x23282e, G=0x3a4a56;
+  const g=mkModel((k,gk)=>{
+    k.box(1.42,0.16,3.0,0x2b2b2b,0,0.42,-0.15);                                  // chassis
+    k.box(1.5,1.38,2.15,W,0,1.19,-0.55);                                         // passenger box
+    k.box(1.52,0.2,2.17,band,0,0.66,-0.55); k.box(1.52,0.07,2.17,band,0,0.84,-0.55);   // painted band
+    for(const s of [-1,1]){ for(let i=0;i<3;i++) k.box(0.02,0.42,0.5,G,s*0.76,1.5,-1.3+i*0.62); }  // side windows
+    k.box(1.3,1.12,0.92,W,0,1.05,0.98); k.box(1.32,0.2,0.94,band,0,0.66,0.98);   // driver's cab
+    k.box(1.16,0.5,0.04,G,0,1.33,1.45,-0.18,0,0);                                 // windscreen, raked back
+    k.box(1.3,0.08,0.12,D,0,1.6,1.36); k.box(1.2,0.14,0.08,D,0,0.52,1.47);        // visor, bumper
+    k.box(0.5,0.13,0.02,0xf4f4f4,0,0.78,1.46); k.box(0.46,0.09,0.025,band,0,0.78,1.47);   // number plate
+    for(const s of [-1,1]){k.box(0.04,0.2,0.04,D,s*0.72,1.42,1.2);k.box(0.12,0.16,0.03,G,s*0.79,1.55,1.2);}   // mirrors
+    k.box(1.56,0.06,3.1,0xe4e1d8,0,1.91,-0.2);                                    // roof
+    for(const s of [-1,1]){k.box(0.04,0.04,2.4,0x6b6b6b,s*0.66,2.0,-0.45);for(let i=0;i<4;i++)k.box(0.04,0.08,0.04,0x6b6b6b,s*0.66,1.96,-1.5+i*0.7);}   // roof rail
+    k.cyl(0.29,0.2,0x1a1a1a,0,0.3,1.12,12,0,0,Math.PI/2); k.cyl(0.13,0.21,0x9a9a9a,0,0.3,1.12,8,0,0,Math.PI/2);       // one front wheel
+    for(const s of [-1,1]){k.cyl(0.31,0.22,0x1a1a1a,s*0.66,0.31,-1.05,12,0,0,Math.PI/2);k.cyl(0.14,0.23,0x9a9a9a,s*0.66,0.31,-1.05,8,0,0,Math.PI/2);
+      k.box(0.3,0.05,0.7,0x2b2b2b,s*0.66,0.64,-1.05);}                            // rear wheels and arches
+    gk.sph(0.09,0xfff3c0,0,1.12,1.46,8); for(const s of [-1,1]) gk.sph(0.04,0xffb040,s*0.6,0.95,1.45,6);   // headlamp, indicators
+  });
+  const key=band, mat=tempoSigns[key]||(tempoSigns[key]=signMatPlain('सफा टेम्पो','#f1efe8','#'+band.toString(16).padStart(6,'0'),384,64));
+  for(const s of [-1,1]){const m=new THREE.Mesh(G_PLANE,mat);m.scale.set(1.5,0.25,1);m.position.set(s*0.765,1.05,-0.55);m.rotation.y=s*Math.PI/2;g.add(m);}
+  return g;
+}
 function buildBus(){return mkModel((k,gk)=>{const sc=pick([[0xf5f5f5,0x1e4fd8],[0xf5f5f5,0xe8202a],[0x1e88e5,0xffffff],[0xffd400,0x1d1d1d]]);
   k.box(1.8,1.75,5.4,sc[0],0,1.25,0); k.box(1.82,0.55,4.4,0x1f2a36,0,1.62,-0.3); k.box(1.6,0.6,0.03,0x1f2a36,0,1.55,2.71);
   k.box(1.83,0.14,5.42,sc[1],0,0.95,0); k.box(1.7,0.12,4.8,0x444444,0,2.19,-0.2); k.box(1.8,0.2,0.1,0x333333,0,0.5,2.72);
@@ -25,7 +46,30 @@ function buildRamp(){return mkModel(k=>{const L=4,top=2.3,len=Math.hypot(L,top),
   k.box(1.5,0.12,len,0xa0703c,0,top/2,0,ang,0,0);
   for(let i=0;i<5;i++){const zz=1.6-i*0.85,hh=top/2+(-zz)*Math.tan(ang);k.box(1.52,0.13,0.18,i%2?0xffd400:0x1d1d1d,0,hh+0.01,zz,ang,0,0);}
   for(const x of [-0.65,0.65]){k.box(0.1,1.72,0.1,0x6b4220,x,0.86,-1);k.box(0.1,2.2,0.1,0x6b4220,x,1.1,-1.9);}});}
-function buildCow(){return (Math.random()<0.4&&modelGroup('bull',{len:2.0,h:1.7,w:0.9}))||buildCowKit();}
+/** Kathmandu's cows amble down the road. The bull model's legs are split off into four pivots so they can walk. */
+function buildCow(){return walkingModel('bull',{len:2.0,h:1.7,w:0.9},0.42)||buildCowKit();}
+const _walkSplit={};
+function walkingModel(id,fit,legFrac){
+  const src=modelGeo(id,fit); if(!src) return null;
+  let sp=_walkSplit[id];
+  if(!sp){
+    const P_=src.attributes.position, I=src.index.array, bb=src.boundingBox, top=bb.min.y+(bb.max.y-bb.min.y)*legFrac, cz=(bb.min.z+bb.max.z)/2;
+    const lists=[[],[],[],[],[]], sx=[0,0,0,0], sz=[0,0,0,0], n=[0,0,0,0];
+    for(let t=0;t<I.length;t+=3){
+      let x=0,y=0,z=0; for(let j=0;j<3;j++){x+=P_.getX(I[t+j]);y+=P_.getY(I[t+j]);z+=P_.getZ(I[t+j]);} x/=3;y/=3;z/=3;
+      const q=y>top?4:(x<0?0:1)+(z<cz?0:2);
+      lists[q].push(I[t],I[t+1],I[t+2]); if(q<4){sx[q]+=x;sz[q]+=z;n[q]++;}
+    }
+    const geos=lists.map(l=>{const g=new THREE.BufferGeometry();for(const k in src.attributes)g.setAttribute(k,src.attributes[k]);
+      g.setIndex(new THREE.BufferAttribute(P_.count>65535?new Uint32Array(l):new Uint16Array(l),1));g.computeBoundingSphere();return g;});
+    sp=_walkSplit[id]={geos,top,piv:[0,1,2,3].map(q=>n[q]?[sx[q]/n[q],sz[q]/n[q]]:[0,0])};
+    if(n.some(c=>c===0)) return null;
+  }
+  const mat=MODELS[id].mat, g=new THREE.Group(), body=new THREE.Group(); g.add(body); body.add(new THREE.Mesh(sp.geos[4],mat));
+  const legs=[0,1,2,3].map(q=>{const p=new THREE.Group(),m=new THREE.Mesh(sp.geos[q],mat),[x,z]=sp.piv[q];
+    p.position.set(x,sp.top,z); m.position.set(-x,-sp.top,-z); p.add(m); body.add(p); return p;});
+  g.userData.walk={body,legs}; return g;
+}
 function buildCowKit(){return mkModel(k=>{const c=pick([0xf2ede4,0xe8e0d0,0xd9cbb5]);
   k.box(0.95,0.6,1.7,c,0,0.4,-0.1); k.box(0.7,0.3,0.6,c,0,0.8,0.45); k.box(0.36,0.6,0.4,c,0,0.95,0.85,0.4,0,0);
   k.box(0.42,0.42,0.62,c,0,1.25,1.05); k.box(0.3,0.22,0.2,0xd8a0a0,0,1.15,1.38);
@@ -161,7 +205,7 @@ function buildGate(){ // finish torana arch across the road
     for(const x of [-2.9,2.9]) k.model('bell',{h:0.7},x,4.72,0.05);
     flagStringParts(k,new THREE.Vector3(-4.3,4.8,0.1),new THREE.Vector3(4.3,4.8,0.1),16,0.6,0.34);});
   const banner=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.0),signMat('समाप्त · FINISH','#ffc928','#b3122e',384,72));
-  banner.position.set(0,4.15,0.32); g.add(banner); return g;
+  banner.position.set(0,4.15,0.32); g.add(banner); g.userData.banner=banner; return g;
 }
 // ---- Phase 4 level obstacles ----
 function buildPorter(){ // a namlo porter with a doko basket stacked with goods, swaying between lanes
@@ -222,10 +266,10 @@ function buildSteps(){return mkModel(k=>{ // stone temple steps up onto the roof
   for(let i=0;i<8;i++){const h=(i+1)*2.3/8;k.box(1.7,h,0.5,i%2?0x9a9283:0x8d8476,0,h/2,1.75-i*0.5);}
   for(const x of [-0.95,0.95]){k.box(0.25,0.8,0.6,0x8d8476,x,0.4,1.8);k.sph(0.22,0xd4a72c,x,0.95,1.8,6);}});}   // little lion guardians
 const OBS={
-  tempo:{len:3.3,hw:0.85,y1:2.0,build:buildTempo,sound:'tempo'},
+  tempo:{len:3.3,hw:0.85,y1:2.0,top:2.0,platform:true,build:buildTempo,sound:'tempo'},
   microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,build:buildBus,sound:'bus'},
   ramp:{len:4,hw:0.8,ramp:true,top:2.3,build:buildRamp},
-  cow:{len:2.0,hw:0.8,y1:1.65,build:buildCow,sound:'moo'},
+  cow:{len:2.0,hw:0.8,y1:1.65,vel:1.1,build:buildCow,sound:'moo'},
   dog:{len:1.2,hw:0.85,y1:0.55,build:buildDogs},
   cart:{len:1.6,hw:0.85,y1:1.0,build:buildCart},
   stall:{len:1.3,hw:0.9,y1:1.2,build:buildStall,steam:true},
@@ -241,7 +285,7 @@ const OBS={
   tyre:{len:1.0,hw:0.8,y1:0.95,build:buildTyre,fire:true},
   arrow:{len:1.0,hw:0,decor:true,build:buildArrow},
   manhole:{len:1.4,hw:0.75,y1:0.1,pit:true,build:buildManhole},
-  sajha:{len:7.0,hw:0.95,y1:2.8,build:buildSajha,sound:'bus'},
+  sajha:{len:7.0,hw:0.95,y1:2.8,top:2.8,platform:true,build:buildSajha,sound:'bus'},
   spring:{len:1.2,hw:0.85,spring:true,build:buildSpring},
   chaitya:{len:1.6,hw:0.9,y1:1.95,build:buildChaitya},
   wheels:{len:3.0,hw:0.85,boost:true,build:buildWheels},
@@ -260,7 +304,7 @@ function spawnObs(type,lane,dCenter,xOverride){
   const def=OBS[type],pool=pools[type]||(pools[type]=[]);
   let o=pool.find(p=>!p.active);
   if(!o){o={type,def,mesh:def.build(),active:false};pool.push(o);world.add(o.mesh);}
-  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0});
+  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,vault:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0});
   o.mesh.visible=true; o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
 }

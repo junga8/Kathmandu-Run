@@ -13,8 +13,9 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 
 ## Two ways to play
 
-- **Endless:** run as far as you can through nine parts of the city, with festivals, load-shedding and traffic jams along the way.
-- **Levels (Valley Map):** eight places in the Kathmandu Valley, each a set distance with its own challenge and music: Thamel Nights, Asan Bazaar, Putalisadak, Kalanki Jam, Patan Durbar Square, Sundhara & Dharahara, Samakhusi Lanes and Swayambhu Stairs. Earn up to three stars on each by reaching the finish, collecting 60% of the momos and not getting hit.
+- **One continuous run:** Play takes you through twelve places in a row, from Thamel in the morning to Thamel at night, and the day moves on as you go. Score, lives and momos carry on throughout. Most places have their own challenge and music: porters in Asan, shop shutters in Putalisadak, rooftops in Patan, the Kalanki jam, thieving monkeys at Swayambhu, the Dharahara climb, washing lines in Samakhusi and blackouts in Thamel at night. After the last place the tour starts again at dawn, faster.
+- **Places:** start a run from any place you have reached before.
+- **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
 
 ## Files
 
@@ -25,7 +26,7 @@ No build step: the browser loads the files as they are.
 | `index.html` | Screens, HUD markup and styles |
 | `js/boot.js` | Loader: checks WebGL, loads the core logic, then the game scripts in order |
 | `js/core/` | Pure game logic with no Three.js or DOM (ES modules): jump physics, collisions, the fair spawn planner, power-up timers, scoring, saves |
-| `js/game/01-base.js` … `18-loop.js` | The game itself, one file per system (scene, textures, track, runners, obstacles, audio, UI, input, game flow, Valley Map levels in `17b-levels.js`, main loop). They share one global scope and run in numbered order |
+| `js/game/01-base.js` … `18-loop.js` | The game itself, one file per system (scene, textures, track, runners, obstacles, audio, UI, input, game flow, the city tour and Places map in `17b-levels.js`, main loop). They share one global scope and run in numbered order |
 | `tests/core.test.mjs` | Unit tests for `js/core` (physics, collisions, fairness on 10,000 seeded rows, timers, save migration) |
 | `tests/smoke.mjs` | Plays the game in headless Chrome through every zone, event and power-up, and fails on any console error |
 | `js/game/04b-models.js`, `assets/models/` | Sketchfab models (CC BY 4.0, see Credits) as compact `.kdm` meshes. Each one has a hand-built fallback |
@@ -51,7 +52,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 
 | Model | Creator | Used for |
 | --- | --- | --- |
-| [Nepali Safari Tuktuk](https://sketchfab.com/3d-models/nepali-safari-tuktuk-667926e0471b461fa055ef7261d33f77) | NEPNEX MODS | Red Safa tempos |
 | [Balaji Bus 3d model](https://sketchfab.com/3d-models/balaji-bus-3d-model-57e04a7aac6b4a62983bdf87dfa99608) | Meshmill | Long-route buses |
 | [Indian Low-Poly Truck \| 3D Game Asset](https://sketchfab.com/3d-models/indian-low-poly-truck-3d-game-asset-e6a13185a7394eb38ab0b064d25e4d59) | Akverse | Painted trucks |
 | [Muktinath Temple \|\| Nepali Low poly Temple](https://sketchfab.com/3d-models/muktinath-temple-nepali-low-poly-temple-45e1699679434d7894ef18019a90c498) | sudeepsingh | Pagoda temples in Basantapur |

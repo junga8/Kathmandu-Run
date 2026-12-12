@@ -27,10 +27,22 @@ function updateCamera(dt,t){
   if(Math.abs(camera.fov-fovT)>0.05){camera.fov+=(fovT-camera.fov)*damp(4,dt);camera.updateProjectionMatrix();}
 }
 let tSec=0,last=performance.now(),saverAcc=0,hudAcc=0;
+/** Adaptive resolution: on a phone that cannot keep up, render fewer pixels rather than drop frames; raise it again
+ *  once there is headroom. Checked every 2 s of play, so it never flickers. */
+let arT=0,arN=0,arGood=0;
+function adaptResolution(rawDt){
+  if(state!=='play'||SAVE.set.saver||document.hidden){arT=arN=0;return;}
+  arT+=rawDt; arN++; if(arT<2) return;
+  const fps=arN/arT, cur=renderer.getPixelRatio(); arT=arN=0;
+  if(fps<48&&cur>0.75){renderer.setPixelRatio(Math.max(0.75,cur-0.25));arGood=0;}
+  else if(fps>58&&cur<DPR){if(++arGood>=3){renderer.setPixelRatio(Math.min(DPR,cur+0.25));arGood=0;}}
+  else arGood=0;
+}
 function frame(now){
   requestAnimationFrame(frame);
   let dt=(now-last)/1000; last=now; if(!(dt>0)) dt=0.001;
   if(dbg) updateDebug(dt);
+  adaptResolution(dt);
   if(decorZ<ZONES.length) buildDecorStep(state==='play'?1.5:5);   // remaining zones build in the background
   if(SAVE.set.saver){saverAcc+=dt;if(saverAcc<1/31)return;dt=saverAcc;saverAcc=0;}
   if(dt>0.05) dt=0.05;
@@ -63,11 +75,12 @@ function updateDebug(rawDt){
 }
 if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get lives(){return lives;},get uiScreen(){return screen;},
   P,PW,SAVE,activeObs,start:startGame,activatePower,startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
-  fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{zoneOrigin=dist-ZSTART[z]-1;curZone=z;resetTrack();},
-  level:id=>{for(const x of PLAYABLE){if(x===id)break;SAVE.levels[x]=SAVE.levels[x]||{stars:1,score:0};}startLevel(id);},
-  piece:()=>{nextPieceD=0;nextRowD=dist+42;}, at:f=>{dist=runStart+curLevel.len*f;resetTrack();nextRowD=dist+40;}, get climb(){return climbF;},
+  fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{const i=TOUR.findIndex(S=>Z[S.zone]===z);zoneOrigin=dist-TSTART[i]-1;resetTrack();nextRowD=dist+40;},
+  stage:i=>{zoneOrigin=dist-TSTART[i]-1;resetTrack();nextRowD=dist+40;}, get stageNow(){return stageAt(dist);}, get stageName(){return stageInfo(stageAt(dist)).name;},
+  level:id=>startLevel(id),
+  piece:()=>{nextPieceD=0;nextRowD=dist+42;}, at:f=>{const i=stageAt(dist);zoneOrigin=dist-TSTART[i]-TOUR[i].len*f;resetTrack();nextRowD=dist+40;}, get climb(){return climbF;},
   thief:()=>spawnThief(), show:n=>show(n),
-  get mode(){return mode;}, get won(){return levelWon;}, finish:()=>{dist=finishD-45;resetTrack();nextRowD=Infinity;},
+  get mode(){return mode;}, get won(){return levelWon;}, next:()=>{const i=(stageAt(dist)+1)%TOUR.length;zoneOrigin=dist-TSTART[i]+15;resetTrack();nextRowD=dist+40;},
   get tut(){return {on:tutorial,step:tutStep,rel:tutAt-dist,lane:P.lane,tries:tutTries};},
   key:(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}))};
 
@@ -99,9 +112,9 @@ requestAnimationFrame(bootStep);
   const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   if(standalone) return;
   const ua=navigator.userAgent, iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(iOS){tip.innerHTML='📲 Play full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.';tip.classList.remove('hidden');return;}
+  if(iOS){tip.innerHTML='Play full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.';tip.classList.remove('hidden');return;}
   let deferred=null;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
-    tip.innerHTML='📲 Install Momo Run on this device<button id="btnInstall">Install</button>';tip.classList.remove('hidden');
+    tip.innerHTML='Install Momo Run on this device<button id="btnInstall">Install</button>';tip.classList.remove('hidden');
     $('btnInstall').onclick=()=>{deferred.prompt();deferred.userChoice.finally(()=>{tip.classList.add('hidden');deferred=null;});};});
 })();

@@ -52,7 +52,11 @@ try {
     if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push('log: ' + d.params.entry.text);
   };
   const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
-  const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); return r.result.result?.value; };
+  const ev = async (expr) => {
+    const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+    if (r.result.exceptionDetails) throw new Error((r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description || r.result.exceptionDetails.text || 'error').split('\n')[0]);
+    return r.result.result?.value;
+  };
   LOG('· browser connected'); await send('Runtime.enable'); await send('Log.enable');
   await send('Page.navigate', { url: `http://127.0.0.1:${port}/?debug` });
   for (let i = 0; i < 80 && !(await ev('!!(window.__kd && !document.getElementById("loading"))')); i++) await sleep(250);
@@ -96,24 +100,23 @@ try {
     ['every power-up', `for(const t of ['shield','chiya','magnet','multi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
     ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],
     ['every festival', `for(const t of ['dashain','tihar','holi','indra']){ __kd.fest(t); ${wait(2)}; } __kd.state`, 'festivals'],
-    ['every zone', `for(let z=0;z<9;z++){ __kd.zone(z); ${wait(1.5)}; } __kd.state`, 'zones'],
-    ['level: Thamel Nights', `__kd.level('thamel'); ${untilPlay}; __kd.god(); ${wait(9)}; __kd.state`, 'lvl-thamel'],
-    ['  finish → level complete', `__kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, 'lvl-complete'],
-    ['level: Kalanki Jam', `__kd.level('kalanki'); ${untilPlay}; __kd.god(); ${wait(7)}; __kd.state`, 'lvl-kalanki'],
-    ['  finish', `__kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, null],
-    ['level: Swayambhu Stairs', `__kd.level('swayambhu'); ${untilPlay}; __kd.god(); ${wait(4)}; __kd.thief(); ${wait(1.5)}; __kd.state`, 'lvl-swayambhu'],
-    ['  finish', `${wait(4)}; __kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, null],
-    ['level: Asan Bazaar', `__kd.level('asan'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-asan'],
-    ['level: Putalisadak', `__kd.level('putali'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-putali'],
-    ['level: Patan Durbar Square', `__kd.level('patan'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-patan'],
-    ['level: Samakhusi Lanes', `__kd.level('samakhusi'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-samakhusi'],
-    ['  second set piece', `__kd.piece(); ${wait(2.4)}; __kd.state`, 'lvl-samakhusi-2'],
-    ['level: Sundhara & Dharahara', `__kd.level('dharahara'); ${untilPlay}; __kd.god(); ${wait(2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'lvl-dharahara'],
-    ['  the tower climb', `__kd.at(0.66); ${wait(4)}; if(__kd.climb<0.5) throw new Error('no climb'); __kd.state`, 'lvl-climb'],
-    ['  finish at the top', `__kd.finish(); ${wait(4.5)}; if(!__kd.won) throw new Error('no level-complete'); __kd.state`, 'lvl-top'],
+    ['every place on the tour', `for(let i=0;i<12;i++){ __kd.stage(i); ${wait(1.2)}; if(__kd.stageNow!==i) throw new Error('stage '+i+' is '+__kd.stageNow); } __kd.state`, 'places'],
+    ['carries on to the next place', `__kd.stage(2); ${wait(1)}; const s0=__kd.stageNow, sc=score; __kd.next(); for(let i=0;i<120&&__kd.stageNow===s0;i++){ ${wait(0.1)}; } if(__kd.stageNow!==s0+1) throw new Error('did not move on: '+__kd.stageNow); if(score<sc) throw new Error('score was reset'); __kd.state`, 'next-place'],
+    ['Thamel at night: blackouts', `__kd.stage(11); ${wait(7)}; __kd.state`, 'tour-thamel'],
+    ['Kalanki jam', `__kd.stage(5); ${wait(1)}; __kd.piece(); ${wait(3)}; __kd.state`, 'tour-kalanki'],
+    ['Swayambhu thieves', `__kd.stage(6); ${wait(1)}; __kd.thief(); __kd.piece(); ${wait(3)}; __kd.state`, 'tour-swayambhu'],
+    ['Asan porters', `__kd.stage(1); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-asan'],
+    ['Putalisadak shutters', `__kd.stage(2); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-putali'],
+    ['Patan rooftops', `__kd.stage(4); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-patan'],
+    ['Samakhusi lanes', `__kd.stage(9); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-samakhusi'],
+    ['Dharahara climb', `__kd.stage(8); ${wait(1)}; __kd.at(0.66); ${wait(4)}; if(__kd.climb<0.5) throw new Error('no climb'); __kd.state`, 'tour-climb'],
+    ['up a ramp onto a bus (no god)', `clearObstacles(); nextRowD=Infinity; __kd.ungod(); lives=0; P.lane=1; P.laneT=1; P.laneFromX=0; monkeyGap=20; chaseClose=0;
+      const end=dist+25+4+5.4; spawnAt('ramp',1,dist+25); spawnAt('microbus',1,dist+29); let top=0; for(let i=0;i<400&&__kd.state==='play'&&dist<end;i++){ ${wait(0.05)}; top=Math.max(top,P.y); }
+      if(__kd.state!=='play') throw new Error('died on the ramp'); if(top<2.2) throw new Error('never reached the roof: '+top); __kd.god(); nextRowD=dist+40; __kd.state`, 'ramp'],
+    ['start from a place', `__kd.level('patan'); ${untilPlay}; __kd.god(); if(__kd.stageNow!==4) throw new Error('started at '+__kd.stageNow); ${wait(1)}; __kd.state`, 'start-patan'],
     ['settings with volume sliders', `__kd.show('settings'); ${wait(0.8)}; __kd.state`, 'settings'],
-    ['the title skyline', `__kd.show('title'); ${wait(1)}; __kd.state`, 'title'],
-    ['the Valley Map', `__kd.show('map'); ${wait(1)}; __kd.state`, 'map'],
+    ['the title', `__kd.show('title'); ${wait(1)}; __kd.state`, 'title'],
+    ['the Places map', `__kd.show('map'); ${wait(1)}; __kd.state`, 'map'],
     ['lose a life, then the run', `__kd.start(); ${untilPlay}; __kd.activatePower('dalbhat'); ${wait(0.8)}; __kd.die('crash'); ${wait(0.6)}; if(__kd.lives!==1) throw new Error('expected 1 life left, got '+__kd.lives); __kd.ungod(); for(let i=0;i<6&&__kd.state==='play';i++){ __kd.die('crash'); ${wait(0.3)}; } for(let i=0;i<40&&__kd.state!=='over';i++){ ${wait(0.25)}; } __kd.state`, 'results'],
   ];
   for (const [name, code, shotName] of steps) {

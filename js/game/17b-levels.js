@@ -22,39 +22,59 @@ const LEVELS=[
   {id:'swayambhu',n:8,name:'Swayambhu Stairs',np:'स्वयम्भू',zone:'swayambhu',len:1500,tod:0.54,speed:15,playable:true,mech:'swayambhu',
    desc:'A sunset climb past thieving monkeys, prayer-flag springs and prayer wheels.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
 ];
-const PLAYABLE=LEVELS.filter(l=>l.playable).map(l=>l.id);
-let mode='endless', curLevel=null, finishD=Infinity, lvlMomoTotal=0, lvlMomoGot=0, lvlHits=0;
-let nextPieceD=0, blackoutAtD=0, blackouts=0, thiefT=0, boostT=0, tipT=0, levelWon=false, mapSel='thamel', climbF=0, climbing=false, pieceN=0;
-const levelOpen=id=>KDCore.levelUnlocked(SAVE.levels,PLAYABLE,id);
+const LV={}; LEVELS.forEach(l=>{LV[l.id]=l;});
+// Stages of the tour that are just the place itself (normal traffic, events and festivals instead of a mechanic).
+const PLACES={
+  start:{name:'Thamel',np:'ठमेल',desc:'Morning in the backpacker lanes. Find your feet before the monkeys catch up.',x:170,y:124},
+  basantapur:{name:'Basantapur Durbar Square',np:'बसन्तपुर',desc:'Pagodas, pigeons and Kala Bhairav, with Kasthamandap at the end of the square.',x:222,y:160},
+  pashupati:{name:'Pashupatinath',np:'पशुपतिनाथ',desc:'Evening aarti on the ghats of the Bagmati.',x:282,y:132},
+  boudha:{name:'Boudhanath',np:'बौद्धनाथ',desc:'Butter lamps and prayer wheels around the great stupa.',x:308,y:102},
+};
+// Where each place sits on the Places map (roughly where it is in the valley), its short label, and which side the label goes.
+const MAPPOS={start:[180,104,'Thamel','a'],asan:[214,128,'Asan','r'],putali:[258,110,'Putalisadak','a'],basantapur:[196,156,'Basantapur','l'],
+  patan:[226,236,'Patan','b'],kalanki:[92,180,'Kalanki','b'],swayambhu:[118,112,'Swayambhu','b'],pashupati:[294,148,'Pashupati','b'],
+  dharahara:[238,182,'Dharahara','r'],samakhusi:[184,62,'Samakhusi','a'],boudha:[328,104,'Boudha','a'],thamel:[180,104,'Thamel at night','a']};
+/** Display info for tour stage i: name, Nepali name, description, map position, and its level (or null). */
+function stageInfo(i){const S=TOUR[i],L=S.lv?LV[S.lv]:null,P_=PLACES[S.id]||{};
+  const M=MAPPOS[S.id]||[200,150,'','b'];
+  return {i,id:S.id,lv:L,name:L?L.name:P_.name,np:L?L.np:P_.np,desc:L?L.desc:P_.desc,x:M[0],y:M[1],short:M[2],lp:M[3]};}
+let mode='endless', curLevel=null, finishD=Infinity, lvlMomoTotal=0, lvlMomoGot=0, lvlHits=0, startStage=0;
+let nextPieceD=0, blackoutAtD=0, blackouts=0, thiefT=0, boostT=0, tipT=0, levelWon=false, mapSel=1, climbF=0, climbing=false, pieceN=0;
+let curStage=-1, genStage=-1, maxStage=0;
+/** The level mechanic of the stage at distance d, or null. */
+function levelAt(d){const S=TOUR[stageAt(d)];return S.lv?LV[S.lv]:null;}
+/** You can start a run from any place you have reached before (or the very start). */
+const stageOpen=i=>i===0||!!(SAVE.levels[TOUR[i].id]&&(SAVE.levels[TOUR[i].id].reached||SAVE.levels[TOUR[i].id].stars>=1))||TOUR.slice(i+1).some(S=>SAVE.levels[S.id]&&SAVE.levels[S.id].reached);
 
-function startLevel(id){
-  const L=LEVELS.find(l=>l.id===id); if(!L||!L.playable||!levelOpen(id)) return;
-  mode='level'; curLevel=L; levelZone=Z[L.zone]; startGame();
-}
-function startEndless(){mode='endless'; curLevel=null; levelZone=-1; startGame();}
+function startEndless(i){mode='endless'; startStage=i||0; curLevel=null; levelZone=-1; startGame();}
+function startLevel(id){const i=TOUR.findIndex(S=>S.id===id||S.lv===id); if(i>=0) startEndless(i);}
 
-/** Called from resetRun(): sets up (or clears) everything a level run needs. */
+/** Called from resetRun(): sets up the tour state for a new run. */
 function setupLevelRun(){
   lvlMomoTotal=0; lvlMomoGot=0; lvlHits=0; boostT=0; thiefT=7; blackouts=0; levelWon=false; climbF=0; climbing=false; pieceN=0;
-  Snd.base=mode==='level'?curLevel.id:'main'; Snd.setTrack(Snd.base);
+  curStage=-1; genStage=stageAt(dist); maxStage=startStage; curLevel=null; finishD=Infinity; nextPieceD=dist+200;
+  Snd.base='main'; Snd.setTrack('main');
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
-  $('lvlbar').classList.toggle('hidden',mode!=='level');
-  if(mode!=='level'){finishD=Infinity;return;}
-  finishD=runStart+curLevel.len; nextPieceD=runStart+200; blackoutAtD=runStart+150;
-  spawnObs('gate',1,finishD);
-  todT=curLevel.tod; nextEvT=1e9; nextFestT=1e9; lsNext=1e9;   // no random events: each level has its own
+  $('lvlbar').classList.remove('hidden');
+  todT=TOUR[startStage].tod;
+}
+const gateSigns={};
+/** A torana arch welcomes you to each new place, its name painted on the banner. */
+function welcomeArch(i,d){
+  const o=spawnObs('gate',1,d), info=stageInfo(i), ban=o.mesh.userData.banner; if(!ban) return;
+  ban.material=gateSigns[info.id]||(gateSigns[info.id]=signMat(info.np+' · '+info.name.toUpperCase(),'#f4ead8','#7a1f1f',512,72));
 }
 /** Level set pieces in place of a normal row. Returns true if it handled this row. */
 function levelGenRow(d){
-  if(mode!=='level') return false;
-  if(d>finishD-40){nextRowD=Infinity;return true;}               // a clear run-in to the finish arch
-  if(d<nextPieceD) return false;
+  const si=stageAt(d), S=TOUR[si], s0=stageStartD(d), L=S.lv?LV[S.lv]:null;
+  if(si!==genStage){genStage=si; pieceN=0; nextPieceD=Math.max(d+80,s0+120); if(d-runStart>40) welcomeArch(si,s0+4);}
+  if(!L||d<nextPieceD||d>s0+S.len-90) return false;    // pieces never run across into the next place
   let plan=null;
-  if(curLevel.mech==='kalanki'){plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('kalanki',1.8);Snd.conductor();nextPieceD=d+rand(260,330);}
-  else if(curLevel.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
-  else if(LEVEL_PIECES[curLevel.mech]){
-    const LP=LEVEL_PIECES[curLevel.mech],kind=LP.kinds[pieceN++%LP.kinds.length];
-    if(curLevel.mech==='dharahara'&&d>runStart+curLevel.len*0.6) return false;      // the tower climb is plain running
+  if(L.mech==='kalanki'){plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('kalanki',1.8);Snd.conductor();nextPieceD=d+rand(260,330);}
+  else if(L.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
+  else if(LEVEL_PIECES[L.mech]){
+    const LP=LEVEL_PIECES[L.mech],kind=LP.kinds[pieceN++%LP.kinds.length];
+    if(L.mech==='dharahara'&&d>s0+S.len*0.6) return false;      // the tower climb is plain running
     plan=KDCore.planLevelPiece(kind,{d0:d,runSpeed},RNG); nextPieceD=d+rand(LP.gap[0],LP.gap[1]);
     if(kind==='rooftops') quip('rooftops',1.6);
   }
@@ -69,23 +89,37 @@ const LEVEL_PIECES={
   dharahara:{kinds:['dhara'],gap:[200,260]},
   samakhusi:{kinds:['laundry','tanks','laundry'],gap:[110,170]},
 };
-/** Per-frame level logic: fixed time of day, blackouts, thieves, speed pads, the climb, the finish. */
+/** Arriving in a new place: banner, music, a note that you have been here (so you can start here next time). */
+function enterStage(i){
+  const info=stageInfo(i), S=TOUR[i], L=info.lv; curStage=i;
+  if(state==='play'){banner(info.name.toUpperCase(),info.np+(L?' · '+L.desc.split(/[,.:]/)[0]:''),2.6);Snd.bell();}
+  Snd.base=L&&TRACKS[L.id]?L.id:'main'; if(PW.dalbhat<=0) Snd.setTrack(Snd.base);
+  const rec=SAVE.levels[S.id]||{stars:0,score:0}; if(!rec.reached){rec.reached=true;SAVE.levels[S.id]=rec;save();}
+  maxStage=Math.max(maxStage,i);
+  if(L){thiefT=6;blackoutAtD=dist+120;climbing=false;if(L.mech!=='blackout'&&state==='play'){hint(L.tip);tipT=4.5;}}
+  if(S.zone==='boudha')mission('boudha'); if(S.id==='kalanki')mission('ring');
+  const nx=stageInfo((i+1)%TOUR.length); $('lvlNext').textContent=nx.name.split(' ')[0];
+}
+/** Per-frame tour logic: time of day, which place you are in, blackouts, thieves, speed pads, the climb. */
 function updateLevel(dt,t){
-  if(mode!=='level'||state!=='play') return;
-  todT=curLevel.tod; boostT=Math.max(0,boostT-dt);
+  if(state!=='play'&&state!=='intro') return;
+  const si=stageAt(dist), S=TOUR[si], L=S.lv?LV[S.lv]:null; curLevel=L;
+  if(si!==curStage) enterStage(si);
+  let dd=((S.tod-todT)%1+1)%1; if(dd>0.6) dd=0; todT=(todT+dd*Math.min(1,dt*0.35))%1;   // the day moves on, never back
+  if(state!=='play') return;
+  boostT=Math.max(0,boostT-dt);
   if(tipT>0){tipT-=dt;if(tipT<=0)hint(null);}
-  const prog=clamp((dist-runStart)/curLevel.len,0,1); $('lvlFill').style.width=(prog*100).toFixed(1)+'%';
-  if(curLevel.mech==='blackout'&&dist>blackoutAtD&&lsTimer<=0&&dist<finishD-120){
+  const s0=stageStartD(dist), prog=clamp((dist-s0)/S.len,0,1);
+  const pc=Math.round(prog*200)/2; if(hudCache.lvl!==pc){hudCache.lvl=pc;$('lvlFill').style.width=pc+'%';}
+  if(L&&L.mech==='blackout'&&dist>blackoutAtD&&lsTimer<=0&&dist<s0+S.len-120){
     lsTimer=4.5; blackoutAtD=dist+rand(170,230); Snd.powerDown();
-    if(blackouts++===0){quip('ls',2.2);hint(curLevel.tip);tipT=4;}
+    if(blackouts++===0){quip('ls',2.2);hint(L.tip);tipT=4;}
   }
-  if(curLevel.mech==='swayambhu'){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<finishD-120)spawnThief();}}
+  if(L&&L.mech==='swayambhu'){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<s0+S.len-120)spawnThief();}}
   updateThieves(dt,t);
-  if(curLevel.mech==='dharahara'){
-    if(!climbing&&prog>0.6){climbing=true;banner('DHARAHARA','धरहरा · Climb to the top!',2.4);Snd.bell();}
-    climbF+=((climbing?1:0)-climbF)*damp(0.6,dt);
-  }
-  if(dist>=finishD) levelComplete();
+  const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);
+  if(wantClimb&&!climbing){banner('DHARAHARA','धरहरा · Up the tower!',2.4);Snd.bell();}
+  climbing=wantClimb; climbF+=((climbing?1:0)-climbF)*damp(0.6,dt);
 }
 /** Kalanki: a bus or tempo revs (black smoke) for 0.6 s, then lurches 4 m towards you. */
 function updateLurch(o,dt){
@@ -152,7 +186,7 @@ function updateFlyers(o,t){for(const s of o.mesh.userData.sheets){s.m.rotation.x
 /** Dhunge dhara: running through the spray refreshes you, giving back a life (or points if you have one). */
 function drinkDhara(o){
   Snd.splash(); burst(o.x,1.0,o.d,0x9fd8ff,16);
-  if(lives<1){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhunge dhara! +1 life ❤');}
+  if(lives<1){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhunge dhara! +1 life');}
   else{score+=100*mult();Snd.bell();toast('Fresh water! +100');}
 }
 
@@ -168,66 +202,34 @@ function fallInPit(o){
   Snd.splash(); burst(o.x,0.2,o.d,0x222222,10); die('pit',o);
 }
 
-// ----- finish & level-complete screen -----
-function levelComplete(){
-  if(state!=='play') return;
-  state='over'; overT=0; levelWon=true; P.rotY=Math.PI; endStarPower(true); hint(null);
-  for(let i=0;i<5;i++) burst(P.x+rand(-2,2),rand(1.5,4),dist-rand(2,6),pick(BRIGHT),10);
-  const stars=KDCore.levelStars({finished:true,momoGot:lvlMomoGot,momoTotal:lvlMomoTotal,hits:lvlHits});
-  const prev=SAVE.levels[curLevel.id]||{stars:0,score:0}, fs=Math.floor(score);
-  SAVE.levels[curLevel.id]={stars:Math.max(prev.stars||0,stars),score:Math.max(prev.score||0,fs)};
-  SAVE.bank+=momos; save();
-  $('lvName').textContent=curLevel.name; $('lvNp').textContent=curLevel.np+' · Level '+curLevel.n;
-  const share=lvlMomoTotal?Math.round(100*lvlMomoGot/lvlMomoTotal):0;
-  $('lvCrit').innerHTML=[['Reached the finish',true],[`Collected 60% of the momos (${share}%)`,stars>=2&&(share>=60)],['No hits',lvlHits===0]]
-    .map(([txt,ok])=>`<div class="crit ${ok?'ok':''}"><span>${ok?'★':'☆'}</span>${txt}</div>`).join('');
-  $('lvScore').textContent=fmt(fs); $('lvMomo').textContent=fmt(momos);
-  $('lvStars').querySelectorAll('i').forEach((el,i)=>{el.className='';setTimeout(()=>{if(i<stars){el.className='on';Snd.pop(i===2?3:1);}},500+i*350);});
-  const next=nextPlayable(curLevel.id); $('btnNext').classList.toggle('hidden',!next);
-  ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
-  for(const k in pwEls) pwEls[k].el.classList.add('hidden');
-  $('lvlbar').classList.add('hidden'); quipT=0; ui.quip.className=''; bannerT=0; ui.banner.className='';
-  Snd.cheer(); Snd.musicLevel(0.2);
-  if(curLevel.mech==='dharahara'){slowT=Math.max(slowT,1.2);for(const o of activeObs)if(o.type==='gate')o.mesh.visible=false;   // the arch would block the view
-    banner('THE WHOLE VALLEY','You made it to the top of Dharahara',1.8);bannerT=1.8;setTimeout(()=>{if(levelWon)show('level');},1900);}   // take in the view first
-  else show('level');
-}
-const nextPlayable=id=>{const i=PLAYABLE.indexOf(id);return i>=0&&i<PLAYABLE.length-1&&levelOpen(PLAYABLE[i+1])?PLAYABLE[i+1]:null;};
-
-// ----- the Valley Map -----
+// ----- the Valley Map: start a run from any place you have reached -----
 function refreshMap(){
-  const order=LEVELS, path=order.map(l=>`${l.x},${l.y}`).join(' ');
+  const order=TOUR.map((_,i)=>stageInfo(i)).filter(l=>l.id!=='thamel'), path=order.map(l=>`${l.x},${l.y}`).join(' ');   // Thamel at night shares Thamel's spot
   let nodes='';
+  const LBL={a:'x="0" y="-19" text-anchor="middle"',b:'x="0" y="26" text-anchor="middle"',l:'x="-18" y="4" text-anchor="end"',r:'x="18" y="4" text-anchor="start"'};
   for(const L of order){
-    const done=(SAVE.levels[L.id]||{}).stars||0, open=L.playable&&levelOpen(L.id), cls=!L.playable?'soon':!open?'locked':done?'done':'open';
-    nodes+=`<g class="node ${cls}${mapSel===L.id?' sel':''}" data-lv="${L.id}" transform="translate(${L.x},${L.y})">
-      <circle r="15"/><text y="5" class="num">${L.n}</text>
-      <text y="30" class="lbl">${L.name.split(' ')[0]}</text>${done?`<text y="-19" class="st">${'★'.repeat(done)}</text>`:''}</g>`;
+    const open=stageOpen(L.i), cls=!open?'locked':'open';
+    nodes+=`<g class="node ${cls}${mapSel===L.i?' sel':''}" data-st="${L.i}" transform="translate(${L.x},${L.y})">
+      <circle r="13"/><text y="4.5" class="num">${L.i+1}</text><text ${LBL[L.lp]} class="lbl">${escHtml(L.short)}</text></g>`;
   }
   $('mapBox').innerHTML=`<svg viewBox="0 0 400 300" class="vmap" role="img" aria-label="Map of the Kathmandu Valley">
-    <rect x="0" y="0" width="400" height="300" rx="14" fill="#2f5d3a"/>
-    <path d="M0 48 L40 20 L70 40 L100 10 L130 36 L160 14 L200 40 L230 8 L262 34 L292 12 L330 40 L362 16 L400 44 L400 0 L0 0Z" fill="#eef3fb"/>
-    <path d="M30 70 Q60 40 140 52 Q220 30 300 54 Q370 62 378 130 Q392 220 320 262 Q240 292 150 276 Q60 262 34 200 Q12 130 30 70Z" fill="#e8dcb8"/>
-    <ellipse cx="190" cy="150" rx="118" ry="88" fill="none" stroke="#b08a52" stroke-width="5" stroke-dasharray="10 7" opacity=".8"/>
-    <path d="M240 40 Q250 110 226 160 Q210 200 236 240 Q250 270 240 300" fill="none" stroke="#4aa3df" stroke-width="5"/>
-    <path d="M150 52 Q160 110 186 150 Q205 190 226 196" fill="none" stroke="#4aa3df" stroke-width="3"/>
-    <circle cx="128" cy="102" r="20" fill="#5f8f4a" opacity=".85"/>
-    <text x="300" y="296" class="cap">Ring Road</text><text x="252" y="80" class="cap">Bagmati</text>
-    <polyline points="${path}" fill="none" stroke="#fff6dc" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>
+    <rect x="0" y="0" width="400" height="300" rx="10" fill="#e9dfc8"/>
+    <path d="M0 40 L40 18 L70 34 L100 10 L130 30 L160 14 L200 36 L230 8 L262 30 L292 12 L330 36 L362 16 L400 38 L400 0 L0 0Z" fill="#cfd6dc"/>
+    <path d="M30 70 Q60 40 140 52 Q220 30 300 54 Q370 62 378 130 Q392 220 320 262 Q240 292 150 276 Q60 262 34 200 Q12 130 30 70Z" fill="#f4ecda" stroke="#d6c6a4"/>
+    <ellipse cx="190" cy="150" rx="118" ry="88" fill="none" stroke="#bfa77a" stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M240 40 Q250 110 226 160 Q210 200 236 240 Q250 270 240 300" fill="none" stroke="#8fb4c9" stroke-width="4"/>
+    <path d="M150 52 Q160 110 186 150 Q205 190 226 196" fill="none" stroke="#8fb4c9" stroke-width="2.5"/>
+    <text x="300" y="292" class="cap">Ring Road</text><text x="252" y="80" class="cap">Bagmati</text>
+    <polyline points="${path}" fill="none" stroke="#7a1f1f" stroke-width="1.5" stroke-dasharray="2 4" opacity=".55"/>
     ${nodes}</svg>`;
-  $('mapBox').querySelectorAll('[data-lv]').forEach(n=>n.addEventListener('click',()=>{mapSel=n.dataset.lv;Snd.whoosh();refreshMap();}));
+  $('mapBox').querySelectorAll('[data-st]').forEach(n=>n.addEventListener('click',()=>{mapSel=+n.dataset.st;Snd.whoosh();refreshMap();}));
   refreshMapCard();
 }
 function refreshMapCard(){
-  const L=LEVELS.find(l=>l.id===mapSel)||LEVELS[0], rec=SAVE.levels[L.id]||{}, open=L.playable&&levelOpen(L.id);
-  const prev=PLAYABLE[PLAYABLE.indexOf(L.id)-1], prevName=prev&&LEVELS.find(l=>l.id===prev).name;
-  const status=!L.playable?'<span class="soon">Coming in a future update</span>':!open?`<span class="soon">🔒 Finish ${prevName} to unlock</span>`:
-    `<span class="stars small">${[0,1,2].map(i=>`<i class="${i<(rec.stars||0)?'on':''}">★</i>`).join('')}</span>${rec.score?` Best ${fmt(rec.score)}`:''}`;
-  $('mapCard').innerHTML=`<div class="mt"><b>${L.n}. ${L.name}</b> <span class="np">${L.np}</span></div><div class="md">${L.desc}</div><div class="ms">${status}</div>
-    ${open?'<button class="btn" id="btnLevelGo">RUN THIS LEVEL</button>':''}`;
-  if(open) $('btnLevelGo').onclick=()=>startLevel(L.id);
+  const L=stageInfo(mapSel), open=stageOpen(mapSel), best=(SAVE.levels[L.id]||{}).score;
+  $('mapCard').innerHTML=`<div class="mt"><b>${L.i+1}. ${escHtml(L.name)}</b> <span class="np">${L.np}</span></div><div class="md">${escHtml(L.desc)}</div>
+    <div class="ms">${open?'The run carries on through every place after this one.':'Reach this place in a run to start here next time.'}</div>
+    ${open?'<button class="btn" id="btnLevelGo">Start here</button>':''}`;
+  if(open) $('btnLevelGo').onclick=()=>startEndless(mapSel);
 }
 $('mMap').onclick=()=>{Snd.init();show('map');};
-$('btnNext').onclick=()=>{const n=nextPlayable(curLevel.id);if(n){mapSel=n;startLevel(n);}};
-$('btnReplay').onclick=()=>startLevel(curLevel.id);
-$('btnMap2').onclick=()=>{toTitle();show('map');};

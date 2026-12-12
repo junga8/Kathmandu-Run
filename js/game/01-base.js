@@ -42,7 +42,7 @@ const DALBHAT_JUMP=Math.sqrt(1.25);  // Dal Bhat Power: +25% jump height
 const reducedMotion=()=>SAVE.set.reducedMotion;
 const DEBUG=/[?&]debug\b/.test(location.search);                              // ?debug shows FPS & draw calls
 
-// Zones in the order you run through them (cycle repeats). Ring Road is a short bonus stage.
+// The look of each part of the city. The order you run through them is TOUR, below.
 const ZONES=[
   {key:'thamel',name:'Thamel',sub:'Backpacker alleys & tangled wires',len:700,tint:0xffffff,road:0,roadTint:0xffffff,sw:0xffffff},
   {key:'asan',name:'Asan Bazaar',sub:'Spices, brass pots & crowds',len:650,tint:0xffc080,road:1,roadTint:0xffffff,sw:0xf0d8c0},
@@ -55,7 +55,28 @@ const ZONES=[
   {key:'ring',name:'Ring Road Bonus Stage',sub:'Dusty! Grab a mask, grab the momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
 ];
 const Z={}; ZONES.forEach((z,i)=>{Z[z.key]=i;});
-const ZSTART=[]; let CYCLE=0; ZONES.forEach(z=>{ZSTART.push(CYCLE);CYCLE+=z.len;});
+// A run is one continuous tour of the city, like a day in Kathmandu: every stage is a place (a zone's look) and most
+// have their own mechanic (lv: an id in LEVELS, 17b-levels.js). Time of day moves on with each stage; after Thamel at
+// night the tour starts again at dawn, faster. Score, lives and momos carry on throughout.
+const TOUR=[
+  {id:'start',zone:'thamel',len:650,tod:0.13},
+  {id:'asan',zone:'asan',lv:'asan',len:750,tod:0.2},
+  {id:'putali',zone:'newroad',lv:'putali',len:750,tod:0.28},
+  {id:'basantapur',zone:'basantapur',len:650,tod:0.34},
+  {id:'patan',zone:'patan',lv:'patan',len:800,tod:0.4},
+  {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46},
+  {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:750,tod:0.54},
+  {id:'pashupati',zone:'pashupati',len:600,tod:0.6},
+  {id:'dharahara',zone:'newroad',lv:'dharahara',len:800,tod:0.64},
+  {id:'samakhusi',zone:'thamel',lv:'samakhusi',len:750,tod:0.7},
+  {id:'boudha',zone:'boudha',len:700,tod:0.76},
+  {id:'thamel',zone:'thamel',lv:'thamel',len:800,tod:0.82},
+];
+const TSTART=[]; let LAP=0; TOUR.forEach(s=>{TSTART.push(LAP);LAP+=s.len;});
 let dist=0, zoneOrigin=0;
-let levelZone=-1;   // ≥0 during a level: the whole run stays in that zone
-function zoneAt(d){if(levelZone>=0)return levelZone;const r=(((d-zoneOrigin)%CYCLE)+CYCLE)%CYCLE;for(let i=ZONES.length-1;i>=0;i--)if(r>=ZSTART[i])return i;return 0;}
+let levelZone=-1;   // ≥0 pins the whole run to one zone (unused by the tour; kept for tests and debugging)
+/** Which tour stage the road is in at distance d. */
+function stageAt(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;for(let i=TOUR.length-1;i>=0;i--)if(r>=TSTART[i])return i;return 0;}
+/** Where the stage that contains d begins. */
+function stageStartD(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;return d-(r-TSTART[stageAt(d)]);}
+function zoneAt(d){if(levelZone>=0)return levelZone;return Z[TOUR[stageAt(d)].zone];}

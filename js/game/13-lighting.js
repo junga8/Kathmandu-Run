@@ -11,7 +11,7 @@ let todT=0.03, lsTimer=0, lsNext=40, lsF=0, darkness=0, nightF=0, upF=0, rainF=0
 const zoneTint=new THREE.Color(0xffffff),_c1=new THREE.Color(),_c2=new THREE.Color(),WHITE=new THREE.Color(0xffffff),DUSK=new THREE.Color(0xff8a60),RAINSKY=new THREE.Color(0x7d8794),FOGSKY=new THREE.Color(0xe6e2da),DUSTSKY=new THREE.Color(0xc8a878);
 const vignette=document.getElementById('vignette'), dustEl=document.getElementById('dust');
 function updateLighting(dt,t){
-  if(state==='play'||state==='title'||state==='intro'){const prev=todT;todT=(todT+dt/DAY_LEN)%1;if(todT<prev)fogDay=Math.random()<0.6;}
+  if(state==='title'){const prev=todT;todT=(todT+dt/DAY_LEN)%1;if(todT<prev)fogDay=Math.random()<0.6;}
   let a=TODK[0],b=TODK[1];
   for(let i=0;i<TODK.length-1;i++) if(todT>=TODK[i].t&&todT<=TODK[i+1].t){a=TODK[i];b=TODK[i+1];break;}
   const f=(todT-a.t)/Math.max(1e-6,b.t-a.t), zi=zoneAt(dist), zone=ZONES[zi];
@@ -20,7 +20,7 @@ function updateLighting(dt,t){
   rainF+=((ev&&ev.type==='rain'?1:0)-rainF)*damp(0.6,dt);
   fogF+=((fogDay&&todT<0.16&&state!=='title'?1:0)-fogF)*damp(0.5,dt);
   duskF+=((zone.dusk?1:0)-duskF)*damp(0.5,dt);
-  dustF+=((zone.bonus&&mode!=='level'&&PW.mask<=0&&state==='play'?1:0)-dustF)*damp(1.2,dt);
+  dustF+=((zone.bonus&&!curLevel&&PW.mask<=0&&state==='play'?1:0)-dustF)*damp(1.2,dt);
   nightF=lerp(a.n,b.n,f); const dayLight=1-nightF;
   darkness=Math.max(nightF,lsF,duskF*0.35);
   const bright=(1-0.82*lsF)*(1-0.3*rainF);

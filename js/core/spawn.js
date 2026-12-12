@@ -21,7 +21,7 @@ export const LEN = {
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
   porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
 };
-export const VEL = { bike: 7, chariot: 3.2 };
+export const VEL = { bike: 7, chariot: 3.2, cow: 1.1 };   // cows amble towards you
 
 /** How each obstacle can be passed: 'block' = change lanes, 'jump', 'slide', 'ramp', or 'free' (no wall). */
 export const PASS = {

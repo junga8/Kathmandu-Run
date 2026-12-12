@@ -14,12 +14,12 @@ const OUTFITS={
   school:{name:'School Uniform',price:300},
   trekker:{name:'Everest Trekker',price:500},
 };
-const EXTRAS={pet:{name:'Street Puppy',icon:'🐶',price:400},selfie:{name:'Selfie Stick',icon:'🤳',price:250}};
+const EXTRAS={pet:{name:'Street Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
     classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x3a2a20,sash:0xe8202a,hat:'topi'},
     dashain:{top:0x1e88e5,vest:0xd4a72c,legs:0x23305e,shoes:0xf2f2f2,sash:0xffd400,hat:'topi',tika:true},
-    school:{top:0xf4f4f4,legs:0x4a5a7a,shoes:0x111111,tie:0x1d2a5a,hat:null,socks:0xf4f4f4},
+    school:{top:0xf4f4f4,legs:0x4a5a7a,shoes:0x111111,tie:0x1d2a5a,hat:'topi',socks:0xf4f4f4},
     trekker:{top:0xff7a00,vest:0xff8f1a,legs:0x2b2d42,shoes:0x6b4220,hat:'beanie',beanie:0xd32f2f,pack:0x37474f},
   },
   maya:{
@@ -31,7 +31,7 @@ const LOOKS={
   raju:{ // top = daura sleeves, vest = istakot over the chest, legs = suruwal; school keeps his own sweater
     classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,sash:0xe8202a,hat:'topi',daura:true},
     dashain:{top:0x1e88e5,vest:0xd4a72c,legs:0x23305e,sash:0xffd400,hat:'topi',daura:true,tika:true},
-    school:{orig:true},
+    school:{orig:true,hat:'topi'},
     trekker:{top:0xff7a00,vest:0x37474f,legs:0x2b2d42,shoes:0x6b4220,hat:'beanie',beanie:0xd32f2f,pack:0x37474f},
   },
 };
@@ -158,7 +158,9 @@ function buildRunner(kind,outfit){
     if(L.flower) P_(SP8,std(0xff3b6b,0.6),0.04,0.04,0.025,0.13,0.25,0.04,head);
   } else if(!L.hat){ for(let i=0;i<3;i++) P_(gCone(5),hairM,0.03,0.08,0.03,-0.05+i*0.05,0.27,-0.1,head,-0.9,0,0); }
   let hat=null;
-  if(L.hat==='topi') hat=P_(gCyl(0.84,1,20),topiMat,0.156,0.17,0.162,0,0.3,0.005,head,0.14,0,0);
+  if(L.hat==='topi'){hat=modelMesh('topi',{len:0.36});   // the real Dhaka topi model; a painted cylinder if it is missing
+    if(hat){hat.userData.keep=true;hat.position.set(0,0.215,0.0);hat.rotation.x=0.14;head.add(hat);}
+    else hat=P_(gCyl(0.84,1,20),topiMat,0.156,0.17,0.162,0,0.3,0.005,head,0.14,0,0);}
   else if(L.hat==='beanie'){const bm=std(L.beanie,0.95);hat=P_(gHemi,bm,0.163,0.15,0.17,0,0.17,0,head,0.12,0,0);
     P_(gTor(1,0.2),bm,0.16,0.165,0.16,0,0.17,0,head,Math.PI/2+0.12,0,0);P_(SP8,std(0xffffff,0.95),0.045,0.045,0.045,0,0.33,0.03,head);}
   if(L.hat==='topi'&&L.tika) P_(G_BOX,std(0x9ccc65,0.8),0.008,0.16,0.016,0.155,0.24,0.02,head,0,0,0.3);

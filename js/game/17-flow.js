@@ -27,7 +27,7 @@ function resetRun(){
   for(const k in PW) PW[k]=0;
   Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0,bigLand:false});
   ev=null; fest=null; maxZone=0;
-  runStart=dist; zoneOrigin=dist; curZone=0; resetTrack();
+  runStart=dist; zoneOrigin=dist-TSTART[startStage]-1; curZone=zoneAt(dist); resetTrack();
   nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
   streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[];
@@ -35,7 +35,7 @@ function resetRun(){
   lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
   ev=null; nextEvT=rand(28,40); fest=null; nextFestT=rand(50,70); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
-  tutorial=!SAVE.tut&&mode==='endless'; tutDid={};
+  tutorial=!SAVE.tut&&startStage===0; tutDid={};
   if(tutorial) setupTutorial();
   setupLevelRun();
 }
@@ -47,8 +47,7 @@ function startGame(){
 function skipIntro(){if(state!=='intro')return;introT=99;}
 function beginRun(){
   state='play'; P.rotY=0; speed=BASE_SPEED; ui.skip.classList.add('hidden');
-  if(mode==='level'){banner(curLevel.name.toUpperCase(),curLevel.np+' · Level '+curLevel.n,2.6);if(curLevel.mech!=='blackout'){hint(curLevel.tip);tipT=4.5;}}
-  else banner(ZONES[0].name.toUpperCase(),ZONES[0].sub);
+  curStage=-1;   // the next tour update announces where you are
 }
 function toTitle(){
   state='title'; mode='endless'; curLevel=null; levelZone=-1; Snd.base='main'; climbF=0; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
@@ -85,11 +84,11 @@ function showGameOver(){
   const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
-  const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest zone',ZONES[maxZone].name]];
+  const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest place',stageInfo(maxStage).name]];
   if(marigolds) lines.push(['Tihar marigolds',fmt(marigolds)]);
-  for(const m of runMisDone) lines.push(['✔ '+m.text,'+'+m.reward]);
+  for(const m of runMisDone) lines.push([m.text,'+'+m.reward]);
   $('billLines').innerHTML=lines.map(([a,b])=>`<div class="ln"><span>${a}</span><span>${b}</span></div>`).join('');
-  $('billTotal').textContent=fmt(fs); $('billBest').textContent=fmt(SAVE.best); $('billBank').textContent=fmt(SAVE.bank)+' 🥟';
+  $('billTotal').textContent=fmt(fs); $('billBest').textContent=fmt(SAVE.best); $('billBank').textContent=fmt(SAVE.bank)+' momos';
   $('stamp').classList.toggle('hidden',!isBest);
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
   for(const k in pwEls) pwEls[k].el.classList.add('hidden');
@@ -154,7 +153,7 @@ function endEvent(){
 const HOLI_COLS=[0xff2d8a,0xffc928,0x19c37d,0x1e4fd8,0xff7a00,0x8e24aa];
 function updateEvents(dt){
   if(tutorial) return;
-  if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus){
+  if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)&&!levelAt(dist+110)){
     const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,andolan:1.2,jam:1.4}; if(timeAlive<45){w.police=0;w.andolan=0;w.jam=0;} startEvent(weighted(w));
   }
   if(ev){
@@ -166,7 +165,7 @@ function updateEvents(dt){
     if(ev.endD?dist>ev.endD:ev.t>ev.dur) endEvent();
   }
   // festivals
-  if(!fest&&timeAlive>nextFestT&&!ZONES[zoneAt(dist)].bonus){
+  if(!fest&&timeAlive>nextFestT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)){
     const type=pick(['dashain','tihar','holi','indra']); fest={type,t:0,dur:26}; quip(type,2.6); Snd.bell();
     if(type==='tihar') for(const o of overheads) if(o.d>dist+60) placeOverhead(o,o.d);
   }
@@ -191,11 +190,12 @@ const ZONE_AMB={asan:'market',newroad:'street',thamel:'street',basantapur:'templ
 const difficulty=()=>clamp((runSpeed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1);
 const reserved=(l,d)=>d<bikeBlock[l];
 function spawnAt(type,lane,dFront){return spawnObs(type,lane,dFront+OBS[type].len/2);}
+let rowLevel=null;
 const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
 function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
-  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&mode!=='level';
+  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d);
   c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'); c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
   c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD;
   const plan=KDCore.planRow(c,RNG);
@@ -210,7 +210,7 @@ function genRow(d){
 }
 /** Turns plan items from KDCore into obstacles, momos and pickups. */
 function buildPlan(items,row){
-  const kalanki=row&&mode==='level'&&curLevel.mech==='kalanki';
+  const kalanki=row&&!!rowLevel&&rowLevel.mech==='kalanki';
   for(const it of items){
     switch(it.k){
       case 'obs': {let type=it.type;
@@ -254,19 +254,18 @@ function endStarPower(quiet){
 function updateStarPower(dt,t){
   if(PW.dalbhat<=0||state!=='play') return;
   const warn=PW.dalbhat<2, blinkOff=warn&&Math.floor(PW.dalbhat*8)%2===0;
-  if(reducedMotion()) RUNNER_MAT.emissive.setHSL(0.12,0.9,0.28);
-  else RUNNER_MAT.emissive.setHSL((t*0.9)%1,0.95,blinkOff?0.12:0.33);
+  // a warm glow, as if lit by the meal: steady gold that breathes, dimming in blinks as the power runs out
+  RUNNER_MAT.emissive.setHSL(0.1,0.85,blinkOff?0.04:(reducedMotion()?0.12:0.1+0.04*Math.sin(t*5)));
   for(const m of RUNNER_MATS) m.emissive.copy(RUNNER_MAT.emissive);
-  OUTLINE_MAT.color.setHSL(reducedMotion()?0.13:(0.13+0.06*Math.sin(t*6)),1,0.6); SKIN_OUTLINE.color.copy(OUTLINE_MAT.color);
-  if(R&&R.hulls) for(const h of R.hulls) h.visible=!blinkOff;
+  if(R&&R.hulls) for(const h of R.hulls) h.visible=false;
   sparkAcc+=dt;
-  while(sparkAcc>0.03){sparkAcc-=0.03;
+  while(sparkAcc>0.07){sparkAcc-=0.07;
     puffRaw(P.x+rand(-.35,.35),P.y+rand(.2,1.6),dist-0.3,reducedMotion()?0xffd23a:pick(SPARK_COLS),rand(.3,.5),rand(-.4,.4),rand(-.2,.6),-rand(4,7),.12,.45,.9);
     if(Math.random()<0.35) puffRaw(P.x+rand(-.15,.15),P.y+2.35*R.root.scale.y,dist,0xffffff,rand(.7,1),rand(-.3,.3),rand(1.1,1.6),0,.2,rand(.8,1.2),.35);   // steam rising off the dal bhat
   }
   if(warn){Snd.bpmMul=1+(2-PW.dalbhat)*0.1; if(Math.floor(PW.dalbhat*2)!==Math.floor((PW.dalbhat+dt)*2)) Snd.warn();}
 }
-const SPARK_COLS=[0xffd23a,0xfff3a0,0xff8ad8,0x8af0ff,0xb6ff8a,0xffffff];
+const SPARK_COLS=[0xffd23a,0xfff3a0,0xffb84a,0xffffff];
 const comboEl=document.getElementById('combo');
 /** Shows the smash combo up in the sky area; 0 hides it. */
 function showCombo(m){
@@ -314,7 +313,16 @@ function checkCollisions(){
     if(def.decor||Math.abs(o.d-dist)>half+3){o.prevX=o.prevD=false;continue;}
     const d0=o.d-half,d1=o.d+half,xo=KDCore.overlapX(o.x,P.x,def.hw),dov=KDCore.overlapD(o.d,o.len,dist);
     if(def.ramp){if(xo&&dist>=d0&&dist<=d1)ground=Math.max(ground,KDCore.rampHeight(dist,d0,o.len,def.top));}
-    else if(def.platform&&xo&&dist>=d0-0.3&&dist<=d1+0.2&&P.y>=def.top-0.45){ground=Math.max(ground,def.top);if(!o.roof&&P.y>=def.top-0.05){o.roof=true;mission('bus5');}}
+    else if(def.platform){
+      // a roof: stand on it from a ramp or another roof (starting a little before its front, so the end of a ramp hands
+      // straight over), or jump at it and vault up; only running into its front at street level is a crash
+      if(xo&&dist>=d0-0.6&&dist<=d1+0.2&&P.y>=def.top-0.45){ground=Math.max(ground,def.top);o.vault=false;if(!o.roof&&P.y>=def.top-0.05){o.roof=true;if(o.type==='microbus')mission('bus5');}}
+      else if(o.vault){if(!xo||dist>d1)o.vault=false;}
+      else if(!o.ignore&&xo&&dov&&state==='play'){
+        if(!P.grounded&&P.y>=def.top-1.1&&dist<d0+1.6){o.vault=true;P.vy=Math.max(P.vy,Math.sqrt(2*JUMPCFG.gravity*(def.top-P.y+0.35)));P.held=false;P.sqV+=4;Snd.whoosh();}
+        else if(KDCore.overlapY(P.y,ph,o.y0,def.y1)) hitObstacle(o);
+      }
+    }
     else if(def.spring){if(!o.used&&xo&&dov&&P.y<0.6&&state==='play'){o.used=true;bounceSpring(o);}}
     else if(def.boost){if(!o.used&&xo&&dov&&P.y<0.5&&state==='play'){o.used=true;speedPad(o);}}
     else if(def.pit){if(!o.ignore&&xo&&Math.abs(o.d-dist)<o.len/2&&P.y<0.05&&state==='play'){o.ignore=true;fallInPit(o);}}
@@ -441,6 +449,7 @@ function updateObstacles(dt){
     if(o.d+o.len/2<dist-12){releaseObs(o);activeObs.splice(i,1);continue;}
     o.mesh.position.z=-(o.d-dist);
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
+    else if(o.type==='cow'&&o.mesh.userData.walk) walkCow(o);
     if(o.lurch&&moving) updateLurch(o,dt);
     if(o.def.porter) updatePorter(o,tSec); else if(o.def.shutter) updateShutter(o,tSec,moving); else if(o.type==='flyers') updateFlyers(o,tSec);
     else if(o.def.dhara&&!o.used&&Math.random()<0.5) puffRaw(o.x+0.3+rand(-.1,.1),rand(0.3,1.1),o.d+rand(-.3,.3),0xbfe6ff,rand(.15,.3),rand(-.6,.2),rand(-.2,.6),rand(-.5,.5),.2,rand(.4,.7),.5);
@@ -453,6 +462,12 @@ function updateObstacles(dt){
       else if(s==='moo'&&Math.random()<0.75)Snd.moo(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
     }
   }
+}
+/** A slow four-beat walk: diagonal legs swing together, the body sways and nods. Driven by distance walked. */
+function walkCow(o){
+  const w=o.mesh.userData.walk, p=o.d*3.2+o.ph*9, s=Math.sin(p);
+  w.legs[0].rotation.x=w.legs[3].rotation.x=s*0.38; w.legs[1].rotation.x=w.legs[2].rotation.x=-s*0.38;
+  w.body.position.y=Math.abs(Math.cos(p))*0.035; w.body.rotation.z=Math.sin(p)*0.025; o.mesh.rotation.y=Math.sin(o.d*0.35+o.ph*5)*0.06;
 }
 function collectMomo(i){
   const ty=MM.type[i],info=MOMO_TYPES[ty];
@@ -487,7 +502,7 @@ function updateMomos(dt,t){
 function activatePower(type){
   if(type==='marigold'){marigolds++;score+=25*mult();Snd.pop(1);mission('marigold20');return;}
   if(type==='dalbhat'){startStarPower();return;}
-  if(type==='juju'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Juju dhau! +1 life ❤');return;}
+  if(type==='juju'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Juju dhau! +1 life');return;}
   if(type==='achar'){score+=150*mult();streak+=5;Snd.cheer();toast('Achar! +150');return;}
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
   if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}
@@ -530,12 +545,10 @@ function updatePlay(dt,t){
   if(PW.chiya>0&&Math.random()<dt*20) puffRaw(P.x+rand(-.3,.3),1.2,dist-1,0xf4f0e8,.6,rand(-.2,.2),.6,-4,.3,1.2,.4);
   if(nextFlockD<dist+90){if(ZONES[zoneAt(nextFlockD)].pigeons)placeFlock(nextFlockD);nextFlockD+=rand(55,95);}
   // zone change
-  const z=zoneAt(dist);
-  if(z!==curZone){curZone=z;maxZone=Math.max(maxZone,z);const Zn=ZONES[z];banner(Zn.name.toUpperCase(),Zn.sub,2.2);Snd.bell();
-    if(Zn.key==='boudha')mission('boudha'); if(Zn.key==='ring'){mission('ring');quip('ring',2.4);}}
+  curZone=zoneAt(dist);
   // load-shedding
   lsNext-=dt;
-  if(lsNext<=0&&lsTimer<=0&&!tutorial){lsTimer=5;lsNext=rand(40,70);lsClean=true;quip('ls',2.6);Snd.powerDown();}
+  if(lsNext<=0&&lsTimer<=0&&!tutorial&&!curLevel){lsTimer=5;lsNext=rand(40,70);lsClean=true;quip('ls',2.6);Snd.powerDown();}
   if(lsTimer>0){lsTimer-=dt;if(lsTimer<=0){lsTimer=0;if(lsClean)mission('cut');}}
   updateEvents(dt);
   // ambience

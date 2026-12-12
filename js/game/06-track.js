@@ -22,9 +22,9 @@ const BMATS=[];
 function bmat(map,glow,color){const m=new THREE.MeshPhongMaterial({map,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:0,color,shininess:4,specular:0x111111});BMATS.push(m);return m;}
 const MAT_NEWARI=bmat(T.newari,T.newariG,0xffffff);
 const MAT={
-  thamel:[bmat(T.plaster,T.plasterG,0xffb3c7),bmat(T.plaster,T.plasterG,0xffe08a),bmat(T.plaster,T.plasterG,0x8fe3d6),bmat(T.plaster,T.plasterG,0xc5e384),bmat(T.plaster,T.plasterG,0xb9c8ff),MAT_NEWARI,bmat(T.plaster,T.plasterG,0xffc28a)],
+  thamel:[bmat(T.plaster,T.plasterG,0xe8c6b6),bmat(T.plaster,T.plasterG,0xe6cf9a),bmat(T.plaster,T.plasterG,0xbfd3c5),bmat(T.plaster,T.plasterG,0xd9c8a6),bmat(T.plaster,T.plasterG,0xc9c4ba),MAT_NEWARI,bmat(T.plaster,T.plasterG,0xe2b892)],
   asan:[MAT_NEWARI,MAT_NEWARI,bmat(T.plaster,T.plasterG,0xf0c27a),bmat(T.newari,T.newariG,0xd8b8a8)],
-  newroad:[bmat(T.plaster,T.plasterG,0xe8e8e8),bmat(T.plaster,T.plasterG,0xbcd4e6),bmat(T.plaster,T.plasterG,0xf2e2c8),bmat(T.plaster,T.plasterG,0xd0d0d8),bmat(T.plaster,T.plasterG,0xffd0d0)],
+  newroad:[bmat(T.plaster,T.plasterG,0xe2e0da),bmat(T.plaster,T.plasterG,0xc6d0d4),bmat(T.plaster,T.plasterG,0xeadcc2),bmat(T.plaster,T.plasterG,0xcfcdc8),bmat(T.plaster,T.plasterG,0xe4cfc4)],
   boudha:[bmat(T.boudha,T.boudhaG,0xffffff),bmat(T.boudha,T.boudhaG,0xfff0d0)],
   ring:[bmat(T.plaster,T.plasterG,0xc8b8a0),bmat(T.plaster,T.plasterG,0xb0a898),bmat(T.newari,T.newariG,0xc0a090)],
 };

@@ -89,6 +89,12 @@ const eyesTex=canvasTex(256,256,(g,w,h)=>{
     g.fillStyle='#1d3f8a'; g.beginPath(); g.arc(cx-s*5,126,11,0,7); g.fill(); g.fillStyle='#000'; g.beginPath(); g.arc(cx-s*5,126,5,0,7); g.fill();}
   g.fillStyle='#d32f2f'; g.beginPath(); g.arc(128,84,7,0,7); g.fill();
   g.fillStyle='#1a1a1a'; g.font='bold 84px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('१',128,188);});
+/** Lettering painted straight onto a vehicle or wall: no frame, transparent where there is no paint. */
+function signMatPlain(txt,bg,fg,w=256,h=64){
+  const tx=canvasTex(w,h,(g,W,H)=>{g.clearRect(0,0,W,H);let fs=Math.round(H*0.72);const font=s=>`700 ${s}px "Kohinoor Devanagari","Noto Sans Devanagari","Baloo 2",sans-serif`;g.font=font(fs);
+    while(g.measureText(txt).width>W-12&&fs>12){fs-=2;g.font=font(fs);} g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.fillText(txt,W/2,H/2+2);});
+  return new THREE.MeshLambertMaterial({map:tx,transparent:true,alphaTest:0.3});
+}
 function signMat(txt,bg,fg,w=256,h=72){
   const tx=canvasTex(w,h,(g,W,H)=>{
     g.fillStyle=bg; g.fillRect(0,0,W,H); g.strokeStyle=fg; g.lineWidth=4; g.strokeRect(5,5,W-10,H-10);

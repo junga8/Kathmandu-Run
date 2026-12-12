@@ -1,14 +1,14 @@
 {
   "name": "Kathmandu Dash: Momo Run",
   "short_name": "Momo Run",
-  "description": "A 3D endless runner through the streets of Kathmandu. Grab momos and outrun the temple monkeys.",
+  "description": "Run through Kathmandu, from Thamel to Swayambhu, dodging tempos and sacred cows, with the temple monkeys right behind you.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#0f1d5e",
-  "theme_color": "#0f1d5e",
+  "background_color": "#1d1712",
+  "theme_color": "#1d1712",
   "categories": ["games"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

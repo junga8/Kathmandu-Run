@@ -6,6 +6,7 @@
 const GC={};
 const geo=(key,make)=>GC[key]||(GC[key]=make());
 const G_BOX=geo('box',()=>new THREE.BoxGeometry(1,1,1));
+const G_PLANE=geo('plane',()=>new THREE.PlaneGeometry(1,1));
 const gCyl=(rt,rb,seg)=>geo(`cy${rt}_${rb}_${seg}`,()=>new THREE.CylinderGeometry(rt,rb,1,seg));
 const gSph=seg=>geo('sp'+seg,()=>new THREE.SphereGeometry(1,seg,Math.max(4,Math.round(seg*0.7))));
 const gCone=seg=>geo('co'+seg,()=>new THREE.ConeGeometry(1,1,seg));
@@ -50,8 +51,8 @@ const FLAG_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.Doubl
 const matCache={};
 const lam=c=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));
 function mkModel(fn){const k=new Kit(),gk=new Kit();fn(k,gk);const g=new THREE.Group();if(k.parts.length)g.add(k.build());if(gk.parts.length)g.add(gk.build(VC_GLOW));return g;}
-const BRIGHT=[0xe8202a,0xffd400,0x19c37d,0x1e4fd8,0xff2d8a,0xff7a00,0x00b8c8,0x8e24aa];
-const CLOTH=[0xc2185b,0x7b1fa2,0xff7043,0x388e3c,0x1976d2,0xfbc02d,0xd84315,0x6d4c41,0xad1457];
+const BRIGHT=[0xb8322a,0xd9a43a,0x3e7d4f,0x2f5f8f,0xb04a6a,0xc8642a,0x3d8a8a,0x6a3d7a];   // shop paint and cloth, sun-faded
+const CLOTH=[0xa83a5a,0x6a3a7a,0xc8643a,0x3f7a42,0x2f5f9a,0xd0a032,0xa8452a,0x6d4c41,0x8a2f4f];
 const SKIN=[0xc68a5a,0xb07850,0xd9a77a,0x9a6640];
 const FLAG_COLS=[0x2a6fdb,0xffffff,0xe8202a,0x1fa34a,0xffd400];
 function catPts(p0,p1,sag,n){const pts=[];for(let i=0;i<=n;i++){const tt=i/n;pts.push(new THREE.Vector3().lerpVectors(p0,p1,tt).add(_t.set(0,-sag*4*tt*(1-tt),0)));}return pts;}

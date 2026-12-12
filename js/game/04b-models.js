@@ -8,7 +8,6 @@
    Credits: see MODEL_CREDITS (shown on the Credits screen and in README.md).
    ===================================================================== */
 const MODEL_CREDITS=[
-  {id:'tempo', title:'Nepali Safari Tuktuk', author:'NEPNEX MODS', url:'https://sketchfab.com/3d-models/nepali-safari-tuktuk-667926e0471b461fa055ef7261d33f77'},
   {id:'bus',   title:'Balaji Bus 3d model', author:'Meshmill', url:'https://sketchfab.com/3d-models/balaji-bus-3d-model-57e04a7aac6b4a62983bdf87dfa99608'},
   {id:'truck', title:'Indian Low-Poly Truck | 3D Game Asset', author:'Akverse', url:'https://sketchfab.com/3d-models/indian-low-poly-truck-3d-game-asset-e6a13185a7394eb38ab0b064d25e4d59'},
   {id:'temple',title:'Muktinath Temple || Nepali Low poly Temple', author:'sudeepsingh', url:'https://sketchfab.com/3d-models/muktinath-temple-nepali-low-poly-temple-45e1699679434d7894ef18019a90c498'},
