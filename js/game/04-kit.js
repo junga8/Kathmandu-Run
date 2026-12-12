@@ -67,9 +67,52 @@ function flagStringParts(k,p0,p1,n,sag,size,cord=true,cols=FLAG_COLS,ball=false)
   if(cord) k.parts.push({g:new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),pts.length*2,Math.max(0.015,size*0.035),3,false),c:0xe8e0d0,m:new THREE.Matrix4()});
 }
 function cableParts(k,p0,p1,sag,r,c){k.parts.push({g:new THREE.TubeGeometry(new THREE.CatmullRomCurve3(catPts(p0,p1,sag,12)),20,r,4,false),c,m:new THREE.Matrix4()});}
-function person(k,x,y,z,cloth,opts){ // simple standing figure facing local -z
-  opts=opts||{}; const sk=opts.skin||pick(SKIN);
+/* People: polyone's "Free Pack - Lowpoly People" (CC BY 4.0, see MODEL_CREDITS), its 6 standing figures dressed per
+   person in Kathmandu street clothes. The model's vertex colours are labels, not colours: red = clothing region
+   (1 skin, 2 hair, 3 top, 4 bottom, 5 shoes, 6 right sleeve, 7 right hand), green = figure (0 kurta, 1 sari, 2-5 men). */
+const PPL_WOMEN=[0,1], PPL_MEN=[2,3,4,5];
+const TROUSERS=[0x2a2a33,0x3a3f4a,0x4a4038,0x23305e,0x5a5046,0x2f2f2f];
+const SURUWAL=[0xefe6cf,0xe8dcc8,0x2a2a33,0xd9c9a8];          // under a kurta: light, or black leggings
+const DAURA=0xefe6cf, LABEDA=0xe8dfc6;                          // daura suruwal, the men's national dress
+let _ppl;
+function pplFigs(){
+  if(_ppl!==undefined) return _ppl; const m=MODELS.people; if(!m) return null;
+  const G=m.geo,P=G.attributes.position,N=G.attributes.normal,C=G.attributes.color.array,I=G.index;
+  const out=[0,1,2,3,4,5].map(()=>({p:[],n:[],r:[],head:[0,0,0,0],top:0}));
+  for(let t=0;t<I.count;t+=3){const a=I.getX(t), f=out[Math.round(C[a*3+1]*255/20)]; if(!f) continue;
+    for(let j=0;j<3;j++){const v=I.getX(t+j), y=P.getY(v); f.p.push(P.getX(v),y,P.getZ(v)); f.n.push(N.getX(v),N.getY(v),N.getZ(v)); f.r.push(Math.round(C[v*3]*255/20));
+      if(y>0.9){f.head[0]+=P.getX(v);f.head[1]+=P.getZ(v);f.head[3]++;} if(y>f.top) f.top=y;}}
+  _ppl=out.map(f=>{const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(f.p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(f.n,3));
+    const r=new Uint8Array(f.r), keep=[]; for(let i=0;i<r.length;i+=3) if(r[i]<6) keep.push(i,i+1,i+2);
+    return {g,r,noArm:new THREE.BufferAttribute(new Uint16Array(keep),1),hx:f.head[0]/f.head[3],hz:f.head[1]/f.head[3],top:f.top};});
+  return _ppl;
+}
+const _pc=new THREE.Color();
+/** One figure in the given colours [skin, hair, top, bottom, shoes]; noArm leaves out the right arm (wavers get a waving one). */
+function personGeo(fig,cols,noArm){
+  const f=_ppl[fig], n=f.r.length, col=new Float32Array(n*3), slot=[0,0,1,2,3,4,2,0];
+  for(let i=0;i<n;i++){_pc.set(cols[slot[f.r[i]]]); col[i*3]=_pc.r; col[i*3+1]=_pc.g; col[i*3+2]=_pc.b;}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',f.g.attributes.position); g.setAttribute('normal',f.g.attributes.normal); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  if(noArm) g.setIndex(f.noArm); return g;
+}
+/** A standing person facing local -z, base at (x,y,z). Returns the colours used ({top, skin, h}) so callers can match a prop. */
+function person(k,x,y,z,cloth,opts){
+  opts=opts||{}; const sk=opts.skin||pick(SKIN), hair=opts.hair||0x1a1a1a;
+  if(pplFigs()){
+    const woman=opts.fig!==undefined?opts.fig<2:opts.topi?false:opts.woman!==undefined?opts.woman:Math.random()<0.45;
+    const fig=opts.fig!==undefined?opts.fig:pick(woman?PPL_WOMEN:PPL_MEN), h=opts.h||rand(1.5,1.66), topi=opts.topi&&!woman;
+    let top=cloth,bottom;
+    if(fig===0) bottom=pick(SURUWAL);
+    else if(fig===1) bottom=_pc.set(cloth).multiplyScalar(0.62).getHex();             // a sari: the same cloth, darker border
+    else if(topi&&!opts.noArm&&Math.random()<0.4){top=DAURA; bottom=LABEDA;}
+    else bottom=pick(TROUSERS);
+    const f=_ppl[fig], m=new THREE.Matrix4(); _e.set(0,opts.ry||0,0); _q.setFromEuler(_e); m.compose(_v.set(x,y,z),_q,_s.set(h,h,h));
+    k.parts.push({g:personGeo(fig,[sk,hair,top,bottom,0x2b2018],opts.noArm),c:null,m});
+    if(topi&&!k.model('topip',{len:0.2},x+f.hx*h,y+(f.top-0.06)*h,z+f.hz*h,0,h/1.6)) k.cyl(0.08*h,0.09*h,0x5a3a7a,x+f.hx*h,y+(f.top-0.01)*h,z+f.hz*h,8);
+    return {top,skin:sk,h};
+  }
   k.cyl(0.2,0.95,cloth,x,y+0.5,z,8,0,0,0,1.25); k.sph(0.14,sk,x,y+1.12,z,8);
-  k.sph(0.145,opts.hair||0x1a1a1a,x,y+1.17,z+0.02,8,1,0.8,1);
+  k.sph(0.145,hair,x,y+1.17,z+0.02,8,1,0.8,1);
   if(opts.topi) k.cyl(0.13,0.14,0x5a3a7a,x,y+1.28,z,8,0,0,0,1.1);
+  return {top:cloth,skin:sk,h:1.3};
 }

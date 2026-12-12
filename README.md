@@ -66,7 +66,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Hindu Temple Bell](https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d) | Rush At Games | Bells on the finish gate and temple frames |
 | [Bull Low Poly Game Asset](https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1) | kane_sk06 | Street bulls |
 | [Raju Sitting Talking](https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2) | faizalramlan | Raju and Hero Dai: repainted into daura-suruwal or a hero's jacket, animated in code |
-| [Nepali Dhaka Topi 3D Model](https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9) | Zarus.m | Raju's Dhaka topi |
+| [Nepali Dhaka Topi 3D Model](https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9) | Zarus.m | The runners' Dhaka topi, and the topis worn by men on the street |
 | [Monkey](https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6) | charles.tizon250 | The chasing and thieving monkeys (recoloured, tail added, posed on all fours) |
 | [Shrine (Temple) Low Poly Photogrammetry](https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d) | nepalvr360 | Patan shikhara and the stone-shrine wall |
 | [Buddhist Stupa Shrine Realistic Low Poly](https://sketchfab.com/3d-models/buddhist-stupa-shrine-realistic-low-poly-bf73366362cb42bba9d10fd96568741a) | nepalvr360 | Stupa walls and Swayambhu roadside stupas |
@@ -82,5 +82,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
 | [Baby Dog](https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab) | noahmostafa664 | Your pet puppy, in a Kukur Tihar garland |
 | [Momo (food)](https://sketchfab.com/3d-models/momo-food-c7fca235524a4a62b652da0571ebc824) | seirogan | The momos you collect: one momo cut from this scan of a real plate |
+| [Free Pack - Lowpoly People](https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548) | PolyOne Studio (polyone) | The shopkeepers and passers-by, dressed in kurta suruwal, saris, daura suruwal and dhaka topis |
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
 | [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Hero Dai on the runner screen |

@@ -119,8 +119,9 @@ function buildDecor(zi,grp,side,idx){
 // Waving shopkeepers (animated arm), lent to shop slots as they recycle
 const wavers=[];
 for(let i=0;i<10;i++){
-  const g=new THREE.Group(); g.add(mkModel(k=>person(k,0,0,0,pick(CLOTH),{topi:Math.random()<0.4})));
-  const arm=new THREE.Group(); arm.position.set(0.2,0.95,0); const am=new THREE.Mesh(G_BOX,lam(pick(CLOTH))); am.scale.set(0.09,0.5,0.09); am.position.y=-0.25; arm.add(am); g.add(arm);
+  let p; const g=new THREE.Group(); g.add(mkModel(k=>{p=person(k,0,0,0,pick(CLOTH),{topi:Math.random()<0.4,noArm:true,fig:i%3});}));
+  // the waving arm: a sleeve in the shirt's colour and a hand, hinged at the right shoulder
+  const arm=new THREE.Group(); arm.position.set(0.105*p.h,0.81*p.h,0); arm.add(mkModel(k=>{k.cyl(0.042,0.46,p.top,0,-0.21,0,6,0,0,0,0.8); k.sph(0.045,p.skin,0,-0.46,0,6);})); g.add(arm);
   g.visible=false; wavers.push({g,arm,slot:null,ph:rand(0,6)});
 }
 const slots=[]; const nextSlotD=[0,0];

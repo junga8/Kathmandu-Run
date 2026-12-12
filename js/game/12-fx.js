@@ -129,8 +129,8 @@ function updateBirds(dt,t){
 // people strolling along both pavements (a small pool, re-used as you pass them)
 const walkers=[];
 for(let i=0;i<6;i++){const k=new Kit(),c=pick(CLOTH);person(k,0,0,0,c,{topi:Math.random()<0.35,hair:Math.random()<0.5?0x1a1a1a:0x2b1d14});
-  if(Math.random()<0.4)k.cyl(0.25,0.03,pick([0xe8202a,0x1e4fd8,0x222222]),0.25,1.7,0,8);            // an umbrella
-  else if(Math.random()<0.5)k.box(0.3,0.36,0.12,pick(CLOTH),0,0.95,0.2);                              // a shoulder bag
+  if(Math.random()<0.4){k.cone(0.5,0.22,pick([0xe8202a,0x1e4fd8,0x222222]),0.12,1.98,0,8); k.cyl(0.012,0.75,0x222222,0.12,1.55,0,4);}   // an umbrella
+  else if(Math.random()<0.5)k.box(0.28,0.34,0.12,pick(CLOTH),0,1.0,0.12);                             // a backpack
   const g=new THREE.Group();g.add(k.build());g.visible=false;world.add(g);walkers.push({g,on:false,d:0,x:0,v:0,ph:rand(0,6)});}
 function updateWalkers(dt,t){
   const live=state==='play'||state==='title'||state==='intro';
