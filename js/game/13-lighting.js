@@ -53,6 +53,7 @@ function updateLandmarks(dt){
     L.group.position.set(L.baseX+camera.position.x*0.5,-90*(1-L.pres)+(L.zone===Z.swayambhu?upF*10:0),L.baseZ);
     if(L.zone===Z.newroad){L.group.position.x-=climbF*38; L.group.position.z+=climbF*70; L.group.position.y-=climbF*18; L.group.rotation.y+=dt*0.25*climbF;}   // circling up the tower
   }
+  if(!himalReal&&MODELS.himal) useHimalModel();
   mtnFar.position.x=camera.position.x*0.92; mtnNear.position.x=camera.position.x*0.72;
   updateCity(dt,ZONES[zoneAt(dist+170)].key,mtnNear.material.color);
 }

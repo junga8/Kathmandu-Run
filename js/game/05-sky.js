@@ -7,6 +7,17 @@ const mtnFar=new THREE.Mesh(new THREE.PlaneGeometry(1150,130),new THREE.MeshBasi
 mtnFar.position.set(0,50,-420); mtnFar.renderOrder=-2; scene.add(mtnFar);
 const mtnNear=new THREE.Mesh(new THREE.PlaneGeometry(1000,90),new THREE.MeshBasicMaterial({map:texMountains(1),transparent:true,fog:false,depthWrite:false}));
 mtnNear.position.set(0,30,-360); mtnNear.renderOrder=-1; scene.add(mtnNear);
+/** Swap the painted far range for real Himalayan relief: four turned copies of one elevation tile (Nate Loper's
+ *  "Mount Everest, Himalayan Mountains", shape only, painted with snow and rock), meeting in valleys, behind the valley
+ *  hills. It stays one draw call and keeps the day, dusk and night tint of the old painting. */
+let himalReal=false;
+function useHimalModel(){
+  himalReal=true; const W=380;
+  const m=modelCopies('himal',{w:W},[[-540,0,-455,0],[-180,0,-485,Math.PI/2],[180,0,-450,Math.PI],[540,0,-480,-Math.PI/2]]); if(!m) return;
+  const old=mtnFar.material; mtnFar.geometry.dispose(); old.map.dispose();
+  mtnFar.geometry=m.geometry; mtnFar.material=new THREE.MeshBasicMaterial({vertexColors:true,fog:false}); mtnFar.material.color.copy(old.color); old.dispose();
+  mtnFar.position.set(mtnFar.position.x,-14,0);
+}
 const sunMesh=new THREE.Mesh(new THREE.CircleGeometry(13,24),new THREE.MeshBasicMaterial({color:0xfff0c0,fog:false}));
 sunMesh.position.set(-80,60,-470); scene.add(sunMesh);
 const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xffd090,transparent:true,opacity:.6,fog:false,depthWrite:false}));
