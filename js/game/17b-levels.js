@@ -76,7 +76,8 @@ function levelGenRow(d){
   else if(L.mech==='bandh'&&pieceN%2===1&&d<s0+S.len-210){pieceN++;plan=KDCore.planSetPiece('andolan',{d0:d,runSpeed,bikeBlock},RNG);quip('andolan',1.8);chantT=0.4;Snd.shutter();nextPieceD=d+rand(190,240);}   // every other piece is the protest itself
   else if(L.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
   else if(LEVEL_PIECES[L.mech]){
-    const LP=LEVEL_PIECES[L.mech],kind=LP.kinds[pieceN++%LP.kinds.length];
+    const LP=LEVEL_PIECES[L.mech]; let kind=LP.kinds[pieceN++%LP.kinds.length];
+    if(L.mech==='dharahara'&&Math.random()<0.3){kind='sitin'; Snd.chant();}   // now and then a small sit-in at Ratna Park, by Sundhara
     if(L.mech==='dharahara'&&d>s0+S.len*0.6) return false;      // the tower climb is plain running
     plan=KDCore.planLevelPiece(kind,{d0:d,runSpeed},RNG); nextPieceD=d+rand(LP.gap[0],LP.gap[1]);
     if(kind==='rooftops') quip('rooftops',1.6);

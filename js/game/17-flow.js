@@ -171,7 +171,7 @@ const HOLI_COLS=[0xff2d8a,0xffc928,0x19c37d,0x1e4fd8,0xff7a00,0x8e24aa];
 function updateEvents(dt){
   if(tutorial) return;
   if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)&&!levelAt(dist+110)){
-    const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,andolan:1.2,jam:1.4}; if(timeAlive<45){w.police=0;w.andolan=0;w.jam=0;} startEvent(weighted(w));
+    const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,jam:1.4}; if(timeAlive<45){w.police=0;w.jam=0;} startEvent(weighted(w));   // protests have their own place (the Maitighar bandh) and small sit-ins at Ratna Park
   }
   if(ev){
     ev.t+=dt;
