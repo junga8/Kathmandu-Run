@@ -56,6 +56,7 @@ Same method as round 2: the old and new builds measured back to back on this Mac
 | --- | --- | --- | --- |
 | `eb4541b` | Thamel shops sell what their sign says (pashminas, trekking jackets and boots, brass bowls with thangkas, books, a momo steamer, a sekuwa grill, a chiya kettle with tea glasses, a guest-house door), behind concrete pillars, a step and a rolled-up shutter. | Draw calls 258 → 258 (built into the slot's existing merged mesh). Triangles 147k → 178k. No frame hitches. | Shops read as real Thamel shops instead of coloured cubes and giant T-shirts. |
 | `fb53d75` | Pavements are worn grey concrete slabs with stains, cracks and dust; walls get rain streaks, faded patches, soot and hairline cracks. | Draw calls unchanged (texture only). Longest start-up task 204 → 215 ms. No frame hitches. | The street looks lived in instead of freshly tiled. |
+| `942e74a` | Asan, New Road and Ring Road shops sell real goods too. Asan: spice and grain sacks, steel and brass utensils, cloth. New Road: goods follow the sign (phones, televisions, clothes, sarees, cyber cafe, photo studio, sweets, gold). Ring Road: a tyre-puncture stall on some slots. | Draw calls 267 → 268 (desktop), 261 → 255 (phone profile), the same within run-to-run noise. Triangles 187k → 207k / 182k → 190k. No frame hitches. | Every market street now reads as a real market; `docs/look-before-after-2.jpg` shows Asan and New Road. |
 
 The service-worker cache is now `momo-run-v18`.
 
@@ -63,6 +64,5 @@ The service-worker cache is now `momo-run-v18`.
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
 2. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.
 3. A real-phone pass: budget Android, iPhone, and in-app browsers (Facebook, Messenger, TikTok).
-4. Shopfronts for the other zones (Asan, New Road and Ring Road still use the older props).
-5. Swipe threshold scaled to the screen, plus a left-edge guard.
-6. Free decor for places already passed.
+4. Swipe threshold scaled to the screen, plus a left-edge guard.
+5. Free decor for places already passed.
