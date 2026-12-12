@@ -8,7 +8,7 @@ const RUNNERS={
   hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
   boksi:{name:'Kichkandi',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
-  lama:{name:'Dorje Lama',tag:'Maroon zen, saffron dhonka & rope sandals: the fastest monk in Boudha',model:'lama'},
+  lama:{name:'Dorje Lama',tag:'A warrior monk: shaven head, steel arm guards & baggy trousers',model:'lama'},
 };
 /** The skinned model a runner is built from. (Aarav, Maya and Kanchha were removed at the owner's request; old saves become Raju.) */
 const RIG_OF=id=>id==='raju'||id==='hero'?'raju':(RUNNERS[id]&&RUNNERS[id].model)||null;
