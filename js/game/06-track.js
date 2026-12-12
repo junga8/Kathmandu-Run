@@ -113,7 +113,7 @@ function buildDecor(zi,grp,side,idx){
     for(let i=0;i<3;i++) k.box(0.6,0.3,0.4,0xa0452c,fx+o*rand(1.2,2.2),SW+0.15+i*0.3,rand(-2.5,-1.5));
     grp.userData.dust=true;
   }
-  if(k.parts.length) grp.add(k.build());
+  grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
   if(gk.parts.length) grp.add(gk.build(VC_GLOW));
 }
 
@@ -129,13 +129,12 @@ function makeSlot(side,index){
   const g=new THREE.Group(); world.add(g);
   const geoB=new THREE.BoxGeometry(1,1,1),baseUV=geoB.attributes.uv.array.slice();
   const bld=new THREE.Mesh(geoB,MAT_NEWARI); g.add(bld);
-  const roof=new THREE.Mesh(G_BOX,lam(0x3b2314)); g.add(roof);
-  const tank=new THREE.Mesh(gCyl(1,1,10),lam(0x1c1c1c)); tank.scale.set(0.7,1.1,0.7); g.add(tank);
+  const vc=new THREE.Mesh(new THREE.BufferGeometry(),VC); g.add(vc);   // roof + water tank + this place's shop decor, one draw call
   const fx=-side*3,o=-side;
   const candle=mkModel((k,gk)=>{for(let i=0;i<2;i++){const cz=rand(-1.8,1.8);k.cyl(0.05,0.16,0xf5f0e0,fx+o*0.3,1.33,cz,6);gk.sph(0.06,0xffc040,fx+o*0.3,1.47,cz,5,1,1.8,1);}});
   g.add(candle);
   const zg=ZONES.map(()=>null);   // zone decor is built on demand, see ensureDecor()
-  return {g,side,index,bld,roof,tank,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null};
+  return {g,side,index,bld,vc,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null};
 }
 /** Builds (once) the decor a slot shows in zone zi. */
 function ensureDecor(s,zi){if(s.zg[zi])return s.zg[zi];const grp=new THREE.Group();buildDecor(zi,grp,s.side,s.index);grp.visible=false;s.g.add(grp);s.zg[zi]=grp;return grp;}
@@ -158,15 +157,15 @@ function configureSlot(s,d){
   else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);}
   else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
   else showB=false;
-  s.bld.visible=s.roof.visible=showB;
-  s.tank.visible=showB&&(key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.5;
+  s.bld.visible=showB;
+  const k=new Kit(); for(const p of ud.kit) k.parts.push(p);
   if(showB){
     s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
     const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring');
-    s.roof.material=lam(flat?0xcfc6b6:(key==='boudha'?0x7a1f1f:0x3b2314));
-    s.roof.scale.set(6.9,0.3,s.len+0.3); s.roof.position.set(-s.side*0.45,h+0.15,0);
-    s.tank.position.set(s.side*rand(0.5,2),h+0.7,rand(-1.5,1.5));
+    k.box(6.9,0.3,s.len+0.3,flat?0xcfc6b6:(key==='boudha'?0x7a1f1f:0x3b2314),-s.side*0.45,h+0.15,0);   // roof
+    if((key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.5) k.cyl(0.7,1.1,0x1c1c1c,s.side*rand(0.5,2),h+0.7,rand(-1.5,1.5),10);   // black water tank
   }
+  s.vc.geometry.dispose(); s.vc.geometry=k.parts.length?mergeParts(k.parts):new THREE.BufferGeometry(); s.vc.visible=k.parts.length>0;
   s.emit=ud.emit||null; s.dust=!!ud.dust;
   // waving shopkeeper
   if(s.waver){s.waver.g.visible=false;s.waver.slot=null;s.g.remove(s.waver.g);s.waver=null;}
