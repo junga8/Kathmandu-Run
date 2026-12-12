@@ -7,7 +7,7 @@ import {
   classifyHit, overlapX, overlapD, overlapY, rampHeight,
   tickTimers, createCombo, comboHit, comboReset, grantLives,
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
-  SAVE_KEY, defaults, migrate, loadSave, writeSave,
+  SAVE_KEY, BACKUP_KEY, CORRUPT_KEY, defaults, migrate, loadSave, writeSave,
   planRow, planSetPiece, checkPassable, LEN, PASS, planLevelPiece, levelStars, levelUnlocked,
 } from '../js/core/index.js';
 
@@ -175,6 +175,22 @@ test('saves round-trip and v3 wins over v2', () => {
   writeSave(store, s);
   const again = loadSave(store);
   assert.equal(again.best, 77); assert.deepEqual(again.levels.thamel, { stars: 2 }); assert.deepEqual(again.set.keys.jump, ['k']);
+});
+
+test('a damaged save is restored from the backup and kept for inspection', () => {
+  const store = memStore();
+  const s = loadSave(store); s.best = 4321; s.bank = 900; assert.equal(writeSave(store, s), true);
+  store.m[SAVE_KEY] = '{"best":43';                       // e.g. the browser died mid-write
+  const info = {}, again = loadSave(store, info);
+  assert.equal(again.best, 4321); assert.equal(again.bank, 900); assert.equal(info.recovered, 'backup');
+  assert.equal(store.m[CORRUPT_KEY], '{"best":43');
+});
+
+test('a refused write is reported and never replaces the backup', () => {
+  const store = memStore(); const s = loadSave(store); s.best = 10; writeSave(store, s);
+  const full = { get: store.get, set: (k) => (k === SAVE_KEY ? false : store.set(k)) };
+  s.best = 20; assert.equal(writeSave(full, s), false);
+  assert.equal(JSON.parse(store.m[BACKUP_KEY]).best, 10);
 });
 
 // ---------------------------------------------------------------- fair spawning

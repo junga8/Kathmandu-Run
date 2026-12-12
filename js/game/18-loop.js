@@ -115,6 +115,8 @@ function bootStep(){
   if(loadBar) loadBar.style.width=Math.round(35+65*Math.min(1,(decorZ+decorI/slots.length)))+'%';
   if(decorZ<1){requestAnimationFrame(bootStep);return;}
   rebuildRunner(); resetTrack(); refreshTitle(); refreshMuteBtn(); prewarm();
+  if(LOAD_INFO.recovered==='backup') toast('Your save was damaged, so we restored your last good one.');
+  else if(LOAD_INFO.recovered==='damaged') toast('Your save was damaged. A copy is kept; starting fresh.');
   last=performance.now(); requestAnimationFrame(frame); window.KD_RUNNING=true;
   const l=$('loading'); l.style.opacity='0'; setTimeout(()=>l.remove(),550);
 }

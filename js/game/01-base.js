@@ -13,11 +13,13 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function weighted(obj){let s=0;for(const k in obj)s+=Math.max(0,obj[k]);let r=Math.random()*s;for(const k in obj){r-=Math.max(0,obj[k]);if(r<=0&&obj[k]>0)return k;}return Object.keys(obj)[0];}
 const Store={
   get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
-  set(k,v){try{localStorage.setItem(k,String(v));}catch(e){/* storage unavailable */}}
+  set(k,v){try{localStorage.setItem(k,String(v));return true;}catch(e){return false;}}   // false: storage full or blocked
 };
 // Save data: defaults and v2 → v3 migration live in js/core/save.js (tested in tests/core.test.mjs).
-const SAVE=KDCore.loadSave(Store);
-const save=()=>KDCore.writeSave(Store,SAVE);
+const LOAD_INFO={}, SAVE=KDCore.loadSave(Store,LOAD_INFO);
+let saveWarned=false;
+/** Saves, and tells the player once if the browser refuses (storage full, private mode limits). */
+const save=()=>{const ok=KDCore.writeSave(Store,SAVE); if(!ok&&!saveWarned&&typeof toast==='function'){saveWarned=true;toast('Your phone storage is full, so progress may not be saved.');} return ok;};
 const DEV_DIGITS='०१२३४५६७८९';
 const fmt=n=>{const s=String(Math.max(0,Math.floor(n)));return SAVE.set.dev?s.replace(/[0-9]/g,d=>DEV_DIGITS[d]):s;};
 // phone vibration: only on touch screens, and only once the player has interacted (browsers block it otherwise)

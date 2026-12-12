@@ -2,6 +2,8 @@
 // Storage is any object with get(key, fallback) and set(key, value), so tests can use a plain map.
 
 export const SAVE_KEY = 'kd_save_v3';
+export const BACKUP_KEY = 'kd_save_v3_backup';   // the last save that was written and read back intact
+export const CORRUPT_KEY = 'kd_save_v3_corrupt'; // a damaged save is kept here, never thrown away
 const OLD_KEYS = ['kd_save_v2'];
 const LEGACY_BEST = 'kd_best';
 
@@ -72,12 +74,25 @@ function readJSON(storage, key) {
   try { const t = storage.get(key, null); return t ? JSON.parse(t) : null; } catch (e) { return null; }
 }
 
-/** Loads the newest save found (v3, else v2), plus the very first version's best score. */
-export function loadSave(storage) {
+/** Loads the newest save found (v3, else its backup, else v2), plus the very first version's best score.
+ *  If the main save is damaged it is copied to CORRUPT_KEY and the backup is used; `info.recovered` says so. */
+export function loadSave(storage, info = {}) {
   let raw = readJSON(storage, SAVE_KEY);
+  if (!raw) {
+    const text = storage.get(SAVE_KEY, null);
+    if (text) { storage.set(CORRUPT_KEY, text); info.recovered = 'damaged'; }
+    raw = readJSON(storage, BACKUP_KEY);
+    if (raw && text) info.recovered = 'backup';
+  }
   if (!raw) for (const k of OLD_KEYS) { raw = readJSON(storage, k); if (raw) break; }
   const legacy = parseInt(storage.get(LEGACY_BEST, '0'), 10) || 0;
   return migrate(raw, legacy);
 }
 
-export function writeSave(storage, s) { storage.set(SAVE_KEY, JSON.stringify(s)); }
+/** Writes the save, reads it back, and only then refreshes the backup. Returns false if storage refused it (full or blocked). */
+export function writeSave(storage, s) {
+  const text = JSON.stringify(s);
+  if (storage.set(SAVE_KEY, text) === false || storage.get(SAVE_KEY, null) !== text) return false;
+  storage.set(BACKUP_KEY, text);
+  return true;
+}
