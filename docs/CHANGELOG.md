@@ -77,8 +77,13 @@ The service-worker cache is now `momo-run-v18`.
 | 99fa94f | Kanchha (the 2PAC model), Aarav and Maya are removed at your request. Old saves for those runners open as Raju, and new players start as Raju. | kanchha.kdm (373 KB) deleted. Old saves checked for each removed runner. | Five runners left: Raju, Hero Dai, Biralo Didi, Boksi, Dorje Lama. |
 | 122a1f9 | A new place after Putalisadak: **Maitighar to Baneshwor on a bandh day**. Every shutter is down, there is no traffic and no stalls, kids play cricket in the empty road, tyres burn, and every other set piece is the protest with riot police and tear gas. It is non-partisan. | 40 s on the stage: 266 draw calls, 311k triangles on average, 521k at the protest's peak (the random protest it replaces averaged 637k). A 5,000-row test checks that every bandh row is passable. | The bandh has its own place, as decided in the evaluation. |
 | 9e0af65 | Random protests no longer turn up anywhere. Instead, about one Sundhara set piece in three is a small sit-in beside Ratna Park, with no police. | The sit-in came up in 4 of 14 forced pieces. | Protests appear where they really gather in Kathmandu. |
+| c6dfb08 | Biralo Didi, Kichkandi and the warrior monk stand like people on the runner screen, at the start and at a finish, instead of cheering with both arms up. Raju and Hero Dai still dance. | Checked on the runner screen for each. | Your request. |
+| a9808bf | Those three always wear their own clothes, so the outfit chips are hidden for them. | They already ignored the outfit, so the buttons did nothing. | Your request. |
+| f3cd604 | Boksi is renamed **Kichkandi**. | Saves keep working (same internal id). | Your request. |
+| 51bb7d8 | The warrior monk (Dorje Lama) is back in the original model's own colours, without the maroon and saffron recolour. | Same skeleton, 31k triangles, 225 KB gzipped. | Your request. |
+| 8d98730 | No Devanagari on screen titles: the logo, the map, the place banners and the call-outs are in English letters. Nepali script stays on shop signs, protest placards and the welcome arches. | No Devanagari found in the title, map or call-outs. | Your request. |
 
-The service-worker cache is now `momo-run-v25`.
+The service-worker cache is now `momo-run-v27`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
