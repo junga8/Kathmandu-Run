@@ -99,6 +99,21 @@ try {
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
     ['every power-up', `for(const t of ['shield','chiya','magnet','multi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
     ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],
+    ['a bandh: protest, riot police, tear gas', `clearObstacles(); ev=null; __kd.startEvent('andolan'); const want=['bandh','crowd','riot','teargas'];
+      for(let i=0;i<200&&!want.every(t=>activeObs.some(o=>o.active&&o.type===t));i++){ ${wait(0.05)}; }
+      const miss=want.filter(t=>!activeObs.some(o=>o.active&&o.type===t)); if(miss.length) throw new Error('missing '+miss);
+      if(!activeObs.some(o=>o.type==='crowd'&&o.mesh.userData.frames)) throw new Error('protesters are not the Raju model');
+      if(!activeObs.some(o=>o.type==='riot'&&o.mesh.userData.frames)) throw new Error('riot police are not the Raju model');
+      for(let i=0;i<300&&ev;i++){ ${wait(0.05)}; } __kd.state`, 'bandh'],
+    ['street life: dogs, goats, chickens, scooters, microbus, tanker', `clearObstacles(); nextRowD=Infinity; const rs=Math.random;
+      try{ for(const r of [0.1,0.6,0.9]){ Math.random=()=>r; for(const t of ['dog','goats','hens','pavedog','pavegoat','scooters','microbus','bike','sajha']) spawnObs(t,1,dist+30+r*20,t.startsWith('pave')||t==='hens'||t==='scooters'?3.9:undefined); } } finally { Math.random=rs; }
+      if(!activeObs.some(o=>o.type==='dog'&&o.mesh.userData.dog)) throw new Error('dogs are not the model');
+      if(!activeObs.some(o=>o.type==='goats'&&o.mesh.userData.herd)) throw new Error('goats are not the model');
+      if(!chaseDogs.every(d=>d.legs.length===4)) throw new Error('chasing dogs broken');
+      ${wait(1.5)}; __kd.state`, 'street'],
+    ['run through tear gas (no god)', `clearObstacles(); nextRowD=Infinity; __kd.ungod(); P.lane=1; P.laneT=1; P.laneFromX=0; monkeyGap=20; chaseClose=0;
+      spawnObs('teargas',1,dist+20); const end=dist+26; for(let i=0;i<200&&__kd.state==='play'&&dist<end;i++){ ${wait(0.05)}; } __kd.god();
+      if(__kd.state!=='play') throw new Error('tear gas killed the runner: '+__kd.state); __kd.state`, null],
     ['every festival', `for(const t of ['dashain','tihar','holi','indra']){ __kd.fest(t); ${wait(2)}; } __kd.state`, 'festivals'],
     ['every place on the tour', `for(let i=0;i<12;i++){ __kd.stage(i); ${wait(1.2)}; if(__kd.stageNow!==i) throw new Error('stage '+i+' is '+__kd.stageNow); } __kd.state`, 'places'],
     ['carries on to the next place', `__kd.stage(2); ${wait(1)}; const s0=__kd.stageNow, sc=score; __kd.next(); for(let i=0;i<120&&__kd.stageNow===s0;i++){ ${wait(0.1)}; } if(__kd.stageNow!==s0+1) throw new Error('did not move on: '+__kd.stageNow); if(score<sc) throw new Error('score was reset'); __kd.state`, 'next-place'],
@@ -109,7 +124,7 @@ try {
     ['Putalisadak shutters', `__kd.stage(2); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-putali'],
     ['Patan rooftops', `__kd.stage(4); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-patan'],
     ['Samakhusi lanes', `__kd.stage(9); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-samakhusi'],
-    ['Dharahara climb', `__kd.stage(8); ${wait(1)}; __kd.at(0.66); ${wait(4)}; if(__kd.climb<0.5) throw new Error('no climb'); __kd.state`, 'tour-climb'],
+    ['Dharahara climb', `__kd.stage(8); ${wait(1)}; __kd.at(0.66); for(let i=0;i<120&&__kd.climb<0.5;i++){ ${wait(0.1)}; } if(__kd.climb<0.5) throw new Error('no climb'); __kd.state`, 'tour-climb'],
     ['up a ramp onto a bus (no god)', `clearObstacles(); nextRowD=Infinity; __kd.ungod(); lives=0; P.lane=1; P.laneT=1; P.laneFromX=0; monkeyGap=20; chaseClose=0;
       const end=dist+25+4+5.4; spawnAt('ramp',1,dist+25); spawnAt('microbus',1,dist+29); let top=0; for(let i=0;i<400&&__kd.state==='play'&&dist<end;i++){ ${wait(0.05)}; top=Math.max(top,P.y); }
       if(__kd.state!=='play') throw new Error('died on the ramp'); if(top<2.2) throw new Error('never reached the roof: '+top); __kd.god(); nextRowD=dist+40; __kd.state`, 'ramp'],

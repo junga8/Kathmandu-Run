@@ -204,10 +204,20 @@ function genRow(d){
     const ramp=plan.items.find(it=>it.k==='obs'&&it.type==='ramp'), bus=ramp&&plan.items.find(it=>it.k==='obs'&&it.type==='microbus'&&it.lane===ramp.lane);
     if(bus) placeDalbhat(bus.lane,bus.front+4.2,2.3+1.25);
   }
+  pavement(d,plan.rowLen||4);
   if(plan.usedMask) nextMaskD=d+110;
   if(plan.usedPower) nextPowerD=d+rand(300,480);
   nextRowD=plan.next;
 }
+/** Life on the pavement beside a row: chickens, a sleeping dog, a tethered goat, parked scooters. Decoration only. */
+const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavegoat',1]];
+function pavement(d,len){
+  if(Math.random()>0.42) return;
+  const t=weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
+  o.mesh.rotation.y=t==='scooters'?(side>0?0:Math.PI):rand(0,6.3); o.ph=Math.random();
+}
+/** Tear gas: the screen hazes over and the runner coughs. */
+function tearGas(){const h=document.getElementById('haze'); if(!h) return; h.style.transition='none'; h.style.opacity=reducedMotion()?'0.45':'0.85'; void h.offsetWidth; h.style.transition='opacity 1.8s ease-in 0.5s'; h.style.opacity='0'; toast('Tear gas! Keep running');}
 /** Turns plan items from KDCore into obstacles, momos and pickups. */
 function buildPlan(items,row){
   const kalanki=row&&!!rowLevel&&rowLevel.mech==='kalanki';
@@ -327,6 +337,7 @@ function checkCollisions(){
     else if(def.boost){if(!o.used&&xo&&dov&&P.y<0.5&&state==='play'){o.used=true;speedPad(o);}}
     else if(def.pit){if(!o.ignore&&xo&&Math.abs(o.d-dist)<o.len/2&&P.y<0.05&&state==='play'){o.ignore=true;fallInPit(o);}}
     else if(def.dhara){if(!o.used&&xo&&dov&&state==='play'){o.used=true;drinkDhara(o);}}
+    else if(def.gas){if(!o.ignore&&xo&&dov&&P.y<2&&state==='play'){o.ignore=true;penalty=Math.min(penalty,0.78);Snd.cough();tearGas();}}
     else if(def.slow){if(!o.ignore&&xo&&dov&&P.y<0.25&&state==='play'){o.ignore=true;penalty=Math.min(penalty,0.72);Snd.splash();burst(o.x,0.3,o.d,0x9ab8d0,10);}}
     else if(!o.ignore&&xo&&dov&&KDCore.overlapY(P.y,ph,o.y0,def.y1)&&state==='play') hitObstacle(o);
     o.prevX=xo; o.prevD=dov;
@@ -450,6 +461,7 @@ function updateObstacles(dt){
     o.mesh.position.z=-(o.d-dist);
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
     else if(o.type==='cow'&&o.mesh.userData.walk) walkCow(o);
+    if(o.mesh.userData.anim&&o.d-dist<95) o.mesh.userData.anim(o,tSec,dt);
     if(o.lurch&&moving) updateLurch(o,dt);
     if(o.def.porter) updatePorter(o,tSec); else if(o.def.shutter) updateShutter(o,tSec,moving); else if(o.type==='flyers') updateFlyers(o,tSec);
     else if(o.def.dhara&&!o.used&&Math.random()<0.5) puffRaw(o.x+0.3+rand(-.1,.1),rand(0.3,1.1),o.d+rand(-.3,.3),0xbfe6ff,rand(.15,.3),rand(-.6,.2),rand(-.2,.6),rand(-.5,.5),.2,rand(.4,.7),.5);
@@ -459,7 +471,7 @@ function updateObstacles(dt){
       o.alerted=true; const s=o.def.sound;
       if(s==='tempo'){if(Math.random()<0.5)Snd.putter();else if(Math.random()<0.5)Snd.honk();}
       else if(s==='bus'){if(Math.random()<0.35)Snd.busTune();else if(Math.random()<0.5)Snd.honk();}
-      else if(s==='moo'&&Math.random()<0.75)Snd.moo(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
+      else if(s==='moo'&&Math.random()<0.75)Snd.moo(); else if(s==='goat')Snd.bleat(); else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
     }
   }
 }

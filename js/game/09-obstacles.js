@@ -4,6 +4,7 @@
    9. OBSTACLES
    ===================================================================== */
 // Sketchfab models (04b-models.js) mixed in with the hand-built ones; each falls back to the hand-built version
+const SCOOTER_RY=0;   // the scooter model faces +z as converted
 function modelGroup(id,fit){const m=modelMesh(id,fit); if(!m) return null; const g=new THREE.Group(); g.add(m); return g;}
 function buildTempo(){ // a white Kathmandu taxi now and then; mostly the Safa tempo
   return (Math.random()<0.3&&modelGroup('taxi',{len:3.3,w:1.6,h:1.95,stretch:true}))||buildTempoKit();}
@@ -34,7 +35,22 @@ function buildTempoKit(){
   for(const s of [-1,1]){const m=new THREE.Mesh(G_PLANE,mat);m.scale.set(1.5,0.25,1);m.position.set(s*0.765,1.05,-0.55);m.rotation.y=s*Math.PI/2;g.add(m);}
   return g;
 }
-function buildBus(){return mkModel((k,gk)=>{const sc=pick([[0xf5f5f5,0x1e4fd8],[0xf5f5f5,0xe8202a],[0x1e88e5,0xffffff],[0xffd400,0x1d1d1d]]);
+/** Kathmandu microbus: a Toyota Hiace in white with a coloured stripe, a luggage rail and its route board. Faces +z. */
+const ROUTES=['कलंकी - रत्नपार्क','चाबहिल - बालाजु','कोटेश्वर - लगनखेल','गोंगबु - कलंकी','भक्तपुर - रत्नपार्क','सामाखुसी - न्युरोड'];
+const routeMats={};
+function buildBus(){
+  if(!MODELS.hiace) return buildBusKit();
+  const stripe=pick([0x1f6fb2,0x1f8a4c,0xc8102e,0x1f6fb2]);
+  const g=mkModel((k,gk)=>{k.model('hiace',{len:5.3,w:1.9,h:2.2,stretch:true},0,0,0,Math.PI);
+    for(const x of [-0.965,0.965]) k.box(0.02,0.13,4.2,stripe,x,0.98,-0.2);
+    for(const x of [-0.7,0.7]) k.box(0.05,0.06,3.6,0x2a2a2a,x,2.26,-0.5);
+    k.box(1.45,0.05,0.05,0x2a2a2a,0,2.26,1.3); k.box(1.45,0.05,0.05,0x2a2a2a,0,2.26,-2.3);
+    if(Math.random()<0.6){k.box(0.7,0.3,0.6,pick([0x3a5a8a,0x8a3a2a,0x5a5a3a]),-0.3,2.35,-1.2); k.box(0.5,0.22,0.45,0x2a2a2a,0.35,2.33,-0.4);}
+    for(const x of [-0.62,0.62]) gk.sph(0.09,0xfff3b0,x,0.72,2.66,8);});
+  const r=pick(ROUTES), sign=new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.2),routeMats[r]||(routeMats[r]=signMat(r,'#f4efe2','#b01020',256,48)));
+  sign.position.set(0,1.98,2.7); sign.rotation.x=-0.35; g.add(sign); return g;
+}
+function buildBusKit(){return mkModel((k,gk)=>{const sc=pick([[0xf5f5f5,0x1e4fd8],[0xf5f5f5,0xe8202a],[0x1e88e5,0xffffff],[0xffd400,0x1d1d1d]]);
   k.box(1.8,1.75,5.4,sc[0],0,1.25,0); k.box(1.82,0.55,4.4,0x1f2a36,0,1.62,-0.3); k.box(1.6,0.6,0.03,0x1f2a36,0,1.55,2.71);
   k.box(1.83,0.14,5.42,sc[1],0,0.95,0); k.box(1.7,0.12,4.8,0x444444,0,2.19,-0.2); k.box(1.8,0.2,0.1,0x333333,0,0.5,2.72);
   for(const x of [-0.85,0.85])for(const z of [-1.8,1.8]) k.cyl(0.36,0.25,0x1a1a1a,x,0.36,z,10,0,0,Math.PI/2);
@@ -49,7 +65,7 @@ function buildRamp(){return mkModel(k=>{const L=4,top=2.3,len=Math.hypot(L,top),
 /** Kathmandu's cows amble down the road. The bull model's legs are split off into four pivots so they can walk. */
 function buildCow(){return walkingModel('bull',{len:2.0,h:1.7,w:0.9},0.42)||buildCowKit();}
 const _walkSplit={};
-function walkingModel(id,fit,legFrac){
+function walkingModel(id,fit,legFrac,matOverride){
   const src=modelGeo(id,fit); if(!src) return null;
   let sp=_walkSplit[id];
   if(!sp){
@@ -65,7 +81,7 @@ function walkingModel(id,fit,legFrac){
     sp=_walkSplit[id]={geos,top,piv:[0,1,2,3].map(q=>n[q]?[sx[q]/n[q],sz[q]/n[q]]:[0,0])};
     if(n.some(c=>c===0)) return null;
   }
-  const mat=MODELS[id].mat, g=new THREE.Group(), body=new THREE.Group(); g.add(body); body.add(new THREE.Mesh(sp.geos[4],mat));
+  const mat=matOverride||MODELS[id].mat, g=new THREE.Group(), body=new THREE.Group(); g.add(body); body.add(new THREE.Mesh(sp.geos[4],mat));
   const legs=[0,1,2,3].map(q=>{const p=new THREE.Group(),m=new THREE.Mesh(sp.geos[q],mat),[x,z]=sp.piv[q];
     p.position.set(x,sp.top,z); m.position.set(-x,-sp.top,-z); p.add(m); body.add(p); return p;});
   g.userData.walk={body,legs}; return g;
@@ -76,7 +92,8 @@ function buildCowKit(){return mkModel(k=>{const c=pick([0xf2ede4,0xe8e0d0,0xd9cb
   for(const s of [-1,1]){k.box(0.05,0.06,0.06,0x111111,s*0.22,1.33,1.18);k.cone(0.06,0.4,0xe6d6a8,s*0.17,1.62,1.0,6,0,0,-s*0.45);k.box(0.25,0.08,0.12,c,s*0.3,1.38,0.95);k.box(0.2,0.2,0.6,c,s*0.5,0.15,0.4);}
   k.box(0.09,0.09,0.02,0xd81b1b,0,1.4,1.37); k.tor(0.3,0.07,0xff8c00,0,0.86,0.8,1.1,0,0); k.tor(0.22,0.06,0xffc107,0,0.74,0.92,1.1,0,0);
   k.box(0.08,0.08,0.6,c,0.3,0.3,-1.0,0,0.3,0);});}
-function buildDogs(){return mkModel(k=>{for(const [x0,z0,dir] of [[-0.3,0.2,1],[0.35,-0.25,-1]]){const c=pick([0x8d6e63,0x3e2f25,0xc9a46a,0xe0d0b0]);
+function buildDogs(){return buildDogPair()||buildDogsKit();}
+function buildDogsKit(){return mkModel(k=>{for(const [x0,z0,dir] of [[-0.3,0.2,1],[0.35,-0.25,-1]]){const c=pick([0x8d6e63,0x3e2f25,0xc9a46a,0xe0d0b0]);
   k.box(0.85,0.28,0.38,c,x0,0.16,z0); k.box(0.3,0.25,0.32,c,x0+dir*0.55,0.18,z0); k.box(0.14,0.12,0.18,0x2a1d15,x0+dir*0.72,0.14,z0);
   for(const s of [-1,1]) k.box(0.08,0.12,0.1,0x2a1d15,x0+dir*0.5,0.33,z0+s*0.12);
   k.box(0.35,0.06,0.06,c,x0-dir*0.55,0.12,z0+0.1,0,0.4*dir,0); k.box(0.4,0.1,0.12,c,x0+dir*0.15,0.05,z0+0.24);}});}
@@ -106,9 +123,10 @@ function buildWires(){return mkModel(k=>{
   flagStringParts(k,new THREE.Vector3(-4.3,2.05,0),new THREE.Vector3(4.3,2.05,0),18,0.72,0.42,false);
   k.box(0.5,0.5,0.06,0xffd400,0,2.25,0.02,0,0,Math.PI/4); k.box(0.12,0.26,0.07,0x111111,0,2.28,0.03); k.box(0.12,0.08,0.07,0x111111,0,2.08,0.03);});}
 function buildBike(){return mkModel((k,gk)=>{const bc=pick([0xe8202a,0x1e4fd8,0x1d1d1d,0x2e7d32]);
+  if(!k.model('scooter',{len:1.95},0,0,0,SCOOTER_RY)){
   for(const z of [-0.65,0.65]) k.cyl(0.33,0.12,0x111111,0,0.33,z,12,0,0,Math.PI/2);
   k.box(0.3,0.3,1.0,bc,0,0.6,0); k.box(0.34,0.22,0.42,bc,0,0.8,0.3); k.box(0.3,0.1,0.85,0x222222,0,0.84,-0.25);
-  k.box(0.06,0.6,0.06,0x999999,0,0.62,0.62,-0.3,0,0); k.box(0.75,0.05,0.05,0x222222,0,1.02,0.55);
+  k.box(0.06,0.6,0.06,0x999999,0,0.62,0.62,-0.3,0,0); k.box(0.75,0.05,0.05,0x222222,0,1.02,0.55);}
   [0.12,-0.22,-0.52].forEach((z,i)=>{k.box(0.4,0.52,0.26,pick(CLOTH),0,1.15+i*0.04,z);k.sph(0.14,pick(SKIN),0,1.56+i*0.04,z,8);if(i===0)k.sph(0.17,0xe8202a,0,1.6,z,8,1,0.9,1);for(const s of [-1,1])k.box(0.12,0.12,0.42,0x2d2d3a,s*0.2,0.86,z+0.16);});
   gk.sph(0.09,0xfff6c0,0,0.95,0.74,8);});}
 function buildBarrier(){return mkModel((k,gk)=>{
@@ -140,7 +158,8 @@ function buildChariot(){return mkModel((k,gk)=>{ // Indra Jatra chariot
 const PLACARD_GEO=new THREE.PlaneGeometry(0.9,0.45);
 const placardMats=[['हाम्रो माग पूरा गर!','#ffffff','#c8102e'],['BANDH!','#ffd400','#111111'],['न्याय चाहियो!','#ffffff','#1e4fd8'],['WE WANT ROADS','#ffffff','#111111']]
   .map(q=>signMat(q[0],q[1],q[2],192,96));
-function buildCrowd(){ // a sit-in of protesters with placards and flags (andolan)
+function buildCrowd(){return buildProtest()||buildCrowdKit();}
+function buildCrowdKit(){ // a sit-in of protesters with placards and flags (andolan)
   const g=mkModel(k=>{for(let i=0;i<5;i++){const x=-0.7+i*0.35+rand(-.05,.05),z=rand(-0.5,0.5);person(k,x,0,z,pick(CLOTH),{topi:Math.random()<0.3});
       k.box(0.29,0.05,0.04,pick([0xe8202a,0xffffff,0xffd400]),x,1.16,z+0.1);}
     for(const x of [-0.5,0.5]) k.cyl(0.02,2.2,0x8b5a2b,x,1.1,0.3,4);
@@ -165,8 +184,17 @@ function buildManhole(){return mkModel(k=>{ // open manhole (Kalanki): a pit you
   k.cone(0.16,0.45,0xff6d00,-0.95,0.22,0.3,10); k.cyl(0.06,0.08,0xffffff,-0.95,0.26,0.3,10);});}
 function buildSajha(){ // the big-vehicle slot: a Sajha bus, a long-route bus or a painted truck
   const r=Math.random();
-  return (r<0.34&&modelGroup('bus',{ry:Math.PI/2,len:7.0,w:1.95,h:2.8,stretch:true}))
-    ||(r>=0.34&&r<0.67&&modelGroup('truck',{ry:-Math.PI/2,len:7.0,w:1.95,h:2.85,stretch:true}))||buildSajhaKit();
+  return (r<0.28&&modelGroup('bus',{ry:Math.PI/2,len:7.0,w:1.95,h:2.8,stretch:true}))
+    ||(r>=0.28&&r<0.52&&modelGroup('truck',{ry:-Math.PI/2,len:7.0,w:1.95,h:2.85,stretch:true}))||(r>=0.52&&r<0.76&&buildTanker())||buildSajhaKit();
+}
+/** A drinking-water tanker: the city runs on them. 'पिउने पानी' (drinking water) painted on the tank. */
+const _waterSign=()=>signMatPlain('पिउने पानी','rgba(0,0,0,0)','#1a3a8a',256,64);
+let WATER_MAT=null;
+function buildTanker(){
+  if(!MODELS.tanker) return null;
+  const g=modelGroup('tanker',{ry:Math.PI/2,len:7.0,w:1.95,h:2.8,stretch:true}); WATER_MAT=WATER_MAT||_waterSign();
+  for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.65),WATER_MAT); p.position.set(s*0.99,1.9,-0.8); p.rotation.y=s*Math.PI/2; g.add(p);}
+  return g;
 }
 function buildSajhaKit(){ // green-and-cream Sajha Yatayat bus
   const g=mkModel((k,gk)=>{
@@ -282,6 +310,14 @@ const OBS={
   officer:{len:1.2,hw:0,decor:true,build:buildOfficer},
   chariot:{len:4.4,hw:1.05,y1:7,vel:3.2,build:buildChariot,sound:'drum'},
   crowd:{len:1.6,hw:0.95,y1:2.2,build:buildCrowd,sound:'chant'},
+  riot:{len:1.2,hw:0.95,y1:2.0,build:()=>buildRiot()||buildBarrier(),sound:'whistle'},
+  teargas:{len:4.0,hw:0.9,y1:0.2,slow:true,gas:true,build:buildTeargas},
+  bandh:{len:1.0,hw:0,decor:true,full:true,build:buildBandh},
+  goats:{len:2.4,hw:0.8,y1:0.95,vel:1.3,build:()=>buildGoats()||buildDogsKit(),sound:'goat'},
+  hens:{len:1,hw:0,decor:true,build:buildHens},
+  pavedog:{len:1,hw:0,decor:true,build:buildPaveDog},
+  pavegoat:{len:1,hw:0,decor:true,build:buildPaveGoat},
+  scooters:{len:1,hw:0,decor:true,build:buildScooters},
   tyre:{len:1.0,hw:0.8,y1:0.95,build:buildTyre,fire:true},
   arrow:{len:1.0,hw:0,decor:true,build:buildArrow},
   manhole:{len:1.4,hw:0.75,y1:0.1,pit:true,build:buildManhole},
@@ -310,3 +346,12 @@ function spawnObs(type,lane,dCenter,xOverride){
 }
 function releaseObs(o){o.active=false;o.mesh.visible=false;}
 function clearObstacles(){for(const o of activeObs)releaseObs(o);activeObs.length=0;}
+
+// The pet puppy and the chasing street dogs (built in 07-runner.js before the models' helpers existed) switch to the
+// dog model here, keeping the same controls (g, legs, tail).
+(function(){
+  if(!MODELS.dog) return;
+  const swap=(d,tint,sc)=>{const w=streetDog(tint); if(!w) return; scene.remove(d.g); w.rotation.y=Math.PI;
+    const g=new THREE.Group(); g.add(w); g.scale.setScalar(sc); g.visible=false; scene.add(g); d.g=g; d.legs=w.userData.walk.legs; d.tail=new THREE.Group();};
+  swap(pup,0xffffff,1.0); chaseDogs.forEach((d,i)=>swap(d,DOG_TINTS[1+i%3],[1.2,1.1,1.0][i]));
+})();

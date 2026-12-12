@@ -16,6 +16,8 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **One continuous run:** Play takes you through twelve places in a row, from Thamel in the morning to Thamel at night, and the day moves on as you go. Score, lives and momos carry on throughout. Most places have their own challenge and music: porters in Asan, shop shutters in Putalisadak, rooftops in Patan, the Kalanki jam, thieving monkeys at Swayambhu, the Dharahara climb, washing lines in Samakhusi and blackouts in Thamel at night. After the last place the tour starts again at dawn, faster.
 - **Places:** start a run from any place you have reached before.
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
+- **Street life:** street dogs asleep in the road, goat herds to jump, chickens and parked scooters on the pavement, Hiace microbuses with their route boards, water tankers.
+- **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
 
 ## Files
 
@@ -69,3 +71,10 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Buddhist Stupa Shrine Realistic Low Poly](https://sketchfab.com/3d-models/buddhist-stupa-shrine-realistic-low-poly-bf73366362cb42bba9d10fd96568741a) | nepalvr360 | Stupa walls and Swayambhu roadside stupas |
 | [Kala Bhairava w/ 2 LOD - Nepal Heritage](https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7) | Dystopia | Kala Bhairav in Basantapur |
 | [Kasthamandap \|\| Nepali Temple](https://sketchfab.com/3d-models/kasthamandap-nepali-temple-f9b6e7c807a04690beb3a071236ada3f) | rpsmabt | Kasthamandap in Basantapur |
+| [Low poly doggy](https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a) | Joe McDowall | Street dogs, the chasing pack and the pet puppy |
+| [Goat](https://sketchfab.com/3d-models/goat-a1008ad98bdf420e80d46c29af1928c4) | sambasivarao | Goat herds in the road and goats tied up on the pavement |
+| [Handpainted rooster and hen](https://sketchfab.com/3d-models/handpainted-rooster-and-hen-34b79d3f8adb43c583d08babf3ef6dc0) | Enkarra | Chickens on the pavement |
+| [1990 Toyota Hiace (H100)](https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71) | ImperialBlue3D | Microbuses |
+| [10,000L Clean Water Bowser Truck](https://sketchfab.com/3d-models/10000l-clean-water-bowser-truck-dec9adee220b4bc186a07a75d83a9210) | KABURA KURIA | Drinking-water tankers |
+| [Old Scooter](https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9) | Nadia Ribitis | Scooters, ridden and parked |
+| [Police Shield / RiotShield](https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1) | StVoronckov | Riot-police shields in a bandh |

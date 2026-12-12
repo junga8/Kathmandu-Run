@@ -1,0 +1,190 @@
+// Kathmandu Dash: Momo Run — street life. Loaded in order by js/boot.js; scripts share one global scope.
+'use strict';
+/* =====================================================================
+   8b. STREET LIFE — the people and animals of the road, built from the CC-BY models (see MODEL_CREDITS):
+   street dogs, goats and chickens, protesters and riot police for a bandh.
+   People reuse Raju's model: posed once, then baked into a plain mesh, so a whole crowd is one draw call.
+   Every builder falls back to the hand-built version when a model did not load.
+   ===================================================================== */
+const STREET_MAT=new THREE.MeshLambertMaterial({vertexColors:true});
+
+/* ---------- animals ---------- */
+const DOG_FIT={h:0.6}, GOAT_FIT={h:0.92}, HEN_FIT={h:0.58};
+const DOG_TINTS=[0xffffff,0xb09078,0x5a4c44,0x2e2a28];   // tan as modelled, brown, dark brown, black
+const _tintMats={};
+/** The model's material, multiplied by a tint (vertex colour x material colour): a brown dog from the tan one. */
+function tintMat(id,tint){
+  const m=MODELS[id]; if(!m) return null; if(tint===0xffffff) return m.mat;
+  const k=id+tint; return _tintMats[k]||(_tintMats[k]=(()=>{const c=m.mat.clone(); c.color.set(tint); return c;})());
+}
+/** A walking dog (legs on pivots) or null. Faces +z. */
+function streetDog(tint){const g=walkingModel('dog',DOG_FIT,0.34,tintMat('dog',tint)); if(g) g.userData.kind='dog'; return g;}
+/** A dog asleep on its side, breathing. Faces +z. */
+function sleepingDog(tint){
+  const geo=modelGeo('dog',DOG_FIT); if(!geo) return null;
+  const s=new THREE.Vector3(); geo.boundingBox.getSize(s);
+  const g=new THREE.Group(), m=new THREE.Mesh(geo,tintMat('dog',tint)); m.rotation.z=Math.PI/2; m.position.set(s.y*0.5,s.x*0.5,0); g.add(m);
+  g.userData.breathe=m; return g;
+}
+/** A walking animal as a few baked gait frames, so a whole herd is one mesh (one draw call) instead of five meshes
+ *  per animal. at = [[x,z,ry,scale,phaseOffset],...]; returns N merged geometries or null. */
+const _compact={};
+function compactSplit(id){
+  if(_compact[id]) return _compact[id]; const sp=_walkSplit[id]; if(!sp) return null;
+  const out=sp.geos.map(g=>{const I=g.index.array, map=new Map(), A=g.attributes, keys=['position','normal','color'].filter(k=>A[k]);
+    for(const i of I) if(!map.has(i)) map.set(i,map.size);
+    const n=map.size, c=new THREE.BufferGeometry();
+    for(const k of keys){const src=A[k], dst=new Float32Array(n*3); map.forEach((j,i)=>{dst[j*3]=src.getX(i);dst[j*3+1]=src.getY(i);dst[j*3+2]=src.getZ(i);}); c.setAttribute(k,new THREE.BufferAttribute(dst,3));}
+    c.setIndex(Array.from(I,i=>map.get(i))); return c;});
+  return _compact[id]={geos:out,top:sp.top,piv:sp.piv};
+}
+function gaitFrames(id,fit,legFrac,at,N,stride){
+  if(!walkingModel(id,fit,legFrac)) return null; const sp=compactSplit(id); if(!sp) return null;
+  const M=new THREE.Matrix4(), B=new THREE.Matrix4(), L=new THREE.Matrix4(), T=new THREE.Matrix4(), R=new THREE.Matrix4();
+  return Array.from({length:N},(_,f)=>{const parts=[];
+    for(const [x,z,ry,sc,off] of at){
+      const p=f/N*Math.PI*2+(off||0), s=Math.sin(p), ang=[s,-s,-s,s].map(v=>v*stride);
+      _e.set(0,ry,0); _q.setFromEuler(_e); M.compose(_v.set(x,0,z),_q,_s.set(sc,sc,sc)); B.copy(M).multiply(T.makeTranslation(0,Math.abs(Math.cos(p))*stride*0.08,0));
+      parts.push({g:sp.geos[4],c:null,m:B.clone()});
+      for(let q=0;q<4;q++){const [px,pz]=sp.piv[q]; L.copy(B).multiply(T.makeTranslation(px,sp.top,pz)).multiply(R.makeRotationX(ang[q])).multiply(T.makeTranslation(-px,-sp.top,-pz)); parts.push({g:sp.geos[q],c:null,m:L.clone()});}
+    }
+    return mergeParts(parts);});
+}
+/** Swing the legs of a walkingModel group: p = gait phase, a = stride. */
+function gait(w,p,a){const s=Math.sin(p);w.legs[0].rotation.x=w.legs[3].rotation.x=s*a;w.legs[1].rotation.x=w.legs[2].rotation.x=-s*a;w.body.position.y=Math.abs(Math.cos(p))*a*0.08;}
+
+/* ---------- people: Raju's model posed and baked ---------- */
+const _baked={};
+/** Bakes the Raju model in a pose into a plain geometry (vertex colours from look). pose(c) sets rotations on
+ *  c.arms[s].sh / .el, c.legs[s].hip / .knee, c.head (s: 0 = left, 1 = right). Faces -z like the runner. */
+function bakePerson(key,look,pose){
+  if(_baked[key]) return _baked[key];
+  const M=MODELS.raju; if(!M||!M.bones) return null;
+  const rig=skinnedRig('raju',look.cols||rajuColours(M,look),SKIN_MAT,null);
+  const G=()=>new THREE.Group(), legs=[0,1].map(()=>({hip:G(),knee:G(),ankle:G()})), arms=[0,1].map(()=>({sh:G(),el:G()})), head=G();
+  const LR=['Left','Right'], align=LR.map(rig.armDown), chains=[['Head',[head]]];
+  LR.forEach((p,s)=>{const l=legs[s],a=arms[s];chains.push([p+'UpLeg',[l.hip]],[p+'Leg',[l.hip,l.knee]],[p+'Foot',[l.hip,l.knee,l.ankle]],[p+'Arm',[a.sh],align[s]],[p+'ForeArm',[a.sh,a.el],align[s]]);});
+  const sync=rig.drive(chains); pose({legs,arms,head}); sync(); rig.body.updateMatrixWorld(true);
+  const src=rig.mesh.geometry, n=src.attributes.position.count, pos=new Float32Array(n*3), v=new THREE.Vector3();
+  // r128's boneTransform reads the raw bytes of a normalised weight attribute, so give it float weights
+  if(!_baked.w){const w=src.attributes.skinWeight, f=new Float32Array(w.count*4); for(let i=0;i<f.length;i++) f[i]=w.array[i]/255; _baked.w=new THREE.BufferAttribute(f,4);}
+  src.setAttribute('skinWeight',_baked.w);
+  for(let i=0;i<n;i++){rig.mesh.boneTransform(i,v); pos[i*3]=v.x; pos[i*3+1]=v.y; pos[i*3+2]=v.z;}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',src.attributes.color);
+  g.setIndex(src.index); g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
+  return _baked[key]=g;
+}
+Kit.prototype.geo=function(g,x,y,z,ry=0,sc=1){const m=new THREE.Matrix4();_e.set(0,ry,0);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc));this.parts.push({g,c:null,m});};
+
+const PROTEST_LOOKS=[   // T-shirts, shirts and jackets over jeans or trousers; a few in a Dhaka topi
+  {top:0xe8e4da,vest:0xe8e4da,legs:0x2f3a52,shoes:0x2a2420},{top:0x8a2c2c,vest:0x8a2c2c,legs:0x2b2b2e,shoes:0x2a2420},
+  {top:0x2e4a6e,vest:0x2e4a6e,legs:0x45403a,shoes:0x2a2420},{top:0xd9c9a3,vest:0x3d3d3d,legs:0x2f3a52,shoes:0x2a2420},
+  {top:0x40613f,vest:0x40613f,legs:0x2b2b2e,shoes:0x2a2420},{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x2a2420,daura:true}];
+/** Nepal Police riot gear: blue camouflage (a blotchy mix of three blues), black boots. */
+function policeColours(){
+  const M=MODELS.raju, base=rajuColours(M,{top:0x3d5a8a,vest:0x3d5a8a,legs:0x3d5a8a,shoes:0x161616}), reg=M.geo.userData.region, P=M.geo.attributes.position;
+  const blues=[new THREE.Color(0x2c4672),new THREE.Color(0x5b7fb5),new THREE.Color(0x1c2c48)], h=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s);};
+  for(let i=0;i<reg.length;i++){const r=reg[i]; if(r<1||r>3) continue;
+    const q=h(Math.floor(P.getX(i)*9),Math.floor(P.getY(i)*7),Math.floor(P.getZ(i)*9)), c=blues[q<0.45?0:q<0.8?1:2], k=base[i*3]/0.24+0.2;
+    base[i*3]=c.r*k; base[i*3+1]=c.g*k; base[i*3+2]=c.b*k;}
+  return base;
+}
+// poses. Arm rotation.x < 0 swings the arm forward and up; z spreads it out to the side.
+const POSE={
+  fist:(up)=>c=>{c.arms[1].sh.rotation.set(up?-2.9:-2.2,0,0.15); c.arms[1].el.rotation.x=up?-0.15:-1.2; c.arms[0].sh.rotation.set(-0.15,0,0); c.head.rotation.x=-0.15;},
+  placard:(up)=>c=>{for(const s of [0,1]){c.arms[s].sh.rotation.set(up?-2.75:-2.55,0,(s?1:-1)*0.18); c.arms[s].el.rotation.x=-0.25;} c.head.rotation.x=-0.1;},
+  flag:(up)=>c=>{c.arms[0].sh.rotation.set(up?-2.0:-1.7,0,-0.1); c.arms[0].el.rotation.x=-0.5; c.arms[1].sh.rotation.set(up?-2.9:-0.2,0,0.15); c.arms[1].el.rotation.x=up?-0.15:-0.3;},
+  shield:(st)=>c=>{for(const s of [0,1]){c.arms[s].sh.rotation.set(-1.25,0,(s?-1:1)*0.35); c.arms[s].el.rotation.x=-0.9;}
+    c.legs[0].hip.rotation.x=st?-0.25:0.1; c.legs[1].hip.rotation.x=st?0.1:-0.25; c.legs[st?0:1].knee.rotation.x=0.3;},
+};
+const NEPAL_FLAG_GEO=(()=>{const s=new THREE.Shape(); s.moveTo(0,0); s.lineTo(0.62,0); s.lineTo(0.2,0.34); s.lineTo(0.55,0.34); s.lineTo(0,0.82); s.lineTo(0,0);
+  const g=new THREE.ShapeGeometry(s); return g;})();
+const NEPAL_FLAG_MAT=new THREE.MeshLambertMaterial({color:0xc8102e,side:THREE.DoubleSide,emissive:0x3a0008}), NEPAL_EDGE_MAT=new THREE.MeshLambertMaterial({color:0x1a3a8a,side:THREE.DoubleSide});
+const PLACARDS=[['भ्रष्टाचार मुर्दाबाद!','#ffffff','#c8102e'],['हाम्रो माग पूरा गर!','#f2ead8','#1a1a1a'],['नेपाल बन्द','#c8102e','#ffffff'],
+  ['सडक बनाऊ!','#ffd400','#111111'],['पेट्रोलको भाउ घटाऊ!','#ffffff','#1e3a8a']].map(q=>signMat(q[0],q[1],q[2],256,112));
+const PLACARD_GEO2=new THREE.PlaneGeometry(0.95,0.42);
+
+/** Three protesters shoulder to shoulder, chanting with fists, a placard and a Nepal flag. Two baked frames
+ *  (fists up / down) swap on the beat of the chant. Faces +z (towards the runner). */
+function buildProtest(){
+  if(!MODELS.raju||!MODELS.raju.bones) return null;
+  const looks=[0,1,2].map(()=>randi(0,PROTEST_LOOKS.length-1)), roles=['fist','placard','flag'].sort(()=>Math.random()-0.5);
+  const xs=[-0.62,0,0.62], frames=[0,1].map(up=>{const k=new Kit();
+    roles.forEach((r,i)=>{const g=bakePerson(r+up+looks[i],PROTEST_LOOKS[looks[i]],POSE[r](up)); if(g) k.geo(g,xs[i]+rand(-.04,.04),0,(i===1?-0.18:0),Math.PI+rand(-.15,.15));});
+    return k.parts.length?mergeParts(k.parts):null;});
+  if(!frames[0]) return null;
+  const g=new THREE.Group(), body=new THREE.Mesh(frames[0],STREET_MAT); g.add(body);
+  const extras=new THREE.Group(); g.add(extras);
+  roles.forEach((r,i)=>{
+    if(r==='placard'){const p=new THREE.Mesh(PLACARD_GEO2,pick(PLACARDS)); p.position.set(xs[i],2.08,0.02); extras.add(p); p.userData.bob=true;}
+    if(r==='flag'){const pole=new THREE.Mesh(G_BOX,lam(0x6b4a2b)); pole.scale.set(0.03,2.3,0.03); pole.position.set(xs[i]+0.26,1.6,0.25); extras.add(pole);
+      const f=new THREE.Group(), e=new THREE.Mesh(NEPAL_FLAG_GEO,NEPAL_EDGE_MAT), c=new THREE.Mesh(NEPAL_FLAG_GEO,NEPAL_FLAG_MAT); c.scale.setScalar(0.86); c.position.set(0.025,0.04,0.004); f.add(e,c);
+      f.position.set(xs[i]+0.27,1.95,0.25); f.scale.setScalar(0.85); extras.add(f); g.userData.flag=f;}
+  });
+  g.userData.frames=frames; g.userData.body=body; g.userData.extras=extras; g.userData.anim=animProtest; return g;
+}
+function animProtest(o,t){
+  const u=o.mesh.userData, beat=Math.floor((t+o.ph*3)*1.6)%2;
+  if(u.body.geometry!==u.frames[beat]) u.body.geometry=u.frames[beat];
+  u.extras.position.y=beat?0.07:0; if(u.flag) u.flag.rotation.y=Math.sin(t*5+o.ph*7)*0.35;
+}
+/** A riot-police line: three officers in blue camouflage, helmets down, shields up, stamping in step. Faces +z. */
+function buildRiot(){
+  if(!MODELS.raju||!MODELS.raju.bones) return null;
+  const look={cols:null}; if(!_baked.riot0) look.cols=policeColours();
+  const xs=[-0.66,0,0.66], frames=[0,1].map(st=>{const k=new Kit(), body=bakePerson('riot'+st,look,POSE.shield(st));
+    if(!body) return null;
+    xs.forEach(x=>{k.geo(body,x,0,0,Math.PI);
+      k.add(gHemi,0x1b2638,x,1.6,0.03,0.135,0.15,0.15,0,0,0);              // helmet
+      k.box(0.22,0.035,0.02,0x0e1218,x,1.665,0.14);                          // visor rim
+      if(!k.model('shield',{h:0.92},x,0.42,0.42,Math.PI/2)) k.box(0.55,0.9,0.05,0x30343a,x,0.88,0.42);});
+    return mergeParts(k.parts);});
+  if(!frames[0]) return null;
+  const g=new THREE.Group(), body=new THREE.Mesh(frames[0],STREET_MAT); g.add(body);
+  g.userData.frames=frames; g.userData.body=body; g.userData.anim=animRiot; return g;
+}
+function animRiot(o,t){const u=o.mesh.userData, st=Math.floor(t*2.2)%2; if(u.body.geometry!==u.frames[st]){u.body.geometry=u.frames[st]; if(state==='play'&&o.d-dist<40&&o.d-dist>4&&st) Snd.stamp&&Snd.stamp();}}
+
+/** Tear gas: a hissing canister in the road and a cloud you can run through (it slows you and makes you cough). */
+function buildTeargas(){const g=mkModel((k,gk)=>{k.cyl(0.07,0.22,0x4a5a4a,0.2,0.08,0.3,8,0,0,Math.PI/2.4); k.cyl(0.075,0.04,0x222222,0.29,0.12,0.3,8,0,0,Math.PI/2.4);}); g.userData.anim=animTeargas; return g;}
+function animTeargas(o,t){
+  if(o.d-dist>70||o.d-dist<-6) return;
+  for(let i=0;i<2;i++) puffRaw(o.x+rand(-1,1),rand(0.2,1.6),o.d+rand(-1.8,1.8),pick([0xe8ece8,0xd6dcd6,0xf4f4ef]),rand(1.2,2),rand(-.4,.4),rand(.2,.7),rand(-.3,.3),.7,rand(2.4,3.4),.6);
+}
+/** 'नेपाल बन्द' banner strung across the road on bamboo poles before a protest. */
+function buildBandh(){
+  const g=mkModel(k=>{for(const x of [-4.2,4.2]) k.cyl(0.06,4.2,0x8b6a3a,x,2.1,0,6); k.box(8.4,0.03,0.03,0x222222,0,3.98,0);});
+  const b=new THREE.Mesh(new THREE.PlaneGeometry(4.4,0.85),signMat('आज नेपाल बन्द','#f4efe2','#c8102e',512,100)); b.position.set(0,3.5,0.02); g.add(b);
+  const b2=b.clone(); b2.rotation.y=Math.PI; b2.position.z=-0.02; g.add(b2); return g;
+}
+
+/** Two street dogs: one asleep in the road, one pacing beside it. Falls back to the hand-built pair. */
+let _dogFrames=null;
+function buildDogPair(){
+  _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,[[0,0,0,1,0]],6,0.55); const b=sleepingDog(pick(DOG_TINTS)); if(!_dogFrames||!b) return null;
+  const g=new THREE.Group(), a=new THREE.Mesh(_dogFrames[0],tintMat('dog',pick(DOG_TINTS))); a.position.set(-0.35,0,0.1); b.position.set(0.15,0,-0.15); b.rotation.y=rand(-0.6,0.6); g.add(a,b);
+  g.userData.dog=a; g.userData.sleeper=b; g.userData.anim=animDogPair; return g;
+}
+function animDogPair(o,t,dt){
+  const u=o.mesh.userData, a=u.dog, p=t*0.7+o.ph*9, v=Math.cos(p);
+  a.position.x=0.15+Math.sin(p)*0.55; a.rotation.y+=((v>0?Math.PI/2:-Math.PI/2)-a.rotation.y)*damp(5,dt);
+  const f=Math.floor(((t*1.6+o.ph)%1)*_dogFrames.length); if(Math.abs(v)>0.15&&a.geometry!==_dogFrames[f]) a.geometry=_dogFrames[f];
+  const br=u.sleeper.userData.breathe; br.scale.x=1+Math.sin(t*2.4+o.ph)*0.035;
+}
+/** A herd of three goats walking down the road towards you (Dashain is coming). Jump them. */
+function buildGoats(){
+  const at=[[-0.45,-0.7,rand(-.2,.2),rand(0.88,1.02),0],[0.4,0.05,rand(-.2,.2),rand(0.88,1.02),1.9],[-0.1,0.8,rand(-.2,.2),rand(0.88,1.02),3.7]];
+  const fr=gaitFrames('goat',GOAT_FIT,0.45,at,6,0.45); if(!fr) return null;
+  const g=new THREE.Group(), m=new THREE.Mesh(fr[0],tintMat('goat',pick([0xffffff,0xffffff,0xd8c4a8]))); g.add(m);
+  g.userData.frames=fr; g.userData.body=m; g.userData.herd=true; g.userData.anim=animGoats; return g;
+}
+function animGoats(o,t){const u=o.mesh.userData, f=Math.floor(((o.d*0.72+o.ph*3)%1+1)%1*u.frames.length); if(u.body.geometry!==u.frames[f]) u.body.geometry=u.frames[f]; o.mesh.rotation.y=Math.sin(t*0.7+o.ph*5)*0.06;}
+/** Pavement decoration: chickens pecking, a dog asleep, a goat tied to a post, or a row of parked scooters. */
+function buildHens(){const g=new THREE.Group(); for(let i=0;i<randi(1,2);i++){const m=modelMesh('hen',HEN_FIT); if(!m) return buildScooters(); m.position.set(rand(-.5,.5),0,rand(-.8,.8)); m.rotation.y=rand(0,6.3); g.add(m);}
+  g.userData.anim=(o,t)=>o.mesh.children.forEach((m,i)=>{m.rotation.x=Math.max(0,Math.sin(t*2.6+i*2+o.ph*9))*0.45;}); return g;}
+function buildPaveDog(){const g=sleepingDog(pick(DOG_TINTS)); if(!g) return buildScooters(); g.scale.setScalar(1.25); g.userData.anim=(o,t)=>{g.userData.breathe.scale.x=1+Math.sin(t*2.4+o.ph*6)*0.035;}; return g;}
+function buildPaveGoat(){const w=modelMesh('goat',GOAT_FIT); if(!w) return buildScooters();
+  const g=mkModel(k=>{k.cyl(0.05,0.9,0x6b4a2b,0.55,0.45,0,6); k.box(0.55,0.012,0.012,0xd9c9a0,0.28,0.55,0.15,0,0.3,-0.4);}); w.rotation.y=-0.4; g.add(w);
+  g.userData.anim=(o,t)=>{w.rotation.y=-0.4+Math.sin(t*0.6+o.ph*6)*0.5;}; return g;}
+function buildScooters(){return mkModel(k=>{const n=randi(2,4); for(let i=0;i<n;i++){
+  if(!k.model('scooter',{len:1.8},0,0,(i-(n-1)/2)*0.85,Math.PI/2+0.45)){k.box(0.3,0.6,1.5,pick(CLOTH),0,0.45,(i-(n-1)/2)*0.85);}}});}

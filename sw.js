@@ -1,12 +1,12 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
 // Updates arrive automatically (network first); bump CACHE when files are added or removed so old copies are cleared.
-const CACHE = 'momo-run-v11';
+const CACHE = 'momo-run-v12';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js', 'js/boot.js', 'js/core/collide.js',
   'js/core/index.js', 'js/core/physics.js', 'js/core/powerups.js', 'js/core/rng.js', 'js/core/save.js',
   'js/core/score.js', 'js/core/spawn.js', 'js/game/01-base.js', 'js/game/02-scene.js',
   'js/game/03-textures.js', 'js/game/04-kit.js', 'js/game/04b-models.js', 'js/game/05-sky.js', 'js/game/06-track.js',
-  'js/game/07-runner.js', 'js/game/08-monkeys.js', 'js/game/09-obstacles.js', 'js/game/10-momos.js',
+  'js/game/07-runner.js', 'js/game/08-monkeys.js', 'js/game/08b-street.js', 'js/game/09-obstacles.js', 'js/game/10-momos.js',
   'js/game/11-powerups.js', 'js/game/12-fx.js', 'js/game/13-lighting.js', 'js/game/14-audio.js',
   'js/game/15-ui.js', 'js/game/16-input.js', 'js/game/17-flow.js', 'js/game/17b-levels.js', 'js/game/18-loop.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -15,7 +15,9 @@ const SHELL = [
   'assets/models/temple.kdm', 'assets/models/wheel.kdm', 'assets/models/wheel.jpg', 'assets/models/momo.kdm',
   'assets/models/chiya.kdm', 'assets/models/cart.kdm', 'assets/models/bell.kdm', 'assets/models/bull.kdm', 'assets/models/raju.kdm', 'assets/models/topi.kdm', 'assets/models/topi.jpg',
   'assets/models/monkey.kdm', 'assets/models/taxi.kdm', 'assets/models/taxi.jpg', 'assets/models/shrine.kdm', 'assets/models/shrine.jpg',
-  'assets/models/stupa.kdm', 'assets/models/stupa.jpg', 'assets/models/bhairav.kdm', 'assets/models/bhairav.jpg', 'assets/models/kastha.kdm'
+  'assets/models/stupa.kdm', 'assets/models/stupa.jpg', 'assets/models/bhairav.kdm', 'assets/models/bhairav.jpg', 'assets/models/kastha.kdm',
+  'assets/models/dog.kdm', 'assets/models/goat.kdm', 'assets/models/hen.kdm', 'assets/models/hiace.kdm', 'assets/models/tanker.kdm',
+  'assets/models/scooter.kdm', 'assets/models/shield.kdm'
 ];
 
 self.addEventListener('install', e => {

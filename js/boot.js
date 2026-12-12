@@ -9,7 +9,7 @@
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
   }
-  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '06-track', '07-runner', '08-monkeys',
+  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '06-track', '07-runner', '08-monkeys', '08b-street',
     '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '17b-levels', '18-loop'];
   var bar = document.getElementById('loadBar');
 
@@ -28,7 +28,7 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'bull', 'raju', 'topi', 'monkey', 'taxi', 'shrine', 'stupa', 'bhairav', 'kastha'];
+  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'bull', 'raju', 'topi', 'monkey', 'taxi', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'goat', 'hen', 'hiace', 'tanker', 'scooter', 'shield'];
   var MODEL_TEX = { bus: 1, wheel: 1, topi: 1, taxi: 1, shrine: 1, stupa: 1, bhairav: 1 };
   window.KD_MODEL_DATA = {};
   function loadModel(id) {

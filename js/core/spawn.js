@@ -12,7 +12,7 @@
 //   {k:'officer', lane, center, sideX}       traffic police on his podium (decoration)
 
 export const BLOCKERS = ['tempo', 'tempo', 'cow'];
-export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole'];
+export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole', 'goats'];
 
 /** Obstacle lengths (m) and speeds (m/s, towards the player). Mirrors OBS in 09-obstacles.js. */
 export const LEN = {
@@ -20,8 +20,9 @@ export const LEN = {
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
   porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
+  goats: 2.4, riot: 1.2, teargas: 4.0, bandh: 1.0,
 };
-export const VEL = { bike: 7, chariot: 3.2, cow: 1.1 };   // cows amble towards you
+export const VEL = { bike: 7, chariot: 3.2, cow: 1.1, goats: 1.3 };   // cows and goats amble towards you
 
 /** How each obstacle can be passed: 'block' = change lanes, 'jump', 'slide', 'ramp', or 'free' (no wall). */
 export const PASS = {
@@ -32,6 +33,8 @@ export const PASS = {
   // Phase 4. A porter sways between two lanes (both count as blocked); a shutter is planned as a wall even though
   // it opens on a rhythm; tanks and pagoda roofs are platforms you reach by a ramp or the steps.
   porter: 'block', shutter: 'block', flyers: 'slide', laundry: 'slide', dhara: 'free', tank: 'block', pagoda: 'block', steps: 'ramp',
+  // street life and the bandh: a herd of goats to jump, a riot-police line (a wall), a tear-gas cloud (slows you), the banner
+  goats: 'jump', riot: 'block', teargas: 'free', bandh: 'free',
 };
 /** Platforms you can run along on top of, and the biggest gap (m) you can be expected to jump between two of them. */
 export const PLATFORMS = { microbus: 1.0, tank: 1.0, pagoda: 3.5 };
@@ -65,7 +68,7 @@ export function planRow(c, R) {
 
   if (type === 'single') {
     const l = R.pick(open);
-    const t = R.pick(diff < 0.35 ? ['tempo', 'cow', 'dog', 'cart', 'bricks', 'pothole', 'stall'] : ['tempo', 'cow', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks']);
+    const t = R.pick(diff < 0.35 ? ['tempo', 'cow', 'dog', 'cart', 'bricks', 'pothole', 'stall', 'goats'] : ['tempo', 'cow', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'goats']);
     obs(t, l, d); blocked[l] = true; rowLen = LEN[t];
     if (JUMPERS.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
     else { const fl = others(l); if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 4, n: 6, y: 0.6, gap: 2 }); }
@@ -151,16 +154,25 @@ export function planSetPiece(type, c, R) {
     return { items, endD: d0 + 2 * gap + 6, next: d0 + 3 * gap };
   }
   if (type === 'andolan') {
+    // a bandh: the banner, three rows of chanting protesters with one gap (burning tyres in it later on),
+    // then a riot-police line across two lanes with tear gas drifting through the third
     const gap = Math.max(28, c.runSpeed * 1.3), d0 = clear(c.d0);
+    items.push({ k: 'obsC', type: 'bandh', lane: 1, center: d0 - 22 });
     let open = R.randi(0, 2);
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < 4; r++) {
       const d = d0 + r * gap;
       if (r > 0) open = Math.min(2, Math.max(0, open + R.pick([-1, 1])));
+      if (r === 3) {
+        for (const l of LANES3) if (l !== open) items.push({ k: 'obsC', type: 'riot', lane: l, center: d });
+        items.push({ k: 'obsC', type: 'teargas', lane: open, center: d - 2 });
+        items.push({ k: 'line', lane: open, d0: d - 12, n: 6, y: 0.6, gap: 2 });
+        continue;
+      }
       for (const l of LANES3) if (l !== open) items.push({ k: 'obsC', type: 'crowd', lane: l, center: d });
       if (r > 0 && R.r() < 0.6) items.push({ k: 'obsC', type: 'tyre', lane: open, center: d });
       else items.push({ k: 'line', lane: open, d0: d - 8, n: 5, y: 0.6, gap: 2 });
     }
-    return { items, endD: d0 + 2 * gap + 6, next: d0 + 3 * gap };
+    return { items, endD: d0 + 3 * gap + 6, next: d0 + 4 * gap };
   }
   if (type === 'jam') {
     const d0 = clear(c.d0), roof = R.randi(0, 2), n = 4;

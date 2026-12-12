@@ -105,6 +105,8 @@ const Snd={
     const o=this.osc('sine',2050,t,1.45,g);o.frequency.linearRampToValueAtTime(2450,t+1.0);this.lfo(o.frequency,9,25,t,1.45);this.nz(t,1.4,this.flt('bandpass',3200,4,g));},
   shutter(){if(!this.can('shutter',6))return;const t=this.now(),g=this.g();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.05);g.gain.setValueAtTime(0.12,t+0.8);g.gain.exponentialRampToValueAtTime(0.0001,t+1.0);
     const am=this.ctx.createGain();am.gain.value=0.5;am.connect(g);this.lfo(am.gain,22,0.5,t,1.05,'square');this.nz(t,1.05,this.flt('bandpass',1400,3,am));},
+  bleat(){if(!this.can('bleat',1.2))return;const t=this.now(),g=this.g();this.env(g,t,0.03,0.12,0.5);const o=this.osc('sawtooth',rand(330,420),t,0.6,this.flt('bandpass',1100,2,g));this.lfo(o.frequency,11,28,t,0.6);},
+  stamp(){if(!this.can('stamp',0.4))return;const t=this.now(),g=this.g();this.env(g,t,0.002,0.25,0.12);this.nz(t,0.14,this.flt('lowpass',380,1,g));},
   bark(){if(!this.can('bark',0.45))return;const t=this.now();for(let k=0;k<2;k++){const tt=t+k*0.18,g=this.g();this.env(g,tt,0.005,0.3,0.1);const o=this.osc('sawtooth',rand(380,440),tt,0.12,this.flt('bandpass',900,1.5,g));o.frequency.exponentialRampToValueAtTime(220,tt+0.1);}},
   whistle(){if(!this.can('whistle',0.8))return;const t=this.now();for(let k=0;k<2;k++){const tt=t+k*0.32,g=this.g();this.env(g,tt,0.01,0.12,0.22);const o=this.osc('sine',2900,tt,0.25,g);this.lfo(o.frequency,32,120,tt,0.26);}},
   conductor(){if(!this.can('cond',2.5))return;const t=this.now();[[230,0],[270,0.17],[210,0.34],[230,0.62],[270,0.79],[210,0.96]].forEach(([f,dt])=>{const tt=t+dt,g=this.g();this.env(g,tt,0.01,0.22,0.13);
