@@ -81,5 +81,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Police Shield / RiotShield](https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1) | StVoronckov | Riot-police shields in a bandh |
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
 | [Baby Dog](https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab) | noahmostafa664 | Your pet puppy, in a Kukur Tihar garland |
+| [Momo (food)](https://sketchfab.com/3d-models/momo-food-c7fca235524a4a62b652da0571ebc824) | seirogan | The momos you collect: one momo cut from this scan of a real plate |
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
 | [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Hero Dai on the runner screen |

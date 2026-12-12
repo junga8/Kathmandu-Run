@@ -536,7 +536,8 @@ function collectMomo(i){
   mission('streak40',streak,true);
 }
 function updateMomos(dt,t){
-  const mag=PW.magnet>0,py=P.y+0.8;
+  if(!momoReal&&MODELS.momopick) useMomoModel();
+  const mag=PW.magnet>0,py=P.y+0.8; let n=0,recol=false;
   for(let i=0;i<MAX_MOMOS;i++){
     if(!MM.act[i]) continue;
     let dd=MM.d[i]-dist;
@@ -545,11 +546,13 @@ function updateMomos(dt,t){
       if(mag&&dd<14&&dd>-1.5&&Math.abs(MM.x[i]-P.x)<7){const k=damp(9,dt);MM.d[i]+=(dist-MM.d[i])*k;MM.x[i]+=(P.x-MM.x[i])*k;MM.y[i]+=(py-MM.y[i])*k;dd=MM.d[i]-dist;}
       if(Math.abs(dd)<1.0&&Math.abs(MM.x[i]-P.x)<0.9&&Math.abs(MM.y[i]-py)<1.15){collectMomo(i);continue;}
     }
-    const sc=MOMO_TYPES[MM.type[i]].scale;
-    dummy.position.set(MM.x[i],MM.y[i]+Math.sin(t*4+i)*0.08,-dd); dummy.rotation.set(0,t*(MM.type[i]===3?4:2.2)+i,0); dummy.scale.setScalar(sc); dummy.updateMatrix();
-    momoMesh.setMatrixAt(i,dummy.matrix);
+    const ty=MM.type[i],sc=MOMO_TYPES[ty].scale;
+    dummy.position.set(MM.x[i],MM.y[i]+Math.sin(t*4+i)*0.08,-dd); dummy.rotation.set(0,t*(ty===3?4:2.2)+i,0); dummy.scale.setScalar(sc); dummy.updateMatrix();
+    momoMesh.setMatrixAt(n,dummy.matrix);
+    if(slotType[n]!==ty){slotType[n]=ty; momoMesh.setColorAt(n,_col.set(MOMO_TYPES[ty].col)); recol=true;}
+    n++;
   }
-  momoMesh.instanceMatrix.needsUpdate=true;
+  momoMesh.count=n; momoMesh.instanceMatrix.needsUpdate=true; if(recol) momoMesh.instanceColor.needsUpdate=true;   // only live momos are drawn
 }
 function activatePower(type){
   if(type==='marigold'){marigolds++;score+=25*mult();Snd.pop(1);mission('marigold20');return;}
