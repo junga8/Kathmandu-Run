@@ -3,7 +3,7 @@
 // (every row leaves the player a way through) can be tested on thousands of seeded rows.
 //
 // Plan items:
-//   {k:'obs',  type, lane, front}            obstacle whose front edge is at d = front
+//   {k:'obs',  type, lane, front, parked?}   obstacle whose front edge is at d = front (parked: a vehicle that stays put)
 //   {k:'obsC', type, lane, center, meet?, x?} obstacle placed by its centre (meet = where a moving one meets you)
 //   {k:'line', lane, d0, n, y, gap}          a line of momos
 //   {k:'arc',  lane, dc}                     momos arcing over a jumpable obstacle
@@ -22,7 +22,12 @@ export const LEN = {
   porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
   taxi: 3.3, matwala: 0.8, goats: 2.4, riot: 1.2, teargas: 4.0, bandh: 1.0,
 };
-export const VEL = { bike: 7, chariot: 3.2, cow: 2.4, goats: 2.4, dog: 2.2, matwala: 1.0 };   // animals walk towards you (placed so they meet you where planned)
+export const VEL = { bike: 7, chariot: 3.2, cow: 2.4, goats: 2.4, dog: 2.2, matwala: 1.0, tempo: 4, taxi: 4, microbus: 4, sajha: 4 };   // animals walk and traffic drives towards you (placed so they meet you where planned)
+/** Traffic: drives towards you unless parked (a bus behind a ramp, a jam). Its lane is kept clear of later rows while it
+ *  drives in, so it never passes through something that is waiting further up the road. */
+export const DRIVES = { tempo: 1, taxi: 1, microbus: 1, sajha: 1 };
+/** Where a vehicle that meets you at `front` starts, given the player is `lead` m away and running at runSpeed. */
+export const driveStart = (type, front, lead, runSpeed) => front + (VEL[type] * Math.max(0, lead)) / Math.max(runSpeed, 8);
 
 /** How each obstacle can be passed: 'block' = change lanes, 'jump', 'slide', 'ramp', or 'free' (no wall). */
 export const PASS = {
@@ -58,13 +63,17 @@ export function planRow(c, R) {
   if (c.rush) Object.assign(W, { double: 3.5, train: 2.5, bus: 2.5, jump: 0.3, slide: 0.2, single: 1 });
   if (c.indra && !anyRes) W.chariot = 2.6;
   if (c.bonus) W = { single: 3, jump: 2, double: 0.5, slide: 0.4, bus: 0, train: 0, bike: 0, chariot: 0 };
+  if (anyRes) W.slide = 0;   // the wires span all three lanes, so never while something is driving in
   let type = R.weighted(W);
   if (open.length < 2 && type !== 'single') type = 'single';
   const blocked = [false, false, false];
   let rowLen = 2;
   const others = (l) => open.filter((x) => x !== l);
   const block = c.rush ? ['tempo', 'microbus', 'tempo'] : BLOCKERS;
-  const obs = (t, lane, front) => { items.push({ k: 'obs', type: t, lane, front }); };
+  const obs = (t, lane, front, parked) => {
+    items.push(parked ? { k: 'obs', type: t, lane, front, parked: true } : { k: 'obs', type: t, lane, front });
+    if (DRIVES[t] && !parked) c.bikeBlock[lane] = Math.max(c.bikeBlock[lane], driveStart(t, front, front - c.dist, c.runSpeed) + LEN[t] + 3);
+  };
 
   if (type === 'single') {
     const l = R.pick(open);
@@ -89,7 +98,7 @@ export function planRow(c, R) {
   } else if (type === 'bus') {
     const l = R.pick(open), ramp = R.r() < 0.65;
     if (ramp) {
-      obs('ramp', l, d); obs('microbus', l, d + 4);
+      obs('ramp', l, d); obs('microbus', l, d + 4, true);   // parked: the ramp leads onto its roof
       for (let i = 0; i < 8; i++) {
         const dd = d + 0.8 + i * 1.2;
         items.push({ k: 'momo', lane: l, d: dd, y: dd < d + 4 ? ((dd - d) / 4) * 2.3 + 0.6 : 2.9, type: i === 7 && R.r() < 0.2 ? 3 : 0 });
@@ -181,13 +190,13 @@ export function planSetPiece(type, c, R) {
     items.push({ k: 'obs', type: 'ramp', lane: roof, front: d0 });
     let end = d0 + 4;
     for (let i = 0; i < n; i++) {
-      items.push({ k: 'obs', type: 'microbus', lane: roof, front: end });
+      items.push({ k: 'obs', type: 'microbus', lane: roof, front: end, parked: true });
       for (let j = 0; j < 4; j++) items.push({ k: 'momo', lane: roof, d: end + 0.8 + j * 1.3, y: 2.9, type: i === n - 1 && j === 3 ? 3 : 0 });
       end += 5.9;
     }
     for (const l of LANES3) if (l !== roof) {
       let d = d0 + 2;
-      while (d < end - 2) { const t = R.r() < 0.5 ? 'tempo' : 'microbus'; items.push({ k: 'obs', type: t, lane: l, front: d }); d += LEN[t] + 0.7; }
+      while (d < end - 2) { const t = R.r() < 0.5 ? 'tempo' : 'microbus'; items.push({ k: 'obs', type: t, lane: l, front: d, parked: true }); d += LEN[t] + 0.7; }   // a jam: nobody moves
     }
     return { items, endD: end + 4, next: end + Math.max(18, c.runSpeed) };
   }

@@ -8,7 +8,7 @@ import {
   tickTimers, createCombo, comboHit, comboReset, grantLives,
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
   SAVE_KEY, BACKUP_KEY, CORRUPT_KEY, defaults, migrate, loadSave, writeSave,
-  planRow, planSetPiece, checkPassable, LEN, PASS, planLevelPiece, levelStars, levelUnlocked,
+  planRow, planSetPiece, checkPassable, LEN, PASS, DRIVES, driveStart, planLevelPiece, levelStars, levelUnlocked,
 } from '../js/core/index.js';
 
 const DT = 1 / 120;
@@ -215,6 +215,28 @@ test('10,000 generated rows each leave a way through', () => {
     assert.ok(plan.next > d + plan.rowLen + 16, 'rows keep a reaction gap');
     d = plan.next;
   }
+});
+
+test('traffic drives in along a clear lane: no later row puts anything in its path', () => {
+  const R = makeRand(mulberry32(777));
+  let d = 100;
+  const bikeBlock = [-1e9, -1e9, -1e9], sweeps = [];
+  let drivers = 0, parked = 0;
+  for (let i = 0; i < 10000; i++) {
+    const c = ctx(R, d, { bikeBlock });
+    const plan = planRow(c, R);
+    for (const it of plan.items) {
+      if (it.k !== 'obs' && it.k !== 'obsC') continue;
+      const at = it.k === 'obs' ? it.front : it.center;
+      for (const s of sweeps) assert.ok(!(it.lane === s.lane && at > s.a && at < s.b), `row ${i}: ${it.type} at ${at.toFixed(1)} sits in the path of a ${s.type} driving in from ${s.b.toFixed(1)}`);
+    }
+    for (const it of plan.items) if (it.k === 'obs' && DRIVES[it.type]) {
+      if (it.parked) { parked++; continue; }
+      drivers++; sweeps.push({ type: it.type, lane: it.lane, a: it.front + LEN[it.type], b: driveStart(it.type, it.front, it.front - c.dist, c.runSpeed) + LEN[it.type] });
+    }
+    d = plan.next;
+  }
+  assert.ok(drivers > 1000 && parked > 50, `drivers ${drivers}, parked ${parked}`);
 });
 
 test('set pieces (police, andolan, traffic jam) always leave a way through', () => {

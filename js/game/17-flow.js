@@ -216,8 +216,9 @@ function refreshAfterModels(){
   decorZ=0; decorI=0;   // the background builder makes the other places' decor again
 }
 /** Places an obstacle by its front edge. Animals walk towards you, so they start further on and meet you where planned. */
-function spawnAt(type,lane,dFront){if(type==='tempo'&&MODELS.maruti&&Math.random()<0.3) type='taxi';   // a Kathmandu taxi now and then
-  const v=OBS[type].vel; if(v&&type!=='bike'&&type!=='chariot') dFront+=v*Math.max(0,dFront-dist)/Math.max(runSpeed,8); return spawnObs(type,lane,dFront+OBS[type].len/2);}
+function spawnAt(type,lane,dFront,parked){if(type==='tempo'&&MODELS.maruti&&Math.random()<0.3) type='taxi';   // a Kathmandu taxi now and then
+  const v=parked?0:OBS[type].vel; if(v&&type!=='bike'&&type!=='chariot') dFront+=v*Math.max(0,dFront-dist)/Math.max(runSpeed,8);
+  const o=spawnObs(type,lane,dFront+OBS[type].len/2); o.vel=v; return o;}
 let rowLevel=null;
 const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
 function genRow(d){
@@ -253,10 +254,11 @@ function buildPlan(items,row){
     switch(it.k){
       case 'obs': {let type=it.type;
         if(kalanki){if(type==='pothole')type='manhole';else if(type==='tempo'&&Math.random()<0.4)type='sajha';}   // Kalanki: potholes are open manholes, city buses join the jam
-        const o=spawnAt(type,it.lane,it.front);
+        const lurch=kalanki&&(type==='tempo'||type==='sajha')&&Math.random()<0.6;   // Kalanki: stuck in traffic, then lurches at you
+        const o=spawnAt(type,it.lane,it.front,it.parked||lurch);
         if(it.to!==undefined){o.to=it.to;o.ph=Math.floor(Math.random()*4)/8;}   // porters: start on a beat
         if(type==='shutter') o.ph=Math.random();
-        if(kalanki&&(type==='tempo'||type==='sajha')&&Math.random()<0.6){o.lurch=true;o.lurchAt=rand(22,34);}
+        if(lurch){o.lurch=true;o.lurchAt=rand(22,34);}
         break;}
       case 'obsC': spawnObs(it.type,it.lane,it.center,it.x); break;
       case 'line': momoLine(it.d0,it.lane,it.n,it.y,it.gap); break;
@@ -492,10 +494,11 @@ function updateObstacles(dt){
   for(let i=activeObs.length-1;i>=0;i--){
     const o=activeObs[i];
     if(!o.active){activeObs.splice(i,1);continue;}
-    if(moving&&o.def.vel) o.d-=o.def.vel*dt;
+    if(moving&&o.vel) o.d-=o.vel*dt;
     if(o.d+o.len/2<dist-12){releaseObs(o);activeObs.splice(i,1);continue;}
     o.mesh.position.z=-(o.d-dist);
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
+    else if(o.def.drives&&o.vel) o.mesh.position.y=Math.abs(Math.sin(o.d*9))*0.012;   // engine running, road bumps
     else if(o.type==='cow'&&o.mesh.userData.walk) walkCow(o);
     if(o.mesh.userData.anim&&o.d-dist<95) o.mesh.userData.anim(o,tSec,dt);
     if(o.aside){o.asideT=Math.min(1,o.asideT+dt*3.5); const e=1-(1-o.asideT)**3; o.mesh.position.x=o.x+o.aside*1.1*e;}   // stepping out of your way

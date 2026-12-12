@@ -311,9 +311,9 @@ function buildSteps(){return mkModel(k=>{ // stone temple steps up onto the roof
   for(let i=0;i<8;i++){const h=(i+1)*2.3/8;k.box(1.7,h,0.5,i%2?0x9a9283:0x8d8476,0,h/2,1.75-i*0.5);}
   for(const x of [-0.95,0.95]){k.box(0.25,0.8,0.6,0x8d8476,x,0.4,1.8);k.sph(0.22,0xd4a72c,x,0.95,1.8,6);}});}   // little lion guardians
 const OBS={
-  tempo:{len:3.3,hw:0.85,y1:2.0,top:2.0,platform:true,build:buildTempo,sound:'tempo'},
-  taxi:{len:3.3,hw:0.85,y1:1.5,top:1.5,platform:true,build:buildTaxi,sound:'tempo'},
-  microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,build:buildBus,sound:'bus'},
+  tempo:{len:3.3,hw:0.85,y1:2.0,top:2.0,platform:true,vel:4,drives:true,build:buildTempo,sound:'tempo'},
+  taxi:{len:3.3,hw:0.85,y1:1.5,top:1.5,platform:true,vel:4,drives:true,build:buildTaxi,sound:'tempo'},
+  microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,vel:4,drives:true,build:buildBus,sound:'bus'},
   ramp:{len:4,hw:0.8,ramp:true,top:2.3,build:buildRamp},
   cow:{len:2.0,hw:0.8,y1:1.65,vel:2.4,build:buildCow,sound:'moo'},
   dog:{len:1.2,hw:0.85,y1:0.55,vel:2.2,build:buildDogs},
@@ -341,7 +341,7 @@ const OBS={
   tyre:{len:1.0,hw:0.8,y1:0.95,build:buildTyre,fire:true},
   arrow:{len:1.0,hw:0,decor:true,build:buildArrow},
   manhole:{len:1.4,hw:0.75,y1:0.1,pit:true,build:buildManhole},
-  sajha:{len:7.0,hw:0.95,y1:2.8,top:2.8,platform:true,build:buildSajha,sound:'bus'},
+  sajha:{len:7.0,hw:0.95,y1:2.8,top:2.8,platform:true,vel:4,drives:true,build:buildSajha,sound:'bus'},
   spring:{len:1.2,hw:0.85,spring:true,build:buildSpring},
   chaitya:{len:1.6,hw:0.9,y1:1.95,build:buildChaitya},
   wheels:{len:3.0,hw:0.85,boost:true,build:buildWheels},
@@ -360,7 +360,7 @@ function spawnObs(type,lane,dCenter,xOverride){
   const def=OBS[type],pool=pools[type]||(pools[type]=[]);
   let o=pool.find(p=>!p.active);
   if(!o){o={type,def,mesh:def.build(),active:false};pool.push(o);world.add(o.mesh);}
-  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,aside:0,asideT:0,vault:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0});
+  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,aside:0,asideT:0,vel:def.vel||0,vault:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0});
   o.mesh.visible=true; o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
 }
