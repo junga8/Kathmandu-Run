@@ -7,6 +7,7 @@ const RUNNERS={
   aarav:{name:'Aarav',tag:'Daura-suruwal, Dhaka topi & a plate of momos'},
   maya:{name:'Maya',tag:'Kurta & shawl, swinging braid, green pote'},
   raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
+  hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
 };
 const OUTFITS={
   classic:{name:'Classic',price:0},
@@ -14,7 +15,7 @@ const OUTFITS={
   school:{name:'School Uniform',price:300},
   trekker:{name:'Everest Trekker',price:500},
 };
-const EXTRAS={pet:{name:'Street Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
+const EXTRAS={pet:{name:'Pet Husky',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
     classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x3a2a20,sash:0xe8202a,hat:'topi'},
@@ -34,8 +35,14 @@ const LOOKS={
     school:{orig:true,hat:'topi'},
     trekker:{top:0xff7a00,vest:0x37474f,legs:0x2b2d42,shoes:0x6b4220,hat:'beanie',beanie:0xd32f2f,pack:0x37474f},
   },
+  hero:{ // Raju's model as a film hero: jacket sleeves (top), the shirt under it (vest), trousers; dark glasses and a moustache
+    classic:{top:0x2a1d16,vest:0xf2efe8,legs:0x1c2230,shoes:0x111111,shades:true,mous:true,scarf:0xc8102e},
+    dashain:{top:0xf4f1ea,vest:0xf4f1ea,legs:0xf4f1ea,shoes:0xf4f1ea,shades:true,mous:true,tika:true,scarf:0xd4a72c},
+    school:{top:0x3c5a86,vest:0xf2efe8,legs:0x2a3550,shoes:0x3a2a20,shades:true,mous:true},
+    trekker:{top:0x1d3a2a,vest:0x2b2b2b,legs:0x3a3a30,shoes:0x6b4220,shades:true,mous:true,hat:'beanie',beanie:0x111111,pack:0x37474f},
+  },
 };
-if(!MODELS.raju||!MODELS.raju.bones){delete RUNNERS.raju; if(SAVE.runner==='raju') SAVE.runner='aarav';}  // model missing: hide him
+if(!MODELS.raju||!MODELS.raju.bones){delete RUNNERS.raju; delete RUNNERS.hero; if(SAVE.runner==='raju'||SAVE.runner==='hero') SAVE.runner='aarav';}  // model missing: hide him
 const topiMat=new THREE.MeshLambertMaterial({map:topiTex});
 const topiGold=new THREE.MeshLambertMaterial({map:topiTex,color:0xffe680,emissive:0x664400});
 const omMat=new THREE.MeshLambertMaterial({map:omTex});
@@ -255,8 +262,8 @@ function skinnedRig(id,colours,mat,outlineMat){
   }
   return {body,mesh,hull,bones,ix,restW,restP,holder,armDown,drive};
 }
-function buildRaju(outfit){
-  const L=LOOKS.raju[outfit]||LOOKS.raju.classic, M=MODELS.raju;
+function buildRaju(outfit,id='raju'){
+  const L=LOOKS[id][outfit]||LOOKS[id].classic, M=MODELS.raju;
   const root=new THREE.Group(), rig=skinnedRig('raju',rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
   const {ix,restW,holder}=rig, bones=rig.bones, hulls=[rig.hull];
   const addKit=(h,k,mat)=>{if(!k.parts.length)return;const m=new THREE.Mesh(mergeParts(k.parts),mat);h.add(m);const o=new THREE.Mesh(m.geometry,OUTLINE_MAT);o.visible=false;h.add(o);hulls.push(o);};
@@ -266,6 +273,10 @@ function buildRaju(outfit){
   if(L.sash){kh.add(gTor(1,0.17),L.sash,0,0.93,0.012,0.185,0.155,0.2,Math.PI/2,0,0);
     kh.sph(0.035,L.sash,0.13,0.92,-0.1,8); kh.box(0.045,0.17,0.014,L.sash,0.14,0.82,-0.115,0,0,0.12);}
   if(L.tika) khead.box(0.02,0.032,0.006,0xd81b1b,0,1.63,-0.142);
+  if(L.shades){for(const s of [-1,1]) khead.box(0.058,0.034,0.012,0x0c0c0e,s*0.036,1.588,-0.146); khead.box(0.02,0.01,0.01,0x0c0c0e,0,1.594,-0.148);
+    for(const s of [-1,1]) khead.box(0.006,0.01,0.1,0x0c0c0e,s*0.068,1.592,-0.1);}
+  if(L.mous) khead.box(0.06,0.013,0.012,0x1a1310,0,1.538,-0.146);
+  if(L.scarf){kc.add(gTor(1,0.25),L.scarf,0,1.43,-0.01,0.085,0.09,0.06,Math.PI/2,0,0); kc.box(0.05,0.2,0.016,L.scarf,0.04,1.3,-0.11,0,0,0.1);}
   if(L.hat==='beanie'){khead.add(gHemi,L.beanie,0,1.6,-0.045,0.112,0.15,0.14,0.15,0,0); khead.add(gTor(1,0.2),L.beanie,0,1.6,-0.045,0.11,0.13,0.135,Math.PI/2+0.15,0,0); khead.sph(0.04,0xffffff,0,1.76,-0.02);}
   if(L.pack){kc.box(0.3,0.38,0.14,L.pack,0,1.2,0.2); kc.box(0.24,0.12,0.06,L.pack,0,1.08,0.29);
     for(const s of [-1,1]) kc.box(0.035,0.34,0.02,0x222222,s*0.11,1.25,-0.13);}
@@ -289,7 +300,7 @@ function buildRaju(outfit){
 }
 function rebuildRunner(){
   if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}
-  R=SAVE.runner==='raju'&&RUNNERS.raju?buildRaju(SAVE.outfit):buildRunner(SAVE.runner,SAVE.outfit); player.add(R.root);
+  R=(SAVE.runner==='raju'||SAVE.runner==='hero')&&RUNNERS[SAVE.runner]?buildRaju(SAVE.outfit,SAVE.runner):buildRunner(SAVE.runner,SAVE.outfit); player.add(R.root);
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);

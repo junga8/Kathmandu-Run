@@ -9,6 +9,7 @@
 const STREET_MAT=new THREE.MeshLambertMaterial({vertexColors:true});
 
 /* ---------- animals ---------- */
+const DOG_RY=Math.PI;   // the dog model faces -z; turn it to face +z (towards the runner)
 const DOG_FIT={h:0.6}, GOAT_FIT={h:0.92}, HEN_FIT={h:0.58};
 const DOG_TINTS=[0xffffff,0xb09078,0x5a4c44,0x2e2a28];   // tan as modelled, brown, dark brown, black
 const _tintMats={};
@@ -19,13 +20,6 @@ function tintMat(id,tint){
 }
 /** A walking dog (legs on pivots) or null. Faces +z. */
 function streetDog(tint){const g=walkingModel('dog',DOG_FIT,0.34,tintMat('dog',tint)); if(g) g.userData.kind='dog'; return g;}
-/** A dog asleep on its side, breathing. Faces +z. */
-function sleepingDog(tint){
-  const geo=modelGeo('dog',DOG_FIT); if(!geo) return null;
-  const s=new THREE.Vector3(); geo.boundingBox.getSize(s);
-  const g=new THREE.Group(), m=new THREE.Mesh(geo,tintMat('dog',tint)); m.rotation.z=Math.PI/2; m.position.set(s.y*0.5,s.x*0.5,0); g.add(m);
-  g.userData.breathe=m; return g;
-}
 /** A walking animal as a few baked gait frames, so a whole herd is one mesh (one draw call) instead of five meshes
  *  per animal. at = [[x,z,ry,scale,phaseOffset],...]; returns N merged geometries or null. */
 const _compact={};
@@ -158,19 +152,14 @@ function buildBandh(){
   const b2=b.clone(); b2.rotation.y=Math.PI; b2.position.z=-0.02; g.add(b2); return g;
 }
 
-/** Two street dogs: one asleep in the road, one pacing beside it. Falls back to the hand-built pair. */
+/** Two street dogs trotting down the road towards you, side by side. One mesh: baked gait frames. */
 let _dogFrames=null;
 function buildDogPair(){
-  _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,[[0,0,0,1,0]],6,0.55); const b=sleepingDog(pick(DOG_TINTS)); if(!_dogFrames||!b) return null;
-  const g=new THREE.Group(), a=new THREE.Mesh(_dogFrames[0],tintMat('dog',pick(DOG_TINTS))); a.position.set(-0.35,0,0.1); b.position.set(0.15,0,-0.15); b.rotation.y=rand(-0.6,0.6); g.add(a,b);
-  g.userData.dog=a; g.userData.sleeper=b; g.userData.anim=animDogPair; return g;
+  _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,[[-0.38,0.25,DOG_RY+0.08,1,0],[0.32,-0.3,DOG_RY-0.06,0.92,2.2]],6,0.6); if(!_dogFrames) return null;
+  const g=new THREE.Group(), a=new THREE.Mesh(_dogFrames[0],tintMat('dog',pick(DOG_TINTS))); g.add(a);
+  g.userData.dog=a; g.userData.anim=animDogPair; return g;
 }
-function animDogPair(o,t,dt){
-  const u=o.mesh.userData, a=u.dog, p=t*0.7+o.ph*9, v=Math.cos(p);
-  a.position.x=0.15+Math.sin(p)*0.55; a.rotation.y+=((v>0?Math.PI/2:-Math.PI/2)-a.rotation.y)*damp(5,dt);
-  const f=Math.floor(((t*1.6+o.ph)%1)*_dogFrames.length); if(Math.abs(v)>0.15&&a.geometry!==_dogFrames[f]) a.geometry=_dogFrames[f];
-  const br=u.sleeper.userData.breathe; br.scale.x=1+Math.sin(t*2.4+o.ph)*0.035;
-}
+function animDogPair(o,t){const a=o.mesh.userData.dog, f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*_dogFrames.length); if(a.geometry!==_dogFrames[f]) a.geometry=_dogFrames[f]; a.position.x=Math.sin(t*0.8+o.ph*6)*0.12;}
 /** A herd of three goats walking down the road towards you (Dashain is coming). Jump them. */
 function buildGoats(){
   const at=[[-0.45,-0.7,rand(-.2,.2),rand(0.88,1.02),0],[0.4,0.05,rand(-.2,.2),rand(0.88,1.02),1.9],[-0.1,0.8,rand(-.2,.2),rand(0.88,1.02),3.7]];
@@ -179,12 +168,14 @@ function buildGoats(){
   g.userData.frames=fr; g.userData.body=m; g.userData.herd=true; g.userData.anim=animGoats; return g;
 }
 function animGoats(o,t){const u=o.mesh.userData, f=Math.floor(((o.d*0.72+o.ph*3)%1+1)%1*u.frames.length); if(u.body.geometry!==u.frames[f]) u.body.geometry=u.frames[f]; o.mesh.rotation.y=Math.sin(t*0.7+o.ph*5)*0.06;}
-/** Pavement decoration: chickens pecking, a dog asleep, a goat tied to a post, or a row of parked scooters. */
-function buildHens(){const g=new THREE.Group(); for(let i=0;i<randi(1,2);i++){const m=modelMesh('hen',HEN_FIT); if(!m) return buildScooters(); m.position.set(rand(-.5,.5),0,rand(-.8,.8)); m.rotation.y=rand(0,6.3); g.add(m);}
-  g.userData.anim=(o,t)=>o.mesh.children.forEach((m,i)=>{m.rotation.x=Math.max(0,Math.sin(t*2.6+i*2+o.ph*9))*0.45;}); return g;}
-function buildPaveDog(){const g=sleepingDog(pick(DOG_TINTS)); if(!g) return buildScooters(); g.scale.setScalar(1.25); g.userData.anim=(o,t)=>{g.userData.breathe.scale.x=1+Math.sin(t*2.4+o.ph*6)*0.035;}; return g;}
-function buildPaveGoat(){const w=modelMesh('goat',GOAT_FIT); if(!w) return buildScooters();
-  const g=mkModel(k=>{k.cyl(0.05,0.9,0x6b4a2b,0.55,0.45,0,6); k.box(0.55,0.012,0.012,0xd9c9a0,0.28,0.55,0.15,0,0.3,-0.4);}); w.rotation.y=-0.4; g.add(w);
-  g.userData.anim=(o,t)=>{w.rotation.y=-0.4+Math.sin(t*0.6+o.ph*6)*0.5;}; return g;}
+/** Pavement life, always on the move: chickens strutting and pecking, a dog trotting along, a goat being walked
+ *  to market, or a row of parked scooters. Decoration only. */
+function buildHens(){const g=new THREE.Group(); for(let i=0;i<randi(1,2);i++){const m=modelMesh('hen',HEN_FIT); if(!m) return buildScooters(); m.position.set(rand(-.4,.4),0,rand(-.7,.7)); m.rotation.y=rand(-.5,.5); g.add(m);}
+  g.userData.anim=(o,t)=>o.mesh.children.forEach((m,i)=>{const p=t*2.6+i*2+o.ph*9; m.rotation.x=Math.max(0,Math.sin(p))*0.45; m.position.y=Math.abs(Math.sin(p*3.2))*0.03;}); return g;}
+let _paveDog=null, _paveGoat=null;
+function walker(frames,tint,id){const g=new THREE.Group(), m=new THREE.Mesh(frames[0],tintMat(id,tint)); g.add(m);
+  g.userData.anim=(o)=>{const f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*frames.length); if(m.geometry!==frames[f]) m.geometry=frames[f];}; return g;}
+function buildPaveDog(){_paveDog=_paveDog||gaitFrames('dog',DOG_FIT,0.34,[[0,0,DOG_RY,1.15,0]],6,0.6); return _paveDog?walker(_paveDog,pick(DOG_TINTS),'dog'):buildScooters();}
+function buildPaveGoat(){_paveGoat=_paveGoat||gaitFrames('goat',GOAT_FIT,0.45,[[0,0,0,1,0],[0.35,-0.9,0.1,0.8,2]],6,0.45); return _paveGoat?walker(_paveGoat,0xffffff,'goat'):buildScooters();}
 function buildScooters(){return mkModel(k=>{const n=randi(2,4); for(let i=0;i<n;i++){
   if(!k.model('scooter',{len:1.8},0,0,(i-(n-1)/2)*0.85,Math.PI/2+0.45)){k.box(0.3,0.6,1.5,pick(CLOTH),0,0.45,(i-(n-1)/2)*0.85);}}});}

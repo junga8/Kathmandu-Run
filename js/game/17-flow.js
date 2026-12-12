@@ -48,6 +48,7 @@ function skipIntro(){if(state!=='intro')return;introT=99;}
 function beginRun(){
   state='play'; P.rotY=0; speed=BASE_SPEED; ui.skip.classList.add('hidden');
   curStage=-1;   // the next tour update announces where you are
+  if(SAVE.runner==='hero') setTimeout(()=>{if(state==='play')quip('hero',2.4);},2600);
 }
 function toTitle(){
   state='title'; mode='endless'; curLevel=null; levelZone=-1; Snd.base='main'; climbF=0; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
@@ -103,7 +104,7 @@ let maxZone=0;
 let tutStep=0, tutAt=0, tutTries=0;
 function tutDefs(){return [
   {flag:'lane', hint:'Swipe ← → or press A / D to change lanes', retry:'Change lanes to get round the tempo', make:d=>{spawnAt('tempo',P.lane,d);momoLine(d-12,P.lane===1?0:1,5);}},
-  {flag:'jump', hint:'Swipe ↑ or press W / Space to jump (hold to jump higher)', retry:'Jump over the sleeping dogs', make:d=>{for(const l of [0,1,2])spawnAt('dog',l,d);}},
+  {flag:'jump', hint:'Swipe ↑ or press W / Space to jump (hold to jump higher)', retry:'Jump over the street dogs', make:d=>{for(const l of [0,1,2])spawnAt('dog',l,d);}},
   {flag:'slide',hint:'Swipe ↓ or press S to slide under', retry:'Slide under the wires', make:d=>{spawnObs('wires',1,d+0.4);}},
   {flag:null,   hint:'Grab momos! Golden ones are worth 100', make:d=>{momoLine(d-16,0,4);addMomo(d-6,LANES[1],0.6,3);momoLine(d,2,4);}},
   {flag:null,   hint:'Power-ups help: the prayer wheel shields you once', make:d=>{spawnPickup('shield',P.lane,d);}},
@@ -189,7 +190,9 @@ const RNG=KDCore.makeRand(Math.random);
 const ZONE_AMB={asan:'market',newroad:'street',thamel:'street',basantapur:'temple',patan:'temple',pashupati:'temple',boudha:'temple',swayambhu:'temple',ring:'ring'};
 const difficulty=()=>clamp((runSpeed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1);
 const reserved=(l,d)=>d<bikeBlock[l];
-function spawnAt(type,lane,dFront){return spawnObs(type,lane,dFront+OBS[type].len/2);}
+/** Places an obstacle by its front edge. Animals walk towards you, so they start further on and meet you where planned. */
+function spawnAt(type,lane,dFront){if(type==='tempo'&&MODELS.maruti&&Math.random()<0.3) type='taxi';   // a Kathmandu taxi now and then
+  const v=OBS[type].vel; if(v&&type!=='bike'&&type!=='chariot') dFront+=v*Math.max(0,dFront-dist)/Math.max(runSpeed,8); return spawnObs(type,lane,dFront+OBS[type].len/2);}
 let rowLevel=null;
 const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
 function genRow(d){
@@ -209,12 +212,12 @@ function genRow(d){
   if(plan.usedPower) nextPowerD=d+rand(300,480);
   nextRowD=plan.next;
 }
-/** Life on the pavement beside a row: chickens, a sleeping dog, a tethered goat, parked scooters. Decoration only. */
+/** Life on the pavement beside a row: chickens, a dog or goats walking along, parked scooters. Decoration only. */
 const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavegoat',1]];
 function pavement(d,len){
   if(Math.random()>0.42) return;
   const t=weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
-  o.mesh.rotation.y=t==='scooters'?(side>0?0:Math.PI):rand(0,6.3); o.ph=Math.random();
+  o.mesh.rotation.y=t==='scooters'?(side>0?0:Math.PI):0; o.ph=Math.random();
 }
 /** Tear gas: the screen hazes over and the runner coughs. */
 function tearGas(){const h=document.getElementById('haze'); if(!h) return; h.style.transition='none'; h.style.opacity=reducedMotion()?'0.45':'0.85'; void h.offsetWidth; h.style.transition='opacity 1.8s ease-in 0.5s'; h.style.opacity='0'; toast('Tear gas! Keep running');}

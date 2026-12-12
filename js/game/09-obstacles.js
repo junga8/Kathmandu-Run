@@ -6,9 +6,19 @@
 // Sketchfab models (04b-models.js) mixed in with the hand-built ones; each falls back to the hand-built version
 const SCOOTER_RY=0;   // the scooter model faces +z as converted
 function modelGroup(id,fit){const m=modelMesh(id,fit); if(!m) return null; const g=new THREE.Group(); g.add(m); return g;}
-function buildTempo(){ // a white Kathmandu taxi now and then; mostly the Safa tempo
-  return (Math.random()<0.3&&modelGroup('taxi',{len:3.3,w:1.6,h:1.95,stretch:true}))||buildTempoKit();}
+function buildTempo(){return buildTempoKit();}
+/** A Kathmandu taxi: a white Maruti 800 with a lit TAXI sign on the roof and a black public-vehicle plate. Faces +z. */
+let TAXI_SIGN=null, TAXI_PLATE=null;
+function buildTaxi(){
+  if(!MODELS.maruti) return buildTempoKit();
+  const g=mkModel((k,gk)=>{k.model('maruti',{len:3.3,ry:-Math.PI/2},0,0,0); k.box(0.62,0.05,0.2,0x222222,0,1.44,-0.1);});
+  TAXI_SIGN=TAXI_SIGN||signMat('TAXI','#ffd400','#111111',128,48); TAXI_PLATE=TAXI_PLATE||signMat('बा १ ज ४२७१','#111111','#ffffff',192,48);
+  const s=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.2,0.16),TAXI_SIGN); s.position.set(0,1.56,-0.1); g.add(s);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.11),TAXI_PLATE); pl.position.set(0,0.42,1.67); g.add(pl);
+  return g;
+}
 const TEMPO_STRIPES=[0x1f8a4c,0x1f6fb2,0x0f7d7a];
+const TEMPO_ROUTES=['रत्नपार्क - बानेश्वर','लगनखेल - कलंकी','बालाजु - गौशाला','न्युरोड - कोटेश्वर','चाबहिल - बौद्ध'];
 const tempoSigns={};
 /** Safa tempo: Kathmandu's electric three-wheeler. A tall white box cabin with a coloured band, a narrow driver's cab
  *  with one front wheel, a roof rail, and the name painted down each side. Faces the player (+z). */
@@ -31,6 +41,13 @@ function buildTempoKit(){
       k.box(0.3,0.05,0.7,0x2b2b2b,s*0.66,0.64,-1.05);}                            // rear wheels and arches
     gk.sph(0.09,0xfff3c0,0,1.12,1.46,8); for(const s of [-1,1]) gk.sph(0.04,0xffb040,s*0.6,0.95,1.45,6);   // headlamp, indicators
   });
+  // Kathmandu touches: route board over the windscreen, a black public plate, a marigold garland and a little flag
+  const route=pick(TEMPO_ROUTES), rb=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.2),tempoSigns[route]||(tempoSigns[route]=signMat(route,'#ffffff','#b01020',256,48)));
+  rb.position.set(0,1.76,1.43); g.add(rb);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.46,0.12),tempoSigns.plate||(tempoSigns.plate=signMat('बा २ प ८८०३','#111111','#ffffff',192,48))); pl.position.set(0,0.78,1.485); g.add(pl);
+  g.add(mkModel(k=>{for(let i=0;i<9;i++){const a=i/8; k.sph(0.05,i%2?0xff9a1a:0xffc21a,-0.5+a,1.28-Math.sin(a*Math.PI)*0.16,1.47,6);}
+    k.box(0.015,0.42,0.015,0x666666,0.6,1.85,1.3); k.add(NEPAL_FLAG_GEO,0xc8102e,0.6,1.86,1.3,0.22,0.22,0.22,0,Math.PI/2,0);
+    k.box(1.0,0.06,0.3,0x2b2b2b,0,0.34,-1.75); k.box(0.04,0.9,0.04,0x9a9a9a,0.55,1.1,-1.62);}));   // rear step and grab rail
   const key=band, mat=tempoSigns[key]||(tempoSigns[key]=signMatPlain('सफा टेम्पो','#f1efe8','#'+band.toString(16).padStart(6,'0'),384,64));
   for(const s of [-1,1]){const m=new THREE.Mesh(G_PLANE,mat);m.scale.set(1.5,0.25,1);m.position.set(s*0.765,1.05,-0.55);m.rotation.y=s*Math.PI/2;g.add(m);}
   return g;
@@ -295,10 +312,11 @@ function buildSteps(){return mkModel(k=>{ // stone temple steps up onto the roof
   for(const x of [-0.95,0.95]){k.box(0.25,0.8,0.6,0x8d8476,x,0.4,1.8);k.sph(0.22,0xd4a72c,x,0.95,1.8,6);}});}   // little lion guardians
 const OBS={
   tempo:{len:3.3,hw:0.85,y1:2.0,top:2.0,platform:true,build:buildTempo,sound:'tempo'},
+  taxi:{len:3.3,hw:0.85,y1:1.5,top:1.5,platform:true,build:buildTaxi,sound:'tempo'},
   microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,build:buildBus,sound:'bus'},
   ramp:{len:4,hw:0.8,ramp:true,top:2.3,build:buildRamp},
-  cow:{len:2.0,hw:0.8,y1:1.65,vel:1.1,build:buildCow,sound:'moo'},
-  dog:{len:1.2,hw:0.85,y1:0.55,build:buildDogs},
+  cow:{len:2.0,hw:0.8,y1:1.65,vel:2.4,build:buildCow,sound:'moo'},
+  dog:{len:1.2,hw:0.85,y1:0.55,vel:2.2,build:buildDogs},
   cart:{len:1.6,hw:0.85,y1:1.0,build:buildCart},
   stall:{len:1.3,hw:0.9,y1:1.2,build:buildStall,steam:true},
   bricks:{len:1.4,hw:0.85,y1:0.85,build:buildBricks},
@@ -313,10 +331,10 @@ const OBS={
   riot:{len:1.2,hw:0.95,y1:2.0,build:()=>buildRiot()||buildBarrier(),sound:'whistle'},
   teargas:{len:4.0,hw:0.9,y1:0.2,slow:true,gas:true,build:buildTeargas},
   bandh:{len:1.0,hw:0,decor:true,full:true,build:buildBandh},
-  goats:{len:2.4,hw:0.8,y1:0.95,vel:1.3,build:()=>buildGoats()||buildDogsKit(),sound:'goat'},
-  hens:{len:1,hw:0,decor:true,build:buildHens},
-  pavedog:{len:1,hw:0,decor:true,build:buildPaveDog},
-  pavegoat:{len:1,hw:0,decor:true,build:buildPaveGoat},
+  goats:{len:2.4,hw:0.8,y1:0.95,vel:2.4,build:()=>buildGoats()||buildDogsKit(),sound:'goat'},
+  hens:{len:1,hw:0,decor:true,vel:0.5,build:buildHens},
+  pavedog:{len:1,hw:0,decor:true,vel:1.8,build:buildPaveDog},
+  pavegoat:{len:1,hw:0,decor:true,vel:1.2,build:buildPaveGoat},
   scooters:{len:1,hw:0,decor:true,build:buildScooters},
   tyre:{len:1.0,hw:0.8,y1:0.95,build:buildTyre,fire:true},
   arrow:{len:1.0,hw:0,decor:true,build:buildArrow},
@@ -349,9 +367,15 @@ function clearObstacles(){for(const o of activeObs)releaseObs(o);activeObs.lengt
 
 // The pet puppy and the chasing street dogs (built in 07-runner.js before the models' helpers existed) switch to the
 // dog model here, keeping the same controls (g, legs, tail).
+const HUSKY_RY=0, HUSKY_NECK=-0.22;   // the husky model faces -z (like the runner); neck position for the garland
 (function(){
   if(!MODELS.dog) return;
-  const swap=(d,tint,sc)=>{const w=streetDog(tint); if(!w) return; scene.remove(d.g); w.rotation.y=Math.PI;
+  const swap=(d,tint,sc)=>{const w=streetDog(tint); if(!w) return; scene.remove(d.g);   // the model faces -z: running ahead with the runner
     const g=new THREE.Group(); g.add(w); g.scale.setScalar(sc); g.visible=false; scene.add(g); d.g=g; d.legs=w.userData.walk.legs; d.tail=new THREE.Group();};
-  swap(pup,0xffffff,1.0); chaseDogs.forEach((d,i)=>swap(d,DOG_TINTS[1+i%3],[1.2,1.1,1.0][i]));
+  const husky=MODELS.husky&&walkingModel('husky',{h:0.66},0.42);
+  if(husky){scene.remove(pup.g); const g=new THREE.Group(); husky.rotation.y=HUSKY_RY; g.add(husky); husky.userData.walk.body.add(mkModel(k=>{   // Kukur Tihar: marigold mala and a red tika
+      for(let i=0;i<10;i++){const a=i/10*Math.PI*2; k.sph(0.035,i%2?0xff8c00:0xffc400,Math.cos(a)*0.085,0.47+Math.sin(a)*0.05,HUSKY_NECK+Math.sin(a)*0.02,6);}
+      k.box(0.03,0.04,0.01,0xd81b1b,0,0.64,HUSKY_NECK+0.17);}));
+    g.visible=false; scene.add(g); pup.g=g; pup.legs=husky.userData.walk.legs; pup.tail=new THREE.Group();}
+  else swap(pup,0xffffff,1.0); chaseDogs.forEach((d,i)=>swap(d,DOG_TINTS[1+i%3],[1.2,1.1,1.0][i]));
 })();

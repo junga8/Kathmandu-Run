@@ -20,7 +20,6 @@ const MODEL_CREDITS=[
   {id:'raju',  title:'Raju Sitting Talking', author:'faizalramlan', url:'https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2'},
   {id:'topi',  title:'Nepali Dhaka Topi 3D Model', author:'Zarus.m', url:'https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9'},
   {id:'monkey',title:'Monkey', author:'charles.tizon250', url:'https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6'},
-  {id:'taxi',  title:'Kia Picanto as an Indonesian Taxi(Blue Bird)', author:'asian3dmodel', url:'https://sketchfab.com/3d-models/kia-picanto-as-an-indonesian-taxiblue-bird-1c4f0c9dafa6404aaf14adf2c7e82a70'},
   {id:'shrine',title:'Shrine (Temple) Low Poly Photogrammetry', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d'},
   {id:'stupa', title:'Buddhist Stupa Shrine Realistic Low Poly', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/buddhist-stupa-shrine-realistic-low-poly-bf73366362cb42bba9d10fd96568741a'},
   {id:'bhairav',title:'Kala Bhairava w/ 2 LOD - Nepal Heritage', author:'3Dystopia', url:'https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7'},
@@ -31,6 +30,8 @@ const MODEL_CREDITS=[
   {id:'hiace', title:'1990 Toyota Hiace (H100)', author:'ImperialBlue3D', url:'https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71'},
   {id:'tanker',title:'10,000L Clean Water Bowser Truck', author:'KABURA KURIA', url:'https://sketchfab.com/3d-models/10000l-clean-water-bowser-truck-dec9adee220b4bc186a07a75d83a9210'},
   {id:'scooter',title:'Old Scooter', author:'Nadia Ribitis', url:'https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9'},
+  {id:'maruti',title:'PS1-Style Maruti 800 - Game Ready', author:'PROJEKTSANSSTUDIOS', url:'https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0'},
+  {id:'husky', title:'Siberian Husky', author:'toofball', url:'https://sketchfab.com/3d-models/siberian-husky-f9aef02accaf4f83972d5e4b88e8287a'},
   {id:'shield',title:'Police Shield / RiotShield', author:'StVoronckov', url:'https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1'},
 ];
 const MODELS={}; // id -> {geo, mat, size:Vector3}

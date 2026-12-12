@@ -29,6 +29,7 @@ const QUIPS={
   best:['धेरै राम्रो!','Dherai ramro!','New best score!'],
   intro:['मोमो चोर!','Momo chor!','Momo thief! Run!'],
   dog:['कुकुर!','Kukur!','A street dog is on your tail!'],
+  hero:['हिरो दाइ आइपुगे!','Hero dai aaipuge!','The hero has arrived. The monkeys are in trouble'],
   police:['रोक्नुस्!','Roknus!','Traffic police! Follow his hand signal'],
   rain:['पानी पर्यो!','Paani paryo!','Monsoon rain: puddles slow you down'],
   fog:['हुस्सु!','Hussu!','Thick morning fog'],
@@ -102,7 +103,7 @@ function updateOverlays(dt){
 // --- missions ---
 const MISSIONS=[
   {id:'run500',text:'Run 500 m in one run',goal:500,reward:40,scope:'best'},
-  {id:'dogs10',text:'Jump over 10 sleeping dogs',goal:10,reward:80,scope:'total'},
+  {id:'dogs10',text:'Jump over 10 street dogs',goal:10,reward:80,scope:'total'},
   {id:'asan50',text:'Collect 50 momos in Asan Bazaar',goal:50,reward:60,scope:'run'},
   {id:'cut',text:'Survive a power cut without stumbling',goal:1,reward:60,scope:'total'},
   {id:'gold3',text:'Find 3 golden momos',goal:3,reward:100,scope:'total'},

@@ -28,8 +28,8 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'bull', 'raju', 'topi', 'monkey', 'taxi', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'goat', 'hen', 'hiace', 'tanker', 'scooter', 'shield'];
-  var MODEL_TEX = { bus: 1, wheel: 1, topi: 1, taxi: 1, shrine: 1, stupa: 1, bhairav: 1 };
+  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'bull', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'goat', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'husky'];
+  var MODEL_TEX = { bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1 };
   window.KD_MODEL_DATA = {};
   function loadModel(id) {
     var buf = fetch('assets/models/' + id + '.kdm').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
