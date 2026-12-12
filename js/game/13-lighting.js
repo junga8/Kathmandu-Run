@@ -34,6 +34,7 @@ function updateLighting(dt,t){
   const glow=Math.max(nightF,duskF*0.6)*(1-lsF);
   for(const m of BMATS) m.emissiveIntensity=glow*0.9;
   for(const m of signMats) m.emissiveIntensity=glow*0.55;
+  for(const m of NEON_SIGN_MATS) m.emissiveIntensity=0.15+glow*0.95; NEON.color.setScalar(0.3+0.85*glow);   // neon dies in a power cut
   momoMat.emissive.setRGB(0.16+darkness*0.25,0.12+darkness*0.2,0.06+darkness*0.08);
   VC_GLOW.color.setScalar(0.85+0.15*Math.sin(t*13));
   const mt=(0.45+0.55*(1-darkness))*(1-0.5*Math.max(rainF,fogF,dustF));
@@ -42,7 +43,7 @@ function updateLighting(dt,t){
   const dayP=clamp(todT/0.62,0,1),nightP=clamp((todT-0.62)/0.38,0,1);
   if(todT<0.62){sunMesh.position.set(lerp(-160,160,dayP),15+Math.sin(dayP*Math.PI)*95,-470);sunMesh.material.color.copy(sunLight.color).lerp(WHITE,0.4);sunGlow.material.opacity=0.6*(1-rainF);}
   else{sunMesh.position.set(lerp(-160,160,nightP),15+Math.sin(nightP*Math.PI)*90,-470);sunMesh.material.color.set(0xe8ecff);sunGlow.material.opacity=0.25;}
-  const candlesOn=darkness>0.35; for(const s of slots) s.candle.visible=candlesOn;
+  const candlesOn=darkness>0.35; for(const s of slots) s.candle.visible=candlesOn&&(!s.nk||s.nk==='food'||s.nk==='grill');   // only where there is a counter to stand them on
   vignette.style.opacity=(lsF*0.75).toFixed(3); dustEl.style.opacity=(dustF*0.6).toFixed(3);
   upF+=(Math.max(ZONES[zoneAt(dist+40)].uphill?1:0,climbF*1.7)-upF)*damp(0.5,dt); world.rotation.x=upF*0.065;
 }

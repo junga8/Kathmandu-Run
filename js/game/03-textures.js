@@ -147,9 +147,16 @@ const SIGN_SETS={
     ['न्युरोड','#ffd400','#e8202a'],['SAREE PALACE','#c2185b','#ffd400'],['SWEETS & BAKERY','#ff7a00','#fff'],['GOLD & SILVER','#3b2314','#ffd400']],
   ring:[['CEMENT · EXTRA STRONG','#9e9e9e','#111'],['INSTANT NOODLES','#e8202a','#ffd400'],['4G DATA PACK','#1e4fd8','#fff'],['DRIVING SCHOOL','#ffd400','#111'],
     ['HOTEL & LODGE','#2e7d32','#fff'],['इँटा भट्टा','#8d4e2a','#fff'],['TYRE PUNCTURE','#111','#ff7a00']],
+  // Thamel after dark: what stays open (bars, dohori, sekuwa and momo), lettered like neon on a dark board
+  thamelNight:[['LIVE MUSIC','#12061c','#ff3df0'],['HAPPY HOUR','#04121c','#3de8ff'],['ROOFTOP BAR','#140a02','#ffb020'],['दोहोरी साँझ','#1c0404','#ff4848'],
+    ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400']],
 };
+const NEON_SIGN_MATS=[], NEON_COL=new Map(), SIGN_OFF=new Map();   // night signs glow brighter than day ones, and go dark in a power cut
 const signMats=[]; const SIGN_MATS={};
-for(const k in SIGN_SETS) SIGN_MATS[k]=SIGN_SETS[k].map(s=>{const m=k==='ring'?signMat(s[0],s[1],s[2],384,128):signMat(s[0],s[1],s[2]);signMats.push(m);return m;});
+for(const k in SIGN_SETS) SIGN_MATS[k]=SIGN_SETS[k].map(s=>{const m=k==='ring'?signMat(s[0],s[1],s[2],384,128):signMat(s[0],s[1],s[2]);
+  if(k==='thamelNight'){NEON_SIGN_MATS.push(m);NEON_COL.set(m,new THREE.Color(s[2]).getHex());} else signMats.push(m); return m;});
+// unlit copies of Thamel's day signs, for shops shut for the night
+for(const m of SIGN_MATS.thamel){const off=m.clone(); off.emissiveIntensity=0; off.color.setScalar(0.55); SIGN_OFF.set(m,off);}
 function texMountains(layer){return canvasTex(1024,256,(g,w,h)=>{
   const peaks=layer===0?[[90,60,1.1],[230,34,1.3],[380,70,0.9],[520,12,2.4],[556,30,1.9],[700,46,1.2],[850,26,1.3],[980,60,1.0]]
     :[[60,128,.75],[250,108,.8],[430,136,.6],[640,100,.75],[850,118,.7],[1010,130,.7]];

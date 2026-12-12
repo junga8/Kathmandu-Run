@@ -124,17 +124,19 @@ for(let i=0;i<10;i++){
   const arm=new THREE.Group(); arm.position.set(0.105*p.h,0.81*p.h,0); arm.add(mkModel(k=>{k.cyl(0.042,0.46,p.top,0,-0.21,0,6,0,0,0,0.8); k.sph(0.045,p.skin,0,-0.46,0,6);})); g.add(arm);
   g.visible=false; wavers.push({g,arm,slot:null,ph:rand(0,6)});
 }
+const NEON=new THREE.MeshBasicMaterial({vertexColors:true});   // neon tubes and bulbs at night; brightness set in 13-lighting.js
 const slots=[]; const nextSlotD=[0,0];
 function makeSlot(side,index){
   const g=new THREE.Group(); world.add(g);
   const geoB=new THREE.BoxGeometry(1,1,1),baseUV=geoB.attributes.uv.array.slice();
   const bld=new THREE.Mesh(geoB,MAT_NEWARI); g.add(bld);
   const vc=new THREE.Mesh(new THREE.BufferGeometry(),VC); g.add(vc);   // roof + water tank + this place's shop decor, one draw call
+  const glow=new THREE.Mesh(new THREE.BufferGeometry(),NEON); glow.visible=false; g.add(glow);   // night Thamel's neon, only when there is some
   const fx=-side*3,o=-side;
   const candle=mkModel((k,gk)=>{for(let i=0;i<2;i++){const cz=rand(-1.8,1.8);k.cyl(0.05,0.16,0xf5f0e0,fx+o*0.3,1.33,cz,6);gk.sph(0.06,0xffc040,fx+o*0.3,1.47,cz,5,1,1.8,1);}});
   g.add(candle);
   const zg=ZONES.map(()=>null);   // zone decor is built on demand, see ensureDecor()
-  return {g,side,index,bld,vc,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null};
+  return {g,side,index,bld,vc,glow,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null,grillAt:new THREE.Vector3()};
 }
 /** Builds (once) the decor a slot shows in zone zi. */
 function ensureDecor(s,zi){if(s.zg[zi])return s.zg[zi];const grp=new THREE.Group();buildDecor(zi,grp,s.side,s.index);grp.visible=false;s.g.add(grp);s.zg[zi]=grp;return grp;}
@@ -149,6 +151,16 @@ function configureSlot(s,d){
   for(let i=0;i<s.zg.length;i++) if(s.zg[i]) s.zg[i].visible=i===z;
   const ud=s.zg[z].userData;
   if(ud.sign) ud.sign.material=pick(SIGN_MATS[ud.signSet]);
+  // Thamel at night (the tour's last stage): many shops are shuttered, the rest are bars, dohori, sekuwa and momo
+  let nk=null, neon=0;
+  if(key==='thamel'&&ud.shop&&ud.sign&&TOUR[stageAt(d)].id==='thamel'){
+    const r=Math.random();
+    if(r<0.4) nk='shut';
+    else{const want=r<0.68?'bar':r<0.78?'dohori':r<0.9?'grill':'food', m=pick(SIGN_MATS.thamelNight.filter(x=>SIGN_KIND.get(x)===want));
+      ud.sign.material=m; nk=want; neon=NEON_COL.get(m);}
+  }
+  if(nk==='shut') ud.sign.material=SIGN_OFF.get(pick(SIGN_MATS.thamel.filter(x=>SIGN_KIND.get(x)!=='food'&&SIGN_KIND.get(x)!=='grill')));   // a day shop, closed, its sign unlit
+  s.nk=nk;
   let showB=true,h=3.2*randi(2,4),mat=MAT_NEWARI;
   if(key==='thamel'){h=3.2*randi(2,5);mat=pick(MAT.thamel);}
   else if(key==='asan') mat=pick(MAT.asan);
@@ -159,7 +171,8 @@ function configureSlot(s,d){
   else showB=false;
   s.bld.visible=showB;
   const k=new Kit(); for(const p of ud.kit) k.parts.push(p);
-  if(ud.shop) shopGoods(k,ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material),ud.shop);
+  const gk=new Kit();
+  if(ud.shop) shopGoods(k,nk||(ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material)),ud.shop,nk?gk:null,neon);
   if(showB){
     s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
     const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring');
@@ -167,10 +180,12 @@ function configureSlot(s,d){
     if((key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.5) k.cyl(0.7,1.1,0x1c1c1c,s.side*rand(0.5,2),h+0.7,rand(-1.5,1.5),10);   // black water tank
   }
   s.vc.geometry.dispose(); s.vc.geometry=k.parts.length?mergeParts(k.parts):new THREE.BufferGeometry(); s.vc.visible=k.parts.length>0;
+  s.glow.geometry.dispose(); s.glow.geometry=gk.parts.length?mergeParts(gk.parts):new THREE.BufferGeometry(); s.glow.visible=gk.parts.length>0;
   s.emit=ud.emit||null; s.dust=!!ud.dust;
+  if(nk==='grill'){const sh=ud.shop; s.emit=s.grillAt.set(sh.fx+sh.o*0.75,sh.SW+1.2,0.6);}   // charcoal smoke off the sekuwa
   // waving shopkeeper
   if(s.waver){s.waver.g.visible=false;s.waver.slot=null;s.g.remove(s.waver.g);s.waver=null;}
-  if((key==='thamel'||key==='asan'||key==='newroad')&&Math.random()<0.35){
+  if((key==='thamel'||key==='asan'||key==='newroad')&&nk!=='shut'&&nk!=='bar'&&nk!=='dohori'&&Math.random()<0.35){
     const w=wavers.find(x=>!x.slot);
     if(w){w.slot=s;s.waver=w;s.g.add(w.g);w.g.visible=true;const o=-s.side;w.g.position.set(-s.side*3+o*0.45,0.25,rand(-1.2,1.2));w.g.rotation.y=-o*Math.PI/2;}
   }

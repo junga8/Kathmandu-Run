@@ -11,6 +11,7 @@ const SHOP_KIND={'MOMO HOUSE':'food','मोमो':'food','थकाली भ�
   'TREKKING GEAR':'gear','PASHMINA':'pashmina','SINGING BOWLS':'bowls','BOOK SHOP':'books','GUEST HOUSE':'guest'};
 Object.assign(SHOP_KIND,{'MOBILE BAZAAR':'phones','ELECTRONICS':'tv','SALE! 50% OFF':'clothes','न्युरोड':'clothes','CYBER CAFE':'cyber',
   'PHOTO STUDIO':'photo','SAREE PALACE':'saree','SWEETS & BAKERY':'sweets','GOLD & SILVER':'gold'});
+Object.assign(SHOP_KIND,{'LIVE MUSIC':'bar','HAPPY HOUR':'bar','ROOFTOP BAR':'bar','दोहोरी साँझ':'dohori','सेकुवा कर्नर':'grill','MOMO & THUKPA':'food'});
 const ASAN_KINDS=['spice','spice','pots','cloth'];   // Asan has no signs: grain and spice sellers, utensil shops, cloth
 const SIGN_KIND=new Map();
 for(const set in SIGN_SETS) SIGN_SETS[set].forEach((s,i)=>SIGN_KIND.set(SIGN_MATS[set][i],SHOP_KIND[s[0]]||'pashmina'));
@@ -24,8 +25,15 @@ const SILK=[0xa0182a,0x1f6a4a,0xd4a020,0x6a1a6a,0xc8325a,0x1a3a8a,0xe06a1a];
 const STEEL=0xb8bcc0, CONCRETE=0x9a9184, METAL=0x7e848a;
 
 /** Adds the shopfront for `kind` to kit k. s = {fx (facade x), o (+1 or -1, towards the road), SW (pavement height)}. */
-function shopGoods(k,kind,s){
+function shopGoods(k,kind,s,gk,neon){
   const {fx,o,SW}=s, X=d=>fx+o*d;
+  if(kind==='shut'){   // closed for the night: pillars, step, the shutter pulled right down and padlocked
+    for(const z of [-1.82,1.82]) k.box(0.26,2.5,0.24,CONCRETE,X(0.12),SW+1.25,z);
+    k.box(0.5,0.12,3.4,CONCRETE,X(0.3),SW+0.06,0); k.box(0.26,0.3,3.4,METAL,X(0.16),SW+2.27,0);
+    for(let y=0.14;y<2.12;y+=0.09) k.box(0.03,0.08,3.36,y%0.18<0.09?METAL:0x8c9298,X(0.12),SW+y,0);
+    k.box(0.05,0.1,0.5,0x5c6166,X(0.14),SW+0.2,0); k.box(0.04,0.12,0.08,0xb8862b,X(0.17),SW+0.12,0.12);   // handle bar and padlock
+    return;
+  }
   // the frame every shop shares: pillars, a step, and the shutter rolled up into its drum (sometimes half down)
   for(const z of [-1.82,1.82]) k.box(0.26,2.5,0.24,CONCRETE,X(0.12),SW+1.25,z);
   k.box(0.5,0.12,3.4,CONCRETE,X(0.3),SW+0.06,0);
@@ -55,6 +63,7 @@ function shopGoods(k,kind,s){
     k.box(0.6,0.05,1.3,0x5a3e2a,X(0.8),SW+0.72,0); for(const z of [-0.5,0.5]) k.box(0.05,0.72,0.05,0x5a3e2a,X(0.8),SW+0.36,z);
     for(let i=0;i<5;i++){let y=SW+0.745; for(let j=0;j<randi(2,4);j++){const h=0.05; k.box(0.22,h,0.16,pick(SPINE),X(0.8),y+h/2,-0.5+i*0.25,0,rand(-.2,.2),0); y+=h;}}
   } else if(kind==='food'||kind==='grill'||kind==='chiya'){
+    if(gk) for(let z=-1.6;z<=1.61;z+=0.4) gk.sph(0.04,0xffd890,X(1.0),SW+2.32+Math.cos(z*1.9)*0.05,z,5);   // open late: bulbs under the awning
     k.box(0.5,0.95,1.7,STEEL,X(0.4),SW+0.475,-0.6); k.box(0.56,0.04,1.76,0x8a8f94,X(0.4),SW+0.97,-0.6);   // steel counter
     if(kind==='food') for(let j=0;j<3;j++) k.cyl(0.19,0.11,0xc8ccd0,X(0.4),SW+1.05+j*0.12,-0.8,12);   // momo steamer stack
     if(kind==='chiya'){k.cyl(0.13,0.26,0xb0b4b8,X(0.4),SW+1.12,-0.8,10); k.cone(0.13,0.12,0xb0b4b8,X(0.4),SW+1.31,-0.8,10);
@@ -117,6 +126,33 @@ function shopGoods(k,kind,s){
     for(let i=0;i<6;i++){const z=-1.5+(i%3)*0.35, y=SW+1.1+Math.floor(i/3)*0.5; k.box(0.04,0.38,0.3,0x3b2314,X(0.14),y,z); k.box(0.045,0.3,0.22,pick([0xc8a080,0x9ab0c8,0xd0c0a0]),X(0.15),y,z);}
     k.box(0.2,0.14,0.14,0x1c1c1c,X(0.8),SW+1.3,0.6); k.cyl(0.04,0.1,0x2a2a2a,X(0.68),SW+1.3,0.6,6,0,0,Math.PI/2);
     for(const a of [0,2.1,4.2]) k.cyl(0.015,1.25,0x3a3a3a,X(0.8+Math.cos(a)*0.12),SW+0.62,0.6+Math.sin(a)*0.12,4,Math.sin(a)*0.15,0,-Math.cos(a)*0.15);
+  } else if(kind==='bar'||kind==='dohori'){
+    k.box(0.04,2.1,3.3,0x1c1214,X(0.14),SW+1.05,0);   // the dark room behind
+    if(kind==='bar'){   // a counter, a back-lit shelf of bottles, stools, and a band on a little stage
+      for(const y of [1.25,1.62]){k.box(0.2,0.03,1.7,0x3b2314,X(0.22),SW+y,-0.75); gk.box(0.02,0.02,1.7,0xffa040,X(0.17),SW+y-0.02,-0.75);
+        for(let z=-1.5;z<=0.01;z+=0.15) k.cyl(0.035,rand(0.2,0.3),pick([0x2e6b2e,0x6a3a10,0xd8d0b0,0x3a2a5a,0x8a1a1a]),X(0.22),SW+y+0.14,z,6);}
+      k.box(0.5,1.05,1.9,0x3b2314,X(0.8),SW+0.52,-0.7); k.box(0.56,0.05,1.96,0x6a4a2a,X(0.8),SW+1.07,-0.7);
+      for(let i=0;i<3;i++){const z=-1.3+i*0.55; k.cyl(0.14,0.04,0xb02020,X(1.25),SW+0.72,z,8); k.cyl(0.025,0.7,0x8a8a8a,X(1.25),SW+0.36,z,5);}
+      k.box(0.6,0.2,1.3,0x2a2a2a,X(0.5),SW+0.1,1.0);   // the stage
+      const g=person(k,X(0.45),SW+0.2,0.7,pick([0x1c1c1c,0x7a1f1f,0x2b3a5a]),{woman:false,ry:-o*Math.PI/2});   // guitarist
+      k.box(0.08,0.3,0.36,0x8a4a1a,X(0.55),SW+0.2+0.55*g.h,0.68,0,0,0.5*o); k.box(0.04,0.05,0.5,0x2a1a0a,X(0.56),SW+0.2+0.62*g.h,0.95,0.5,0,0);
+      k.cyl(0.2,0.22,0xd8d0c8,X(0.45),SW+0.32,1.35,10); k.cyl(0.14,0.15,0xd8d0c8,X(0.3),SW+0.55,1.15,10);   // drums
+      k.cyl(0.17,0.01,0xd4a72c,X(0.3),SW+0.95,1.5,10); k.cyl(0.012,0.75,0x8a8a8a,X(0.3),SW+0.58,1.5,4);
+      person(k,X(0.2),SW+0.2,1.45,pick(CLOTH),{woman:false,ry:-o*Math.PI/2,h:1.2});   // the drummer, sitting behind his kit
+      k.box(0.05,0.7,0.5,0x1c1c1c,X(1.7),SW+0.35,1.4,0,0,0.25*o); gk.box(0.01,0.42,0.38,0xf0f0f0,X(1.66+0.09),SW+0.4,1.4,0,0,0.25*o);   // "live tonight" chalk board
+    } else {   // dohori saanjh: a man and a woman trade sung verses over the madal while guests eat at low tables
+      person(k,X(0.5),SW,-0.9,pick(SILK),{woman:true,ry:-o*Math.PI/2-o*0.7});
+      person(k,X(0.5),SW,-0.1,DAURA,{woman:false,topi:true,ry:-o*Math.PI/2+o*0.7});
+      gk.box(0.03,1.9,3.2,0x4a2416,X(0.16),SW+1.0,0);   // the warm-lit room behind
+      const mp=person(k,X(0.35),SW,0.85,pick(CLOTH),{woman:false,topi:true,ry:-o*Math.PI/2});   // the madal player, drum slung at his waist
+      const my=SW+0.56*mp.h; k.cyl(0.11,0.42,0x7a3a14,X(0.55),my,0.85,10,Math.PI/2,0,0); for(const dz of [-0.2,0.2]) k.cyl(0.1,0.03,0x1c1c1c,X(0.55),my,0.85+dz,10,Math.PI/2,0,0);
+      for(let i=0;i<2;i++){const z=-1.0+i*1.4; k.box(0.6,0.25,0.9,0x5a3a20,X(1.35),SW+0.125,z); k.box(0.8,0.04,1.1,0xb8964a,X(1.35),SW+0.02,z);   // low table on a straw mat
+        for(let j=0;j<3;j++) k.cyl(0.09,0.04,0xc0c4c8,X(1.35+rand(-.15,.15)),SW+0.27,z+(j-1)*0.25,10);}   // steel thalis
+    }
+    // neon tubes round the opening in the sign's colour, and a string of bulbs under the awning
+    const nc=neon||0xff3df0;
+    gk.box(0.05,0.05,3.4,nc,X(0.3),SW+2.15,0); for(const z of [-1.68,1.68]) gk.box(0.05,1.8,0.05,nc,X(0.3),SW+1.25,z);
+    for(let z=-1.6;z<=1.61;z+=0.4) gk.sph(0.04,0xffd890,X(1.0),SW+2.32+Math.cos(z*1.9)*0.05,z,5);
   } else if(kind==='guest'){ // guest house: glass doors, plants in pots, a bench
     k.box(0.05,2.0,1.6,0x6f8fa0,X(0.13),SW+1.0,0); k.box(0.06,2.0,0.05,0x3a3a3a,X(0.14),SW+1.0,0);
     for(const z of [-1.3,1.3]){k.cyl(0.18,0.34,0xb5562e,X(0.45),SW+0.17,z,8,0,0,0,0.75); k.sph(0.3,0x3c7f33,X(0.45),SW+0.55,z,7);}
