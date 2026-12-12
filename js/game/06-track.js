@@ -38,10 +38,9 @@ function buildDecor(zi,grp,side,idx){
   const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={};
   if(key==='thamel'){
     k.box(0.1,2.1,3.4,0x2a1e18,fx+o*0.05,SW+1.05,0);
-    for(let i=0;i<7;i++) k.box(0.14,rand(.2,.5),rand(.2,.5),pick(BRIGHT),fx+o*0.13,SW+rand(.3,1.8),rand(-1.5,1.5));
-    k.box(1.1,0.08,3.8,pick(BRIGHT),fx+o*0.55,SW+2.45,0,0,0,-0.25*o);
-    for(let i=0;i<3;i++){const c=pick(BRIGHT);k.box(0.12,0.75,0.55,c,fx+o*0.9,SW+1.6,-1.2+i*1.2);k.box(0.12,0.2,0.85,c,fx+o*0.9,SW+1.9,-1.2+i*1.2);}
-    addSign(grp,'thamel',fx+o*0.07,SW+3.0,0,o);
+    k.box(1.1,0.08,3.8,pick(BRIGHT),fx+o*0.55,SW+2.55,0,0,0,-0.25*o);
+    grp.userData.shop={fx,o,SW};   // the goods follow the sign, so they are added in configureSlot (06b-shops.js)
+    addSign(grp,'thamel',fx+o*0.07,SW+3.05,0,o);
   } else if(key==='asan'){
     k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0);
     if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))){ k.box(1.2,0.75,2.8,0x7a4a24,fx+o*1.0,SW+0.375,0);
@@ -159,6 +158,7 @@ function configureSlot(s,d){
   else showB=false;
   s.bld.visible=showB;
   const k=new Kit(); for(const p of ud.kit) k.parts.push(p);
+  if(ud.shop) shopGoods(k,SIGN_KIND.get(ud.sign.material),ud.shop);
   if(showB){
     s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
     const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring');
