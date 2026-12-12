@@ -304,15 +304,22 @@ function stumble(o,bounce){
   streak=0; Snd.thud(); Snd.screech(); buzz(80);
   if(bounce&&P.fromLane!==P.lane) setLane(P.fromLane);
 }
+/** People, animals and sacred things are never smashed, whatever power you have: they step aside (or, for a
+ *  chaitya or the chariot, you slip past) and the run carries on. Only traffic and street clutter break. */
+const SPARE=new Set(['cow','dog','goats','crowd','riot','porter','matwala','chaitya','chariot']);
+function spare(o){
+  o.ignore=true; if(o.type==='cow')Snd.moo(); else if(o.type==='goats')Snd.bleat();
+  if(o.type!=='chaitya'&&o.type!=='chariot'){o.aside=o.x>P.x?1:o.x<P.x?-1:(Math.random()<0.5?-1:1); o.asideT=0;}
+}
 function hitObstacle(o){
   const def=o.def;
-  if(PW.dalbhat>0){if(o.type==='cow'){o.ignore=true;Snd.moo();return;}if(o.type==='chariot'||def.stumble){o.ignore=true;return;}hulkSmash(o);return;}
+  if(PW.dalbhat>0){if(SPARE.has(o.type)){spare(o);return;}if(def.stumble){o.ignore=true;return;}hulkSmash(o);return;}
   if(def.stumble){if(!invincible()){burst(o.x,0.3,o.d,0x6b5a40,10);Snd.splash();}stumble(o,false);return;}
   const kind=KDCore.classifyHit(o.prevX,o.prevD,P.x-LANES[P.lane]);
-  if(PW.chiya>0&&o.type!=='chariot'){smash(o);return;}
+  if(PW.chiya>0){if(SPARE.has(o.type))spare(o);else smash(o);return;}
   if(invincible()){o.ignore=true;return;}
   if(kind==='head'){
-    if(PW.shield>0){consumeShield();if(o.type==='chariot')o.ignore=true;else smash(o);return;}
+    if(PW.shield>0){consumeShield();if(SPARE.has(o.type))spare(o);else smash(o);return;}
     if(o.type==='cow'){Snd.moo();die('cow',o);return;}
     die('crash',o);
   } else stumble(o,kind==='side');
@@ -466,6 +473,7 @@ function updateObstacles(dt){
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
     else if(o.type==='cow'&&o.mesh.userData.walk) walkCow(o);
     if(o.mesh.userData.anim&&o.d-dist<95) o.mesh.userData.anim(o,tSec,dt);
+    if(o.aside){o.asideT=Math.min(1,o.asideT+dt*3.5); const e=1-(1-o.asideT)**3; o.mesh.position.x=o.x+o.aside*1.1*e;}   // stepping out of your way
     if(o.lurch&&moving) updateLurch(o,dt);
     if(o.def.porter) updatePorter(o,tSec); else if(o.def.shutter) updateShutter(o,tSec,moving); else if(o.type==='flyers') updateFlyers(o,tSec);
     else if(o.def.dhara&&!o.used&&Math.random()<0.5) puffRaw(o.x+0.3+rand(-.1,.1),rand(0.3,1.1),o.d+rand(-.3,.3),0xbfe6ff,rand(.15,.3),rand(-.6,.2),rand(-.2,.6),rand(-.5,.5),.2,rand(.4,.7),.5);
