@@ -9,6 +9,9 @@
    ===================================================================== */
 const SHOP_KIND={'MOMO HOUSE':'food','मोमो':'food','थकाली भान्सा':'food','सेकुवा':'grill','ROOFTOP CAFE':'food','चिया पसल':'chiya',
   'TREKKING GEAR':'gear','PASHMINA':'pashmina','SINGING BOWLS':'bowls','BOOK SHOP':'books','GUEST HOUSE':'guest'};
+Object.assign(SHOP_KIND,{'MOBILE BAZAAR':'phones','ELECTRONICS':'tv','SALE! 50% OFF':'clothes','न्युरोड':'clothes','CYBER CAFE':'cyber',
+  'PHOTO STUDIO':'photo','SAREE PALACE':'saree','SWEETS & BAKERY':'sweets','GOLD & SILVER':'gold'});
+const ASAN_KINDS=['spice','spice','pots','cloth'];   // Asan has no signs: grain and spice sellers, utensil shops, cloth
 const SIGN_KIND=new Map();
 for(const set in SIGN_SETS) SIGN_SETS[set].forEach((s,i)=>SIGN_KIND.set(SIGN_MATS[set][i],SHOP_KIND[s[0]]||'pashmina'));
 
@@ -16,6 +19,8 @@ const PASH=[0xb8a089,0x7a2e3a,0x3e5a7a,0xc9a24a,0x5f7a5a,0x8a5a7a,0xd8cfc0,0x9a3
 const GEAR=[0xb03a2e,0x1f3a5f,0xd9752a,0x26282b,0x2e6b52,0x5d6d7e,0xc9a227,0x3a4a6b];
 const BRASS=[0xb8862b,0xa0702a,0xc9a14a,0x8a6a3a,0x9c7b3c];
 const SPINE=[0x7a2e2a,0x2f4a6a,0x3e5f3a,0xb89a5a,0x5a3a5a,0xd8cfc0,0x8a5a2a,0x2a2a2a,0xa84a3a,0x4a6a7a];
+const SPICE=[0xd9a520,0xb02a1a,0x8a6a3a,0xc86a2a,0xeae2d0,0x2a2420,0x7a8a3a,0xe0c890];   // turmeric, chilli, cumin, masoor, rice, mustard seed, dried herbs, chiura
+const SILK=[0xa0182a,0x1f6a4a,0xd4a020,0x6a1a6a,0xc8325a,0x1a3a8a,0xe06a1a];
 const STEEL=0xb8bcc0, CONCRETE=0x9a9184, METAL=0x7e848a;
 
 /** Adds the shopfront for `kind` to kit k. s = {fx (facade x), o (+1 or -1, towards the road), SW (pavement height)}. */
@@ -61,9 +66,74 @@ function shopGoods(k,kind,s){
       k.cyl(0.28,0.04,c,X(0.95),SW+0.6,z,10); k.cyl(0.04,0.58,c,X(0.95),SW+0.3,z,6);
       for(const dz of [-0.36,0.36]) k.cyl(0.13,0.36,c,X(0.95),SW+0.18,z+dz,8,0,0,0,0.75);}
     k.box(0.04,0.6,0.42,0x1c2a1c,X(0.12),SW+1.55,1.35); k.box(0.045,0.5,0.34,0x2e4a2e,X(0.125),SW+1.55,1.35);   // menu board
-  } else { // guest house: glass doors, plants in pots, a bench
+  } else if(kind==='spice'){   // open sacks heaped with spice and grain, tins and jars on the shelves behind
+    shelves(2,1.1,0.42,y=>{for(let z=-1.3;z<=1.31;z+=0.32) k.cyl(0.08,0.2,pick([0xc8ccd0,0xd8c8a0,0x8a6a3a]),X(0.28),y+0.1,z,6);});
+    k.box(0.9,0.2,3.2,0x5a3e2a,X(0.75),SW+0.1,0);
+    for(let i=0;i<5;i++){const z=-1.3+i*0.65, x=X(0.55+(i%2)*0.35), c=pick(SPICE);
+      k.cyl(0.24,0.42,0xb89a6a,x,SW+0.41,z,8); k.cyl(0.26,0.06,0x9a7a4a,x,SW+0.62,z,8); k.cone(0.22,0.16,c,x,SW+0.7,z,8);}
+    k.box(0.3,0.04,0.5,0x9a9a9a,X(1.05),SW+0.62,1.4); k.cyl(0.015,0.4,0x9a9a9a,X(1.05),SW+0.42,1.4,4);   // a weighing scale
+  } else if(kind==='pots'){   // steel and brass utensils: hung from the rail, stacked on shelves, water pots on the step
+    k.cyl(0.015,3.0,0x6b5a4a,X(0.62),SW+2.05,0,5,Math.PI/2,0,0);
+    for(let z=-1.3;z<=1.31;z+=0.37){const c=Math.random()<0.6?STEEL:pick(BRASS), r=rand(0.1,0.16); k.cyl(r,r*1.1,c,X(0.62),SW+1.8,z,7,0,0,0,0.8);}
+    shelves(3,0.5,0.45,y=>{for(let z=-1.3;z<=1.31;z+=0.45){const n=randi(3,6); k.cyl(0.14,n*0.025,STEEL,X(0.28),y+n*0.0125,z,8); k.cyl(0.145,0.01,0x8a8f94,X(0.28),y+n*0.0125,z,8);}});   // stacks of steel plates
+    for(let i=0;i<4;i++){const z=-1.2+i*0.8, c=i%2?pick(BRASS):0xb5652e;   // gagri: round body, narrow neck, flared lip
+      k.sph(0.17,c,X(0.95),SW+0.2,z,7); k.cyl(0.06,0.1,c,X(0.95),SW+0.4,z,6); k.cyl(0.09,0.03,c,X(0.95),SW+0.46,z,6);}
+  } else if(kind==='cloth'){   // bolts of cloth on the shelves, lengths of dhaka and silk hung at the front
+    shelves(4,0.4,0.42,y=>{for(let z=-1.35;z<=1.36;z+=0.3) k.box(0.3,0.24,0.26,pick(SILK.concat(PASH)),X(0.28),y+0.12,z);});
+    for(let z=-1.2;z<=1.21;z+=0.6){const c=pick(SILK); k.box(0.03,1.3,0.5,c,X(0.7),SW+1.4,z); k.box(0.035,0.08,0.5,0xd4a020,X(0.7),SW+0.8,z);}
+    k.cyl(0.015,3.0,0x6b5a4a,X(0.7),SW+2.05,0,5,Math.PI/2,0,0);
+  } else if(kind==='phones'||kind==='gold'||kind==='sweets'){   // glass counters: the goods sit in a lit case
+    const gold=kind==='gold', sweets=kind==='sweets';
+    for(const z of [-0.85,0.85]){k.box(0.5,0.8,1.5,gold?0x5a1a1a:0x2a2a2e,X(0.42),SW+0.4,z);   // the case is drawn as its steel edges only, so the goods show
+      for(const dz of [-0.74,0.74]) k.box(0.5,0.22,0.02,0xc8ccd0,X(0.42),SW+0.91,z+dz); k.box(0.02,0.22,1.5,0xc8ccd0,X(0.18),SW+0.91,z);
+      k.box(0.46,0.02,1.42,gold?0x8a1a2a:sweets?0xd8d0c0:0xd8dce0,X(0.42),SW+0.81,z);
+      for(let i=0;i<5;i++){const zz=z-0.56+i*0.28;
+        if(gold){k.cyl(0.07,0.012,0xe0b030,X(0.42),SW+0.83,zz,8); k.cyl(0.045,0.014,0x8a1a2a,X(0.42),SW+0.83,zz,6);}
+        else if(sweets){const c=pick([0xf08a1a,0xf6efe0,0x7ab040,0xe0b060]); for(const dx of [-0.1,0.1]) k.box(0.12,0.06,0.12,c,X(0.42+dx),SW+0.85,zz);}
+        else for(const dx of [-0.1,0.1]) k.box(0.13,0.02,0.07,pick([0x111111,0x2a3a6a,0x6a6a72]),X(0.42+dx),SW+0.83,zz,0,0.3,0);}}
+    if(gold){k.box(0.36,0.9,0.6,0x4a4f55,X(0.24),SW+1.55,0); k.cyl(0.06,0.04,0xc0c4c8,X(0.43),SW+1.6,0,8,0,0,Math.PI/2);}   // the safe
+    else if(sweets) for(let i=0;i<3;i++) k.cyl(0.2,0.05,0xc8ccd0,X(0.3),SW+1.25+i*0.3,0,10);   // trays stacked on the back shelf
+    else for(let z=-1.2;z<=1.21;z+=0.8){k.box(0.03,0.9,0.6,pick([0x1e4fd8,0xe8202a,0x111111]),X(0.14),SW+1.6,z); k.box(0.035,0.6,0.3,0x2a2a2e,X(0.145),SW+1.6,z);}   // phone posters
+  } else if(kind==='tv'){   // televisions stacked by size, boxed appliances, a speaker tower
+    for(let i=0;i<3;i++){const w=0.95-i*0.2, z=-0.9+(i%2)*0.2, y=SW+0.35+i*0.58;
+      k.box(0.22,w*0.56,w,0x1a1a1a,X(0.32),y+w*0.28,z); k.box(0.02,w*0.48,w*0.9,pick([0x2a5a8a,0x3a7a6a,0x6a3a7a]),X(0.44),y+w*0.28,z);}
+    k.box(0.5,0.35,1.0,0x2a2a2a,X(0.3),SW+0.18,-0.9);
+    for(let i=0;i<3;i++) k.box(0.5,0.45,0.55,0xc8b48a,X(0.4),SW+0.22+i*0.45,0.9);   // cardboard boxes
+    k.box(0.3,1.1,0.3,0x1c1c1c,X(0.75),SW+0.55,1.5); for(const y of [0.4,0.8]) k.cyl(0.09,0.02,0x5a5a5a,X(0.9),SW+y,1.5,8,0,0,Math.PI/2);
+  } else if(kind==='clothes'){   // a rail of shirts and kurtas, stacks of jeans, a mannequin
+    k.cyl(0.015,3.0,0x9a9a9a,X(0.7),SW+2.0,0,5,Math.PI/2,0,0);
+    for(let z=-1.3;z<=1.31;z+=0.28){const c=pick(CLOTH.concat(GEAR)); k.box(0.12,0.7,0.24,c,X(0.7),SW+1.6,z); k.box(0.1,0.12,0.06,c,X(0.7),SW+1.88,z+0.13);}
+    for(let i=0;i<3;i++){let y=SW; for(let j=0;j<randi(4,7);j++){k.box(0.34,0.05,0.4,pick([0x2a3a6a,0x3a4a7a,0x1c2440,0x5a6a8a]),X(0.35),y+0.025,-1.0+i*0.5); y+=0.05;}}
+    const mz=1.2; k.box(0.14,0.6,0.34,pick(SILK),X(0.35),SW+1.2,mz); k.sph(0.1,0xd8c8b0,X(0.35),SW+1.62,mz,6); k.box(0.12,0.6,0.3,0x2a3a6a,X(0.35),SW+0.6,mz);
+  } else if(kind==='saree'){   // sarees draped in a fan over stands, gold borders catching the light
+    for(let z=-1.2;z<=1.21;z+=0.6){const c=pick(SILK); k.box(0.04,1.6,0.42,c,X(0.4),SW+1.1,z,0,0,o*0.08); k.box(0.045,0.1,0.42,0xd4a020,X(0.4),SW+0.35,z,0,0,o*0.08);}
+    shelves(2,1.6,0.35,y=>{for(let z=-1.35;z<=1.36;z+=0.27) k.box(0.3,0.08,0.24,pick(SILK),X(0.28),y+0.04,z);});
+  } else if(kind==='cyber'){   // desks with monitors and plastic chairs
+    k.box(0.6,0.04,3.0,0x7a5a3a,X(0.4),SW+0.75,0); k.box(0.5,0.72,0.04,0x5a3e2a,X(0.4),SW+0.37,0);
+    for(let i=0;i<3;i++){const z=-1.0+i*1.0; k.box(0.08,0.36,0.46,0x1c1c1c,X(0.22),SW+1.0,z); k.box(0.02,0.3,0.4,0x3a7ab0,X(0.265),SW+1.0,z);
+      k.cyl(0.18,0.06,0xc62828,X(0.85),SW+0.45,z,8); k.box(0.06,0.4,0.34,0xc62828,X(1.0),SW+0.68,z);}
+  } else if(kind==='photo'){   // framed portraits on the wall, a camera on a tripod, a painted backdrop
+    k.box(0.03,1.4,1.6,0x6a8ab0,X(0.14),SW+1.2,0.6);
+    for(let i=0;i<6;i++){const z=-1.5+(i%3)*0.35, y=SW+1.1+Math.floor(i/3)*0.5; k.box(0.04,0.38,0.3,0x3b2314,X(0.14),y,z); k.box(0.045,0.3,0.22,pick([0xc8a080,0x9ab0c8,0xd0c0a0]),X(0.15),y,z);}
+    k.box(0.2,0.14,0.14,0x1c1c1c,X(0.8),SW+1.3,0.6); k.cyl(0.04,0.1,0x2a2a2a,X(0.68),SW+1.3,0.6,6,0,0,Math.PI/2);
+    for(const a of [0,2.1,4.2]) k.cyl(0.015,1.25,0x3a3a3a,X(0.8+Math.cos(a)*0.12),SW+0.62,0.6+Math.sin(a)*0.12,4,Math.sin(a)*0.15,0,-Math.cos(a)*0.15);
+  } else if(kind==='guest'){ // guest house: glass doors, plants in pots, a bench
     k.box(0.05,2.0,1.6,0x6f8fa0,X(0.13),SW+1.0,0); k.box(0.06,2.0,0.05,0x3a3a3a,X(0.14),SW+1.0,0);
     for(const z of [-1.3,1.3]){k.cyl(0.18,0.34,0xb5562e,X(0.45),SW+0.17,z,8,0,0,0,0.75); k.sph(0.3,0x3c7f33,X(0.45),SW+0.55,z,7);}
     k.box(0.36,0.06,1.0,0x6b4a2a,X(0.5),SW+0.44,0.0); for(const z of [-0.4,0.4]) k.box(0.3,0.42,0.06,0x5a3e2a,X(0.5),SW+0.21,z);
   }
+}
+
+/** Ring Road: a tyre-puncture stall under a tin roof, built once with the slot's decor. */
+function tyreStall(k,fx,o,SW){
+  const X=d=>fx+o*d;
+  for(const [x,z] of [[0.3,-1.6],[0.3,1.6],[1.9,-1.6],[1.9,1.6]]) k.box(0.08,2.3,0.08,0x5a4a3a,X(x),SW+1.15,z);
+  k.box(1.9,0.04,3.6,0x8a8f94,X(1.1),SW+2.35,0,0,0,-0.08*o);   // corrugated tin roof
+  for(let z=-1.6;z<=1.61;z+=0.2) k.box(1.9,0.03,0.04,0x6e7378,X(1.1),SW+2.38,z,0,0,-0.08*o);
+  for(let i=0;i<3;i++){let y=SW; const z=-1.1+i*0.75; for(let j=0;j<randi(3,6);j++){k.cyl(0.32,0.2,0x1c1c1c,X(0.55),y+0.1,z,8); k.cyl(0.18,0.21,0x3a3a3a,X(0.55),y+0.1,z,6); y+=0.2;}}
+  for(let z=-0.8;z<=0.81;z+=0.8) k.tor(0.22,0.025,0x2a2a2a,X(0.3),SW+1.75,z,0,Math.PI/2,0);   // inner tubes on a nail
+  k.box(0.5,0.4,0.35,0xc62828,X(1.4),SW+0.2,1.1); k.cyl(0.1,0.45,0xb02020,X(1.4),SW+0.55,1.1,8);   // compressor
+  k.box(0.4,0.6,0.04,0xffd400,X(1.9),SW+0.3,-1.2); k.box(0.42,0.04,0.06,0x111111,X(1.9),SW+0.3,-1.2);   // painted board on the ground
+  k.box(0.5,0.12,0.7,0x6a5a4a,X(1.2),SW+0.06,-0.2);   // a water basin for finding the puncture
+  k.box(0.46,0.02,0.66,0x4a6a7a,X(1.2),SW+0.12,-0.2);
 }

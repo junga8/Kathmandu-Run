@@ -43,15 +43,14 @@ function buildDecor(zi,grp,side,idx){
     addSign(grp,'thamel',fx+o*0.07,SW+3.05,0,o);
   } else if(key==='asan'){
     k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0);
-    if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))){ k.box(1.2,0.75,2.8,0x7a4a24,fx+o*1.0,SW+0.375,0);
-      [0xc62828,0xf9a825,0xef6c00,0x8d4e2a].forEach((c,i)=>k.cone(0.3,0.38,c,fx+o*1.0,SW+0.94,-1.05+i*0.7,10)); }
+    if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))) grp.userData.shop={fx,o,SW,kinds:ASAN_KINDS};   // goods picked as the slot is placed (06b-shops.js)
     for(const pz of [-2.1,2.1]){k.sph(0.24,0xd4a72c,fx+o*0.4,SW+0.24,pz,10);k.cyl(0.09,0.14,0xc8951c,fx+o*0.4,SW+0.52,pz,8);}
     k.box(1.8,0.05,3.4,pick([0xe8202a,0x1e4fd8,0xffd400,0x19c37d]),fx+o*1.1,SW+2.4,0,0,0,-0.12*o);
     for(const pz of [-1.6,1.6]) k.box(0.06,2.4,0.06,0x5a3a1a,fx+o*1.9,SW+1.2,pz);
     for(let j=0;j<2;j++) person(k,fx+o*rand(1.9,2.3),SW,rand(-2.3,2.3),pick(CLOTH));
   } else if(key==='newroad'){
     k.box(0.1,2.3,3.8,0x8fb8d0,fx+o*0.05,SW+1.15,0); k.box(0.12,0.12,3.9,0xc0c0c0,fx+o*0.07,SW+2.3,0);
-    for(let i=0;i<5;i++) k.box(0.14,0.42,0.6,i%2?0x111111:0x2a2a2a,fx+o*0.14,SW+rand(.4,1.6),-1.6+i*0.8);
+    grp.userData.shop={fx,o,SW};   // goods follow the sign (06b-shops.js)
     for(let zz=-3.4;zz<=3.41;zz+=1.7) k.box(0.06,0.9,0.06,0x9e9e9e,fx+o*2.25,SW+0.45,zz);
     k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.9,0); k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.5,0);
     if(idx%3===0){ k.box(1.0,0.8,0.8,0x6b4220,fx+o*1.4,SW+0.4,1.8); for(let i=0;i<5;i++) k.cyl(0.05,0.3,0xffd54f,fx+o*1.4+rand(-.3,.3),SW+0.88,1.8+rand(-.25,.25),6,0.4,0,0);
@@ -105,7 +104,8 @@ function buildDecor(zi,grp,side,idx){
     if(idx%2===0){ // billboard on poles
       for(const pz of [-1.8,1.8]) k.box(0.15,4.6,0.15,0x5a5a5a,fx+o*1.2,2.3,pz);
       addSign(grp,'ring',fx+o*1.25,4.6,0,o,true);
-    } else if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))){ // bamboo scaffolding & brick stacks
+    } else if(idx%8===1) tyreStall(k,fx,o,SW);
+    else if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))){ // bamboo scaffolding & brick stacks
       for(let zz=-2.4;zz<=2.41;zz+=1.2) k.cyl(0.05,5,0xc8a060,fx+o*0.5,2.5,zz,5);
       for(let yy=1;yy<5;yy+=1.2) k.cyl(0.04,5.2,0xb89050,fx+o*0.5,yy,0,5,Math.PI/2,0,0);
     }
@@ -158,7 +158,7 @@ function configureSlot(s,d){
   else showB=false;
   s.bld.visible=showB;
   const k=new Kit(); for(const p of ud.kit) k.parts.push(p);
-  if(ud.shop) shopGoods(k,SIGN_KIND.get(ud.sign.material),ud.shop);
+  if(ud.shop) shopGoods(k,ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material),ud.shop);
   if(showB){
     s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
     const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring');
