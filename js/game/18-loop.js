@@ -38,14 +38,21 @@ function adaptResolution(rawDt){
   else if(fps>58&&cur<DPR){if(++arGood>=3){renderer.setPixelRatio(Math.min(DPR,cur+0.25));arGood=0;}}
   else arGood=0;
 }
+const MOVING={play:1,intro:1,dying:1};
+function frameGap(){   // the shortest time between two drawn frames, with 2 ms of slack for rAF jitter
+  const fps=state==='paused'&&!resumeT?5:SAVE.set.saver||!MOVING[state]?30:60;
+  return 1/fps-0.002;
+}
 function frame(now){
   requestAnimationFrame(frame);
   let dt=(now-last)/1000; last=now; if(!(dt>0)) dt=0.001;
-  if(dbg) updateDebug(dt);
-  adaptResolution(dt);
   updateResume(Math.min(dt,0.1));
   if(decorZ<ZONES.length) buildDecorStep(state==='play'?1.5:5);   // remaining zones build in the background
-  if(SAVE.set.saver){saverAcc+=dt;if(saverAcc<1/31)return;dt=saverAcc;saverAcc=0;}
+  // Draw no more often than the player can use: 60 fps while running (120 Hz phones would otherwise draw twice as often),
+  // 30 in menus, 5 while paused (nothing moves); battery saver keeps everything at 30
+  saverAcc+=dt; if(saverAcc<frameGap()) return; dt=saverAcc; saverAcc=0;
+  if(dbg) updateDebug(dt);
+  adaptResolution(dt);
   if(dt>0.05) dt=0.05;
   if(freezeT>0&&state!=='paused'){freezeT-=dt;updateOverlays(dt);renderer.render(scene,camera);return;}   // hit-stop
   if(slowT>0&&state==='play'){const ts=0.35+0.65*(1-slowT/0.7);slowT=Math.max(0,slowT-dt);dt*=ts;}       // slow motion after losing a life
