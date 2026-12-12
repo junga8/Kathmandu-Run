@@ -131,3 +131,23 @@ Checked by playing every stage of the tour headless (screenshots).
 6. **Too many, too big momos.** Lanes lined with giant momos read as clutter.
 7. **Every system is shallow.** There are a lot of systems and each one is thin. Depth in a few beats breadth.
 8. **The progress bar shows the *next* place's name**, so in Pashupati it reads "SUNDHARA". It reads like the wrong label. Write "→ Sundhara".
+
+---
+
+## Decisions from you (2026-12-12)
+
+| Question | Your answer | What it means for the work |
+|---|---|---|
+| What is the game for right now? | **Free web game first** | No ads. Polish for Nepali players on GitHub Pages; portals come later, once retention is measured. |
+| Kanchha and Biralo Didi (the IP gate) | **Keep as they are** | Your owner's exception stands, so the IP gate stays open. Before any portal or store release we revisit it; until then they stay. |
+| Art direction | **More realistic everywhere** | Buildings, people and props move towards the realistic runners. Every step is measured on the phone profile (draw calls, triangles, fps), because realism costs the most there. |
+| Protests and bandhs | **Their own place, plus rare small ones elsewhere** | A new Maitighar–Baneshwor stage built around an andolan and bandh, non-partisan. Small protests only at Ratna Park / New Road. |
+
+## Suggested order (each step is one commit or a few, and the game stays playable after each)
+1. **Thamel Nights made real:** neon, live-music bar fronts, a club with the disco ball and dance floor, sekuwa smoke, day shops shuttered. It fixes the biggest broken promise.
+2. **The Maitighar–Baneshwor bandh stage:** move the random andolan there.
+3. **Boudha's stupa beside you the whole way**, with Swayambhu's Buddha statues at the stair base (the Gilt Buddha model).
+4. **Signboards rewritten in real Kathmandu register** across every place, and Putalisadak turned into the consultancy and coaching street.
+5. **Samakhusi and Sundhara get their own looks**, or fold into others.
+6. **Realism pass, place by place:** the Old Nepali House for Asan and Patan, then better people. Measure each step.
+7. **Screen text cut to one line at a time; smaller, fewer momos.**
