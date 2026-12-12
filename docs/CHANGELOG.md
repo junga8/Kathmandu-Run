@@ -60,6 +60,19 @@ Same method as round 2: the old and new builds measured back to back on this Mac
 
 The service-worker cache is now `momo-run-v18`.
 
+## Round 4: real things in the street (your model requests)
+
+| Commit | Change | Before → after | Why it's better for the player |
+| --- | --- | --- | --- |
+| `e22e6b6` | Tempos, taxis, microbuses and Sajha buses drive towards you; parked ones (jams, the bus-roof ramp) stay still. The spawner reserves the lane a vehicle drives in along, and places it so it meets you where planned. | Obstacles per km over a 200 km simulation: 54.6 → 53.1 (16 m/s), 54.1 → 53.1 (24 m/s), 48.4 → 48.4 (32 m/s). New test: 10,000 rows, nothing ever spawns in a driving vehicle's path. 31 tests pass. | The road feels alive, and it stays fair: the same density, every row still has a way through. |
+| `abed093` | Prayer flags are square cotton lungta in the fixed order blue, white, red, green, yellow, each printed with a wind horse and frayed at the bottom; they sway and sag on the cord. | Desktop 60 fps, 263 draw calls; phone profile 59.9 fps, 253 calls, no frame hitches. | They read as real prayer flags instead of coloured squares. |
+| `48feef8` | The momos you collect are one real momo (pleats and twisted top) cut from seirogan's scan of a plate of momos, 487 triangles, still tinted per kind. Only live momos are drawn. | Triangles while running: 179k → 132k (desktop), 178k → 121k (phone profile); draw calls unchanged; no hitches. | The thing you chase looks like a momo, and the game draws less. |
+| `5e89ed5` | Shopkeepers and passers-by are polyone's low-poly people, dressed per person: kurta suruwal, saris with a darker border, shirts and trousers, daura suruwal; some men wear a simplified dhaka topi. Wavers get a matching waving arm; walkers carry an umbrella or a backpack. | Desktop: 265 → 271 calls, 157k → 141k triangles; phone profile: 250 → 264 calls, 143k → 155k triangles; 60 fps, no hitches. 44 KB gzipped. | The street is full of people who look like Kathmandu, not cylinders. |
+| d928641 | Two new runners at the owner's request: **Kanchha** (sherif shawky's "2PAC" model) and **Biralo Didi** (DshGames' "Catwoman" model), on the same skinned rig as Raju, so every run, jump, slide and cheer works. | Triangles in view while running: Raju 151k, Kanchha 173k, Biralo Didi 167k. Files 234 KB and 96 KB gzipped, loaded after the title unless already picked. | More characters to pick. **Licence note:** both are recorded in LICENSES.md as owner's exceptions (a real person's likeness; a DC/Warner character). |
+| 55c9282 | Two more runners: **Boksi**, the witch of the old tales (Nvikelo.Nyathi's "Lady of the Asylum", which had no skeleton, so it was given one and skin weights by tools), and **Dorje Lama**, nottodayrender's warrior monk re-dressed in a maroon zen and saffron dhonka like the monks of Boudha, with his staff and paper charms left out. | Measured on the same empty street: Raju 89k, Kanchha 116k, Boksi 102k, Dorje Lama 124k triangles in view. Files 134 KB and 212 KB gzipped. | More characters to pick, and one of them is a Kathmandu figure: a Boudha monk. Both CC BY 4.0. |
+
+The service-worker cache is now `momo-run-v22`.
+
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
 2. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.
