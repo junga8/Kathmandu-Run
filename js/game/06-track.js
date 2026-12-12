@@ -125,6 +125,15 @@ for(let i=0;i<10;i++){
   g.visible=false; wavers.push({g,arm,slot:null,ph:rand(0,6)});
 }
 const NEON=new THREE.MeshBasicMaterial({vertexColors:true});   // neon tubes and bulbs at night; brightness set in 13-lighting.js
+// Thamel's clubs share a few mirror balls and dancing couples, lent to a club slot as it is placed (like the wavers)
+const DISCO=new THREE.MeshBasicMaterial({vertexColors:true}), clubs=[];
+function clubKit(){
+  if(clubs.length||!MODELS.discoball||!MODELS.raju||!MODELS.raju.bones) return clubs.length>0;
+  for(let i=0;i<2;i++){const ball=new THREE.Mesh(fitModel(MODELS.discoball.geo,{w:0.44}),DISCO), ds=[];
+    const p=movingPerson(PARTY_LOOKS[i*2%PARTY_LOOKS.length],'rumba'); if(p) ds.push(p);   // one dancer to motion capture (15k triangles); the partner is a low-poly figure
+    clubs.push({ball,ds,slot:null,ph:rand(0,6)});}
+  return true;
+}
 const slots=[]; const nextSlotD=[0,0];
 function makeSlot(side,index){
   const g=new THREE.Group(); world.add(g);
@@ -156,7 +165,8 @@ function configureSlot(s,d){
   if(key==='thamel'&&ud.shop&&ud.sign&&TOUR[stageAt(d)].id==='thamel'){
     const r=Math.random();
     if(r<0.4) nk='shut';
-    else{const want=r<0.68?'bar':r<0.78?'dohori':r<0.9?'grill':'food', m=pick(SIGN_MATS.thamelNight.filter(x=>SIGN_KIND.get(x)===want));
+    else{let want=r<0.62?'bar':r<0.72?'dohori':r<0.8?'club':r<0.9?'grill':'food'; if(want==='club'&&!(MODELS.dancefloor&&clubKit()&&clubs.some(c=>!c.slot))) want='bar';
+      const m=pick(SIGN_MATS.thamelNight.filter(x=>SIGN_KIND.get(x)===want));
       ud.sign.material=m; nk=want; neon=NEON_COL.get(m);}
   }
   if(nk==='shut') ud.sign.material=SIGN_OFF.get(pick(SIGN_MATS.thamel.filter(x=>SIGN_KIND.get(x)!=='food'&&SIGN_KIND.get(x)!=='grill')));   // a day shop, closed, its sign unlit
@@ -183,6 +193,10 @@ function configureSlot(s,d){
   s.glow.geometry.dispose(); s.glow.geometry=gk.parts.length?mergeParts(gk.parts):new THREE.BufferGeometry(); s.glow.visible=gk.parts.length>0;
   s.emit=ud.emit||null; s.dust=!!ud.dust;
   if(nk==='grill'){const sh=ud.shop; s.emit=s.grillAt.set(sh.fx+sh.o*0.75,sh.SW+1.2,0.6);}   // charcoal smoke off the sekuwa
+  if(s.club){const c=s.club; s.g.remove(c.ball); for(const p of c.ds) s.g.remove(p); c.slot=null; s.club=null;}
+  if(nk==='club'){const c=clubs.find(x=>!x.slot), sh=ud.shop, X=v=>sh.fx+sh.o*v;
+    c.slot=s; s.club=c; c.ball.position.set(X(1.15),sh.SW+1.86,0); s.g.add(c.ball);
+    c.ds.forEach(p=>{p.position.set(X(0.95),sh.SW,-0.35); p.rotation.y=-sh.o*Math.PI/2+0.6*sh.o; s.g.add(p);});}
   // waving shopkeeper
   if(s.waver){s.waver.g.visible=false;s.waver.slot=null;s.g.remove(s.waver.g);s.waver=null;}
   if((key==='thamel'||key==='asan'||key==='newroad')&&nk!=='shut'&&nk!=='bar'&&nk!=='dohori'&&Math.random()<0.35){
@@ -242,6 +256,8 @@ function updateTrack(t){
     if(s.d+s.len<dist-14){const si=s.side<0?0:1;configureSlot(s,nextSlotD[si]);nextSlotD[si]+=s.len;}
     s.g.position.set(s.side*9,0,-(s.d+s.len/2-dist));
     if(s.waver){const w=s.waver,near=(s.d+s.len/2-dist)<26;w.arm.rotation.z=near?2.5+Math.sin(t*9+w.ph)*0.4:0.1;}
+    if(s.club){const c=s.club, near=(s.d-dist)<40; c.ball.rotation.y=t*1.3;   // dancers (15k triangles each) only when you are close enough to see them
+      for(let j=0;j<c.ds.length;j++){const p=c.ds[j]; p.visible=near; if(near) p.userData.play(t/2.37+c.ph+j*0.37);}}
   }
   for(const o of overheads){if(o.d<dist-10){placeOverhead(o,nextOverD);nextOverD+=rand(16,26);}o.g.position.z=-(o.d-dist);o.fl.rotation.x=Math.sin(t*1.7+o.phase)*0.14;}
 }

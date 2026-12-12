@@ -149,7 +149,7 @@ const SIGN_SETS={
     ['HOTEL & LODGE','#2e7d32','#fff'],['इँटा भट्टा','#8d4e2a','#fff'],['TYRE PUNCTURE','#111','#ff7a00']],
   // Thamel after dark: what stays open (bars, dohori, sekuwa and momo), lettered like neon on a dark board
   thamelNight:[['LIVE MUSIC','#12061c','#ff3df0'],['HAPPY HOUR','#04121c','#3de8ff'],['ROOFTOP BAR','#140a02','#ffb020'],['दोहोरी साँझ','#1c0404','#ff4848'],
-    ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400']],
+    ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400'],['DJ NIGHT','#0a0618','#7cff4a']],
 };
 const NEON_SIGN_MATS=[], NEON_COL=new Map(), SIGN_OFF=new Map();   // night signs glow brighter than day ones, and go dark in a power cut
 const signMats=[]; const SIGN_MATS={};

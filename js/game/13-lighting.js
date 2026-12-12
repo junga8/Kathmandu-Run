@@ -34,7 +34,7 @@ function updateLighting(dt,t){
   const glow=Math.max(nightF,duskF*0.6)*(1-lsF);
   for(const m of BMATS) m.emissiveIntensity=glow*0.9;
   for(const m of signMats) m.emissiveIntensity=glow*0.55;
-  for(const m of NEON_SIGN_MATS) m.emissiveIntensity=0.15+glow*0.95; NEON.color.setScalar(0.3+0.85*glow);   // neon dies in a power cut
+  for(const m of NEON_SIGN_MATS) m.emissiveIntensity=0.15+glow*0.95; NEON.color.setScalar(0.3+0.85*glow); DISCO.color.setScalar(0.45+0.75*glow*(0.8+0.2*Math.sin(t*9)));   // neon dies in a power cut
   momoMat.emissive.setRGB(0.16+darkness*0.25,0.12+darkness*0.2,0.06+darkness*0.08);
   VC_GLOW.color.setScalar(0.85+0.15*Math.sin(t*13));
   const mt=(0.45+0.55*(1-darkness))*(1-0.5*Math.max(rainF,fogF,dustF));

@@ -38,6 +38,8 @@ const MODEL_CREDITS=[
   {id:'boksi', title:'Lady of the Asylum', author:'Nvikelo.Nyathi', url:'https://sketchfab.com/3d-models/lady-of-the-asylum-03c5802f43bb4fa7b7aef87ae290b9e6'},
   {id:'lama', title:'WARRIOR MONK [Stylized] IDLE animation', author:'nottodayrender', url:'https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4'},
   {id:'himal', title:'Mount Everest, Himalayan Mountains', author:'Nate Loper (ArizonaGuide)', url:'https://sketchfab.com/3d-models/mount-everest-himalayan-mountains-d7ff695074b847b9b71744ebf20b82ea'},
+  {id:'discoball', title:'Animated Disco Ball - Low Poly', author:'GrafilArtwork', url:'https://sketchfab.com/3d-models/animated-disco-ball-low-poly-714f0b588bf64c0daf83ea48588ca082'},
+  {id:'dancefloor', title:'Animated Dance Floor neon lights', author:'WwWuengy', url:'https://sketchfab.com/3d-models/animated-dance-floor-neon-lights-440e71d520d94dccbb397a8a7df9bb47'},
   {id:'puppy', title:'Baby Dog', author:'noahmostafa664', url:'https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab'},
   {id:'move-drunk',title:'Drunk Walk (motion only)', author:'nico.chevalier', url:'https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296'},
   {id:'move-rumba',title:'Rumba Dancing (motion only)', author:'kiritouJert', url:'https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f'},

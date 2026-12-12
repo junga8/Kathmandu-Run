@@ -11,7 +11,7 @@ const SHOP_KIND={'MOMO HOUSE':'food','मोमो':'food','थकाली भ�
   'TREKKING GEAR':'gear','PASHMINA':'pashmina','SINGING BOWLS':'bowls','BOOK SHOP':'books','GUEST HOUSE':'guest'};
 Object.assign(SHOP_KIND,{'MOBILE BAZAAR':'phones','ELECTRONICS':'tv','SALE! 50% OFF':'clothes','न्युरोड':'clothes','CYBER CAFE':'cyber',
   'PHOTO STUDIO':'photo','SAREE PALACE':'saree','SWEETS & BAKERY':'sweets','GOLD & SILVER':'gold'});
-Object.assign(SHOP_KIND,{'LIVE MUSIC':'bar','HAPPY HOUR':'bar','ROOFTOP BAR':'bar','दोहोरी साँझ':'dohori','सेकुवा कर्नर':'grill','MOMO & THUKPA':'food'});
+Object.assign(SHOP_KIND,{'LIVE MUSIC':'bar','HAPPY HOUR':'bar','ROOFTOP BAR':'bar','दोहोरी साँझ':'dohori','सेकुवा कर्नर':'grill','MOMO & THUKPA':'food','DJ NIGHT':'club'});
 const ASAN_KINDS=['spice','spice','pots','cloth'];   // Asan has no signs: grain and spice sellers, utensil shops, cloth
 const SIGN_KIND=new Map();
 for(const set in SIGN_SETS) SIGN_SETS[set].forEach((s,i)=>SIGN_KIND.set(SIGN_MATS[set][i],SHOP_KIND[s[0]]||'pashmina'));
@@ -126,6 +126,15 @@ function shopGoods(k,kind,s,gk,neon){
     for(let i=0;i<6;i++){const z=-1.5+(i%3)*0.35, y=SW+1.1+Math.floor(i/3)*0.5; k.box(0.04,0.38,0.3,0x3b2314,X(0.14),y,z); k.box(0.045,0.3,0.22,pick([0xc8a080,0x9ab0c8,0xd0c0a0]),X(0.15),y,z);}
     k.box(0.2,0.14,0.14,0x1c1c1c,X(0.8),SW+1.3,0.6); k.cyl(0.04,0.1,0x2a2a2a,X(0.68),SW+1.3,0.6,6,0,0,Math.PI/2);
     for(const a of [0,2.1,4.2]) k.cyl(0.015,1.25,0x3a3a3a,X(0.8+Math.cos(a)*0.12),SW+0.62,0.6+Math.sin(a)*0.12,4,Math.sin(a)*0.15,0,-Math.cos(a)*0.15);
+  } else if(kind==='club'){   // a club opened onto the pavement: a lit dance floor out front, a DJ at the back, a mirror ball (pooled, 06-track.js)
+    gk.box(0.03,2.0,3.3,0x1a0a2e,X(0.14),SW+1.0,0);
+    gk.model('dancefloor',{w:1.9,len:3.1,stretch:true},X(1.15),SW+0.004,0);
+    k.box(0.45,0.95,1.2,0x1c1c1c,X(0.4),SW+0.47,-1.0); gk.box(0.02,0.12,0.9,0x3de8ff,X(0.63),SW+0.75,-1.0);   // the DJ desk and its glowing deck
+    const dj=person(k,X(0.2),SW,-1.0,0x1c1c1c,{woman:false,ry:-o*Math.PI/2}); k.tor(0.1,0.02,0x2a2a2a,X(0.2),SW+0.95*dj.h,-1.0,0,Math.PI/2,0);   // headphones
+    for(const z of [-0.45,1.5]){k.box(0.4,0.75,0.4,0x1c1c1c,X(0.35),SW+0.38,z); k.cyl(0.12,0.02,0x3a3a3a,X(0.56),SW+0.48,z,10,0,0,Math.PI/2);}   // speakers
+    k.cyl(0.008,0.5,0x9a9a9a,X(1.15),SW+2.12,0,4);   // the ball's rod
+    person(k,X(1.4),SW,0.6,pick(SILK),{woman:true,ry:-o*Math.PI/2-0.7*o}); person(k,X(1.7),SW,-0.9,pick(CLOTH),{woman:false,ry:-o*Math.PI/2+0.4*o});   // more of the crowd
+    const nc=neon||0x7cff4a; gk.box(0.05,0.05,3.4,nc,X(0.3),SW+2.15,0); for(const z of [-1.68,1.68]) gk.box(0.05,1.8,0.05,nc,X(0.3),SW+1.25,z);
   } else if(kind==='bar'||kind==='dohori'){
     k.box(0.04,2.1,3.3,0x1c1214,X(0.14),SW+1.05,0);   // the dark room behind
     if(kind==='bar'){   // a counter, a back-lit shelf of bottles, stools, and a band on a little stage
