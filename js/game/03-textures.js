@@ -9,6 +9,12 @@ function canvasTex(w,h,draw,rx=1,ry=1){
   const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=MAX_ANISO; return t;
 }
 function speckle(g,w,h,n,cols,smin=1,smax=3){for(let i=0;i<n;i++){g.fillStyle=pick(cols);const s=rand(smin,smax);g.fillRect(Math.random()*w,Math.random()*h,s,s);}}
+// Weathering: rain streaks run down from ledges and sills, grime collects under them, hairline cracks wander.
+function streaks(g,x0,x1,y,len,a=0.14){for(let i=0;i<9;i++){const x=rand(x0,x1),l=len*rand(.4,1),gr=g.createLinearGradient(0,y,0,y+l);
+  gr.addColorStop(0,`rgba(60,50,40,${a})`); gr.addColorStop(1,'rgba(60,50,40,0)'); g.fillStyle=gr; g.fillRect(x,y,rand(2,6),l);}}
+function crack(g,x,y,n,col='rgba(40,34,28,.45)'){g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x,y);for(let j=0;j<n;j++){x+=rand(-6,6);y+=rand(3,9);g.lineTo(x,y);}g.stroke();}
+function blotch(g,w,h,n,col,rmin,rmax){for(let i=0;i<n;i++){const x=rand(0,w),y=rand(0,h),r=rand(rmin,rmax),gr=g.createRadialGradient(x,y,0,x,y,r);
+  gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(x-r,y-r,2*r,2*r);}}
 function brickWall(g,w,h){
   g.fillStyle='#6a2a1b'; g.fillRect(0,0,w,h);
   for(let y=0,r=0;y<h;y+=8,r++){const off=r%2?11:0;for(let x=-22;x<w+22;x+=22){const v=rand(-16,16);g.fillStyle=`rgb(${170+v|0},${74+v*.6|0},${48+v*.4|0})`;g.fillRect(x+off+1,y+1,20,6);}}
@@ -20,7 +26,7 @@ function lattice(g,x,y,w,h,bg,line){
 }
 function texNewari(glow){return canvasTex(256,256,(g,w,h)=>{
   if(glow){g.fillStyle='#000';g.fillRect(0,0,w,h);lattice(g,92,78,72,110,'#ffad3a','#000');return;}
-  brickWall(g,w,h);
+  brickWall(g,w,h); blotch(g,w,h,5,'rgba(30,20,15,.28)',20,46); blotch(g,w,h,3,'rgba(220,200,170,.16)',14,30); streaks(g,0,w,0,70,0.18);
   g.fillStyle='#3b2314'; g.fillRect(0,240,w,16); g.fillStyle='#5b3a22'; for(let x=0;x<w;x+=16) g.fillRect(x+4,244,8,8);
   g.fillStyle='#5b3a22'; g.beginPath(); g.arc(128,48,34,Math.PI,0); g.fill(); g.fillStyle='#8a5c34'; g.beginPath(); g.arc(128,48,20,Math.PI,0); g.fill();
   g.fillStyle='#2e1b0f'; g.fillRect(70,56,116,154); g.fillStyle='#4a2e1a'; g.fillRect(56,46,144,14); g.fillRect(62,206,132,10);
@@ -30,12 +36,13 @@ function texNewari(glow){return canvasTex(256,256,(g,w,h)=>{
 function texPlaster(glow){return canvasTex(256,256,(g,w,h)=>{
   if(glow){g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#ffd27a';g.fillRect(60,70,136,110);g.fillStyle='#000';g.fillRect(126,70,4,110);g.fillRect(60,122,136,4);return;}
   g.fillStyle='#f4efe6'; g.fillRect(0,0,w,h); speckle(g,w,h,900,['rgba(0,0,0,.05)','rgba(0,0,0,.08)','rgba(255,255,255,.3)'],1,3);
-  g.fillStyle='rgba(90,70,50,.12)'; g.fillRect(0,0,w,10);
+  blotch(g,w,h,6,'rgba(120,100,70,.10)',24,60); g.fillStyle='rgba(90,70,50,.12)'; g.fillRect(0,0,w,10); streaks(g,0,w,10,70,0.18);
   g.fillStyle='#fff'; g.fillRect(52,62,152,126); g.fillStyle='#3d5368'; g.fillRect(60,70,136,110);
   g.fillStyle='rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(70,170); g.lineTo(120,80); g.lineTo(140,80); g.lineTo(90,170); g.fill();
   g.fillStyle='#fff'; g.fillRect(126,70,4,110); g.fillRect(60,122,136,4);
+  streaks(g,64,192,188,48,0.24); crack(g,rand(10,40),rand(20,120),8); crack(g,rand(214,246),rand(60,150),6);
   g.fillStyle='#d8d0c4'; g.fillRect(40,196,176,8); for(let x=44;x<216;x+=12) g.fillRect(x,204,4,28); g.fillRect(40,230,176,6);
-  g.fillStyle='#c9c0b2'; g.fillRect(0,246,w,10);
+  streaks(g,0,w,236,10,0.1); g.fillStyle='#c9c0b2'; g.fillRect(0,246,w,10); g.fillStyle='rgba(70,60,50,.25)'; g.fillRect(0,244,w,2);
 });}
 function texBoudha(glow){return canvasTex(256,256,(g,w,h)=>{
   if(glow){g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#ffc060';g.fillRect(100,92,56,80);return;}
@@ -71,7 +78,13 @@ const roadTex=[
     for(let i=0;i<4;i++){g.fillStyle='rgba(60,50,40,.4)';g.beginPath();g.ellipse(rand(20,236),rand(20,236),rand(8,18),rand(5,10),0,0,7);g.fill();}
     laneLines(g,0.12);},1,3),
 ];
-const swTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#8f877a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){const v=rand(-12,12);g.fillStyle=`rgb(${200+v|0},${192+v|0},${178+v|0})`;g.fillRect(x+2,y+2,28,28);}},1,9);
+const swTex=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#6e675d'; g.fillRect(0,0,w,h);   // Kathmandu pavement: 60 cm concrete slabs, none quite the same
+  for(let y=0;y<h;y+=64)for(let x=0;x<w;x+=64){const v=rand(-16,14), old=Math.random()<0.15, c=old?[128,120,108]:[156,151,142];
+    g.fillStyle=`rgb(${c[0]+v|0},${c[1]+v|0},${c[2]+v|0})`; g.fillRect(x+2+rand(-1,1),y+2+rand(-1,1),60,60);
+    if(Math.random()<0.2) crack(g,x+rand(8,56),y+3,6,'rgba(50,45,40,.5)');}
+  speckle(g,w,h,1400,['rgba(0,0,0,.07)','rgba(255,255,255,.08)','rgba(90,80,60,.1)'],1,3);
+  blotch(g,w,h,7,'rgba(50,40,30,.22)',6,18); blotch(g,w,h,2,'rgba(140,40,30,.18)',4,9);   // spills and paan stains
+  g.fillStyle='rgba(110,95,70,.35)'; g.fillRect(0,0,6,h); g.fillRect(w-6,0,6,h);},1,9);   // dust against the curb and the wall
 const topiTex=canvasTex(128,64,(g,w,h)=>{
   g.fillStyle='#1d1a2a'; g.fillRect(0,0,w,h); const cols=['#e8202a','#ff8c00','#ffd400','#19c37d','#ffffff','#1e4fd8','#ff2d8a'];
   for(let y=0;y<h-6;y+=8)for(let x=0;x<w;x+=8){g.fillStyle=pick(cols);g.beginPath();g.moveTo(x+4,y);g.lineTo(x+8,y+4);g.lineTo(x+4,y+8);g.lineTo(x,y+4);g.fill();}
