@@ -18,7 +18,7 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
 - **Street life:** street dogs and goat herds trotting down the road towards you, cows ambling along, chickens, dogs and goats walking the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
 - **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Raju and Hero Dai dancing on the runner screen.
-- **Runners:** Raju in daura-suruwal, **Hero Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit), **Boksi** (the witch of the old tales) and **Dorje Lama** (a monk in maroon and saffron robes). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
+- **Runners:** Raju in daura-suruwal, **Hero Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit), **Kichkandi** (the ghost of the old tales) and **Dorje Lama** (a monk in maroon and saffron robes). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
 - **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
 
 ## Files
@@ -84,7 +84,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Momo (food)](https://sketchfab.com/3d-models/momo-food-c7fca235524a4a62b652da0571ebc824) | seirogan | The momos you collect: one momo cut from this scan of a real plate |
 | [Free Pack - Lowpoly People](https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548) | PolyOne Studio (polyone) | The shopkeepers and passers-by, dressed in kurta suruwal, saris, daura suruwal and dhaka topis |
 | [Catwoman](https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc) | DshGames | The runner Biralo Didi |
-| [Lady of the Asylum](https://sketchfab.com/3d-models/lady-of-the-asylum-03c5802f43bb4fa7b7aef87ae290b9e6) | Nvikelo.Nyathi | The runner Boksi |
+| [Lady of the Asylum](https://sketchfab.com/3d-models/lady-of-the-asylum-03c5802f43bb4fa7b7aef87ae290b9e6) | Nvikelo.Nyathi | The runner Kichkandi |
 | [WARRIOR MONK [Stylized] IDLE animation](https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4) | nottodayrender | The runner Dorje Lama, in Nepali monk's robes |
 | [Mount Everest, Himalayan Mountains](https://sketchfab.com/3d-models/mount-everest-himalayan-mountains-d7ff695074b847b9b71744ebf20b82ea) | Nate Loper (ArizonaGuide) | The snow peaks on the skyline (shape only) |
 | [Animated Disco Ball - Low Poly](https://sketchfab.com/3d-models/animated-disco-ball-low-poly-714f0b588bf64c0daf83ea48588ca082) | GrafilArtwork | The mirror ball in Thamel's clubs at night |
