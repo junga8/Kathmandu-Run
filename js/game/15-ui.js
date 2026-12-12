@@ -144,6 +144,7 @@ function refreshMissions(){
 const RUN_KEYS=Object.keys(RUNNERS);
 function refreshSelect(){
   const r=RUNNERS[SAVE.runner]; $('rName').textContent=r.name; $('rTag').textContent=r.tag;
+  const fixed=LOOKS[SAVE.runner]===ORIG4; $('outfits').style.display=$('outfitsHead').style.display=fixed?'none':'';   // Biralo Didi, Kichkandi and the warrior monk always wear their own clothes
   $('outfits').innerHTML=Object.keys(OUTFITS).map(k=>{const o=OUTFITS[k],own=SAVE.owned.includes(k);
     return `<button class="chip ${SAVE.outfit===k?'on':''} ${own?'':'lock'}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
   $('extras').innerHTML=Object.keys(EXTRAS).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];
