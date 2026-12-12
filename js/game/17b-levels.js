@@ -21,6 +21,8 @@ const LEVELS=[
    desc:'Washing lines across the lanes, water tanks on stands, and street dogs that chase.',tip:'Slide under the washing lines. Ramps lead up onto the water tanks.',x:184,y:64},
   {id:'swayambhu',n:8,name:'Swayambhu Stairs',np:'स्वयम्भू',zone:'swayambhu',len:1500,tod:0.54,speed:15,playable:true,mech:'swayambhu',
    desc:'A sunset climb past thieving monkeys, prayer-flag springs and prayer wheels.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
+  {id:'bandh',n:9,name:'Maitighar to Baneshwor',np:'माइतीघर–बानेश्वर',zone:'newroad',len:1600,tod:0.31,speed:16,playable:true,mech:'bandh',
+   desc:'A bandh day: every shutter down, no traffic, kids playing cricket in the road, burning tyres and a protest.',tip:'Bandh! Find the gap in the crowd. Tear gas slows you, so keep running.',x:262,y:160},
 ];
 const LV={}; LEVELS.forEach(l=>{LV[l.id]=l;});
 // Stages of the tour that are just the place itself (normal traffic, events and festivals instead of a mechanic).
@@ -33,7 +35,7 @@ const PLACES={
 // Where each place sits on the Places map (roughly where it is in the valley), its short label, and which side the label goes.
 const MAPPOS={start:[180,104,'Thamel','a'],asan:[214,128,'Asan','r'],putali:[258,110,'Putalisadak','a'],basantapur:[196,156,'Basantapur','l'],
   patan:[226,236,'Patan','b'],kalanki:[92,180,'Kalanki','b'],swayambhu:[118,112,'Swayambhu','b'],pashupati:[294,148,'Pashupati','b'],
-  dharahara:[238,182,'Dharahara','r'],samakhusi:[184,62,'Samakhusi','a'],boudha:[328,104,'Boudha','a'],thamel:[180,104,'Thamel at night','a']};
+  dharahara:[238,182,'Dharahara','r'],bandh:[268,210,'Maitighar','r'],samakhusi:[184,62,'Samakhusi','a'],boudha:[328,104,'Boudha','a'],thamel:[180,104,'Thamel at night','a']};
 /** Display info for tour stage i: name, Nepali name, description, map position, and its level (or null). */
 function stageInfo(i){const S=TOUR[i],L=S.lv?LV[S.lv]:null,P_=PLACES[S.id]||{};
   const M=MAPPOS[S.id]||[200,150,'','b'];
@@ -71,6 +73,7 @@ function levelGenRow(d){
   if(!L||d<nextPieceD||d>s0+S.len-90) return false;    // pieces never run across into the next place
   let plan=null;
   if(L.mech==='kalanki'){plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('kalanki',1.8);Snd.conductor();nextPieceD=d+rand(260,330);}
+  else if(L.mech==='bandh'&&pieceN%2===1&&d<s0+S.len-210){pieceN++;plan=KDCore.planSetPiece('andolan',{d0:d,runSpeed,bikeBlock},RNG);quip('andolan',1.8);chantT=0.4;Snd.shutter();nextPieceD=d+rand(190,240);}   // every other piece is the protest itself
   else if(L.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
   else if(LEVEL_PIECES[L.mech]){
     const LP=LEVEL_PIECES[L.mech],kind=LP.kinds[pieceN++%LP.kinds.length];
@@ -87,6 +90,7 @@ const LEVEL_PIECES={
   putali:{kinds:['shutters','flyers','shutters'],gap:[110,160]},
   patan:{kinds:['rooftops'],gap:[150,210]},
   dharahara:{kinds:['dhara'],gap:[200,260]},
+  bandh:{kinds:['cricket','cricket','tyres','tyres'],gap:[110,150]},   // between protests (levelGenRow), kids' cricket and burning tyres
   samakhusi:{kinds:['laundry','tanks','laundry'],gap:[110,170]},
 };
 /** Arriving in a new place: banner, music, a note that you have been here (so you can start here next time). */
@@ -115,6 +119,7 @@ function updateLevel(dt,t){
     lsTimer=4.5; blackoutAtD=dist+rand(170,230); Snd.powerDown();
     if(blackouts++===0){quip('ls',2.2);hint(L.tip);tipT=4;}
   }
+  if(L&&L.mech==='bandh'){chantT-=dt;if(chantT<=0){chantT=rand(2.6,4);if(dist<s0+S.len-60)Snd.chant();}}   // slogans echo down the empty road
   if(L&&L.mech==='swayambhu'){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<s0+S.len-120)spawnThief();}}
   updateThieves(dt,t);
   const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);

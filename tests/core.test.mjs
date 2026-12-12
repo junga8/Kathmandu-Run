@@ -217,6 +217,19 @@ test('10,000 generated rows each leave a way through', () => {
   }
 });
 
+test('a bandh road has no traffic or stalls, and every row still leaves a way through', () => {
+  const R = makeRand(mulberry32(5150));
+  let d = 100;
+  const bikeBlock = [-1e9, -1e9, -1e9], ok = new Set(['cow', 'dog', 'bricks', 'tyre', 'goats', 'barrier', 'pothole', 'puddle']);
+  for (let i = 0; i < 5000; i++) {
+    const plan = planRow(ctx(R, d, { bikeBlock, bandh: true, bonus: false, rush: false, indra: false }), R);
+    for (const it of plan.items) if (it.k === 'obs' || it.k === 'obsC') assert.ok(ok.has(it.type), `row ${i}: a ${it.type} on a bandh day`);
+    const res = checkPassable(plan.items);
+    assert.ok(res.ok, `row ${i} blocked at ${res.at}`);
+    d = plan.next;
+  }
+});
+
 test('traffic drives in along a clear lane: no later row puts anything in its path', () => {
   const R = makeRand(mulberry32(777));
   let d = 100;
@@ -305,7 +318,7 @@ test('unlocks survive new levels being added in between', () => {
 
 test('every Phase 4 set piece leaves a way through', () => {
   const R = makeRand(mulberry32(4242));
-  for (const kind of ['porters', 'shutters', 'flyers', 'rooftops', 'dhara', 'laundry', 'tanks', 'springwall', 'wheels']) {
+  for (const kind of ['porters', 'shutters', 'flyers', 'rooftops', 'dhara', 'laundry', 'tanks', 'springwall', 'wheels', 'cricket', 'tyres', 'sitin']) {
     for (let i = 0; i < 2000; i++) {
       const p = planLevelPiece(kind, { d0: 100, runSpeed: R.rand(14, 30) }, R);
       for (const it of p.items) if (it.k === 'obs' || it.k === 'obsC') assert.ok(it.type in LEN && it.type in PASS, `${kind}: unknown ${it.type}`);

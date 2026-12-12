@@ -155,8 +155,8 @@ const NEON_SIGN_MATS=[], NEON_COL=new Map(), SIGN_OFF=new Map();   // night sign
 const signMats=[]; const SIGN_MATS={};
 for(const k in SIGN_SETS) SIGN_MATS[k]=SIGN_SETS[k].map(s=>{const m=k==='ring'?signMat(s[0],s[1],s[2],384,128):signMat(s[0],s[1],s[2]);
   if(k==='thamelNight'){NEON_SIGN_MATS.push(m);NEON_COL.set(m,new THREE.Color(s[2]).getHex());} else signMats.push(m); return m;});
-// unlit copies of Thamel's day signs, for shops shut for the night
-for(const m of SIGN_MATS.thamel){const off=m.clone(); off.emissiveIntensity=0; off.color.setScalar(0.55); SIGN_OFF.set(m,off);}
+// unlit copies of the day signs, for shops shut for the night (Thamel) or for a bandh (New Road)
+for(const m of SIGN_MATS.thamel.concat(SIGN_MATS.newroad)){const off=m.clone(); off.emissiveIntensity=0; off.color.setScalar(0.55); SIGN_OFF.set(m,off);}
 function texMountains(layer){return canvasTex(1024,256,(g,w,h)=>{
   const peaks=layer===0?[[90,60,1.1],[230,34,1.3],[380,70,0.9],[520,12,2.4],[556,30,1.9],[700,46,1.2],[850,26,1.3],[980,60,1.0]]
     :[[60,128,.75],[250,108,.8],[430,136,.6],[640,100,.75],[850,118,.7],[1010,130,.7]];

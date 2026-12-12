@@ -220,11 +220,11 @@ function spawnAt(type,lane,dFront,parked){if(type==='tempo'&&MODELS.maruti&&Math
   const v=parked?0:OBS[type].vel; if(v&&type!=='bike'&&type!=='chariot') dFront+=v*Math.max(0,dFront-dist)/Math.max(runSpeed,8);
   const o=spawnObs(type,lane,dFront+OBS[type].len/2); o.vel=v; return o;}
 let rowLevel=null;
-const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
+const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,bandh:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
 function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
-  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d);
+  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d); c.bandh=!!rowLevel&&rowLevel.mech==='bandh';
   c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'); c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
   c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD;
   const plan=KDCore.planRow(c,RNG);
@@ -242,7 +242,7 @@ function genRow(d){
 const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavegoat',1],['dancers',0.9]];
 function pavement(d,len){
   if(Math.random()>0.42) return;
-  const t=weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
+  const t=rowCtx.bandh?pick(['scooters','hens','pavedog','pavegoat']):weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
   o.mesh.rotation.y=t==='scooters'?(side>0?0:Math.PI):0; o.ph=Math.random();
 }
 /** Tear gas: the screen hazes over and the runner coughs. */

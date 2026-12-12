@@ -176,6 +176,16 @@ const PLACARD_GEO=new THREE.PlaneGeometry(0.9,0.45);
 const placardMats=[['हाम्रो माग पूरा गर!','#ffffff','#c8102e'],['BANDH!','#ffd400','#111111'],['न्याय चाहियो!','#ffffff','#1e4fd8'],['WE WANT ROADS','#ffffff','#111111']]
   .map(q=>signMat(q[0],q[1],q[2],192,96));
 function buildCrowd(){return buildProtest()||buildCrowdKit();}
+/** A bandh day: kids play cricket in the empty road. A batter facing you, bat at the crease, three stumps, a small keeper crouched behind. */
+function buildCricket(){return mkModel(k=>{
+  const KID=[0xe8202a,0x2f5f9a,0xffffff,0x3f7a42,0xd0a032,0x1c1c1c];
+  person(k,0.12,0,0.15,pick(KID),{woman:false,h:1.22,ry:Math.PI});
+  k.box(0.09,0.48,0.03,0xd8b47a,0.36,0.3,0.32,0.2,0,0.15); k.cyl(0.016,0.18,0x2a2a2a,0.33,0.62,0.27,6,0.2,0,0.15);   // the bat, grounded at the crease
+  for(const x of [-0.11,0,0.11]) k.cyl(0.018,0.7,0xe8dcc0,x,0.35,-0.4,6);
+  k.box(0.28,0.02,0.02,0xe8dcc0,0,0.71,-0.4);
+  person(k,-0.15,0,-0.85,pick(KID),{woman:Math.random()<0.4,h:0.95,ry:Math.PI});   // the keeper, the youngest
+  k.sph(0.035,0xc8e04a,0.7,0.05,0.5,8);   // the tennis ball
+});}
 function buildCrowdKit(){ // a sit-in of protesters with placards and flags (andolan)
   const g=mkModel(k=>{for(let i=0;i<5;i++){const x=-0.7+i*0.35+rand(-.05,.05),z=rand(-0.5,0.5);person(k,x,0,z,pick(CLOTH),{topi:Math.random()<0.3});
       k.box(0.29,0.05,0.04,pick([0xe8202a,0xffffff,0xffd400]),x,1.16,z+0.1);}
@@ -331,6 +341,7 @@ const OBS={
   riot:{len:1.2,hw:0.95,y1:2.0,build:()=>buildRiot()||buildBarrier(),sound:'whistle'},
   teargas:{len:4.0,hw:0.9,y1:0.2,slow:true,gas:true,build:buildTeargas},
   bandh:{len:1.0,hw:0,decor:true,full:true,build:buildBandh},
+  cricket:{len:1.6,hw:0.95,y1:1.9,build:buildCricket},
   goats:{len:2.4,hw:0.8,y1:0.95,vel:2.4,build:()=>buildGoats()||buildDogsKit(),sound:'goat'},
   hens:{len:1,hw:0,decor:true,vel:0.5,build:buildHens},
   dancers:{len:1.4,hw:0,decor:true,build:buildDancers},

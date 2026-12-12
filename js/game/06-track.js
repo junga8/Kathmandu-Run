@@ -53,10 +53,12 @@ function buildDecor(zi,grp,side,idx){
     grp.userData.shop={fx,o,SW};   // goods follow the sign (06b-shops.js)
     for(let zz=-3.4;zz<=3.41;zz+=1.7) k.box(0.06,0.9,0.06,0x9e9e9e,fx+o*2.25,SW+0.45,zz);
     k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.9,0); k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.5,0);
+    const v0=k.parts.length;   // the corn roaster and the food cart stay home on a bandh day (configureSlot)
     if(idx%3===0){ k.box(1.0,0.8,0.8,0x6b4220,fx+o*1.4,SW+0.4,1.8); for(let i=0;i<5;i++) k.cyl(0.05,0.3,0xffd54f,fx+o*1.4+rand(-.3,.3),SW+0.88,1.8+rand(-.25,.25),6,0.4,0,0);
       gk.box(0.7,0.06,0.5,0xff5a1a,fx+o*1.4,SW+0.82,1.8); grp.userData.emit=new THREE.Vector3(fx+o*1.4,1.3,1.8); }
     else if(idx%3===1) tree(k,fx+o*1.6,SW,1.5,1.1);
     else k.model('cart',{h:2.1,ry:o*Math.PI/2},fx+o*1.4,SW,1.4);
+    if(idx%3!==1) grp.userData.vendor=[v0,k.parts.length];
     for(let j=0;j<2;j++) person(k,fx+o*rand(1.2,1.9),SW,rand(-2.4,0.6),pick(CLOTH));
     addSign(grp,'newroad',fx+o*0.07,SW+3.1,0,o);
   } else if(key==='basantapur'){
@@ -113,7 +115,7 @@ function buildDecor(zi,grp,side,idx){
     grp.userData.dust=true;
   }
   grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
-  if(gk.parts.length) grp.add(gk.build(VC_GLOW));
+  if(gk.parts.length) grp.add(grp.userData.glow=gk.build(VC_GLOW));
 }
 
 // Waving shopkeepers (animated arm), lent to shop slots as they recycle
@@ -169,7 +171,9 @@ function configureSlot(s,d){
       const m=pick(SIGN_MATS.thamelNight.filter(x=>SIGN_KIND.get(x)===want));
       ud.sign.material=m; nk=want; neon=NEON_COL.get(m);}
   }
-  if(nk==='shut') ud.sign.material=SIGN_OFF.get(pick(SIGN_MATS.thamel.filter(x=>SIGN_KIND.get(x)!=='food'&&SIGN_KIND.get(x)!=='grill')));   // a day shop, closed, its sign unlit
+  const bandh=key==='newroad'&&TOUR[stageAt(d)].id==='bandh';
+  if(bandh&&ud.shop&&ud.sign){nk='shut'; ud.sign.material=SIGN_OFF.get(ud.sign.material);}   // a bandh: every shutter down
+  else if(nk==='shut') ud.sign.material=SIGN_OFF.get(pick(SIGN_MATS.thamel.filter(x=>SIGN_KIND.get(x)!=='food'&&SIGN_KIND.get(x)!=='grill')));   // a day shop, closed, its sign unlit
   s.nk=nk;
   let showB=true,h=3.2*randi(2,4),mat=MAT_NEWARI;
   if(key==='thamel'){h=3.2*randi(2,5);mat=pick(MAT.thamel);}
@@ -180,7 +184,8 @@ function configureSlot(s,d){
   else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
   else showB=false;
   s.bld.visible=showB;
-  const k=new Kit(); for(const p of ud.kit) k.parts.push(p);
+  const k=new Kit(), vd=bandh&&ud.vendor; for(let i=0;i<ud.kit.length;i++) if(!vd||i<vd[0]||i>=vd[1]) k.parts.push(ud.kit[i]);
+  if(ud.glow) ud.glow.visible=!bandh;
   const gk=new Kit();
   if(ud.shop) shopGoods(k,nk||(ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material)),ud.shop,nk?gk:null,neon);
   if(showB){
@@ -191,7 +196,7 @@ function configureSlot(s,d){
   }
   s.vc.geometry.dispose(); s.vc.geometry=k.parts.length?mergeParts(k.parts):new THREE.BufferGeometry(); s.vc.visible=k.parts.length>0;
   s.glow.geometry.dispose(); s.glow.geometry=gk.parts.length?mergeParts(gk.parts):new THREE.BufferGeometry(); s.glow.visible=gk.parts.length>0;
-  s.emit=ud.emit||null; s.dust=!!ud.dust;
+  s.emit=bandh?null:ud.emit||null; s.dust=!!ud.dust;
   if(nk==='grill'){const sh=ud.shop; s.emit=s.grillAt.set(sh.fx+sh.o*0.75,sh.SW+1.2,0.6);}   // charcoal smoke off the sekuwa
   if(s.club){const c=s.club; s.g.remove(c.ball); for(const p of c.ds) s.g.remove(p); c.slot=null; s.club=null;}
   if(nk==='club'){const c=clubs.find(x=>!x.slot), sh=ud.shop, X=v=>sh.fx+sh.o*v;

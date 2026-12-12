@@ -64,6 +64,7 @@ const TOUR=[
   {id:'start',zone:'thamel',len:650,tod:0.13},
   {id:'asan',zone:'asan',lv:'asan',len:750,tod:0.2},
   {id:'putali',zone:'newroad',lv:'putali',len:750,tod:0.28},
+  {id:'bandh',zone:'newroad',lv:'bandh',len:800,tod:0.31},
   {id:'basantapur',zone:'basantapur',len:650,tod:0.34},
   {id:'patan',zone:'patan',lv:'patan',len:800,tod:0.4},
   {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46},

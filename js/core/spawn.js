@@ -12,6 +12,9 @@
 //   {k:'officer', lane, center, sideX}       traffic police on his podium (decoration)
 
 export const BLOCKERS = ['tempo', 'tempo', 'cow'];
+/** A bandh: no traffic and no stalls open, only police barricades, stray animals, bricks and burning tyres in the road
+ *  (the protesters themselves come in the set pieces: each group of them is three motion-capture people). */
+export const BANDH_SINGLE = ['cow', 'dog', 'bricks', 'tyre', 'goats', 'barrier', 'pothole'], BANDH_BLOCK = ['barrier', 'barrier', 'cow'], BANDH_JUMP = ['dog', 'bricks', 'tyre', 'pothole', 'goats'];
 export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole', 'goats'];
 
 /** Obstacle lengths (m) and speeds (m/s, towards the player). Mirrors OBS in 09-obstacles.js. */
@@ -20,7 +23,7 @@ export const LEN = {
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
   porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
-  taxi: 3.3, matwala: 0.8, goats: 2.4, riot: 1.2, teargas: 4.0, bandh: 1.0,
+  taxi: 3.3, matwala: 0.8, goats: 2.4, riot: 1.2, teargas: 4.0, bandh: 1.0, cricket: 1.6,
 };
 export const VEL = { bike: 7, chariot: 3.2, cow: 2.4, goats: 2.4, dog: 2.2, matwala: 1.0, tempo: 4, taxi: 4, microbus: 4, sajha: 4 };   // animals walk and traffic drives towards you (placed so they meet you where planned)
 /** Traffic: drives towards you unless parked (a bus behind a ramp, a jam). Its lane is kept clear of later rows while it
@@ -40,6 +43,7 @@ export const PASS = {
   porter: 'block', shutter: 'block', flyers: 'slide', laundry: 'slide', dhara: 'free', tank: 'block', pagoda: 'block', steps: 'ramp',
   // street life and the bandh: a herd of goats to jump, a riot-police line (a wall), a tear-gas cloud (slows you), the banner
   taxi: 'block', matwala: 'block', goats: 'jump', riot: 'block', teargas: 'free', bandh: 'free',
+  cricket: 'block',   // kids playing cricket in the empty road on a bandh day
 };
 /** Platforms you can run along on top of, and the biggest gap (m) you can be expected to jump between two of them. */
 export const PLATFORMS = { microbus: 1.0, tank: 1.0, pagoda: 3.5 };
@@ -48,7 +52,7 @@ const LANES3 = [0, 1, 2];
 
 /**
  * Plans one row starting at track distance c.d.
- * c: { d, run, diff, runSpeed, dist, bonus, rush, indra, rainy, tihar, bikeBlock:[3], maskDue, powerDue }
+ * c: { d, run, diff, runSpeed, dist, bonus, bandh, rush, indra, rainy, tihar, bikeBlock:[3], maskDue, powerDue }
  * c.bikeBlock is updated in place when a bike or chariot reserves a lane.
  * Returns { items, rowLen, next, usedMask, usedPower }.
  */
@@ -63,13 +67,15 @@ export function planRow(c, R) {
   if (c.rush) Object.assign(W, { double: 3.5, train: 2.5, bus: 2.5, jump: 0.3, slide: 0.2, single: 1 });
   if (c.indra && !anyRes) W.chariot = 2.6;
   if (c.bonus) W = { single: 3, jump: 2, double: 0.5, slide: 0.4, bus: 0, train: 0, bike: 0, chariot: 0 };
+  if (c.bandh) W = { single: 3, jump: 1.2, double: 1 + diff, slide: 0, bus: 0, train: 0, bike: 0, chariot: 0 };
+  const jumpers = c.bandh ? BANDH_JUMP : JUMPERS;
   if (anyRes) W.slide = 0;   // the wires span all three lanes, so never while something is driving in
   let type = R.weighted(W);
   if (open.length < 2 && type !== 'single') type = 'single';
   const blocked = [false, false, false];
   let rowLen = 2;
   const others = (l) => open.filter((x) => x !== l);
-  const block = c.rush ? ['tempo', 'microbus', 'tempo'] : BLOCKERS;
+  const block = c.bandh ? BANDH_BLOCK : c.rush ? ['tempo', 'microbus', 'tempo'] : BLOCKERS;
   const obs = (t, lane, front, parked) => {
     items.push(parked ? { k: 'obs', type: t, lane, front, parked: true } : { k: 'obs', type: t, lane, front });
     if (DRIVES[t] && !parked) c.bikeBlock[lane] = Math.max(c.bikeBlock[lane], driveStart(t, front, front - c.dist, c.runSpeed) + LEN[t] + 3);
@@ -77,19 +83,19 @@ export function planRow(c, R) {
 
   if (type === 'single') {
     const l = R.pick(open);
-    const t = R.pick(diff < 0.35 ? ['tempo', 'cow', 'dog', 'cart', 'bricks', 'pothole', 'stall', 'goats'] : ['tempo', 'cow', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'goats', 'matwala']);
+    const t = c.bandh ? R.pick(BANDH_SINGLE) : R.pick(diff < 0.35 ? ['tempo', 'cow', 'dog', 'cart', 'bricks', 'pothole', 'stall', 'goats'] : ['tempo', 'cow', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'goats', 'matwala']);
     obs(t, l, d); blocked[l] = true; rowLen = LEN[t];
-    if (JUMPERS.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
+    if (jumpers.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
     else { const fl = others(l); if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 4, n: 6, y: 0.6, gap: 2 }); }
   } else if (type === 'double') {
     const free = R.pick(open);
     for (const l of open) if (l !== free) {
-      const t = !c.rush && diff < 0.4 && R.r() < 0.5 ? R.pick(JUMPERS) : R.pick(block);
+      const t = !c.rush && diff < 0.4 && R.r() < 0.5 ? R.pick(jumpers) : R.pick(block);
       obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]);
     }
     items.push({ k: 'line', lane: free, d0: d - 6, n: 7, y: 0.6, gap: 2 });
   } else if (type === 'jump') {
-    for (const l of open) { const t = R.pick(JUMPERS); obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]); }
+    for (const l of open) { const t = R.pick(jumpers); obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]); }
     items.push({ k: 'arc', lane: R.pick(open), dc: d + 0.8 });
   } else if (type === 'slide') {
     items.push({ k: 'obsC', type: 'wires', lane: 1, center: d + 0.4 });
@@ -206,7 +212,7 @@ export function planSetPiece(type, c, R) {
 /**
  * Level set pieces. c: { d0, runSpeed }. Returns { items, next }.
  * Swayambhu: 'springwall', 'wheels'. Asan: 'porters'. Putalisadak: 'shutters', 'flyers'. Patan: 'rooftops'.
- * Sundhara: 'dhara'. Samakhusi: 'laundry', 'tanks'.
+ * Sundhara: 'dhara', 'sitin'. Samakhusi: 'laundry', 'tanks'. The Maitighar–Baneshwor bandh: 'cricket', 'tyres'.
  * - 'springwall': prayer-flag springs in one or two lanes, then a wall of chaityas you can only clear by bouncing
  * - 'wheels': a prayer-wheel speed pad with a line of momos after it
  */
@@ -263,6 +269,28 @@ export function planLevelPiece(kind, c, R) {
       while (dd < end - 2) { const t = R.pick(['stall', 'cart', 'bricks']); items.push({ k: 'obs', type: t, lane: x, front: dd }); dd += LEN[t] + R.rand(7, 10); }
     }
     return { items, next: end + Math.max(18, c.runSpeed) };
+  }
+  if (kind === 'cricket') {   // a bandh: kids play cricket in the empty road, a brick pile for the far wicket
+    const bat = R.randi(0, 2), far = R.pick(LANES3.filter((l) => l !== bat)), free = LANES3.find((l) => l !== bat && l !== far);
+    const d2 = d + Math.max(9, c.runSpeed * 0.6);   // you reach the bowler's end first; the batter faces you
+    items.push({ k: 'obs', type: 'bricks', lane: far, front: d }, { k: 'arc', lane: far, dc: d + LEN.bricks / 2 });
+    items.push({ k: 'obs', type: 'cricket', lane: bat, front: d2 });
+    items.push({ k: 'line', lane: free, d0: d - 4, n: 7, y: 0.6, gap: 2 });
+    return { items, next: d2 + LEN.cricket + Math.max(18, c.runSpeed) };
+  }
+  if (kind === 'tyres') {   // a bandh: tyres burning across the road, protesters guarding one lane
+    const guard = R.randi(0, 2);
+    items.push({ k: 'obsC', type: 'crowd', lane: guard, center: d + 0.5 });
+    for (const l of LANES3) if (l !== guard) items.push({ k: 'obsC', type: 'tyre', lane: l, center: d + 0.5 });
+    items.push({ k: 'arc', lane: R.pick(LANES3.filter((l) => l !== guard)), dc: d + 0.5 });
+    return { items, next: d + 1 + Math.max(18, c.runSpeed) };
+  }
+  if (kind === 'sitin') {   // Ratna Park: a small sit-in under a banner, one gap through it
+    const open = R.randi(0, 2);
+    items.push({ k: 'obsC', type: 'bandh', lane: 1, center: d - 10 });
+    for (const l of LANES3) if (l !== open) items.push({ k: 'obsC', type: 'crowd', lane: l, center: d });
+    items.push({ k: 'line', lane: open, d0: d - 6, n: 5, y: 0.6, gap: 2 });
+    return { items, next: d + LEN.crowd + Math.max(18, c.runSpeed) };
   }
   if (kind === 'dhara') {   // Sundhara: a stone water spout; run through the spray for a life
     const l = R.randi(0, 2);
