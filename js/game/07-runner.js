@@ -313,7 +313,7 @@ function buildRaju(outfit,id='raju'){
   const chains=[['Head',[head]]];
   LR.forEach((p,s)=>{const l=legs[s],a=arms[s];chains.push([p+'UpLeg',[l.hip]],[p+'Leg',[l.hip,l.knee]],[p+'Foot',[l.hip,l.knee,l.ankle]],[p+'Arm',[a.sh],align[s]],[p+'ForeArm',[a.sh,a.el],align[s]]);});
   const sync=rig.drive(chains);
-  return {root,body,legs,arms,head,braid:null,shawlTail:null,hat,mask,plate:null,selfie,girl:false,hulls,cape,sync,skinned:rig.mesh,rig};
+  return {root,body,legs,arms,head,braid:null,shawlTail:null,hat,mask,plate:null,selfie,girl:false,hulls,cape,sync,skinned:rig.mesh,rig,rigId:mid};
 }
 function rebuildRunner(){
   if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}

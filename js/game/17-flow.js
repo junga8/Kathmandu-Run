@@ -435,7 +435,7 @@ function poseRunner(dt,t){
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
   if(r.sync) r.sync();   // skinned runner: copy the pose onto the bones
-  if(r.rig&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Raju and Hero Dai dance on the runner screen and at a finish
+  if(r.rig&&r.rigId==='raju'&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Raju and Hero Dai dance on the runner screen and at a finish (the dance is Raju's skeleton: other models cheer)
   // Dal Bhat Power: flicker between small and big for 0.6 s (mushroom-style), then stay big; shrink smoothly after
   const hulk=PW.dalbhat>0&&state==='play';
   let cs=r.root.userData.cs||1;
