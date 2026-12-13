@@ -86,8 +86,12 @@ The service-worker cache is now `momo-run-v18`.
 | f78769e | Each runner runs their own way: Raju jogs, Hero Dai runs chest up with high knees and pumping fists, Biralo Didi prowls with long low strides, Kichkandi glides with her feet under her gown. | Pose only: speed, hitboxes and controls are the same for everyone. | Your request. |
 | 1da13c0 | The warrior monk (Dorje Lama) is removed. Runners: Raju, Hero Dai, Biralo Didi, Kichkandi. | Old saves that used him start as Raju. | Your request. |
 | 17d1b31 | Prayer flags carry the mantra ༀ་མ་ཎི་པདྨེ་ཧཱུྃ (Om Mani Padme Hum) in Tibetan above and below the wind horse; the flag print is twice as sharp. | A 3.7 KB picture set in Noto Serif Tibetan (SIL OFL); the 2 MB font is not shipped. Draw calls unchanged. | Your request. Worth a check by someone who reads Tibetan. |
+| 4f00496 | Every runner has their own wardrobe. Raju: Daura-Suruwal, Dashain, School, Trekker. Hero Dai: Leather Jacket, White Disco Suit, Denim Jacket, Film Inspector. Biralo Didi: own catsuit plus a red silk scarf or gold chain. Kichkandi: own gown plus a silver hasuli or a marigold garland. | Outfits bought before stay bought for Raju and become Hero Dai's matching outfit (tested). | Your request. |
+| a1dddff | The Dhaka topi gives +1 life (like juju dhau); the Topi Multiplier is gone. | Turns up only while you have fewer than 5 lives. | Your request. |
+| c48068e | Kite Flight lasts 15 seconds (was 6). | | Your request. |
+| 4bc236d | The prayer wheel shield plays a monks' chant of Om Mani Padme Hum while it lasts. | Synthesised in the browser, no recording. | Your request. |
 
-The service-worker cache is now `momo-run-v30`.
+The service-worker cache is now `momo-run-v32`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
