@@ -41,7 +41,7 @@ export const LEN = {
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
   porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
-  taxi: 3.3, matwala: 0.8, dognap: 2.2, riot: 1.2, teargas: 4.0, bandh: 1.0, cricket: 1.6,
+  taxi: 3.3, matwala: 0.8, dognap: 2.2, riot: 1.2, teargas: 4.0, bandh: 1.0, cricket: 1.6, rope: 0.5,
 };
 export const VEL = { bike: 7, chariot: 3.2, dog: 2.2, matwala: 1.0, tempo: 4, taxi: 4, microbus: 4, sajha: 4 };   // animals walk and traffic drives towards you (placed so they meet you where planned)
 /** Traffic: drives towards you unless parked (a bus behind a ramp, a jam). Its lane is kept clear of later rows while it
@@ -62,6 +62,7 @@ export const PASS = {
   // street life and the bandh: street dogs asleep in the road to jump, a riot-police line (a wall), a tear-gas cloud (slows you), the banner
   taxi: 'block', matwala: 'block', dognap: 'jump', riot: 'block', teargas: 'free', bandh: 'free',
   cricket: 'block',   // kids playing cricket in the empty road on a bandh day
+  rope: 'slide',      // Shivaratri: kids hold a rope across a lane for firewood money (slide under, or jump it)
 };
 /** Platforms you can run along on top of, and the biggest gap (m) you can be expected to jump between two of them. */
 export const PLATFORMS = { microbus: 1.0, tank: 1.0, pagoda: 3.5 };
@@ -70,7 +71,8 @@ const LANES3 = [0, 1, 2];
 
 /**
  * Plans one row starting at track distance c.d.
- * c: { d, run, diff, runSpeed, dist, bonus, bandh, rush, indra, rainy, tihar, bikeBlock:[3], maskDue, powerDue, traffic? }
+ * c: { d, run, diff, runSpeed, dist, bonus, bandh, rush, indra, rainy, tihar, rope, bikeBlock:[3], maskDue, powerDue, traffic? }
+ * c.rope (Shivaratri): some single obstacles become the kids' rope.
  * c.traffic names a TRAFFIC mix (default 'main').
  * c.bikeBlock is updated in place when a bike or chariot reserves a lane.
  * Returns { items, rowLen, next, usedMask, usedPower }.
@@ -104,9 +106,10 @@ export function planRow(c, R) {
 
   if (type === 'single') {
     const l = R.pick(open);
-    const t = c.bandh ? R.pick(BANDH_SINGLE) : R.pick(diff < 0.35 ? T.easy : T.hard);
+    const t = c.rope && !c.bandh && R.r() < 0.45 ? 'rope' : c.bandh ? R.pick(BANDH_SINGLE) : R.pick(diff < 0.35 ? T.easy : T.hard);
     obs(t, l, d); blocked[l] = true; rowLen = LEN[t];
-    if (jumpers.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
+    if (t === 'rope') items.push({ k: 'line', lane: l, d0: d - 3, n: 4, y: 0.45, gap: 1.5 });   // momos low, under the rope
+    else if (jumpers.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
     else { const fl = others(l); if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 4, n: 6, y: 0.6, gap: 2 }); }
   } else if (type === 'double') {
     const free = R.pick(open);

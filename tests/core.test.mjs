@@ -417,3 +417,17 @@ test('the festival calendar names the festival in season, and windows never over
   for (let i = 1; i < days.length; i++) assert.ok(days[i][0] > days[i - 1][1], `${days[i][0]} overlaps`);
   for (const [, a, b] of FEST_SEASONS) for (const x of [a, b]) assert.match(x, /^\d{4}-\d\d-\d\d$/);
 });
+
+test('Shivaratri: the kids\' rope appears in single rows and every row still leaves a way through', () => {
+  const R = makeRand(mulberry32(206));
+  let d = 100, ropes = 0; const bikeBlock = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < 3000; i++) {
+    const plan = planRow(ctx(R, d, { bikeBlock, rope: true, bandh: false }), R);
+    ropes += plan.items.filter((it) => it.type === 'rope').length;
+    const res = checkPassable(plan.items);
+    assert.ok(res.ok, `row ${i} blocked at ${res.at}`);
+    d = plan.next;
+  }
+  assert.ok(ropes > 200, `only ${ropes} ropes`);
+  assert.equal(PASS.rope, 'slide');
+});

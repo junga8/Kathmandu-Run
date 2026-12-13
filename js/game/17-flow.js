@@ -13,11 +13,6 @@ const combo=KDCore.createCombo(8);
 function shake(a){if(SAVE.set.shake&&!SAVE.set.reducedMotion)shakeT=Math.max(shakeT,a);}
 /** Hit-stop: freezes the action for a moment to sell an impact. */
 function hitStop(s){freezeT=Math.max(freezeT,s);}
-/** Festivals whose look is built. The calendar (js/core/festivals.js) may name others; they wait until built. */
-const FEST_KINDS=['dashain','tihar','holi','indra'];
-/** ?debug&date=2027-03-21 plays as if it were that day. */
-const FEST_DAY=DEBUG&&(location.search.match(/[?&]date=(\d{4})-(\d\d)-(\d\d)/)||0);
-function seasonFest(){const f=KDCore.festivalOn(FEST_DAY?new Date(+FEST_DAY[1],FEST_DAY[2]-1,+FEST_DAY[3]):new Date()); return f&&FEST_KINDS.includes(f)?f:null;}
 let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true, splatT=0, condT=0, barkT=0;
 let tutorial=false, tutSteps=[], tutDid={};
 let nextRowD=0; const bikeBlock=[-1e9,-1e9,-1e9];
@@ -237,7 +232,7 @@ function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
   c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d); c.bandh=!!rowLevel&&rowLevel.mech==='bandh';
-  c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'&&(!fest.season||Math.random()<0.35));   // a whole Indra Jatra run: the chariot comes now and then c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
+  c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'&&(!fest.season||Math.random()<0.35));   // a whole Indra Jatra run: the chariot comes now and then c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar'); c.rope=!!(fest&&fest.type==='shivaratri');
   c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD; c.traffic=trafficAt(d);
   const plan=KDCore.planRow(c,RNG);
   buildPlan(plan.items,true);
@@ -254,7 +249,7 @@ function genRow(d){
 const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavenap',1.2],['dancers',0.9]];
 function pavement(d,len){
   if(Math.random()>0.42) return;
-  const t=rowCtx.bandh?pick(['scooters','hens','pavedog','pavenap','pavenap']):weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
+  const t=rowCtx.bandh?pick(['scooters','hens','pavedog','pavenap','pavenap']):fest&&fest.type==='shivaratri'&&Math.random()<0.6?'bonfire':weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
   o.mesh.rotation.y=t==='scooters'?(side>0?0:Math.PI):0; o.ph=Math.random();
 }
 /** Tear gas: the screen hazes over and the runner coughs. */
@@ -347,7 +342,7 @@ function stumble(o,bounce){
 }
 /** People, animals and sacred things are never smashed, whatever power you have: they step aside (or, for a
  *  chaitya or the chariot, you slip past) and the run carries on. Only traffic and street clutter break. */
-const SPARE=new Set(['dog','dognap','crowd','riot','porter','matwala','chaitya','chariot']);
+const SPARE=new Set(['dog','dognap','crowd','riot','porter','matwala','chaitya','chariot','rope']);
 function spare(o){
   o.ignore=true; if(o.type==='dognap')Snd.bark();
   if(o.type!=='chaitya'&&o.type!=='chariot'){o.aside=o.x>P.x?1:o.x<P.x?-1:(Math.random()<0.5?-1:1); o.asideT=0;}
@@ -523,7 +518,7 @@ function updateObstacles(dt){
       o.alerted=true; const s=o.def.sound;
       if(s==='tempo'){if(Math.random()<0.5)Snd.putter();else if(Math.random()<0.5)Snd.honk();}
       else if(s==='bus'){if(Math.random()<0.35)Snd.busTune();else if(Math.random()<0.5)Snd.honk();}
-      if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
+      if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant(); else if(s==='kids'&&Math.random()<0.35) quip('rope',1.8);
     }
   }
 }

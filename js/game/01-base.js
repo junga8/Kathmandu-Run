@@ -45,6 +45,11 @@ const reducedMotion=()=>SAVE.set.reducedMotion;
 const DEBUG=/[?&]debug\b/.test(location.search);                              // ?debug shows FPS & draw calls
 
 // The look of each part of the city. The order you run through them is TOUR, below.
+/** Festivals whose look is built. The calendar (js/core/festivals.js) may name others; they wait until built. */
+const FEST_KINDS=['dashain','tihar','holi','indra','shivaratri'];
+/** ?debug&date=2027-03-21 plays as if it were that day. */
+const FEST_DAY=DEBUG&&(location.search.match(/[?&]date=(\d{4})-(\d\d)-(\d\d)/)||0);
+function seasonFest(){const f=KDCore.festivalOn(FEST_DAY?new Date(+FEST_DAY[1],FEST_DAY[2]-1,+FEST_DAY[3]):new Date()); return f&&FEST_KINDS.includes(f)?f:null;}
 const ZONES=[
   {key:'thamel',name:'Thamel',sub:'Backpacker alleys & tangled wires',len:700,tint:0xffffff,road:0,roadTint:0xffffff,sw:0xffffff},
   {key:'asan',name:'Asan Bazaar',sub:'Spices, brass pots & crowds',len:650,tint:0xffc080,road:1,roadTint:0xffffff,sw:0xf0d8c0},

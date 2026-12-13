@@ -38,6 +38,8 @@ const QUIPS={
   tihar:['Shubha Deepawali!','Tihar: grab the marigold garlands'],
   holi:['Fagu Purnima!','Holi: watch out for colour!'],
   indra:['Indra Jatra!','The chariot is rolling through!'],
+  shivaratri:['Maha Shivaratri!','Bonfires tonight: kids want firewood money'],
+  rope:['Daura ko paisa!','Firewood money for the bonfire: slide under the rope'],
   ring:['Dhulo!','Dusty Ring Road: grab a mask!'],
   golden:['Sun ko momo!','Golden momo: +100'],
   folk:['Resham firiri ♪','Easter egg: folk tune unlocked'],
@@ -142,7 +144,7 @@ function drawThali(cv,f,dim){
 }
 const hudCache={};
 function setText(el,key,val){if(hudCache[key]!==val){hudCache[key]=val;el.textContent=val;if(key==='momo'){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}}}
-const EVT_LABEL={andolan:'Andolan',jam:'Traffic jam',rush:'Rush hour',police:'Traffic police',dog:'Dog pack',rain:'Monsoon rain',dashain:'Dashain',tihar:'Tihar',holi:'Holi',indra:'Indra Jatra'};
+const EVT_LABEL={andolan:'Andolan',jam:'Traffic jam',rush:'Rush hour',police:'Traffic police',dog:'Dog pack',rain:'Monsoon rain',dashain:'Dashain',tihar:'Tihar',holi:'Holi',indra:'Indra Jatra',shivaratri:'Shivaratri'};
 function updateHUD(dt){
   setText(ui.dist,'dist',fmt(dist-runStart)); setText(ui.momo,'momo',fmt(momos)); setText(ui.score,'score',fmt(score));
   ui.mult.classList.toggle('on',mult()>1);

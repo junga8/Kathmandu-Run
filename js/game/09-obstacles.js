@@ -182,6 +182,13 @@ function buildCricket(){return mkModel(k=>{
   person(k,-0.15,0,-0.85,pick(KID),{woman:Math.random()<0.4,h:0.95,ry:Math.PI});   // the keeper, the youngest
   k.sph(0.035,0xc8e04a,0.7,0.05,0.5,8);   // the tennis ball
 });}
+function buildRope(){return mkModel(k=>{ // Shivaratri: two kids hold a rope across the lane and ask for firewood money (slide under or jump)
+  const KID=[0xe8202a,0x2f5f9a,0xf6c90e,0x3f7a42,0xd84315,0xe8e8f0];
+  for(const s of [-1,1]) person(k,s*1.18,0,0,pick(KID),{woman:Math.random()<0.4,h:rand(1.0,1.22),ry:s*Math.PI/2,mask:false});
+  for(let i=0;i<8;i++){const x0=-1.05+i*0.2625,x1=x0+0.2625,sag=y=>1.12-0.06*(1-y*y/1.1);   // a slack rope: lowest in the middle
+    const ya=sag(x0),yb=sag(x1); k.box(0.28,0.06,0.06,i%2?0xf2e6c8:0xe8202a,(x0+x1)/2,(ya+yb)/2,0,0,0,Math.atan2(yb-ya,0.2625));}   // a striped rope, readable from far
+  for(let i=0;i<9;i++){const x=-0.95+i*0.24; k.box(0.12,0.24,0.015,[0xff7a00,0xf6c90e,0x2f9a4a,0x2f5f9a,0xe8202a][i%5],x,1.0+0.06*(x*x/1.1)-0.06,0);}   // cloth strips tied on
+});}
 function buildCrowdKit(){ // a sit-in of protesters with placards and flags (andolan)
   const g=mkModel(k=>{for(let i=0;i<5;i++){const x=-0.7+i*0.35+rand(-.05,.05),z=rand(-0.5,0.5);person(k,x,0,z,pick(CLOTH),{topi:Math.random()<0.3});
       k.box(0.29,0.05,0.04,pick([0xe8202a,0xffffff,0xffd400]),x,1.16,z+0.1);}
@@ -338,6 +345,8 @@ const OBS={
   bandh:{len:1.0,hw:0,decor:true,full:true,build:buildBandh},
   cricket:{len:1.6,hw:0.95,y1:1.9,build:buildCricket},
   dognap:{len:2.2,hw:0.8,y1:0.5,build:()=>buildDogNap()||buildDogsKit()},
+  rope:{len:0.5,hw:0.95,y0:1.0,y1:1.25,build:buildRope,sound:'kids'},
+  bonfire:{len:1,hw:0,decor:true,fire:true,build:buildBonfire},
   hens:{len:1,hw:0,decor:true,vel:0.5,build:buildHens},
   dancers:{len:1.4,hw:0,decor:true,build:buildDancers},
   matwala:{len:0.8,hw:0.6,y1:1.85,vel:1.0,build:buildMatwala,sound:'hiccup'},

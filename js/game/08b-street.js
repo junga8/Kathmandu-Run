@@ -232,5 +232,13 @@ function buildDancers(){
   g.userData.anim=(o,t)=>o.mesh.children.forEach((p,i)=>p.userData.play(t/2.37+o.ph+i*0.37));
   return g;
 }
+function buildBonfire(){return mkModel((k,gk)=>{ // Shivaratri night: a bonfire of the firewood the kids collected, people warming their hands
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;k.sph(0.11,i%2?0x6d665c:0x7d766a,Math.cos(a)*0.55,0.06,Math.sin(a)*0.55,6,1,0.6,1);}   // a ring of stones
+  for(let i=0;i<5;i++){const a=i/5*Math.PI;k.cyl(0.07,0.95,i%2?0x4a2e1a:0x5e3c22,0,0.14,0,5,Math.PI/2,a,0.3);}   // crossed logs
+  gk.sph(0.3,0xff4a00,0,0.12,0,8,1,0.35,1);   // embers
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2,r=rand(0.05,0.25),h=rand(0.3,0.75);   // ragged flames: red outside, yellow in the heart, each leaning
+    gk.cone(rand(0.07,0.12),h,r>0.17?0xff3d00:i%2?0xff8a00:0xffd24a,Math.cos(a)*r,0.18+h/2,Math.sin(a)*r,4,rand(-0.25,0.25),rand(0,3),rand(-0.25,0.25));}
+  gk.cone(0.14,0.95,0xffc23a,0,0.55,0,5,0.08,0,-0.06);
+  for(let j=randi(1,3);j>0;j--){const a=rand(0,Math.PI*2);person(k,Math.cos(a)*0.85,0,Math.sin(a)*0.85,pick(CLOTH),{ry:-a-Math.PI/2,mask:false});}});}
 function buildScooters(){return mkModel(k=>{const n=randi(2,4); for(let i=0;i<n;i++){
   if(!k.model('scooter',{len:1.8},0,0,(i-(n-1)/2)*0.85,Math.PI/2+0.45)){k.box(0.3,0.6,1.5,pick(CLOTH),0,0.45,(i-(n-1)/2)*0.85);}}});}

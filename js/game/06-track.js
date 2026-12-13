@@ -97,7 +97,9 @@ function buildDecor(zi,grp,side,idx){
     for(let t=0;t<3;t++){const ty=SW+0.7+t*0.42,r=0.34-t*0.08;k.cyl(r,0.05,0xd4a72c,lx,ty,0,10);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;gk.sph(0.05,0xffb020,lx+Math.cos(a)*r*0.8,ty+0.07,Math.sin(a)*r*0.8,5,1,1.7,1);}}
     grp.userData.emit=new THREE.Vector3(lx,2.0,0);
     if(idx%6===3&&MODELS.nandi){k.box(1.2,0.5,2.0,0x7a7060,fx+o*1.4,SW+0.25,-1.2); put('nandi',{h:1.25},fx+o*1.4,SW+0.47,-1.2,0);}   // the golden Nandi, as at the temple's west gate
-    if(Math.random()<0.4){ const sx=fx-o*1.9,sy=0.25-0.45-0.0,sz=rand(-2,2); // sitting sadhu with trishul
+    const shiv=seasonFest()==='shivaratri';   // Maha Shivaratri: devotees queue for the temple and sadhus fill the ghats
+    if(shiv) for(let j=randi(3,5);j>0;j--) visitor(k,fx+o*rand(1.3,2.3),SW,rand(-3.2,3.2),pick([0,Math.PI]),pick(['devotee','devotee','local','child']));
+    if(Math.random()<(shiv?0.9:0.4)){ const sx=fx-o*1.9,sy=0.25-0.45-0.0,sz=rand(-2,2); // sitting sadhu with trishul
       k.cone(0.4,0.75,0xff7a1a,sx,sy+0.36,sz,8); k.sph(0.15,0x9a6640,sx,sy+0.88,sz,8); k.sph(0.11,0xf0f0f0,sx+o*0.08,sy+0.78,sz,6); k.sph(0.12,0x3a2a1a,sx,sy+1.03,sz,6);
       k.box(0.02,0.04,0.12,0xffd400,sx+o*0.15,sy+0.92,sz); k.cyl(0.02,1.6,0x777777,sx+o*0.4,sy+0.8,sz+0.3,4); for(const dz of [-0.08,0,0.08]) k.cone(0.03,0.16,0x999999,sx+o*0.4,sy+1.65,sz+0.3+dz,4); }
   } else if(key==='boudha'){
