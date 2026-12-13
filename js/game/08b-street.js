@@ -152,6 +152,14 @@ function buildBandh(){
   const b2=b.clone(); b2.rotation.y=Math.PI; b2.position.z=-0.02; g.add(b2); return g;
 }
 
+/** Nepali New Year: a red cloth banner across the street, "Happy New Year 2084" in Devanagari. */
+let _nyMat=null; const nyMat=()=>_nyMat||(_nyMat=signMat('नयाँ वर्ष '+devaDigits(bsYear())+' को शुभकामना','#c8102e','#ffd400',512,100));
+function buildNewYear(){
+  const g=mkModel(k=>{for(const x of [-4.2,4.2]) k.cyl(0.06,4.6,0x8b6a3a,x,2.3,0,6); k.box(8.4,0.03,0.03,0x222222,0,4.38,0);
+    for(let i=0;i<14;i++) k.cone(0.08,0.2,i%2?0xff9800:0xffd400,-3.9+i*0.6,4.28,0,4,Math.PI,0,0);});   // a fringe of paper bunting
+  const b=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.0),nyMat()); b.position.set(0,3.75,0.02); g.add(b);
+  const b2=b.clone(); b2.rotation.y=Math.PI; b2.position.z=-0.02; g.add(b2); return g;
+}
 /** Two street dogs trotting down the road towards you, side by side. One mesh: baked gait frames. */
 let _dogFrames=null;
 function buildDogPair(){

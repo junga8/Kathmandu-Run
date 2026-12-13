@@ -79,6 +79,12 @@ function buildDecor(zi,grp,side,idx){
       k.box(1.5,0.45,1.0,0x8a8174,fx+o*0.75,SW+0.22,0); const m=modelMesh('bhairav',{h:3.1,ry:o*Math.PI/2}); m.position.set(fx+o*0.55,SW+0.45,0); grp.add(m);
       for(let i=0;i<6;i++) k.sph(0.07,i%2?0xff9800:0xd81b1b,fx+o*(1.2+rand(0,.2)),SW+0.5,rand(-.4,.4),5); grp.userData.emit=new THREE.Vector3(fx+o*1.2,1.2,0); }
     else if(idx%8===5&&MODELS.bmask){ masks(fx+o*0.2,-0.6,4); person(k,fx+o*1.3,SW,0.9,pick(CLOTH)); }   // a mask seller on the Basantapur platform
+    else if(idx%4===3&&seasonFest()==='newyear'){ // Nepali New Year: a concert stage on the square, its back to the houses, a band and a crowd
+      const sx=fx+o*0.75, face=-o*Math.PI/2; k.box(1.4,0.6,3.4,0x3a3a44,sx,SW+0.3,0); k.box(0.1,2.2,3.4,0x1a1a22,sx-o*0.7,SW+1.7,0);   // facing the road (+o)
+      for(const z of [-1.95,1.95]){k.box(0.5,1.0,0.5,0x111111,sx+o*0.45,SW+1.1,z); k.cyl(0.15,0.04,0x444444,sx+o*0.71,SW+1.25,z,10,0,0,Math.PI/2);}
+      for(const z of [-0.8,0,0.8]) person(k,sx,SW+0.6,z,pick([0x1a1a1a,0xe8202a,0xffffff,0x2f5f9a]),{ry:face,mask:false});
+      for(let j=randi(5,8);j>0;j--) visitor(k,fx+o*rand(1.7,2.4),SW,rand(-2.4,2.4),-face+rand(-0.4,0.4),pick(['local','local','child','tourist']));
+      const b=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.62),nyMat()); b.position.set(sx-o*0.64,SW+2.45,0); b.rotation.y=-face; grp.add(b); }
     else{ k.box(0.8,1.0,0.8,0x8a8174,fx+o*0.8,SW+0.5,0); k.box(0.95,0.12,0.95,0x6b6358,fx+o*0.8,SW+1.06,0); k.sph(0.2,0xd84315,fx+o*0.8,SW+1.32,0,8);
       if(modelGeo('bell',{h:0.4})){ // a temple bell on a little wooden frame
         for(const pz of [-1.6,-0.8]) k.box(0.08,1.9,0.08,0x3b2314,fx+o*1.5,SW+0.95,pz);

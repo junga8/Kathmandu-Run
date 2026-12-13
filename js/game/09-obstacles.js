@@ -347,6 +347,7 @@ const OBS={
   dognap:{len:2.2,hw:0.8,y1:0.5,build:()=>buildDogNap()||buildDogsKit()},
   rope:{len:0.5,hw:0.95,y0:1.0,y1:1.25,build:buildRope,sound:'kids'},
   bonfire:{len:1,hw:0,decor:true,fire:true,build:buildBonfire},
+  nybanner:{len:1.0,hw:0,decor:true,full:true,build:buildNewYear},
   hens:{len:1,hw:0,decor:true,vel:0.5,build:buildHens},
   dancers:{len:1.4,hw:0,decor:true,build:buildDancers},
   matwala:{len:0.8,hw:0.6,y1:1.85,vel:1.0,build:buildMatwala,sound:'hiccup'},

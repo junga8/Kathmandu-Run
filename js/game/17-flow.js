@@ -248,8 +248,10 @@ function genRow(d){
 /** Life on the pavement beside a row: chickens, a dog walking along or asleep, parked scooters. Decoration only. */
 const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavenap',1.2],['dancers',0.9]];
 function pavement(d,len){
-  if(Math.random()>0.42) return;
-  const t=rowCtx.bandh?pick(['scooters','hens','pavedog','pavenap','pavenap']):fest&&fest.type==='shivaratri'&&Math.random()<0.6?'bonfire':weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
+  const ft=fest&&fest.type;
+  if(ft==='newyear'&&Math.random()<0.3) spawnObs('nybanner',1,d+rand(0,len),0);   // New Year banners across the street
+  if(Math.random()>(ft==='newyear'?0.6:0.42)) return;   // and more people out
+  const t=rowCtx.bandh?pick(['scooters','hens','pavedog','pavenap','pavenap']):ft==='shivaratri'&&Math.random()<0.6?'bonfire':ft==='newyear'&&Math.random()<0.5?'dancers':weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
   o.mesh.rotation.y=t==='scooters'?(side>0?0:Math.PI):0; o.ph=Math.random();
 }
 /** Tear gas: the screen hazes over and the runner coughs. */
