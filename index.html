@@ -105,7 +105,8 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 /* progress to the next place */
 #lvlbar{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(30vw,180px);height:4px;border-radius:3px;background:rgba(255,255,255,.28)}
 #lvlbar i{display:block;height:100%;width:0;border-radius:3px;background:#fff}
-#lvlbar span{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#lvlbar small{font-size:10px;font-weight:600;opacity:.7;margin-left:4px}
+#lvlbar span{position:absolute;left:-60px;right:-60px;top:8px;text-align:center;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #toast{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,16px);opacity:0;transition:all .3s;
   background:rgba(29,23,18,.82);border-radius:10px;padding:5px 14px 2px;font-weight:600;font-size:13px;max-width:86vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}

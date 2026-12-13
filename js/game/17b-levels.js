@@ -58,8 +58,10 @@ function setupLevelRun(){
   Snd.base='main'; Snd.setTrack('main');
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
   $('lvlbar').classList.remove('hidden');
-  todT=TOUR[startStage].tod;
+  todT=TOUR[startStage].tod; lvlLabel(startStage);   // the bar names this run's place from the first frame, not the last run's
 }
+/** The bar at the top: where you are, then where the tour goes next. */
+function lvlLabel(i){const h=stageInfo(i),nx=stageInfo((i+1)%TOUR.length); $('lvlNext').innerHTML=`${escHtml(h.short)} <small>→ ${escHtml(nx.short)}</small>`;}
 const gateSigns={};
 /** A torana arch welcomes you to each new place, its name painted on the banner. */
 function welcomeArch(i,d){
@@ -103,7 +105,7 @@ function enterStage(i){
   maxStage=Math.max(maxStage,i);
   if(L){thiefT=6;blackoutAtD=dist+120;climbing=false;if(L.mech!=='blackout'&&state==='play'){hint(L.tip);tipT=4.5;}}
   if(S.zone==='boudha')mission('boudha'); if(S.id==='kalanki')mission('ring');
-  const nx=stageInfo((i+1)%TOUR.length); $('lvlNext').textContent=nx.name.split(' ')[0];
+  lvlLabel(i);
 }
 /** Per-frame tour logic: time of day, which place you are in, blackouts, thieves, speed pads, the climb. */
 function updateLevel(dt,t){
