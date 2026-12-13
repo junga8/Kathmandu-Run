@@ -94,6 +94,8 @@ The service-worker cache is now `momo-run-v18`.
 | 8f1b6bd | Biralo Didi and Kichkandi wear only their own clothes; their add-ons are withdrawn and refunded. | Tested: the refund happens once. | Your request. |
 | 35e9e86 | A grander chit reveal: it flies up and unfolds, spins to a madal roll, rings out with bell, cymbal, golden rays and marigold petals, and the prize flies to where it applies. The Dal Bhat jackpot glows gold. | No new assets. | Your request. |
 | 4053309 | Real accessories from Sketchfab: Raju's trekker rucksack and a new Dusty Road Bandana outfit; Hero Dai's sunglasses on every look and a new Fedora Don outfit. | 4 CC BY models, +132 KB, credited. | Your picks: 1, 4, 11, 12. |
+| 55e387b | Rucksack straps now lie on Raju's chest and go over his shoulders; Hero Dai's moustache curves along his lip instead of sticking out. | Checked in run, jump, slide and back poses. | Your ask: make the new clothes fit. |
+| 435ccac | The pet puppy no longer wears the marigold mala or tika. | | Your ask. |
 
 The service-worker cache is now `momo-run-v35`.
 
