@@ -119,8 +119,9 @@ The service-worker cache is now `momo-run-v18`.
 | --- | --- | --- | --- |
 | (this) | Festivals follow the real Nepali calendar. In a festival's days that festival fills the whole run; the rest of the year a festival comes only now and then. Dates for 2027 are in `js/core/festivals.js`, with sources in the 13 Dec launch report. | Before: one of four festivals at random every 70–100 s, all year (Holi colours in October). After: a headless run dated 21 Mar 2027 got Holi at 4 s, still on at 19 s; a run dated today got none in 40 s (next at 129 s). New unit test (39 pass). | A reason to come back on the day, and the game is right about the calendar. |
 | (this) | Maha Shivaratri, a new festival (in season 4–7 Mar 2027). Kids hold a striped rope across a lane for firewood money (slide under or jump; they step aside under a power, never hit), bonfires on the pavements, and devotees and sadhus crowd Pashupati. | No new models: the kids, the fire and the crowds are built from the existing people and flames. New test: 3,000 Shivaratri rows, 200+ ropes, every row passable (40 pass). Draw calls with ropes and fires on screen: 254 in Thamel, 194 at Pashupati. | A festival every Nepali knows from the street, and the rope is a new move to read. |
+| (this) | Losar, a new festival (Sonam Losar 5–9 Feb, Gyalpo Losar 8–11 Mar 2027). Families in their best dark bakhu, with the striped pangden apron, and men in chuba walk the kora at Boudha and climb Swayambhu. More butter lamps are lit at Boudha, every string of prayer flags in Thamel is up, and the greeting is "Losar Tashi Delek!". No masked dances (your call: they are monastery rites). | No new models: the families are the existing people with a new apron. Boudha with Losar crowds: 219 draw calls. | The Sherpa, Tamang and Tibetan new year is part of Kathmandu too. |
 
-The service-worker cache is now `momo-run-v40`.
+The service-worker cache is now `momo-run-v41`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.

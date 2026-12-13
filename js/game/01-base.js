@@ -46,7 +46,7 @@ const DEBUG=/[?&]debug\b/.test(location.search);                              //
 
 // The look of each part of the city. The order you run through them is TOUR, below.
 /** Festivals whose look is built. The calendar (js/core/festivals.js) may name others; they wait until built. */
-const FEST_KINDS=['dashain','tihar','holi','indra','shivaratri'];
+const FEST_KINDS=['dashain','tihar','holi','indra','shivaratri','losar'];
 /** ?debug&date=2027-03-21 plays as if it were that day. */
 const FEST_DAY=DEBUG&&(location.search.match(/[?&]date=(\d{4})-(\d\d)-(\d\d)/)||0);
 function seasonFest(){const f=KDCore.festivalOn(FEST_DAY?new Date(+FEST_DAY[1],FEST_DAY[2]-1,+FEST_DAY[3]):new Date()); return f&&FEST_KINDS.includes(f)?f:null;}
