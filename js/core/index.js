@@ -8,3 +8,4 @@ export * from './score.js';
 export * from './save.js';
 export * from './spawn.js';
 export * from './wardrobe.js';
+export * from './festivals.js';

@@ -9,7 +9,7 @@ import {
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
   SAVE_KEY, BACKUP_KEY, CORRUPT_KEY, defaults, migrate, loadSave, writeSave,
   planRow, planSetPiece, checkPassable, LEN, PASS, DRIVES, TRAFFIC, PLACE_TRAFFIC, driveStart, planLevelPiece, levelStars, levelUnlocked,
-  WARDROBE, outfitKey, outfitOf,
+  WARDROBE, outfitKey, outfitOf, FEST_SEASONS, festivalOn,
 } from '../js/core/index.js';
 
 const DT = 1 / 120;
@@ -405,4 +405,15 @@ test('the withdrawn Biralo Didi and Kichkandi add-ons are refunded', () => {
   assert.deepEqual(s.owned.filter(k => k.includes(':')), ['raju:dashain']);
   assert.equal(outfitOf(s, 'biralo'), 'classic'); assert.equal(outfitOf(s, 'boksi'), 'classic');
   assert.equal(migrate(JSON.parse(JSON.stringify(s))).bank, s.bank, 'refunded once only');
+});
+
+test('the festival calendar names the festival in season, and windows never overlap', () => {
+  assert.equal(festivalOn(new Date(2027, 2, 6)), 'shivaratri');     // Maha Shivaratri, 6 Mar 2027
+  assert.equal(festivalOn(new Date(2027, 3, 14)), 'newyear');       // 1 Baisakh 2084
+  assert.equal(festivalOn(new Date(2027, 1, 7)), 'losar');
+  assert.equal(festivalOn(new Date(2027, 9, 29)), 'tihar');
+  assert.equal(festivalOn(new Date(2026, 11, 13)), null);
+  const days = FEST_SEASONS.map(([, a, b]) => [a, b]).sort();
+  for (let i = 1; i < days.length; i++) assert.ok(days[i][0] > days[i - 1][1], `${days[i][0]} overlaps`);
+  for (const [, a, b] of FEST_SEASONS) for (const x of [a, b]) assert.match(x, /^\d{4}-\d\d-\d\d$/);
 });

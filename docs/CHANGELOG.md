@@ -113,7 +113,13 @@ The service-worker cache is now `momo-run-v18`.
 | ab8592a | Mixed crowds at Swayambhu and Boudha: monks, devotees in red, tourists with backpacks, children, families. | 1–3 more people per stretch, merged into the street mesh: no extra draw calls. | Your ask: show how diverse these places are. |
 | 65dd084 | Pigeon flocks at Boudha. | One more place uses the existing flocks: no new models. | Your pick: pigeons, not monkeys, for Boudha. |
 
-The service-worker cache is now `momo-run-v38`.
+## Round 5: the festival calendar (your 13 Dec decisions)
+
+| Commit | Change | Before → after | Why it's better for the player |
+| --- | --- | --- | --- |
+| (this) | Festivals follow the real Nepali calendar. In a festival's days that festival fills the whole run; the rest of the year a festival comes only now and then. Dates for 2027 are in `js/core/festivals.js`, with sources in the 13 Dec launch report. | Before: one of four festivals at random every 70–100 s, all year (Holi colours in October). After: a headless run dated 21 Mar 2027 got Holi at 4 s, still on at 19 s; a run dated today got none in 40 s (next at 129 s). New unit test (39 pass). | A reason to come back on the day, and the game is right about the calendar. |
+
+The service-worker cache is now `momo-run-v39`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.

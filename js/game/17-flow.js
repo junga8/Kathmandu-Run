@@ -13,6 +13,11 @@ const combo=KDCore.createCombo(8);
 function shake(a){if(SAVE.set.shake&&!SAVE.set.reducedMotion)shakeT=Math.max(shakeT,a);}
 /** Hit-stop: freezes the action for a moment to sell an impact. */
 function hitStop(s){freezeT=Math.max(freezeT,s);}
+/** Festivals whose look is built. The calendar (js/core/festivals.js) may name others; they wait until built. */
+const FEST_KINDS=['dashain','tihar','holi','indra'];
+/** ?debug&date=2027-03-21 plays as if it were that day. */
+const FEST_DAY=DEBUG&&(location.search.match(/[?&]date=(\d{4})-(\d\d)-(\d\d)/)||0);
+function seasonFest(){const f=KDCore.festivalOn(FEST_DAY?new Date(+FEST_DAY[1],FEST_DAY[2]-1,+FEST_DAY[3]):new Date()); return f&&FEST_KINDS.includes(f)?f:null;}
 let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true, splatT=0, condT=0, barkT=0;
 let tutorial=false, tutSteps=[], tutDid={};
 let nextRowD=0; const bikeBlock=[-1e9,-1e9,-1e9];
@@ -33,7 +38,7 @@ function resetRun(){
   streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[];
   closeChit(); lives=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
   lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
-  ev=null; nextEvT=rand(28,40); fest=null; nextFestT=rand(50,70); chaseDogZ=9;
+  ev=null; nextEvT=rand(28,40); fest=null; nextFestT=seasonFest()?rand(3,6):rand(120,160); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
   tutorial=!SAVE.tut&&startStage===0; tutDid={};
   if(tutorial) setupTutorial();
@@ -183,18 +188,19 @@ function updateEvents(dt){
     if(ev.type==='dog'){barkT-=dt;if(barkT<=0){barkT=rand(0.6,1.1);Snd.bark();}}
     if(ev.endD?dist>ev.endD:ev.t>ev.dur) endEvent();
   }
-  // festivals
-  if(!fest&&timeAlive>nextFestT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)){
-    const type=pick(['dashain','tihar','holi','indra']); fest={type,t:0,dur:26}; quip(type,2.6); Snd.bell();
+  // festivals: the one in season by the real Nepali calendar fills the whole run; otherwise one now and then
+  const season=seasonFest();
+  if(!fest&&timeAlive>nextFestT&&(season||!ZONES[zoneAt(dist)].bonus&&!levelAt(dist))){
+    const type=season||pick(FEST_KINDS); fest={type,t:0,dur:season?Infinity:26,season:!!season}; quip(type,2.6); Snd.bell();
     if(type==='tihar') for(const o of overheads) if(o.d>dist+60) placeOverhead(o,o.d);
   }
   if(fest){
     fest.t+=dt;
     if(fest.type==='holi'&&!reducedMotion()){
       if(Math.random()<dt*7) puffRaw((Math.random()<0.5?-1:1)*rand(3.8,5.6),rand(1,2.2),dist+rand(6,45),pick(HOLI_COLS),rand(1.2,1.8),rand(-1.5,1.5),rand(.6,1.5),0,.6,rand(2.4,3.4),.75);
-      splatT-=dt; if(splatT<=0){splatT=rand(3,5.5);splat();}
+      splatT-=dt; if(splatT<=0){splatT=fest.season?rand(9,15):rand(3,5.5);splat();}   // a whole Holi run splats less often
     }
-    if(fest.t>fest.dur){fest=null;nextFestT=timeAlive+rand(70,100);}
+    if(fest.t>fest.dur){fest=null;nextFestT=timeAlive+rand(150,240);}   // out of season, festivals are rare
   }
 }
 function splat(){
@@ -231,7 +237,7 @@ function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
   c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d); c.bandh=!!rowLevel&&rowLevel.mech==='bandh';
-  c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'); c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
+  c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'&&(!fest.season||Math.random()<0.35));   // a whole Indra Jatra run: the chariot comes now and then c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
   c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD; c.traffic=trafficAt(d);
   const plan=KDCore.planRow(c,RNG);
   buildPlan(plan.items,true);
