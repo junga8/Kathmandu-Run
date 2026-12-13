@@ -72,27 +72,60 @@ const CHIT_ICON={...PU_ICONS,
   dalbhat:svgI('<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="3"/><circle cx="15.5" cy="9" r="1.8"/><circle cx="15" cy="15" r="1.8"/><circle cx="9.5" cy="16" r="1.4"/>')};
 const CHIT_COL={shield:'#b8860b',chiya:'#8a5a2b',magnet:'#c0651c',kite:'#2f6fd6',mask:'#5a7f9a',juju:'#9c4a24',topi:'#a8321f',achar:'#d84315',dalbhat:'#2f7d4f'};
 const CHIT_NAME={juju:'Juju Dhau: +1 life',topi:'Dhaka Topi: +1 life',achar:'Achar: +150',dalbhat:'Dal Bhat Power!'};
-const CHIT_POOL=['shield','chiya','magnet','kite','juju','topi','achar','dalbhat'], CELL=58, CHIT_SPIN=[0.75,1.25,1.0];   // the middle window stops last
-const chit={on:false,t:0,prize:null,done:false,strips:[],n:0};
+const CHIT_POOL=['shield','chiya','magnet','kite','juju','topi','achar','dalbhat'], CELL=58;
+// timeline, in game seconds: the chit flies in and unfolds, then the windows spin; the middle one stops last and pays out
+const CHIT_OPEN=0.42, CHIT_SPIN=[0.62,1.12,0.88].map(s=>s+CHIT_OPEN), CHIT_PAY=CHIT_SPIN[1], CHIT_HOLD=1.5;
+const PETAL_COL=['#ff8f00','#ffb300','#ff6f00','#ffd54f','#e65100','#c8102e'];
+const chit={on:false,t:0,prize:null,done:false,strips:[],n:0,stopped:[false,false,false]};
 function chitCell(k){return `<div class="cell" style="color:${CHIT_COL[k]}">${CHIT_ICON[k]}</div>`;}
-/** Grabbed a chit: spin the reel; the prize is applied when the middle window stops. */
-function openChit(prize){
-  if(chit.on&&!chit.done) activatePower(chit.prize);   // a second chit mid-spin: the first pays out at once
-  const el=$('chit'), wins=el.querySelectorAll('.strip'); chit.on=true; chit.t=0; chit.prize=prize; chit.done=false; chit.n=reducedMotion()?1:16;
+/** Grabbed a chit at screen point (sx,sy) in pixels: it flies up, unfolds and spins; the prize pays out when the middle window stops. */
+function openChit(prize,sx,sy){
+  if(chit.on&&!chit.done) payChit();   // a second chit mid-spin: the first pays out at once
+  const el=$('chit'), wins=el.querySelectorAll('.strip'), rm=reducedMotion();
+  Object.assign(chit,{on:true,t:rm?CHIT_OPEN:0,prize,done:false,n:rm?1:18,stopped:[false,false,false]});
   const others=CHIT_POOL.filter(k=>k!==prize), any=()=>CHIT_POOL[Math.random()*CHIT_POOL.length|0];
   wins.forEach((st,i)=>{let h='';for(let j=0;j<chit.n-1;j++)h+=chitCell(any());h+=chitCell(i===1?prize:others[Math.random()*others.length|0]);st.innerHTML=h;st.style.transform='translateY(0)';});
-  chit.strips=wins; $('chitName').textContent=''; $('chitName').classList.remove('on'); el.classList.add('on'); Snd.pop(2); buzz(20);
+  chit.strips=wins; $('chitName').textContent=''; $('chitName').classList.remove('on');
+  // fly in from where it was grabbed (the top centre is the resting place)
+  const sxv=sx===undefined?innerWidth/2:sx, syv=sy===undefined?innerHeight*0.6:sy;
+  el.style.setProperty('--fx',(sxv-innerWidth/2)+'px'); el.style.setProperty('--fy',(syv-60)+'px');
+  el.className=''; void el.offsetWidth; el.className=rm?'on open':'on';
+  if(!rm){requestAnimationFrame(()=>el.classList.add('open')); Snd.roll(CHIT_PAY-0.1);} Snd.pop(3); buzz(20);
+}
+function payChit(){
+  if(chit.done) return; chit.done=true; const k=chit.prize, el=$('chit'), big=k==='dalbhat', rm=reducedMotion();
+  $('chitName').textContent=CHIT_NAME[k]||PU_INFO[k].label; $('chitName').classList.add('on');
+  el.classList.remove('spin'); el.classList.add('won'); if(big) el.classList.add('jackpot');
+  Snd.win(big); buzz(big?[30,40,60]:40);
+  if(!rm){
+    // marigold petals burst out of the slip
+    const pe=el.querySelector('.petals'); if(!pe.children.length) pe.innerHTML='<i></i>'.repeat(26);
+    [...pe.children].forEach((p,i)=>{const a=Math.random()*Math.PI*2,r=rand(60,big?190:140);p.style.background=PETAL_COL[i%PETAL_COL.length];
+      p.style.setProperty('--x',Math.cos(a)*r+'px');p.style.setProperty('--y',Math.sin(a)*r*0.75+rand(10,60)+'px');p.style.setProperty('--r',rand(-400,400)+'deg');p.style.setProperty('--d',rand(0.7,1.2)+'s');});
+    pe.classList.remove('go'); void pe.offsetWidth; pe.classList.add('go');
+    // the prize flies to where it applies: the lives for a life, the power bar for a power, the score for achar
+    const from=el.querySelector('.win.mid').getBoundingClientRect(), to=(k==='juju'||k==='topi'?$('vLives'):k==='achar'?$('vScore'):$('pw')).getBoundingClientRect();
+    const f=$('chitFly'); f.innerHTML=CHIT_ICON[k]; f.style.color=CHIT_COL[k]; f.className=''; f.style.opacity='1';
+    f.style.transform=`translate(${from.left+from.width/2}px,${from.top+from.height/2}px) scale(1.1)`;
+    setTimeout(()=>{f.className='go'; f.style.opacity='0'; f.style.transform=`translate(${to.left+Math.min(to.width,40)/2}px,${to.top+to.height/2}px) scale(.5)`;},380);
+  }
+  if(big){hitStop(0.08); shake(0.25);}
+  activatePower(k);
 }
 function updateChit(dt){
   if(!chit.on) return; chit.t+=dt;
-  const total=(chit.n-1)*CELL, rm=reducedMotion();
-  chit.strips.forEach((st,i)=>{const k=rm?1:Math.min(1,chit.t/CHIT_SPIN[i]);st.style.transform=`translateY(${-total*(1-Math.pow(1-k,3))}px)`;});
-  if(!chit.done&&chit.t<CHIT_SPIN[1]&&!rm) Snd.reel();
-  if(!chit.done&&(rm||chit.t>=CHIT_SPIN[1])){chit.done=true; const k=chit.prize;
-    $('chitName').textContent=CHIT_NAME[k]||PU_INFO[k].label; $('chitName').classList.add('on'); activatePower(k);}
-  if(chit.t>CHIT_SPIN[1]+1.2) closeChit();
+  const total=(chit.n-1)*CELL, rm=reducedMotion(), el=$('chit');
+  if(!rm&&chit.t>=CHIT_OPEN&&!chit.done&&!el.classList.contains('spin')) el.classList.add('spin');
+  chit.strips.forEach((st,i)=>{
+    const k=rm?1:clamp((chit.t-CHIT_OPEN)/(CHIT_SPIN[i]-CHIT_OPEN),0,1), e=1-Math.pow(1-k,3);
+    st.style.transform=`translateY(${-total*e}px)`; st.classList.toggle('fast',k>0&&k<0.75);
+    if(k>=1&&!chit.stopped[i]){chit.stopped[i]=true; if(i!==1&&!rm) Snd.thunk();}
+  });
+  if(!chit.done&&chit.t>CHIT_OPEN&&chit.t<CHIT_PAY&&!rm) Snd.reel();
+  if(!chit.done&&chit.t>=CHIT_PAY) payChit();
+  if(chit.t>CHIT_PAY+CHIT_HOLD) closeChit();
 }
-function closeChit(){chit.on=false; const el=$('chit'); if(el) el.classList.remove('on');}
+function closeChit(){chit.on=false; const el=$('chit'); if(el){el.classList.remove('on','spin','won','jackpot','open');} const f=$('chitFly'); if(f){f.className='';f.style.opacity='0';}}
 const SOUND_ON=svgI('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'), SOUND_OFF=svgI('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/>');
 const MOMO_I='<i class="ic momo"></i>', LOCK_I='<i class="ic lock"></i>';
 const pwEls={};

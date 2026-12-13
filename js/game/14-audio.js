@@ -141,7 +141,19 @@ const Snd={
     for(let v=0;v<4;v++){const g=this.g();this.env(g,tt+rand(0,0.03),0.03,0.05,0.2);const o=this.osc('sawtooth',rand(170,260),tt,0.26,this.flt('bandpass',rand(650,900),4,g));o.frequency.linearRampToValueAtTime(rand(140,200),tt+0.22);}
     const g3=this.g();this.env(g3,tt,0.02,0.04,0.18);this.nz(tt,0.22,this.flt('bandpass',1200,1,g3));}},
   /** The Lucky Chit's reel ticking past each picture. */
-  reel(){if(!this.can('reel',0.055))return;const t=this.now(),g=this.g();this.env(g,t,0.002,0.07,0.03);this.osc('square',1500+Math.random()*300,t,0.04,this.flt('lowpass',3500,1,g));},
+  reel(){if(!this.can('reel',0.055))return;const t=this.now(),g=this.g();this.env(g,t,0.002,0.05,0.03);this.osc('square',1500+Math.random()*300,t,0.04,this.flt('lowpass',3500,1,g));},
+  /** A madal roll under the spinning reel: slaps speeding up from 9 to 22 a second, the bass swelling, over dur seconds. */
+  roll(dur){if(!this.can('roll',0.5))return;const t0=this.now();let t=0,i=0;
+    while(t<dur){const k=t/dur,tt=t0+t;const g=this.g();this.env(g,tt,0.002,0.12+0.2*k,0.06);this.nz(tt,0.08,this.flt('bandpass',i%2?1300:900,1.4,g));
+      if(i%4===0){const g2=this.g();this.env(g2,tt,0.004,0.25+0.35*k,0.2);const o=this.osc('sine',140,tt,0.25,g2);o.frequency.exponentialRampToValueAtTime(60,tt+0.18);}
+      t+=1/(9+13*k*k);i++;}},
+  /** A window of the reel clunking to a stop. */
+  thunk(){if(!this.can('thunk',0.08))return;const t=this.now(),g=this.g();this.env(g,t,0.003,0.5,0.14);const o=this.osc('triangle',300,t,0.16,g);o.frequency.exponentialRampToValueAtTime(140,t+0.1);
+    const g2=this.g();this.env(g2,t,0.002,0.25,0.05);this.nz(t,0.06,this.flt('bandpass',1800,1,g2));},
+  /** The prize: a jhyali (cymbal) crash and the temple bell; louder and with a rising flourish for the jackpot. */
+  win(big){const t=this.now(),g=this.g();this.env(g,t,0.003,big?0.4:0.26,big?1.4:0.9);this.nz(t,big?1.5:1,this.flt('highpass',5200,0.7,g));
+    const g2=this.g();this.env(g2,t,0.002,0.2,0.25);this.nz(t,0.3,this.flt('bandpass',3200,2,g2));this.last.bell=-9;this.bell();
+    if(big)[587,740,880,1175].forEach((f,i)=>{const g3=this.g();this.env(g3,t+0.08+i*0.09,0.005,0.13,0.3);this.osc('triangle',f,t+0.08+i*0.09,0.35,g3);});},
   warn(){if(!this.can('warn',0.3))return;const t=this.now();for(const [f,dt] of [[1320,0],[1760,0.09]]){const g=this.g();this.env(g,t+dt,0.004,0.14,0.08);this.osc('square',f,t+dt,0.1,this.flt('lowpass',4000,1,g));}},
   smash(m){if(!this.can('smash',0.04))return;const t=this.now(),f=330*Math.pow(1.12,Math.min(m,8)),g=this.g();this.env(g,t,0.003,0.3,0.16);
     const o=this.osc('square',f,t,0.18,this.flt('lowpass',2600,1,g));o.frequency.exponentialRampToValueAtTime(f*2,t+0.08);this.hulk();},

@@ -571,7 +571,7 @@ function updatePickups(dt,t){
     const dd=p.d-dist;
     if(dd<-6){p.active=false;p.g.visible=false;continue;}
     p.g.position.set(p.x,p.y+Math.sin(t*3+p.d)*0.12,-dd); p.inner.rotation.y=t*2.2; p.halo.rotation.z=t;
-    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(p.y-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);if(p.type==='chit')openChit(pickPowerType());else activatePower(p.type);}
+    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(p.y-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);if(p.type==='chit'){const v=p.g.getWorldPosition(new THREE.Vector3()).project(camera);openChit(pickPowerType(),(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight);burst(p.x,1.3,p.d,0xff8f00,16);}else activatePower(p.type);}
   }
 }
 function updateIntro(dt){
