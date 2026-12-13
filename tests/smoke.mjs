@@ -118,7 +118,7 @@ try {
     ['run through tear gas (no god)', `clearObstacles(); nextRowD=Infinity; __kd.ungod(); P.lane=1; P.laneT=1; P.laneFromX=0; monkeyGap=20; chaseClose=0;
       spawnObs('teargas',1,dist+20); const end=dist+26; for(let i=0;i<200&&__kd.state==='play'&&dist<end;i++){ ${wait(0.05)}; } __kd.god();
       if(__kd.state!=='play') throw new Error('tear gas killed the runner: '+__kd.state); __kd.state`, null],
-    ['every festival', `for(const t of ['dashain','tihar','holi','indra']){ __kd.fest(t); ${wait(2)}; } __kd.state`, 'festivals'],
+    ['every festival', `for(const t of ['dashain','tihar','holi','indra','shivaratri','losar','newyear']){ __kd.fest(t); ${wait(2)}; } __kd.state`, 'festivals'],
     ['every place on the tour', `for(let i=0;i<13;i++){ __kd.stage(i); ${wait(1.2)}; if(__kd.stageNow!==i) throw new Error('stage '+i+' is '+__kd.stageNow); } __kd.state`, 'places'],
     ['carries on to the next place', `__kd.stage(2); ${wait(1)}; const s0=__kd.stageNow, sc=score; __kd.next(); for(let i=0;i<120&&__kd.stageNow===s0;i++){ ${wait(0.1)}; } if(__kd.stageNow!==s0+1) throw new Error('did not move on: '+__kd.stageNow); if(score<sc) throw new Error('score was reset'); __kd.state`, 'next-place'],
     ['Thamel at night: blackouts', `__kd.stage(12); ${wait(7)}; __kd.state`, 'tour-thamel'],
