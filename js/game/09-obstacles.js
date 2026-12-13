@@ -130,15 +130,19 @@ function buildPothole(){return mkModel(k=>{
   k.add(gCyl(1,1,14),0x3b3226,0,0.015,0,0.85,0.03,0.75); k.add(gCyl(1,1,14),0x6b6450,0,0.035,0,0.7,0.02,0.6);
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2;k.box(0.3,0.06,0.18,0x4a4640,Math.cos(a)*0.85,0.03,Math.sin(a)*0.75,0,-a,0);}});}
 function buildPuddle(){return mkModel(k=>{k.add(gCyl(1,1,16),0x4f6a78,0,0.02,0,1.0,0.02,1.1);k.add(gCyl(1,1,16),0x7d9aa8,0.2,0.035,-0.2,0.4,0.01,0.35);});}
-function buildWires(){return mkModel(k=>{
+function buildWires(){   // sagging cables to slide under; a string of prayer flags tangled in them only where flags belong (flagPlace)
+  const g=mkModel(k=>{
   for(const x of [-4.4,4.4]){k.cyl(0.12,5,0x7a7a7a,x,2.5,0,8);k.box(0.9,0.1,0.1,0x6a6a6a,x,4.6,0);}
   cableParts(k,new THREE.Vector3(-4.4,2.05,0),new THREE.Vector3(4.4,2.05,0),0.7,0.035,0x111111);
   cableParts(k,new THREE.Vector3(-4.4,2.4,0.05),new THREE.Vector3(4.4,2.2,-0.05),0.55,0.03,0x222222);
   cableParts(k,new THREE.Vector3(-4.4,3.0,0),new THREE.Vector3(4.4,2.7,0),0.8,0.03,0x1a1a1a);
   cableParts(k,new THREE.Vector3(-4.4,4.4,0),new THREE.Vector3(4.4,4.3,0),0.9,0.03,0x1a1a1a);
   cableParts(k,new THREE.Vector3(-4.4,1.9,0),new THREE.Vector3(4.4,3.2,0),0.9,0.028,0x2a2a2a);
-  flagStringParts(k,new THREE.Vector3(-4.3,2.05,0),new THREE.Vector3(4.3,2.05,0),18,0.72,0.42,false);
-  k.box(0.5,0.5,0.06,0xffd400,0,2.25,0.02,0,0,Math.PI/4); k.box(0.12,0.26,0.07,0x111111,0,2.28,0.03); k.box(0.12,0.08,0.07,0x111111,0,2.08,0.03);});}
+  k.box(0.5,0.5,0.06,0xffd400,0,2.25,0.02,0,0,Math.PI/4); k.box(0.12,0.26,0.07,0x111111,0,2.28,0.03); k.box(0.12,0.08,0.07,0x111111,0,2.08,0.03);});
+  const flags=mkModel(k=>flagStringParts(k,new THREE.Vector3(-4.3,2.05,0),new THREE.Vector3(4.3,2.05,0),18,0.72,0.42,false));
+  const coil=mkModel(k=>{for(const dz of [-0.06,0,0.06]) cableParts(k,new THREE.Vector3(-4.4,2.1,dz),new THREE.Vector3(4.4,2.1,-dz),0.72,0.045,0x101010);   // a thick bundle of cables
+    for(const x of [-2.6,-1.1,1.6,3.0]){const y=2.1-0.72*4*((x+4.4)/8.8)*(1-(x+4.4)/8.8); k.tor(0.16,0.022,0x141414,x,y-0.16,0,0,Math.PI/2,0);}});   // and coils of spare cable hanging off it
+  g.add(flags,coil); g.userData.flags=flags; g.userData.coil=coil; return g;}
 function buildBike(){return mkModel((k,gk)=>{const bc=pick([0xe8202a,0x1e4fd8,0x1d1d1d,0x2e7d32]);
   if(!k.model('scooter',{len:1.95},0,0,0,SCOOTER_RY)){
   for(const z of [-0.65,0.65]) k.cyl(0.33,0.12,0x111111,0,0.33,z,12,0,0,Math.PI/2);
@@ -258,7 +262,7 @@ function buildGate(){ // finish torana arch across the road
     k.box(9.4,0.35,0.6,0xd4a72c,0,5.6,0); k.cone(6.0,1.2,0x4a2c20,0,6.35,0,4,0,Math.PI/4,0); k.sph(0.25,0xffe066,0,7.1,0,8);
     for(let i=0;i<9;i++) gk.sph(0.09,0xffd060,-4+i,5.35,0.32,6);
     for(const x of [-2.9,2.9]) k.model('bell',{h:0.7},x,4.72,0.05);
-    flagStringParts(k,new THREE.Vector3(-4.3,4.8,0.1),new THREE.Vector3(4.3,4.8,0.1),16,0.6,0.34);});
+    flagStringParts(k,new THREE.Vector3(-4.3,4.8,0.1),new THREE.Vector3(4.3,4.8,0.1),30,0.6,0.2,true,[0xff8c00,0xffc107,0xff6f00],true);});   // a marigold garland: welcome, in every place
   const banner=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.0),signMat('समाप्त · FINISH','#ffc928','#b3122e',384,72));
   banner.position.set(0,4.15,0.32); g.add(banner); g.userData.banner=banner; return g;
 }
@@ -372,7 +376,8 @@ function spawnObs(type,lane,dCenter,xOverride){
   let o=pool.find(p=>!p.active);
   if(!o){o={type,def,mesh:def.build(),active:false};pool.push(o);world.add(o.mesh);}
   Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,aside:0,asideT:0,vel:def.vel||0,vault:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0});
-  o.mesh.visible=true; o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
+  o.mesh.visible=true; if(o.mesh.userData.flags){const f=flagPlace(dCenter); o.mesh.userData.flags.visible=f; o.mesh.userData.coil.visible=!f;}
+  o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
 }
 function releaseObs(o){o.active=false;o.mesh.visible=false;

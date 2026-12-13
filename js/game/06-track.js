@@ -241,12 +241,16 @@ const WIRE_GEOS=[0,1,2].map(()=>{const k=new Kit();const n=randi(4,6);for(let i=
 const overheads=[]; let nextOverD=0;
 for(let i=0;i<9;i++){const g=new THREE.Group();world.add(g);const fg=pick(FLAG_GEOS);
   const fl=new THREE.Mesh(fg,LUNGTA_MAT),wires=new THREE.Mesh(pick(WIRE_GEOS),VC);g.add(fl,wires);overheads.push({g,fl,wires,flagGeo:fg,d:0,phase:rand(0,6)});}
+// Prayer flags belong to the Buddhist and backpacker places: Thamel (morning and night), Swayambhu and Boudha. Everywhere
+// else the street is strung with bare electric and phone wires, as Kathmandu's streets are.
+const FLAG_PLACES=new Set(['start','thamel','swayambhu','boudha']);
+function flagPlace(d){return FLAG_PLACES.has(TOUR[stageAt(d)].id);}
 function placeOverhead(o,d){
-  o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar';
+  o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar', fp=flagPlace(d);
   o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo; o.fl.material=tihar?FLAG_MAT:LUNGTA_MAT;   // marigold garlands are plain vertex colour
-  o.fl.visible=tihar||key==='boudha'||key==='pashupati'||Math.random()<(key==='ring'?0.2:0.72);
-  o.wires.visible=(key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.85;
-  if(!o.fl.visible&&!o.wires.visible) o.fl.visible=true;
+  o.fl.visible=tihar||(fp&&(key!=='thamel'||Math.random()<0.75));   // Tihar marigold garlands go up everywhere
+  o.wires.visible=!fp||(key==='thamel'?Math.random()<0.85:Math.random()<0.3);
+  if(!o.fl.visible&&!o.wires.visible) o.wires.visible=true;
   o.g.position.y=rand(5.6,6.9); o.g.rotation.y=rand(-0.12,0.12);
 }
 function resetTrack(){
