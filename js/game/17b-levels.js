@@ -20,7 +20,7 @@ const LEVELS=[
   {id:'samakhusi',n:7,name:'Samakhusi Lanes',np:'सामाखुसी',zone:'thamel',len:1600,tod:0.12,speed:17,playable:true,mech:'samakhusi',
    desc:'Washing lines across the lanes, water tanks on stands, and street dogs that chase.',tip:'Slide under the washing lines. Ramps lead up onto the water tanks.',x:184,y:64},
   {id:'swayambhu',n:8,name:'Swayambhu Stairs',np:'स्वयम्भू',zone:'swayambhu',len:1500,tod:0.54,speed:15,playable:true,mech:'swayambhu',
-   desc:'A sunset climb past thieving monkeys, prayer-flag springs and prayer wheels.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
+   desc:'From the jammed road at the foot of the hill, a sunset climb past thieving monkeys, prayer-flag springs and prayer wheels.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
   {id:'bandh',n:9,name:'Maitighar to Baneshwor',np:'माइतीघर–बानेश्वर',zone:'newroad',len:1600,tod:0.31,speed:16,playable:true,mech:'bandh',
    desc:'A bandh day: every shutter down, no traffic, kids playing cricket in the road, burning tyres and a protest.',tip:'Bandh! Find the gap in the crowd. Tear gas slows you, so keep running.',x:262,y:160},
 ];
@@ -76,6 +76,9 @@ function levelGenRow(d){
   let plan=null;
   if(L.mech==='kalanki'){plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('kalanki',1.8);Snd.conductor();nextPieceD=d+rand(260,330);}
   else if(L.mech==='bandh'&&pieceN%2===1&&d<s0+S.len-210){pieceN++;plan=KDCore.planSetPiece('andolan',{d0:d,runSpeed,bikeBlock},RNG);quip('andolan',1.8);chantT=0.4;Snd.shutter();nextPieceD=d+rand(190,240);}   // every other piece is the protest itself
+  else if(L.mech==='swayambhu'&&atFoot(d)){   // the foot of the hill: buses and microbuses jammed at the stop, conductors shouting
+    if(pieceN++>0||d>s0+S.foot.len-70) return false;
+    plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('swayjam',1.8);Snd.conductor();nextPieceD=s0+S.foot.len+40;}
   else if(L.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
   else if(LEVEL_PIECES[L.mech]){
     const LP=LEVEL_PIECES[L.mech]; let kind=LP.kinds[pieceN++%LP.kinds.length];
@@ -123,7 +126,7 @@ function updateLevel(dt,t){
     if(blackouts++===0){quip('ls',2.2);hint(L.tip);tipT=4;}
   }
   if(L&&L.mech==='bandh'){chantT-=dt;if(chantT<=0){chantT=rand(2.6,4);if(dist<s0+S.len-60)Snd.chant();}}   // slogans echo down the empty road
-  if(L&&L.mech==='swayambhu'){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<s0+S.len-120)spawnThief();}}
+  if(L&&L.mech==='swayambhu'&&!atFoot(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<s0+S.len-120)spawnThief();}}
   updateThieves(dt,t);
   const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);
   if(wantClimb&&!climbing){banner('DHARAHARA','Up the tower!',2.4);Snd.bell();}

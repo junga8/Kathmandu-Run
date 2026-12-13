@@ -68,7 +68,7 @@ const TOUR=[
   {id:'basantapur',zone:'basantapur',len:650,tod:0.34},
   {id:'patan',zone:'patan',lv:'patan',len:800,tod:0.4},
   {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46},
-  {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:750,tod:0.54},
+  {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:900,tod:0.54,foot:{zone:'newroad',len:300}},   // the busy road at the foot of the hill, then the stairs
   {id:'pashupati',zone:'pashupati',len:600,tod:0.6},
   {id:'dharahara',zone:'newroad',lv:'dharahara',len:800,tod:0.64},
   {id:'samakhusi',zone:'thamel',lv:'samakhusi',len:750,tod:0.7},
@@ -82,4 +82,6 @@ let levelZone=-1;   // ≥0 pins the whole run to one zone (unused by the tour; 
 function stageAt(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;for(let i=TOUR.length-1;i>=0;i--)if(r>=TSTART[i])return i;return 0;}
 /** Where the stage that contains d begins. */
 function stageStartD(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;return d-(r-TSTART[stageAt(d)]);}
-function zoneAt(d){if(levelZone>=0)return levelZone;return Z[TOUR[stageAt(d)].zone];}
+/** True on the stretch of road before a stage's own place begins (TOUR foot: the road at the foot of Swayambhu's hill). */
+function atFoot(d){const S=TOUR[stageAt(d)]; return !!S.foot&&d-stageStartD(d)<S.foot.len;}
+function zoneAt(d){if(levelZone>=0)return levelZone;const S=TOUR[stageAt(d)];return Z[atFoot(d)?S.foot.zone:S.zone];}

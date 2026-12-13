@@ -42,6 +42,7 @@ const QUIPS={
   golden:['Sun ko momo!','Golden momo: +100'],
   folk:['Resham firiri ♪','Easter egg: folk tune unlocked'],
   kalanki:['Kalanki! Kalanki!','Jam ahead: take the ramp onto the bus roofs'],
+  swayjam:['Swayambhu! Swayambhu!','Buses jammed at the foot of the hill: take the ramp onto the roofs'],
   thief:['Bandar!','A monkey is stealing your momos: run into it!'],
   rooftops:['Up the steps!','Run along the rooftops'],
   dalbhat:['Dal bhat power, 24 hour!','Hulk strength + 2 extra lives'],

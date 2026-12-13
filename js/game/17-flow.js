@@ -226,7 +226,7 @@ const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,bandh:false,rush:fa
 /** Distant horns per second by traffic mix (a bandh day has none: no engines on the road). */
 const HORNS={main:0.55,lanes:0.35,old:0.15,quiet:0};
 /** The traffic mix of the stop at d (KDCore.TRAFFIC): main roads, narrow lanes, the old city or quiet holy places. */
-function trafficAt(d){const id=TOUR[stageAt(d)].id; return id==='bandh'?'quiet':KDCore.PLACE_TRAFFIC[id]||'main';}
+function trafficAt(d){const id=TOUR[stageAt(d)].id; return id==='bandh'?'quiet':atFoot(d)?'main':KDCore.PLACE_TRAFFIC[id]||'main';}
 function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
