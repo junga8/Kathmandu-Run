@@ -179,7 +179,7 @@ function buildRunner(kind,outfit){
     P_(gCyl(1,1,16),std(0xdfe3e8,0.3,{metalness:0.5}),0.15,0.018,0.15,0,0,0,plate,0,0,0.25);
     for(let i=0;i<4;i++)P_(SP8,std(0xf6ecd4,0.7),0.04,0.035,0.04,Math.cos(i*1.6)*0.065,0.04,Math.sin(i*1.6)*0.065,plate);}
   let selfie=null;
-  if(SAVE.selfie){selfie=new THREE.Group();arms[1].el.add(selfie);selfie.position.y=-0.25;
+  if(SAVE.selfie&&L.selfie){selfie=new THREE.Group();arms[1].el.add(selfie);selfie.position.y=-0.25;
     P_(gCyl(1,1,8),std(0x222222,0.5),0.012,0.62,0.012,0,-0.31,0,selfie);P_(G_BOX,std(0x111111,0.4),0.09,0.16,0.012,0,-0.66,0,selfie);P_(G_BOX,std(0x6ec6ff,0.2),0.075,0.13,0.004,0,-0.66,-0.008,selfie);}
   const hulls=[];
   const addMerged=(parts,mat,parent)=>{const m=new THREE.Mesh(mergeParts(parts),mat);parent.add(m);const h=new THREE.Mesh(m.geometry,OUTLINE_MAT);h.visible=false;parent.add(h);hulls.push(h);};
@@ -300,7 +300,8 @@ function buildRaju(outfit,id='raju'){
   const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(0,1.535,-0.135); mask.visible=false; headH.add(mask);
   const cape=addHeroSuit(holder('Spine2'),chestH,0.3,0.74); cape.position.set(0,1.42,0.11); cape.userData.emblem.position.set(0,1.27,-0.135);
   let selfie=null;
-  if(SAVE.selfie){const hb=bones[ix('RightHand')];selfie=new THREE.Group();hb.add(selfie);
+  if(SAVE.selfie&&L.selfie){const hb=bones[ix('RightHand')];   // only the tourist look carries the stick
+    selfie=new THREE.Group();hb.add(selfie);
     const k=new Kit(); k.cyl(0.012,0.62,0x222222,0,-0.33,0,8); k.box(0.09,0.16,0.012,0x111111,0,-0.68,0); k.box(0.075,0.13,0.004,0x6ec6ff,0,-0.68,-0.008);
     selfie.add(k.build(RUNNER_MAT)); selfie.userData.hand=ix('RightHand');}
   // pose controls (not in the scene): the same shape as the hand-built rig

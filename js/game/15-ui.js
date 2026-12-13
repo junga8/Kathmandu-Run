@@ -211,7 +211,8 @@ function refreshSelect(){
   const many=Object.keys(W).length>1; $('outfitsHead').hidden=!many; $('outfits').hidden=!many;
   $('outfits').innerHTML=Object.keys(W).map(k=>{const o=W[k],own=KDCore.ownsOutfit(SAVE,SAVE.runner,k);
     return `<button class="chip ${wearing===k?'on':''} ${own?'':'lock'}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
-  $('extras').innerHTML=Object.keys(EXTRAS).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];
+  const look=W[wearing]&&W[wearing].look||{};   // the Selfie Stick goes with a tourist look (Raju's Everest Trekker) only
+  $('extras').innerHTML=Object.keys(EXTRAS).filter(k=>k!=='selfie'||look.selfie).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];
     return `<button class="chip ${on?'on':''} ${own?'':'lock'}" data-ex="${k}">${own?'':LOCK_I}${e.name}${own?(on?' · on':' · off'):` · ${e.price}${MOMO_I}`}</button>`;}).join('');
   $('bankLine').textContent=`You have ${fmt(SAVE.bank)} momos to spend. Earn more by running and finishing missions.`;
   $('outfits').querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const k=b.dataset.of,o=W[k],key=KDCore.outfitKey(SAVE.runner,k);
