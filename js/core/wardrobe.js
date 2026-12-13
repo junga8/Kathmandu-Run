@@ -4,7 +4,8 @@
 // A look is plain data read by buildRaju (js/game/07-runner.js):
 //   orig: true            the model's own clothes
 //   top, vest, legs, shoes recolour the clothes regions of Raju's model (sleeves, chest, trousers, shoes)
-//   hat: 'topi'|'beanie'|'cap' (+ beanie / cap colour), sash, scarf, pack, shades, mous, tika, daura
+//   hat: 'topi'|'beanie'|'cap'|'fedora' (+ beanie / cap colour), sash, scarf, pack (the rucksack), bandana, shades, mous, tika, daura
+//   Rucksack, bandana, sunglasses and fedora are Sketchfab models (credits in js/game/04b-models.js).
 // Biralo Didi and Kichkandi wear only their own clothes (the owner's call).
 
 export const WARDROBE = {
@@ -13,12 +14,14 @@ export const WARDROBE = {
     dashain: { name: 'Dashain New Clothes', price: 150, look: { top: 0x1e88e5, vest: 0xd4a72c, legs: 0x23305e, sash: 0xffd400, hat: 'topi', daura: true, tika: true } },
     school: { name: 'School Uniform', price: 300, look: { orig: true, hat: 'topi' } },   // the model's own sweater
     trekker: { name: 'Everest Trekker', price: 500, look: { top: 0xff7a00, vest: 0x37474f, legs: 0x2b2d42, shoes: 0x6b4220, hat: 'beanie', beanie: 0xd32f2f, pack: 0x37474f } },
+    dusty: { name: 'Dusty Road Bandana', price: 400, look: { top: 0x8d6e63, vest: 0xf2e6c9, legs: 0x3e4a5c, shoes: 0x2b2b2b, hat: 'topi', bandana: true } },
   },
   hero: {   // Raju's model as an old-school film hero: jacket sleeves (top), the shirt under it (vest), trousers
     classic: { name: 'Leather Jacket', price: 0, look: { top: 0x2a1d16, vest: 0xf2efe8, legs: 0x1c2230, shoes: 0x111111, shades: true, mous: true, scarf: 0xc8102e } },
     disco: { name: 'White Disco Suit', price: 150, look: { top: 0xf4f1ea, vest: 0xf4f1ea, legs: 0xf4f1ea, shoes: 0xf4f1ea, shades: true, mous: true, scarf: 0xd4a72c } },
     denim: { name: 'Denim Jacket', price: 300, look: { top: 0x3c5a86, vest: 0xf2efe8, legs: 0x2a3550, shoes: 0x3a2a20, shades: true, mous: true } },
     inspector: { name: 'Film Inspector', price: 500, look: { top: 0x24314f, vest: 0x2c3c60, legs: 0x24314f, shoes: 0x111111, shades: true, mous: true, hat: 'cap', cap: 0x24314f } },
+    fedora: { name: 'Fedora Don', price: 400, look: { top: 0x3e2a20, vest: 0x1f1f1f, legs: 0x2b211b, shoes: 0x111111, shades: true, mous: true, hat: 'fedora' } },
   },
   biralo: {
     classic: { name: 'Catsuit', price: 0, look: { orig: true } },

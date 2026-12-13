@@ -87,5 +87,9 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Mount Everest, Himalayan Mountains](https://sketchfab.com/3d-models/mount-everest-himalayan-mountains-d7ff695074b847b9b71744ebf20b82ea) | Nate Loper (ArizonaGuide) | The snow peaks on the skyline (shape only) |
 | [Animated Disco Ball - Low Poly](https://sketchfab.com/3d-models/animated-disco-ball-low-poly-714f0b588bf64c0daf83ea48588ca082) | GrafilArtwork | The mirror ball in Thamel's clubs at night |
 | [Animated Dance Floor neon lights](https://sketchfab.com/3d-models/animated-dance-floor-neon-lights-440e71d520d94dccbb397a8a7df9bb47) | WwWuengy | The lit dance floor in front of Thamel's clubs |
+| [Rucksack](https://sketchfab.com/3d-models/rucksack-ba8cd12090ce40ca8a649cf6d8cf8096) | sudreyskr | Raju's rucksack (Everest Trekker) |
+| [Bandana Mask](https://sketchfab.com/3d-models/bandana-mask-1d39e7ae6b5748acb2ffddf420893f5a) | Tactical_Beard | Raju's dust bandana (Dusty Road Bandana) |
+| [Sunglasses](https://sketchfab.com/3d-models/sunglasses-2e4a9f9bc3fe4e8ab622907dae33f0f1) | Pacheco2099 | Hero Dai's sunglasses |
+| [Fedora](https://sketchfab.com/3d-models/fedora-fe4fceb5a7a544439278edf2181bc875) | photon (that one larry) | Hero Dai's fedora (Fedora Don) |
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
 | [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Hero Dai on the runner screen |

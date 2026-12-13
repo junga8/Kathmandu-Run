@@ -278,15 +278,19 @@ function buildRaju(outfit,id='raju'){
   if(L.sash){kh.add(gTor(1,0.17),L.sash,0,0.93,0.012,0.185,0.155,0.2,Math.PI/2,0,0);
     kh.sph(0.035,L.sash,0.13,0.92,-0.1,8); kh.box(0.045,0.17,0.014,L.sash,0.14,0.82,-0.115,0,0,0.12);}
   if(L.tika) khead.box(0.02,0.032,0.006,0xd81b1b,0,1.63,-0.142);
-  if(L.shades){for(const s of [-1,1]) khead.box(0.058,0.034,0.012,0x0c0c0e,s*0.036,1.588,-0.146); khead.box(0.02,0.01,0.01,0x0c0c0e,0,1.594,-0.148);
+  // Sketchfab accessories: sunglasses, fedora, bandana, rucksack (drawn stand-ins if a model failed to load)
+  const acc=(id,fit,h,x,y,z,ry=Math.PI)=>{const g=modelGeo(id,fit); if(!g) return false; const m=new THREE.Mesh(g,RUNNER_MAT_DS); m.position.set(x,y,z); m.rotation.y=ry; m.userData.keep=true; h.add(m); return true;};
+  if(L.shades&&!acc('shades',{w:0.16},headH,0,1.556,-0.1)){for(const s of [-1,1]) khead.box(0.058,0.034,0.012,0x0c0c0e,s*0.036,1.588,-0.146); khead.box(0.02,0.01,0.01,0x0c0c0e,0,1.594,-0.148);
     for(const s of [-1,1]) khead.box(0.006,0.01,0.1,0x0c0c0e,s*0.068,1.592,-0.1);}
+  if(L.hat==='fedora'&&!acc('fedora',{w:0.34},headH,0,1.615,-0.04,0)) khead.cyl(0.13,0.1,0x2b2b2b,0,1.66,-0.04,14);
+  if(L.bandana&&!acc('bandana',{w:0.2},headH,0,1.37,-0.07)) khead.box(0.18,0.1,0.03,0xb71c1c,0,1.5,-0.14);
   if(L.mous) khead.box(0.06,0.013,0.012,0x1a1310,0,1.538,-0.146);
   if(L.scarf){kc.add(gTor(1,0.25),L.scarf,0,1.43,-0.01,0.085,0.09,0.06,Math.PI/2,0,0); kc.box(0.05,0.2,0.016,L.scarf,0.04,1.3,-0.11,0,0,0.1);}
   if(L.hat==='beanie'){khead.add(gHemi,L.beanie,0,1.6,-0.045,0.112,0.15,0.14,0.15,0,0); khead.add(gTor(1,0.2),L.beanie,0,1.6,-0.045,0.11,0.13,0.135,Math.PI/2+0.15,0,0); khead.sph(0.04,0xffffff,0,1.76,-0.02);}
   if(L.hat==='cap'){khead.cyl(0.113,0.08,L.cap,0,1.655,-0.045,16); khead.cyl(0.128,0.03,L.cap,0,1.705,-0.055,16,-0.1,0,0);   // peaked cap with a black visor and band
     khead.cyl(0.115,0.018,0x111111,0,1.625,-0.045,16); khead.box(0.17,0.012,0.09,0x111111,0,1.622,-0.15,0.22,0,0);}
-  if(L.pack){kc.box(0.3,0.38,0.14,L.pack,0,1.2,0.2); kc.box(0.24,0.12,0.06,L.pack,0,1.08,0.29);
-    for(const s of [-1,1]) kc.box(0.035,0.34,0.02,0x222222,s*0.11,1.25,-0.13);}
+  if(L.pack&&!acc('rucksack',{h:0.46},chestH,0,0.98,0.2)){kc.box(0.3,0.38,0.14,L.pack,0,1.2,0.2); kc.box(0.24,0.12,0.06,L.pack,0,1.08,0.29);}
+  if(L.pack) for(const s of [-1,1]) kc.box(0.035,0.34,0.02,0x222222,s*0.11,1.25,-0.13);   // the straps over the shoulders
   addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(chestH,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
   let hat=null;
   if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
