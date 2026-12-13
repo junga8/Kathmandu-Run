@@ -126,7 +126,7 @@ function updateLevel(dt,t){
     if(blackouts++===0){quip('ls',2.2);hint(L.tip);tipT=4;}
   }
   if(L&&L.mech==='bandh'){chantT-=dt;if(chantT<=0){chantT=rand(2.6,4);if(dist<s0+S.len-60)Snd.chant();}}   // slogans echo down the empty road
-  if(L&&L.mech==='swayambhu'&&!atFoot(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(9,14);if(dist<s0+S.len-120)spawnThief();}}
+  if(L&&L.mech==='swayambhu'&&!atFoot(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(5.5,9);if(dist<s0+S.len-120)spawnThief();}}
   updateThieves(dt,t);
   const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);
   if(wantClimb&&!climbing){banner('DHARAHARA','Up the tower!',2.4);Snd.bell();}

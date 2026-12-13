@@ -110,7 +110,10 @@ function buildDecor(zi,grp,side,idx){
     k.box(6,3.2,7.8,0x557a3a,0,1.6,0); k.box(0.35,1.2,7.8,0x8f897c,fx+o*0.17,SW+0.6,0);
     for(let zz=-3;zz<=3.01;zz+=1.5) k.box(0.08,1.0,0.08,0x6d6a60,fx+o*2.1,SW+0.5,zz);
     k.box(0.1,0.1,7.8,0x77736a,fx+o*2.1,SW+1.0,0);
-    const nm=randi(0,2); for(let j=0;j<nm;j++) miniMonkey(k,fx+o*2.1,SW+1.05,rand(-2.6,2.6),o);
+    // Swayambhu is the Monkey Temple: monkeys on the railing, on the wall and on the steps
+    const nm=randi(1,3); for(let j=0;j<nm;j++) miniMonkey(k,fx+o*2.1,SW+1.05,rand(-2.6,2.6),o);
+    for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx+o*0.17,SW+1.2,rand(-3,3),o);
+    if(Math.random()<0.5) miniMonkey(k,fx+o*rand(1.4,1.8),SW,rand(-3,3),o);
     for(let j=0;j<2;j++) tree(k,side*rand(-0.5,1.8),3.2,rand(-2.6,2.6));
     if(Math.random()<0.3&&MODELS.stupa){const m=modelMesh('stupa',{h:1.7,ry:o*Math.PI/2});m.position.set(fx+o*1.0,SW,rand(-2,2));grp.add(m);}
     else if(Math.random()<0.5&&put('chorten',{h:1.6},fx+o*0.95,SW,rand(-2,2),rand(0,6)));   // the little votive stupas lining the stairs
