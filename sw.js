@@ -1,6 +1,6 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
 // Updates arrive automatically (network first); bump CACHE when files are added or removed so old copies are cleared.
-const CACHE = 'momo-run-v35';
+const CACHE = 'momo-run-v36';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js', 'js/boot.js', 'js/core/collide.js',
   'js/core/index.js', 'js/core/physics.js', 'js/core/powerups.js', 'js/core/rng.js', 'js/core/save.js',
@@ -17,7 +17,7 @@ const SHELL = [
   'assets/models/monkey.kdm', 'assets/models/shrine.kdm', 'assets/models/shrine.jpg',
   'assets/models/stupa.kdm', 'assets/models/stupa.jpg', 'assets/models/bhairav.kdm', 'assets/models/bhairav.jpg', 'assets/models/kastha.kdm',
   'assets/models/dog.kdm', 'assets/models/goat.kdm', 'assets/models/hen.kdm', 'assets/models/hiace.kdm', 'assets/models/tanker.kdm',
-  'assets/models/scooter.kdm', 'assets/models/shield.kdm', 'assets/models/maruti.kdm', 'assets/models/rucksack.kdm', 'assets/models/bandana.kdm', 'assets/models/shades.kdm', 'assets/models/fedora.kdm', 'assets/models/puppy.kdm', 'assets/models/people.kdm', 'assets/models/topip.kdm', 'assets/models/biralo.kdm', 'assets/models/boksi.kdm', 'assets/models/himal.kdm', 'assets/models/discoball.kdm', 'assets/models/dancefloor.kdm',
+  'assets/models/scooter.kdm', 'assets/models/shield.kdm', 'assets/models/maruti.kdm', 'assets/models/rucksack.kdm', 'assets/models/bandana.kdm', 'assets/models/shades.kdm', 'assets/models/fedora.kdm', 'assets/models/nandi.kdm', 'assets/models/bmask.kdm', 'assets/models/yetkha.kdm', 'assets/models/chorten.kdm', 'assets/models/puppy.kdm', 'assets/models/people.kdm', 'assets/models/topip.kdm', 'assets/models/biralo.kdm', 'assets/models/boksi.kdm', 'assets/models/himal.kdm', 'assets/models/discoball.kdm', 'assets/models/dancefloor.kdm',
   'assets/fonts/baloo2-latin.woff2', 'assets/fonts/baloo2-devanagari.woff2', 'assets/textures/lungta-mantra.png'
 ];
 

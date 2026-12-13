@@ -36,18 +36,26 @@ function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SI
 // Zone decor for one roadside slot (built once per slot & zone, toggled on recycle)
 function buildDecor(zi,grp,side,idx){
   const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={};
+  // a photo-scanned model standing in the slot (own material, so not merged into the kit); false if it has not loaded
+  const put=(id,fit,x,y,z,ry=0)=>{const m=MODELS[id]&&modelMesh(id,fit); if(!m) return false; m.position.set(x,y,z); m.rotation.y=ry; grp.add(m); return m;};
+  // Bhairav masks for sale, hung on a board: the curio shops of Thamel and Basantapur
+  const masks=(x,z,n)=>{if(!MODELS.bmask) return; const cols=Math.ceil(n/2); k.box(0.06,1.25,cols*0.52+0.16,0x5a3a1a,x,SW+1.45,z);
+    for(let i=0;i<n;i++) put('bmask',{h:0.44},x+o*0.07,SW+0.92+(i%2)*0.56,z+(Math.floor(i/2)-(cols-1)/2)*0.52,o*Math.PI/2);};
   if(key==='thamel'){
     k.box(0.1,2.1,3.4,0x2a1e18,fx+o*0.05,SW+1.05,0);
     k.box(1.1,0.08,3.8,pick(BRIGHT),fx+o*0.55,SW+2.55,0,0,0,-0.25*o);
     grp.userData.shop={fx,o,SW};   // the goods follow the sign, so they are added in configureSlot (06b-shops.js)
     addSign(grp,'thamel',fx+o*0.07,SW+3.05,0,o);
+    if(idx%3===1) masks(fx+o*0.1,2.35,2);   // a curio shop's Bhairav masks beside the door
+    if(idx%8===5){k.box(2.2,0.2,2.2,0x8a8174,fx+o*1.35,SW+0.1,-2.6); put('yetkha',{h:2.6},fx+o*1.35,SW+0.2,-2.6,o*Math.PI/2);}   // a stupa in a little square, as at Thahiti
   } else if(key==='asan'){
     k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0);
     if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))) grp.userData.shop={fx,o,SW,kinds:ASAN_KINDS};   // goods picked as the slot is placed (06b-shops.js)
     for(const pz of [-2.1,2.1]){k.sph(0.24,0xd4a72c,fx+o*0.4,SW+0.24,pz,10);k.cyl(0.09,0.14,0xc8951c,fx+o*0.4,SW+0.52,pz,8);}
     k.box(1.8,0.05,3.4,pick([0xe8202a,0x1e4fd8,0xffd400,0x19c37d]),fx+o*1.1,SW+2.4,0,0,0,-0.12*o);
-    for(const pz of [-1.6,1.6]) k.box(0.06,2.4,0.06,0x5a3a1a,fx+o*1.9,SW+1.2,pz);
-    for(let j=0;j<2;j++) person(k,fx+o*rand(1.9,2.3),SW,rand(-2.3,2.3),pick(CLOTH));
+    if(idx%8!==6) for(const pz of [-1.6,1.6]) k.box(0.06,2.4,0.06,0x5a3a1a,fx+o*1.9,SW+1.2,pz);   // no awning posts where the stupa stands
+    for(let j=0;j<2;j++) person(k,fx+o*rand(1.9,2.3),SW,rand(0.5,2.3),pick(CLOTH));
+    if(idx%8===6){k.box(2.2,0.2,2.2,0x8a8174,fx+o*1.35,SW+0.1,-2.7); put('yetkha',{h:2.5},fx+o*1.35,SW+0.2,-2.7,o*Math.PI/2);}   // the old city's stupas, like Yetkha Bahal's
   } else if(key==='newroad'){
     k.box(0.1,2.3,3.8,0x8fb8d0,fx+o*0.05,SW+1.15,0); k.box(0.12,0.12,3.9,0xc0c0c0,fx+o*0.07,SW+2.3,0);
     grp.userData.shop={fx,o,SW};   // goods follow the sign (06b-shops.js)
@@ -67,6 +75,7 @@ function buildDecor(zi,grp,side,idx){
     else if(idx%8===3&&MODELS.bhairav){ // Kala Bhairav, as at Hanuman Dhoka, on a stone plinth with offerings
       k.box(1.5,0.45,1.0,0x8a8174,fx+o*0.75,SW+0.22,0); const m=modelMesh('bhairav',{h:3.1,ry:o*Math.PI/2}); m.position.set(fx+o*0.55,SW+0.45,0); grp.add(m);
       for(let i=0;i<6;i++) k.sph(0.07,i%2?0xff9800:0xd81b1b,fx+o*(1.2+rand(0,.2)),SW+0.5,rand(-.4,.4),5); grp.userData.emit=new THREE.Vector3(fx+o*1.2,1.2,0); }
+    else if(idx%8===5&&MODELS.bmask){ masks(fx+o*0.2,-0.6,4); person(k,fx+o*1.3,SW,0.9,pick(CLOTH)); }   // a mask seller on the Basantapur platform
     else{ k.box(0.8,1.0,0.8,0x8a8174,fx+o*0.8,SW+0.5,0); k.box(0.95,0.12,0.95,0x6b6358,fx+o*0.8,SW+1.06,0); k.sph(0.2,0xd84315,fx+o*0.8,SW+1.32,0,8);
       if(modelGeo('bell',{h:0.4})){ // a temple bell on a little wooden frame
         for(const pz of [-1.6,-0.8]) k.box(0.08,1.9,0.08,0x3b2314,fx+o*1.5,SW+0.95,pz);
@@ -84,6 +93,7 @@ function buildDecor(zi,grp,side,idx){
     const lx=fx+o*0.6; k.cyl(0.05,1.6,0xd4a72c,lx,SW+0.8,0,6);
     for(let t=0;t<3;t++){const ty=SW+0.7+t*0.42,r=0.34-t*0.08;k.cyl(r,0.05,0xd4a72c,lx,ty,0,10);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;gk.sph(0.05,0xffb020,lx+Math.cos(a)*r*0.8,ty+0.07,Math.sin(a)*r*0.8,5,1,1.7,1);}}
     grp.userData.emit=new THREE.Vector3(lx,2.0,0);
+    if(idx%6===3&&MODELS.nandi){k.box(1.2,0.5,2.0,0x7a7060,fx+o*1.4,SW+0.25,-1.2); put('nandi',{h:1.25},fx+o*1.4,SW+0.47,-1.2,0);}   // the golden Nandi, as at the temple's west gate
     if(Math.random()<0.4){ const sx=fx-o*1.9,sy=0.25-0.45-0.0,sz=rand(-2,2); // sitting sadhu with trishul
       k.cone(0.4,0.75,0xff7a1a,sx,sy+0.36,sz,8); k.sph(0.15,0x9a6640,sx,sy+0.88,sz,8); k.sph(0.11,0xf0f0f0,sx+o*0.08,sy+0.78,sz,6); k.sph(0.12,0x3a2a1a,sx,sy+1.03,sz,6);
       k.box(0.02,0.04,0.12,0xffd400,sx+o*0.15,sy+0.92,sz); k.cyl(0.02,1.6,0x777777,sx+o*0.4,sy+0.8,sz+0.3,4); for(const dz of [-0.08,0,0.08]) k.cone(0.03,0.16,0x999999,sx+o*0.4,sy+1.65,sz+0.3+dz,4); }
@@ -100,6 +110,7 @@ function buildDecor(zi,grp,side,idx){
     const nm=randi(0,2); for(let j=0;j<nm;j++) miniMonkey(k,fx+o*2.1,SW+1.05,rand(-2.6,2.6),o);
     for(let j=0;j<2;j++) tree(k,side*rand(-0.5,1.8),3.2,rand(-2.6,2.6));
     if(Math.random()<0.3&&MODELS.stupa){const m=modelMesh('stupa',{h:1.7,ry:o*Math.PI/2});m.position.set(fx+o*1.0,SW,rand(-2,2));grp.add(m);}
+    else if(Math.random()<0.5&&put('chorten',{h:1.6},fx+o*0.95,SW,rand(-2,2),rand(0,6)));   // the little votive stupas lining the stairs
     else if(Math.random()<0.5){const cx=fx+o*0.9,cz=rand(-2,2);k.box(0.7,0.5,0.7,0xe8e4da,cx,SW+0.25,cz);k.add(gHemi,0xf5f3ec,cx,SW+0.5,cz,0.33,0.3,0.33);
       k.box(0.22,0.2,0.22,0xd4a72c,cx,SW+0.9,cz);k.cone(0.12,0.45,0xd4a72c,cx,SW+1.2,cz,6);gk.sph(0.05,0xffb020,cx+o*0.38,SW+0.15,cz,5);}
   } else if(key==='ring'){
@@ -150,7 +161,7 @@ function makeSlot(side,index){
   return {g,side,index,bld,vc,glow,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null,grillAt:new THREE.Vector3()};
 }
 /** Builds (once) the decor a slot shows in zone zi. */
-function ensureDecor(s,zi){if(s.zg[zi])return s.zg[zi];const grp=new THREE.Group();buildDecor(zi,grp,s.side,s.index);grp.visible=false;s.g.add(grp);s.zg[zi]=grp;return grp;}
+function ensureDecor(s,zi){if(s.zg[zi]&&!s.zg[zi].userData.stale)return s.zg[zi]; if(s.zg[zi]) s.g.remove(s.zg[zi]); /* stale: built before the models arrived */const grp=new THREE.Group();buildDecor(zi,grp,s.side,s.index);grp.visible=false;s.g.add(grp);s.zg[zi]=grp;return grp;}
 function setFacadeUV(s,len,h){
   const uv=s.bld.geometry.attributes.uv,a=uv.array,b=s.baseUV;
   for(let f=0;f<6;f++){let ru=1,rv=1;if(f<2){ru=len/3;rv=h/3.2;}else if(f>=4){ru=2;rv=h/3.2;}for(let v=0;v<4;v++){const i=(f*4+v)*2;a[i]=b[i]*ru;a[i+1]=b[i+1]*rv;}}

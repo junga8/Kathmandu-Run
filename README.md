@@ -91,5 +91,9 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Bandana Mask](https://sketchfab.com/3d-models/bandana-mask-1d39e7ae6b5748acb2ffddf420893f5a) | Tactical_Beard | Raju's dust bandana (Dusty Road Bandana) |
 | [Sunglasses](https://sketchfab.com/3d-models/sunglasses-2e4a9f9bc3fe4e8ab622907dae33f0f1) | Pacheco2099 | Hero Dai's sunglasses |
 | [Fedora](https://sketchfab.com/3d-models/fedora-fe4fceb5a7a544439278edf2181bc875) | photon (that one larry) | Hero Dai's fedora (Fedora Don) |
+| [150th model - Golden Ox w/3 LOD - Nepal Heritage](https://sketchfab.com/3d-models/150th-model-golden-ox-w3-lod-nepal-heritage-7d84c5a0e4d04eba904d49a4c55a978f) | Dystopia | The golden Nandi at Pashupatinath |
+| [Nepalese tribal mask](https://sketchfab.com/3d-models/nepalese-tribal-mask-916f5ac8df4849ed910d8b3f5ec455ef) | Rigsters | The Bhairav masks in Thamel's and Basantapur's curio shops |
+| [YETKHA BAHAL](https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1) | Airlift Technology (airliftnepal) | The street stupas of Thamel and Asan |
+| [Himalayan Stupa](https://sketchfab.com/3d-models/himalayan-stupa-558fac1fa00c43a49f131327ea7f0245) | niraju (Niraju Tamang) | The little votive stupas by Swayambhu's stairs |
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
 | [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Hero Dai on the runner screen |
