@@ -111,6 +111,7 @@ The service-worker cache is now `momo-run-v18`.
 | cbcff03 | Swayambhu starts on the busy road at the foot of the hill: full traffic, a bus and microbus jam to climb over, then the stairs. | Stop length 750 → 900 m (300 m of road). | Your ask: Swayambhu has traffic jams and buses. |
 | 8ede09c | More monkeys at Swayambhu. | Railing monkeys 0–2 → 1–3 per stretch, plus some on the wall and steps; thief monkeys every 5.5–9 s (was 9–14 s). | Your ask: it is the Monkey Temple. |
 | ab8592a | Mixed crowds at Swayambhu and Boudha: monks, devotees in red, tourists with backpacks, children, families. | 1–3 more people per stretch, merged into the street mesh: no extra draw calls. | Your ask: show how diverse these places are. |
+| 65dd084 | Pigeon flocks at Boudha. | One more place uses the existing flocks: no new models. | Your pick: pigeons, not monkeys, for Boudha. |
 
 The service-worker cache is now `momo-run-v38`.
 
