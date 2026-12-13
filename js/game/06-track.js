@@ -34,8 +34,11 @@ function tree(k,x,y,z,s=1){k.cyl(0.15*s,1.4*s,0x5d4030,x,y+0.7*s,z,6);k.sph(1.0*
 function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SIGN_GEO,pick(SIGN_MATS[set]));s.position.set(x,y,z);s.rotation.y=o>0?Math.PI/2:-Math.PI/2;grp.add(s);grp.userData.sign=s;grp.userData.signSet=set;}
 
 // Zone decor for one roadside slot (built once per slot & zone, toggled on recycle)
+// Face masks are common in Kathmandu, most of all on the dusty main roads
+const MASK_P={newroad:0.4,ring:0.5,asan:0.25,thamel:0.2,patan:0.15,basantapur:0.15};
 function buildDecor(zi,grp,side,idx){
   const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={};
+  personMaskP=MASK_P[key]||0.1;
   // a photo-scanned model standing in the slot (own material, so not merged into the kit); false if it has not loaded
   const put=(id,fit,x,y,z,ry=0)=>{const m=MODELS[id]&&modelMesh(id,fit); if(!m) return false; m.position.set(x,y,z); m.rotation.y=ry; grp.add(m); return m;};
   // Bhairav masks for sale, hung on a board: the curio shops of Thamel and Basantapur
@@ -127,6 +130,7 @@ function buildDecor(zi,grp,side,idx){
   }
   grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
   if(gk.parts.length) grp.add(grp.userData.glow=gk.build(VC_GLOW));
+  personMaskP=0.12;
 }
 
 // Waving shopkeepers (animated arm), lent to shop slots as they recycle

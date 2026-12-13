@@ -96,6 +96,8 @@ function personGeo(fig,cols,noArm){
   if(noArm) g.setIndex(f.noArm); return g;
 }
 /** A standing person facing local -z, base at (x,y,z). Returns the colours used ({top, skin, h}) so callers can match a prop. */
+/** How likely a passer-by is to wear a face mask: set per place while its street is built (buildDecor). */
+let personMaskP=0.12; const MASK_R=[0.056,0.056,0.056,0.056,0.056,0.056], MASK_COLS=[0x9cc9e8,0xeeeeee,0xeeeeee,0x2a2a2a,0x5d8fc9];
 function person(k,x,y,z,cloth,opts){
   opts=opts||{}; const sk=opts.skin||pick(SKIN), hair=opts.hair||0x1a1a1a;
   if(pplFigs()){
@@ -108,6 +110,9 @@ function person(k,x,y,z,cloth,opts){
     else bottom=pick(TROUSERS);
     const f=_ppl[fig], m=new THREE.Matrix4(); _e.set(0,opts.ry||0,0); _q.setFromEuler(_e); m.compose(_v.set(x,y,z),_q,_s.set(h,h,h));
     k.parts.push({g:personGeo(fig,[sk,hair,top,bottom,0x2b2018],opts.noArm),c:null,m});
+    if(opts.mask!==undefined?opts.mask:Math.random()<personMaskP){   // a cloth or surgical face mask against the dust
+      const ry=opts.ry||0, lx=f.hx*h, lz=(f.hz-0.01)*h, cs=Math.cos(ry), sn=Math.sin(ry);   // a band round the lower face: reads from any side
+      k.cyl(MASK_R[fig]*h,0.042*h,pick(MASK_COLS),x+lx*cs+lz*sn,y+(f.top-0.1)*h,z-lx*sn+lz*cs,8);}
     if(topi&&!k.model('topip',{len:0.2},x+f.hx*h,y+(f.top-0.06)*h,z+f.hz*h,0,h/1.6)) k.cyl(0.08*h,0.09*h,0x5a3a7a,x+f.hx*h,y+(f.top-0.01)*h,z+f.hz*h,8);
     return {top,skin:sk,h};
   }
