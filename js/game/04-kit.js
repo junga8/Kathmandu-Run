@@ -77,7 +77,7 @@ const DAURA=0xefe6cf, LABEDA=0xe8dfc6;                          // daura suruwal
 let _ppl;
 function pplFigs(){
   if(_ppl!==undefined) return _ppl; const m=MODELS.people; if(!m) return null;
-  const G=m.geo,P=G.attributes.position,N=G.attributes.normal,C=G.attributes.color.array,I=G.index;
+  const G=m.geo,P=G.attributes.position,N=G.attributes.normal,C=G.userData.srgb||G.attributes.color.array,I=G.index;   // the colours are labels: read them as stored
   const out=[0,1,2,3,4,5].map(()=>({p:[],n:[],r:[],head:[0,0,0,0],top:0}));
   for(let t=0;t<I.count;t+=3){const a=I.getX(t), f=out[Math.round(C[a*3+1]*255/20)]; if(!f) continue;
     for(let j=0;j<3;j++){const v=I.getX(t+j), y=P.getY(v); f.p.push(P.getX(v),y,P.getZ(v)); f.n.push(N.getX(v),N.getY(v),N.getZ(v)); f.r.push(Math.round(C[v*3]*255/20));

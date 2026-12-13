@@ -9,8 +9,8 @@ const MONKEY_MAT=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}
 let monkeyCols=null;
 function monkeyColours(){
   if(monkeyCols) return monkeyCols;
-  const src=MODELS.monkey.geo.attributes.color.array, n=src.length/3, out=new Float32Array(src.length), fur=new THREE.Color(0x9a8068), face=new THREE.Color(0xe0a890);
-  for(let i=0;i<n;i++){const r=src[i*3],g=src[i*3+1],b=src[i*3+2],l=0.3*r+0.59*g+0.11*b, skin=r>0.42&&r>b*1.25, c=skin?face:fur, k=skin?0.75+l*0.5:0.55+l*1.6, m=skin?0.5:0.8;
+  const src=MODELS.monkey.geo.attributes.color.array, raw=MODELS.monkey.geo.userData.srgb||src, n=src.length/3, out=new Float32Array(src.length), fur=new THREE.Color(0x9a8068), face=new THREE.Color(0xe0a890);
+  for(let i=0;i<n;i++){const r=src[i*3],g=src[i*3+1],b=src[i*3+2],l=0.3*r+0.59*g+0.11*b, skin=raw[i*3]>0.42&&raw[i*3]>raw[i*3+2]*1.25, c=skin?face:fur, k=skin?0.75+l*0.5:0.55+l*1.6, m=skin?0.5:0.8;
     out[i*3]=r+(c.r*k-r)*m; out[i*3+1]=g+(c.g*k-g)*m; out[i*3+2]=b+(c.b*k-b)*m;}
   return monkeyCols=out;
 }

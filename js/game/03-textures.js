@@ -6,7 +6,7 @@
 function canvasTex(w,h,draw,rx=1,ry=1){
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   const g=c.getContext('2d'); draw(g,w,h);
-  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=MAX_ANISO; return t;
+  const t=new THREE.CanvasTexture(c); if(LINEAR) t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=MAX_ANISO; return t;
 }
 function speckle(g,w,h,n,cols,smin=1,smax=3){for(let i=0;i<n;i++){g.fillStyle=pick(cols);const s=rand(smin,smax);g.fillRect(Math.random()*w,Math.random()*h,s,s);}}
 // Weathering: rain streaks run down from ledges and sills, grime collects under them, hairline cracks wander.

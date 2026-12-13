@@ -9,6 +9,7 @@ try{renderer=new THREE.WebGLRenderer({antialias:DPR<1.5,powerPreference:'high-pe
 catch(e){const er=document.getElementById('err');er.style.display='block';er.textContent='This device or browser cannot run 3D graphics (WebGL). Try an up-to-date Safari, Chrome or Firefox.';document.getElementById('loading').style.display='none';throw e;}
 renderer.setPixelRatio(SAVE.set.saver?1:DPR);
 renderer.setSize(innerWidth,innerHeight);
+if(LINEAR){renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.22;}   // filmic: see LINEAR in 01-base.js
 document.getElementById('game').appendChild(renderer.domElement);
 /* The GPU can drop the WebGL context (Android app switching, a driver reset). Three.js re-uploads everything when it comes back;
  * meanwhile the run pauses so nobody plays blind, and the canvas never stays black. */
@@ -23,6 +24,9 @@ scene.fog=new THREE.Fog(0xffc890,45,140);
 let baseFov=62;
 const camera=new THREE.PerspectiveCamera(baseFov,innerWidth/innerHeight,0.1,700);
 camera.position.set(0,3,8.2);
+// the sky as a dome drawn through the same tone mapping as the fog, so the horizon has no seam (linear colour only)
+const skyDome=LINEAR?new THREE.Mesh(new THREE.SphereGeometry(600,16,8),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false})):null;
+if(skyDome){skyDome.material.color=skyCol; skyDome.frustumCulled=false; skyDome.renderOrder=-1; scene.add(skyDome); scene.background=null;}
 const world=new THREE.Group(); scene.add(world);
 const hemi=new THREE.HemisphereLight(0xfff1d6,0x7a5a48,0.7); scene.add(hemi);
 const sunLight=new THREE.DirectionalLight(0xffe0b0,0.9); sunLight.position.set(-30,60,25); scene.add(sunLight);

@@ -7,6 +7,8 @@ const TODK=[[0.00,0xffc890,0xffc070,0.8,0.62,0.1],[0.10,0xf9d9a8,0xffe0a8,0.95,0
   [0.47,0xffc07a,0xffb070,0.9,0.72,0],[0.57,0xf47a4c,0xff7a40,0.68,0.56,0.2],[0.66,0x3d2d5e,0x9080c0,0.32,0.4,0.72],
   [0.73,0x101839,0x7f8fd0,0.22,0.32,1],[0.92,0x18204a,0x7f8fd0,0.22,0.32,1],[1.00,0xffc890,0xffc070,0.8,0.62,0.1]]
   .map(k=>({t:k[0],sky:new THREE.Color(k[1]),sun:new THREE.Color(k[2]),si:k[3],hi:k[4],n:k[5]}));
+/** Filmic cools daylight a little: a warmer sun and fill bring back the golden Kathmandu light (linear values). */
+const WARM_SUN=new THREE.Color().setRGB(1,0.88,0.72), WARM_FILL=new THREE.Color().setRGB(1,0.94,0.84);
 let todT=0.03, lsTimer=0, lsNext=40, lsF=0, darkness=0, nightF=0, upF=0, rainF=0, fogF=0, duskF=0, dustF=0, smogF=0, fogDay=Math.random()<0.6;
 const zoneTint=new THREE.Color(0xffffff),_c1=new THREE.Color(),_c2=new THREE.Color(),WHITE=new THREE.Color(0xffffff),DUSK=new THREE.Color(0xff8a60),RAINSKY=new THREE.Color(0x7d8794),FOGSKY=new THREE.Color(0xe6e2da),SMOGSKY=new THREE.Color(0xc9b48e),DUSTSKY=new THREE.Color(0xc8a878);
 const vignette=document.getElementById('vignette'), dustEl=document.getElementById('dust');
@@ -29,13 +31,14 @@ function updateLighting(dt,t){
   const bright=(1-0.82*lsF)*(1-0.3*rainF);
   _c1.copy(a.sky).lerp(b.sky,f).multiply(_c2.copy(WHITE).lerp(zoneTint,0.35));
   _c1.lerp(DUSK,duskF*0.55*dayLight).lerp(RAINSKY,rainF*0.6*dayLight).lerp(FOGSKY,fogF*0.7*dayLight).lerp(SMOGSKY,smogF*0.45*(1-nightF*0.6)).lerp(DUSTSKY,dustF*0.75).multiplyScalar(bright);
-  skyCol.copy(_c1); scene.fog.color.copy(_c1);
+  if(LINEAR) _c1.multiplyScalar(0.8);   // filmic lifts pale skies towards white: keep the sky's colour
+  skyCol.copy(_c1); scene.fog.color.copy(_c1); if(skyDome) skyDome.position.copy(camera.position);
   scene.fog.near=Math.max(4,45-20*darkness-32*fogF-15*rainF-38*dustF-22*smogF); scene.fog.far=Math.max(scene.fog.near+12,140-35*darkness-55*fogF-30*rainF-70*dustF-38*smogF);
-  sunLight.color.copy(a.sun).lerp(b.sun,f).lerp(DUSK,duskF*0.4); sunLight.intensity=lerp(a.si,b.si,f)*(1-0.9*lsF)*(1-0.4*rainF);
-  hemi.intensity=lerp(a.hi,b.hi,f)*(1-0.75*lsF); hemi.color.copy(WHITE).lerp(_c1,0.3);
+  sunLight.color.copy(a.sun).lerp(b.sun,f).lerp(DUSK,duskF*0.4); if(LINEAR) sunLight.color.multiply(WARM_SUN); sunLight.intensity=lerp(a.si,b.si,f)*(1-0.9*lsF)*(1-0.4*rainF);
+  hemi.intensity=lerp(a.hi,b.hi,f)*(1-0.75*lsF)*(LINEAR?1.3:1);   // real colour darkens the shade side: more fill light hemi.color.copy(WHITE).lerp(_c1,0.3); if(LINEAR) hemi.color.multiply(WARM_FILL);
   headlamp.intensity=darkness*1.9;
   const glow=Math.max(nightF,duskF*0.6)*(1-lsF);
-  for(const m of BMATS) m.emissiveIntensity=glow*0.9;
+  for(const m of BMATS) m.emissiveIntensity=glow*(LINEAR?0.5:0.9);   // lit windows: filmic needs less to glow
   for(const m of signMats) m.emissiveIntensity=glow*0.55;
   for(const m of NEON_SIGN_MATS) m.emissiveIntensity=0.15+glow*0.95; NEON.color.setScalar(0.3+0.85*glow); DISCO.color.setScalar(0.45+0.75*glow*(0.8+0.2*Math.sin(t*9)));   // neon dies in a power cut
   momoMat.emissive.setRGB(0.16+darkness*0.25,0.12+darkness*0.2,0.06+darkness*0.08);

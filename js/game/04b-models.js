@@ -62,9 +62,9 @@ function decodeKDM2(buf){
   const q=u16(3), uvq=h.uv?u16(2):null, nq=u8(3), cq=u8(3);
   const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);
   for(let i=0;i<n*3;i++){const k=i%3, s=q[i]>32767?q[i]-65536:q[i], m=nq[i]>127?nq[i]-256:nq[i];
-    pos[i]=h.min[k]+(s+32768)/65535*(h.max[k]-h.min[k]); nor[i]=m/127; col[i]=cq[i]/255;}
+    pos[i]=h.min[k]+(s+32768)/65535*(h.max[k]-h.min[k]); nor[i]=m/127; col[i]=COL8[cq[i]];}
   const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3)); if(LINEAR){const raw=new Float32Array(cq.length); for(let i=0;i<raw.length;i++) raw[i]=cq[i]/255; g.userData.srgb=raw;}   // labels and thresholds read the file's own values
   if(uvq){const uv=new Float32Array(n*2); for(let i=0;i<n*2;i++)uv[i]=uvq[i]/65535; g.setAttribute('uv',new THREE.BufferAttribute(uv,2));}
   g.setIndex(new THREE.BufferAttribute(idx,1));
   if(h.sk){
@@ -74,6 +74,8 @@ function decodeKDM2(buf){
   }
   return {g,h};
 }
+/** A model's vertex colours (bytes, sRGB) as floats; linear light when the linear-colour preview is on. */
+const COL8=new Float32Array(256).map((_,i)=>{const c=i/255; return LINEAR?(c<0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)):c;});
 function decodeKDM(buf){
   const dv=new DataView(buf); if(dv.getUint32(0,true)===0x324d444b) return decodeKDM2(buf);   // 'KDM2'
   if(dv.getUint32(0,true)!==0x314d444b) return null; // 'KDM1'
@@ -85,9 +87,9 @@ function decodeKDM(buf){
   const nq=new Int8Array(buf.slice(o,o+n*3)); o+=n*3; al();
   const cq=new Uint8Array(buf.slice(o,o+n*3)); o+=n*3; al();
   const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);
-  for(let i=0;i<n*3;i++){const k=i%3; pos[i]=h.min[k]+(q[i]+32768)/65535*(h.max[k]-h.min[k]); nor[i]=nq[i]/127; col[i]=cq[i]/255;}
+  for(let i=0;i<n*3;i++){const k=i%3; pos[i]=h.min[k]+(q[i]+32768)/65535*(h.max[k]-h.min[k]); nor[i]=nq[i]/127; col[i]=COL8[cq[i]];}
   const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3)); if(LINEAR){const raw=new Float32Array(cq.length); for(let i=0;i<raw.length;i++) raw[i]=cq[i]/255; g.userData.srgb=raw;}   // labels and thresholds read the file's own values
   if(uv) g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setIndex(new THREE.BufferAttribute(idx,1));
   if(h.sk){ // skinned character: 4 bone ids + 4 weights per vertex, then a clothing-region id per vertex
@@ -143,7 +145,7 @@ function registerModels(data){
     try{
       const d=data[id], r=decodeKDM(d.buf); if(!r) continue;
       let mat=VC;
-      if(d.img){const tex=new THREE.Texture(d.img); tex.flipY=false; tex.needsUpdate=true; mat=new THREE.MeshLambertMaterial({vertexColors:true,map:tex});}
+      if(d.img){const tex=new THREE.Texture(d.img); tex.flipY=false; if(LINEAR) tex.encoding=THREE.sRGBEncoding; tex.needsUpdate=true; mat=new THREE.MeshLambertMaterial({vertexColors:true,map:tex});}
       if(BRIGHT_UP[id]){if(mat===VC) mat=new THREE.MeshLambertMaterial({vertexColors:true}); mat.color.setScalar(BRIGHT_UP[id]);}   // dark photo-scanned stone reads better a little lifted (own material: VC is shared)
       if(TINT[id]){const t=TINT[id]; mat=new THREE.MeshLambertMaterial({vertexColors:true,color:new THREE.Color(...t.c),emissive:t.e||0});}
       MODELS[id]={geo:r.g,mat,bones:r.h.sk||null};

@@ -1,5 +1,13 @@
 // Kathmandu Dash: Momo Run — base. Loaded in order by js/boot.js; scripts share one global scope.
 'use strict';
+/** Colour as real (linear) light, drawn through filmic tone mapping, so colours stay rich and light falls off naturally.
+ *  Every hex colour the game sets is read as sRGB and stored linear; getHex() gives sRGB back, so code that reads a colour
+ *  and sets it again round-trips cleanly. Must run before any THREE.Color is made. ?debug&tone=old shows the old look. */
+const LINEAR=!(/[?&]debug\b/.test(location.search)&&/[?&]tone=old/.test(location.search));
+if(LINEAR){const C=THREE.Color.prototype,sh=C.setHex,gh=C.getHex,ss=C.setStyle;
+  C.setHex=function(h){sh.call(this,h);return this.convertSRGBToLinear();};
+  C.setStyle=function(s){ss.call(this,s);return this.convertSRGBToLinear();};
+  C.getHex=function(){return gh.call(this.clone().convertLinearToSRGB());};}
 /* =====================================================================
    0. UTILITIES & SAVE DATA
    ===================================================================== */
