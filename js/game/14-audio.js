@@ -103,6 +103,10 @@ const Snd={
     if(type===3){[1,1.5,2].forEach((r,i)=>{const gg=this.g();this.env(gg,t+i*0.07,0.005,0.15,0.25);this.osc('triangle',f0*r,t+i*0.07,0.3,gg);});}},
   honk(){if(!this.can('honk',1.4))return;const t=this.now();for(let k=0;k<2;k++){const tt=t+k*0.27,g=this.g();g.gain.setValueAtTime(0.0001,tt);g.gain.exponentialRampToValueAtTime(0.2,tt+0.02);g.gain.setValueAtTime(0.2,tt+0.17);g.gain.exponentialRampToValueAtTime(0.0001,tt+0.23);
     const f=this.flt('lowpass',1700,1,g);this.osc('square',370,tt,0.24,f);this.osc('square',446,tt,0.24,f);}},
+  /** A horn somewhere down the street: quieter and duller than one right beside you, each a different pitch and length. */
+  farHonk(){if(!this.can('farhonk',0.35))return;const t=this.now(),p=rand(0.8,1.35),n=Math.random()<0.4?1:randi(2,3),len=Math.random()<0.25?0.5:0.14,v=rand(0.04,0.08);
+    for(let k=0;k<n;k++){const tt=t+k*(len+0.08),g=this.g();g.gain.setValueAtTime(0.0001,tt);g.gain.exponentialRampToValueAtTime(v,tt+0.02);g.gain.setValueAtTime(v,tt+len-0.04);g.gain.exponentialRampToValueAtTime(0.0001,tt+len);
+      const f=this.flt('lowpass',900,1,g);this.osc('square',370*p,tt,len,f);this.osc('square',446*p,tt,len,f);}},
   busTune(){if(!this.can('bustune',3))return;const t=this.now();[659,784,880,784,659,587,659].forEach((f,i)=>{const tt=t+i*0.13,g=this.g();this.env(g,tt,0.01,0.13,0.11);this.osc('square',f,tt,0.12,this.flt('lowpass',2200,1,g));});},
   putter(){if(!this.can('putter',2))return;const t=this.now(),g=this.g();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.1);g.gain.setValueAtTime(0.18,t+1.2);g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
     const am=this.ctx.createGain();am.gain.value=0.5;am.connect(g);this.lfo(am.gain,11,0.5,t,1.6,'square');this.osc('sawtooth',58,t,1.6,this.flt('lowpass',320,2,am));},

@@ -223,8 +223,10 @@ function spawnAt(type,lane,dFront,parked){if(type==='tempo'&&MODELS.maruti&&rowC
   const o=spawnObs(type,lane,dFront+OBS[type].len/2); o.vel=v; return o;}
 let rowLevel=null;
 const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,bandh:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false,traffic:'main'};
+/** Distant horns per second by traffic mix (a bandh day has none: no engines on the road). */
+const HORNS={main:0.55,lanes:0.35,old:0.15,quiet:0};
 /** The traffic mix of the stop at d (KDCore.TRAFFIC): main roads, narrow lanes, the old city or quiet holy places. */
-function trafficAt(d){return KDCore.PLACE_TRAFFIC[TOUR[stageAt(d)].id]||'main';}
+function trafficAt(d){const id=TOUR[stageAt(d)].id; return id==='bandh'?'quiet':KDCore.PLACE_TRAFFIC[id]||'main';}
 function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
@@ -609,6 +611,7 @@ function updatePlay(dt,t){
   screechT-=dt; if(screechT<=0){screechT=rand(7,12);if(chaseClose>0||Math.random()<0.5)Snd.screech();}
   ambT-=dt; if(ambT<=0){ambT=rand(14,26);if(nightF>0.6)Snd.shutter();else if(['thamel','asan','newroad','patan'].includes(zone.key))Snd.cooker();}
   if(dustF>0.6&&Math.random()<dt*0.4) Snd.cough();
+  if(state==='play'&&nightF<0.7&&Math.random()<dt*HORNS[trafficAt(dist)]*(ev&&(ev.type==='jam'||ev.type==='rush')?2.5:1)) Snd.farHonk();   // the valley's horns: constant on the main roads, none at the shrines
   Snd.setRain(rainF);
   Snd.setAmb(nightF>0.6?'night':ZONE_AMB[zone.key]||'street'); Snd.ambTick(dt);
   updateLevel(dt,t);
