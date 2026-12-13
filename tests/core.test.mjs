@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  mulberry32, makeRand,
+  chitWeights, mulberry32, makeRand,
   JUMP, apexHeight, createBody, requestJump, releaseJump, stepVertical,
   classifyHit, overlapX, overlapD, overlapY, rampHeight,
   tickTimers, createCombo, comboHit, comboReset, grantLives,
@@ -366,4 +366,19 @@ test('pagoda roofs chain across jumpable gaps, but not long ones', () => {
     { k: 'obs', type: 'steps', lane: 0, front: -4 }, { k: 'obs', type: 'pagoda', lane: 0, front: 0 }, { k: 'obs', type: 'pagoda', lane: 0, front: 5 + x }];
   assert.ok(checkPassable(wall(2.5)).ok);
   assert.ok(!checkPassable(wall(6)).ok);
+});
+
+test('a Lucky Chit helps whoever is struggling', () => {
+  const base = { shield: 3, chiya: 2, magnet: 3, kite: 1.4, mask: 0, dalbhat: 0 };
+  const share = (w, ks) => ks.reduce((a, k) => a + w[k], 0) / Object.values(w).reduce((a, b) => a + b, 0);
+  const help = ['juju', 'topi', 'shield'];
+  const low = chitWeights(base, { lives: 0 }), mid = chitWeights(base, { lives: 2 }), chased = chitWeights(base, { lives: 2, chase: 0.8 });
+  assert.ok(share(low, help) > share(mid, help) + 0.2, 'last life: lives and shields come up far more');
+  assert.ok(share(chased, help) > share(mid, help) + 0.2, 'monkeys close: same');
+  const full = chitWeights(base, { lives: 5 });
+  assert.equal(full.juju + full.topi, 0, 'no lives at the cap');
+  assert.ok(full.kite > base.kite, 'cruising: more kites');
+  assert.equal(mid.dalbhat, 0, 'no Dal Bhat jackpot while one is too recent');
+  assert.ok(chitWeights(base, { lives: 2, dalbhatOk: true }).dalbhat > 0);
+  assert.equal(base.kite, 1.4, 'the base weights are not changed');
 });

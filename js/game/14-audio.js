@@ -140,6 +140,8 @@ const Snd={
   chant(){if(!this.can('chant',1))return;const t=this.now();for(let k=0;k<3;k++){const tt=t+k*0.32;
     for(let v=0;v<4;v++){const g=this.g();this.env(g,tt+rand(0,0.03),0.03,0.05,0.2);const o=this.osc('sawtooth',rand(170,260),tt,0.26,this.flt('bandpass',rand(650,900),4,g));o.frequency.linearRampToValueAtTime(rand(140,200),tt+0.22);}
     const g3=this.g();this.env(g3,tt,0.02,0.04,0.18);this.nz(tt,0.22,this.flt('bandpass',1200,1,g3));}},
+  /** The Lucky Chit's reel ticking past each picture. */
+  reel(){if(!this.can('reel',0.055))return;const t=this.now(),g=this.g();this.env(g,t,0.002,0.07,0.03);this.osc('square',1500+Math.random()*300,t,0.04,this.flt('lowpass',3500,1,g));},
   warn(){if(!this.can('warn',0.3))return;const t=this.now();for(const [f,dt] of [[1320,0],[1760,0.09]]){const g=this.g();this.env(g,t+dt,0.004,0.14,0.08);this.osc('square',f,t+dt,0.1,this.flt('lowpass',4000,1,g));}},
   smash(m){if(!this.can('smash',0.04))return;const t=this.now(),f=330*Math.pow(1.12,Math.min(m,8)),g=this.g();this.env(g,t,0.003,0.3,0.16);
     const o=this.osc('square',f,t,0.18,this.flt('lowpass',2600,1,g));o.frequency.exponentialRampToValueAtTime(f*2,t+0.08);this.hulk();},

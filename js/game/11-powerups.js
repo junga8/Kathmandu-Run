@@ -14,12 +14,26 @@ const PU_INFO={
 const PW={shield:0,chiya:0,magnet:0,kite:0,mask:0,dalbhat:0};
 const haloMat=new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.7});
 const glowMat=new THREE.SpriteMaterial({map:puffTex,color:0xffe9a0,transparent:true,opacity:.55,depthWrite:false});
+// The Lucky Chit (chittha): a folded paper slip with a big '?', a marigold and a red thread on top. What's inside is drawn when you grab it.
+function drawChit(g,w,h){g.fillStyle='#fff6e2';g.fillRect(0,0,w,h);g.strokeStyle='#a8321f';g.lineWidth=8;g.strokeRect(8,8,w-16,h-16);g.lineWidth=2;g.strokeRect(20,20,w-40,h-40);
+  g.fillStyle='#a8321f';g.textAlign='center';g.textBaseline='middle';g.font='800 120px "Baloo 2",sans-serif';g.lineWidth=6;g.strokeStyle='#fff6e2';g.fillText('?',w/2,h/2+14);g.font='800 22px "Baloo 2",sans-serif';g.fillText('चिठ्ठा',w/2,31);}
+let chitMat=null;
+function chitGeo(){   // two halves of a slip folded down the middle, opening toward you
+  const a=0.22,hw=0.42,hh=0.26,cx=hw*Math.cos(a),cz=hw*Math.sin(a),P=[],U=[];
+  const quad=(x0,z0,x1,z1,u0,u1)=>{P.push(x0,-hh,z0,x1,-hh,z1,x1,hh,z1, x0,-hh,z0,x1,hh,z1,x0,hh,z0);U.push(u0,0,u1,0,u1,1,u0,0,u1,1,u0,1);};
+  quad(-cx,cz,0,0,0,0.5); quad(0,0,cx,cz,0.5,1);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();return g;}
 function buildPickup(type){
   const g=new THREE.Group(),inner=new THREE.Group(); g.add(inner);
   if(type==='shield'){const c=new THREE.Mesh(gCyl(1,1,16),omMat);c.scale.set(0.3,0.42,0.3);inner.add(c);inner.add(mkModel(k=>{k.cone(0.33,0.18,0xd4a72c,0,0.3,0,16);k.cyl(0.04,0.75,0x6b4220,0,-0.25,0,6);k.sph(0.06,0xd4a72c,0,0.45,0,6);}));}
   else if(type==='chiya') inner.add(mkModel(k=>{k.cyl(0.17,0.32,0xf7f3ea,0,0,0,14,0,0,0,0.78);k.cyl(0.155,0.02,0xa8703f,0,0.155,0,14);k.tor(0.08,0.025,0xf7f3ea,0.19,0.02,0);k.cyl(0.3,0.03,0xf7f3ea,0,-0.17,0,16);}));
   else if(type==='magnet') inner.add(mkModel(k=>{k.tor(0.3,0.09,0xb8651e,0,0,0);k.tor(0.3,0.05,0xd9893a,0,0,0.05);}));
   else if(type==='topi'){const t=new THREE.Mesh(gCyl(0.84,1,16),topiMat);t.scale.set(0.32,0.34,0.32);inner.add(t);}   // a Dhaka topi: +1 life
+  else if(type==='chit'){
+    if(!chitMat){const t=canvasTex(256,160,drawChit); chitMat=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,emissive:0x3a2a08});
+      if(document.fonts) document.fonts.load('800 22px "Baloo 2"','?चिठ्ठा').then(()=>{drawChit(t.image.getContext('2d'),256,160);t.needsUpdate=true;}).catch(()=>{});}
+    inner.add(new THREE.Mesh(chitGeo(),chitMat));
+    inner.add(mkModel(k=>{k.sph(0.065,0xff8f00,0,0.3,-0.04,8); k.tor(0.06,0.014,0xc8102e,0,0.4,-0.04);}));}   // a marigold and a red thread on top
   else if(type==='kite'){const kk=buildKite(0.8);kk.position.y=0.25;inner.add(kk);}
   else if(type==='mask') inner.add(mkModel(k=>{k.box(0.5,0.3,0.12,0xf4f4f4,0,0,0);k.box(0.46,0.04,0.13,0xd0d0d0,0,0.05,0);k.box(0.46,0.04,0.13,0xd0d0d0,0,-0.05,0);k.tor(0.12,0.015,0x90caf9,-0.3,0,0,0,Math.PI/2,0);k.tor(0.12,0.015,0x90caf9,0.3,0,0,0,Math.PI/2,0);}));
   else if(type==='juju') inner.add(mkModel(k=>{ // juju dhau, Bhaktapur's 'king of curds', in its clay kataro
@@ -40,7 +54,7 @@ function buildPickup(type){
 const pickups=[]; let nextPowerD=0, nextMaskD=0;
 function spawnPickup(type,lane,d,y){let p=pickups.find(q=>!q.active&&q.type===type);if(!p){p=buildPickup(type);pickups.push(p);}p.active=true;p.d=d;p.x=LANES[lane];p.y=y||1.25;p.g.visible=true;}
 function clearPickups(){for(const p of pickups){p.active=false;p.g.visible=false;}}
-function pickPowerType(){const w={};for(const k in PU_INFO)w[k]=PU_INFO[k].w;if(fest&&fest.type==='dashain')w.kite*=4;
-  w.juju=lives<5?0.7:0; w.topi=lives<5?1.0:0; w.achar=1.0;   // instant treats: juju dhau and a Dhaka topi +1 life each, achar +150 points
-  if(dalbhatOverdue())w.dalbhat=3;   // safety net if no skill spot came up for a long while
-  return weighted(w);}
+/** What's in a Lucky Chit: timed powers, juju dhau or a Dhaka topi (+1 life), achar (+150), now and then Dal Bhat Power.
+ *  The draw leans toward help when you're struggling; see KDCore.chitWeights. */
+function pickPowerType(){const b={};for(const k in PU_INFO)b[k]=PU_INFO[k].w;if(fest&&fest.type==='dashain')b.kite*=4;
+  return weighted(KDCore.chitWeights(b,{lives,chase:chaseClose,overdue:dalbhatOverdue(),dalbhatOk:state==='play'&&!tutorial&&dist-lastDalbhatD>900}));}

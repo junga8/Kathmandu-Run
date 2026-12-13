@@ -31,7 +31,7 @@ function resetRun(){
   nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
   streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[];
-  lives=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
+  closeChit(); lives=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
   lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
   ev=null; nextEvT=rand(28,40); fest=null; nextFestT=rand(50,70); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
@@ -53,7 +53,7 @@ function beginRun(){
 function toTitle(){
   state='title'; mode='endless'; curLevel=null; levelZone=-1; Snd.base='main'; climbF=0; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
-  clearObstacles(); clearMomos(); clearPickups(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
+  clearObstacles(); clearMomos(); clearPickups(); closeChit(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
   Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0}); endStarPower(true); zoneOrigin=dist; resetTrack();
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.skip.classList.add('hidden'); hint(null);
   for(const k in pwEls) pwEls[k].el.classList.add('hidden'); ui.evt.innerHTML=''; ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
@@ -94,7 +94,7 @@ function die(reason,o){
   hint(null);
 }
 function showGameOver(){
-  state='over'; overT=0;
+  state='over'; overT=0; closeChit();
   const fs=Math.floor(score), isBest=mode==='endless'&&fs>SAVE.best;   // levels keep their own bests
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
@@ -264,7 +264,7 @@ function buildPlan(items,row){
       case 'line': momoLine(it.d0,it.lane,it.n,it.y,it.gap); break;
       case 'arc': momoArc(it.dc,it.lane); break;
       case 'momo': addMomo(it.d,LANES[it.lane],it.y,it.type); break;
-      case 'pick': spawnPickup(it.what==='power'?pickPowerType():it.what,it.lane,it.d); break;
+      case 'pick': spawnPickup(it.what==='power'?'chit':it.what,it.lane,it.d); break;   // a power-up is a Lucky Chit: you find out what's in it when you grab it
       case 'officer': {const off=spawnObs('officer',it.lane,it.center,it.sideX),arm=off.mesh.userData.arm;
         off.mesh.rotation.y=it.sideX>0?-0.4:0.4; arm.rotation.set(0,0,Math.sign(LANES[it.lane]-it.sideX)*1.45); break;}
     }
@@ -571,7 +571,7 @@ function updatePickups(dt,t){
     const dd=p.d-dist;
     if(dd<-6){p.active=false;p.g.visible=false;continue;}
     p.g.position.set(p.x,p.y+Math.sin(t*3+p.d)*0.12,-dd); p.inner.rotation.y=t*2.2; p.halo.rotation.z=t;
-    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(p.y-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);activatePower(p.type);}
+    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(p.y-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);if(p.type==='chit')openChit(pickPowerType());else activatePower(p.type);}
   }
 }
 function updateIntro(dt){
@@ -581,7 +581,7 @@ function updateIntro(dt){
   if(introT>2.6) beginRun();
 }
 function updatePlay(dt,t){
-  timeAlive+=dt;
+  timeAlive+=dt; updateChit(dt);
   const zone=ZONES[zoneAt(dist)];
   runSpeed=(mode==='level'?curLevel.speed:BASE_SPEED)+(MAX_SPEED-BASE_SPEED)*(1-Math.exp(-(dist-runStart)/4000));
   penalty+=(1-penalty)*damp(0.8,dt);

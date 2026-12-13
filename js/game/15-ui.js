@@ -64,6 +64,35 @@ const PU_ICONS={
   kite:svgI('<path d="M12 2 19 10 12 18 5 10z"/><path d="M12 2v16M5 10h14M12 18c1 2 -1 3 0 4"/>'),
   mask:svgI('<path d="M4 9c3-1 13-1 16 0v4c0 3-4 5-8 5s-8-2-8-5z"/><path d="M4 10 1 8M20 10l3-2M8 12h8"/>'),
 };
+// ---- Lucky Chit reel: three windows spin and stop; the middle one is yours ----
+const CHIT_ICON={...PU_ICONS,
+  juju:svgI('<path d="M4 10h16l-2 7a3 3 0 0 1-3 2H9a3 3 0 0 1-3-2z"/><path d="M6 10c2-3 10-3 12 0"/>'),
+  topi:svgI('<path d="M4 18 5 9c4-3 10-3 15 1v8z"/><path d="M8 13l2 2 2-2 2 2 2-2"/>'),
+  achar:svgI('<rect x="6" y="8" width="12" height="12" rx="2"/><path d="M7 4h10v4H7zM9 14h6"/>'),
+  dalbhat:svgI('<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="3"/><circle cx="15.5" cy="9" r="1.8"/><circle cx="15" cy="15" r="1.8"/><circle cx="9.5" cy="16" r="1.4"/>')};
+const CHIT_COL={shield:'#b8860b',chiya:'#8a5a2b',magnet:'#c0651c',kite:'#2f6fd6',mask:'#5a7f9a',juju:'#9c4a24',topi:'#a8321f',achar:'#d84315',dalbhat:'#2f7d4f'};
+const CHIT_NAME={juju:'Juju Dhau: +1 life',topi:'Dhaka Topi: +1 life',achar:'Achar: +150',dalbhat:'Dal Bhat Power!'};
+const CHIT_POOL=['shield','chiya','magnet','kite','juju','topi','achar','dalbhat'], CELL=58, CHIT_SPIN=[0.75,1.25,1.0];   // the middle window stops last
+const chit={on:false,t:0,prize:null,done:false,strips:[],n:0};
+function chitCell(k){return `<div class="cell" style="color:${CHIT_COL[k]}">${CHIT_ICON[k]}</div>`;}
+/** Grabbed a chit: spin the reel; the prize is applied when the middle window stops. */
+function openChit(prize){
+  if(chit.on&&!chit.done) activatePower(chit.prize);   // a second chit mid-spin: the first pays out at once
+  const el=$('chit'), wins=el.querySelectorAll('.strip'); chit.on=true; chit.t=0; chit.prize=prize; chit.done=false; chit.n=reducedMotion()?1:16;
+  const others=CHIT_POOL.filter(k=>k!==prize), any=()=>CHIT_POOL[Math.random()*CHIT_POOL.length|0];
+  wins.forEach((st,i)=>{let h='';for(let j=0;j<chit.n-1;j++)h+=chitCell(any());h+=chitCell(i===1?prize:others[Math.random()*others.length|0]);st.innerHTML=h;st.style.transform='translateY(0)';});
+  chit.strips=wins; $('chitName').textContent=''; $('chitName').classList.remove('on'); el.classList.add('on'); Snd.pop(2); buzz(20);
+}
+function updateChit(dt){
+  if(!chit.on) return; chit.t+=dt;
+  const total=(chit.n-1)*CELL, rm=reducedMotion();
+  chit.strips.forEach((st,i)=>{const k=rm?1:Math.min(1,chit.t/CHIT_SPIN[i]);st.style.transform=`translateY(${-total*(1-Math.pow(1-k,3))}px)`;});
+  if(!chit.done&&chit.t<CHIT_SPIN[1]&&!rm) Snd.reel();
+  if(!chit.done&&(rm||chit.t>=CHIT_SPIN[1])){chit.done=true; const k=chit.prize;
+    $('chitName').textContent=CHIT_NAME[k]||PU_INFO[k].label; $('chitName').classList.add('on'); activatePower(k);}
+  if(chit.t>CHIT_SPIN[1]+1.2) closeChit();
+}
+function closeChit(){chit.on=false; const el=$('chit'); if(el) el.classList.remove('on');}
 const SOUND_ON=svgI('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'), SOUND_OFF=svgI('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/>');
 const MOMO_I='<i class="ic momo"></i>', LOCK_I='<i class="ic lock"></i>';
 const pwEls={};

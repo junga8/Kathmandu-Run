@@ -97,6 +97,7 @@ try {
       show('credits'); if(document.querySelectorAll('#credList .cred').length!==MODEL_CREDITS.length) throw new Error('credits list incomplete'); show('title'); n+' models'`, null],
     ['start a run as Raju', `SAVE.runner='raju'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
+    ['Lucky Chit', `__kd.PW.kite=0; __kd.chit('kite'); for(let i=0;i<100&&!(__kd.PW.kite>0);i++) await new Promise(r=>setTimeout(r,100)); if(!(__kd.PW.kite>0)) throw new Error('the chit did not pay out'); __kd.chit(); ${wait(0.3)}; __kd.chit(); ${wait(2.6)}; __kd.state`, 'chit'],
     ['every power-up', `for(const t of ['shield','chiya','magnet','topi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
     ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],
     ['a bandh: protest, riot police, tear gas', `clearObstacles(); ev=null; __kd.startEvent('andolan'); const want=['bandh','crowd','riot','teargas'];

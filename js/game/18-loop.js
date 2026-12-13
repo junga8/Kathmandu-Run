@@ -95,7 +95,7 @@ function updateDebug(rawDt){
     window.__kdStats={fps:dbgFrames/dbgT,worstMs:dbgWorst*1000,calls:i.calls,tris:i.triangles};dbgT=0;dbgFrames=0;dbgWorst=0;}
 }
 if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get lives(){return lives;},get uiScreen(){return screen;},
-  P,PW,SAVE,activeObs,start:startGame,activatePower,startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
+  P,PW,SAVE,activeObs,start:startGame,activatePower,chit:k=>openChit(k||pickPowerType()),startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
   fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{const i=TOUR.findIndex(S=>Z[S.zone]===z);zoneOrigin=dist-TSTART[i]-1;resetTrack();nextRowD=dist+40;},
   stage:i=>{zoneOrigin=dist-TSTART[i]-1;resetTrack();nextRowD=dist+40;}, get stageNow(){return stageAt(dist);}, get stageName(){return stageInfo(stageAt(dist)).name;},
   level:id=>startLevel(id),
@@ -111,7 +111,7 @@ const loadBar=$('loadBar');
  *  so nothing stalls the first time it appears in a run. */
 function prewarm(){
   for(const t in OBS) spawnObs(t,1,dist+30);
-  for(const t of Object.keys(PU_INFO).concat('marigold','juju','topi','achar')) spawnPickup(t,1,dist+32);
+  for(const t of Object.keys(PU_INFO).concat('marigold','juju','topi','achar','chit')) spawnPickup(t,1,dist+32);
   const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}});
   renderer.compile(scene,camera);
   for(const o of hidden) o.visible=false;
