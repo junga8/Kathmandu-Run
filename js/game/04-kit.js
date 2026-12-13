@@ -98,13 +98,26 @@ function personGeo(fig,cols,noArm){
 /** A standing person facing local -z, base at (x,y,z). Returns the colours used ({top, skin, h}) so callers can match a prop. */
 /** How likely a passer-by is to wear a face mask: set per place while its street is built (buildDecor). */
 let personMaskP=0.12; const MASK_R=[0.056,0.056,0.056,0.056,0.056,0.056], MASK_COLS=[0x9cc9e8,0xeeeeee,0xeeeeee,0x2a2a2a,0x5d8fc9];
+/** The crowd at the holy places is the most mixed in the valley: Nepali families, devotees in red with puja plates,
+ *  Buddhist monks and nuns in maroon, foreign tourists with backpacks, and children everywhere. */
+const TOURIST_SKIN=[0xf2d2b6,0xe9c09e,0xdcae8a,0x8a5a3a], TOURIST_HAIR=[0xd8b060,0x8a5a30,0x3a2a1a,0xb87040,0x1a1a1a];
+const JACKETS=[0x2e86de,0xe74c3c,0x27ae60,0xf39c12,0x16a085,0xffffff], PACKS=[0x2c3e50,0xc0392b,0x16a085,0xd35400,0x34495e];
+function visitor(k,x,y,z,ry,kind){
+  kind=kind||weighted({local:3,devotee:2,monk:1.6,tourist:2.2,child:1.8});
+  if(kind==='monk') return person(k,x,y,z,pick([0x7b1e2c,0x8a2433,0xd4a020]),{ry,fig:pick(PPL_MEN),shaved:true,bottom:0x7b1e2c,mask:false});
+  if(kind==='tourist') return person(k,x,y,z,pick(JACKETS),{ry,skin:pick(TOURIST_SKIN),hair:pick(TOURIST_HAIR),bottom:pick([0x2a2a33,0x6b5b45,0x3a4a5a]),pack:pick(PACKS),mask:false,h:rand(1.62,1.8)});
+  if(kind==='devotee') return person(k,x,y,z,pick([0xc8102e,0xb0182a,0xd84315]),{ry,fig:1,woman:true});
+  if(kind==='child') return person(k,x,y,z,pick([0x3d6fb5,0xe8e8f0,0xd84315,0x6ab04c,0xf6c90e]),{ry,h:rand(0.95,1.25),mask:false});
+  return person(k,x,y,z,pick(CLOTH),{ry});
+}
 function person(k,x,y,z,cloth,opts){
-  opts=opts||{}; const sk=opts.skin||pick(SKIN), hair=opts.hair||0x1a1a1a;
+  opts=opts||{}; const sk=opts.skin||pick(SKIN), hair=opts.shaved?sk:opts.hair||0x1a1a1a;
   if(pplFigs()){
     const woman=opts.fig!==undefined?opts.fig<2:opts.topi?false:opts.woman!==undefined?opts.woman:Math.random()<0.45;
     const fig=opts.fig!==undefined?opts.fig:pick(woman?PPL_WOMEN:PPL_MEN), h=opts.h||rand(1.5,1.66), topi=opts.topi&&!woman;
     let top=cloth,bottom;
-    if(fig===0) bottom=pick(SURUWAL);
+    if(opts.bottom!==undefined) bottom=opts.bottom;
+    else if(fig===0) bottom=pick(SURUWAL);
     else if(fig===1) bottom=_pc.set(cloth).multiplyScalar(0.62).getHex();             // a sari: the same cloth, darker border
     else if(topi&&!opts.noArm&&Math.random()<0.4){top=DAURA; bottom=LABEDA;}
     else bottom=pick(TROUSERS);
@@ -113,6 +126,9 @@ function person(k,x,y,z,cloth,opts){
     if(opts.mask!==undefined?opts.mask:Math.random()<personMaskP){   // a cloth or surgical face mask against the dust
       const ry=opts.ry||0, lx=f.hx*h, lz=(f.hz-0.01)*h, cs=Math.cos(ry), sn=Math.sin(ry);   // a band round the lower face: reads from any side
       k.cyl(MASK_R[fig]*h,0.042*h,pick(MASK_COLS),x+lx*cs+lz*sn,y+(f.top-0.108)*h,z-lx*sn+lz*cs,8);}
+    if(opts.pack){   // a trekker's backpack, on the back (+z, the figure faces -z)
+      const ry=opts.ry||0, lx=f.hx*h, lz=(f.hz+0.085)*h, cs=Math.cos(ry), sn=Math.sin(ry);
+      k.box(0.2*h,0.24*h,0.1*h,opts.pack,x+lx*cs+lz*sn,y+0.6*h,z-lx*sn+lz*cs,0,ry,0);}
     if(topi&&!k.model('topip',{len:0.2},x+f.hx*h,y+(f.top-0.06)*h,z+f.hz*h,0,h/1.6)) k.cyl(0.08*h,0.09*h,0x5a3a7a,x+f.hx*h,y+(f.top-0.01)*h,z+f.hz*h,8);
     return {top,skin:sk,h};
   }

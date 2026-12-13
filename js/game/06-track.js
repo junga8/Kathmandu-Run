@@ -106,6 +106,7 @@ function buildDecor(zi,grp,side,idx){
     k.box(0.5,0.6,2.6,0x8a7a6a,fx+o*1.4,SW+0.3,0);
     for(let i=0;i<8;i++){const pz=-1.1+i*0.31;k.cyl(0.05,0.07,0xd4a72c,fx+o*1.4,SW+0.64,pz,6);gk.sph(0.045,0xffb020,fx+o*1.4,SW+0.74,pz,6,1,1.7,1);}
     const mz=rand(-2,2); k.cyl(0.22,1.05,0x8b1a1a,fx+o*2.3,SW+0.53,mz,8,0,0,0,1.25); k.box(0.46,0.3,0.3,0xe0a020,fx+o*2.3,SW+0.95,mz); k.sph(0.14,0xb07850,fx+o*2.3,SW+1.22,mz,8);
+    for(let j=randi(1,3);j>0;j--){let vz=rand(-3,3); if(Math.abs(vz-mz)<0.6) vz+=vz<mz?-0.7:0.7; visitor(k,fx+o*rand(1.9,2.4),SW,vz,pick([0,Math.PI]));}   // walking the kora round the stupa: monks, pilgrims, tourists, children
   } else if(key==='swayambhu'){
     k.box(6,3.2,7.8,0x557a3a,0,1.6,0); k.box(0.35,1.2,7.8,0x8f897c,fx+o*0.17,SW+0.6,0);
     for(let zz=-3;zz<=3.01;zz+=1.5) k.box(0.08,1.0,0.08,0x6d6a60,fx+o*2.1,SW+0.5,zz);
@@ -114,6 +115,7 @@ function buildDecor(zi,grp,side,idx){
     const nm=randi(1,3); for(let j=0;j<nm;j++) miniMonkey(k,fx+o*2.1,SW+1.05,rand(-2.6,2.6),o);
     for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx+o*0.17,SW+1.2,rand(-3,3),o);
     if(Math.random()<0.5) miniMonkey(k,fx+o*rand(1.4,1.8),SW,rand(-3,3),o);
+    for(let j=randi(1,3);j>0;j--) visitor(k,fx+o*rand(1.55,1.85),SW,rand(-3,3),pick([0,Math.PI,o*Math.PI/2]));   // pilgrims, monks, tourists and children on the steps
     for(let j=0;j<2;j++) tree(k,side*rand(-0.5,1.8),3.2,rand(-2.6,2.6));
     if(Math.random()<0.3&&MODELS.stupa){const m=modelMesh('stupa',{h:1.7,ry:o*Math.PI/2});m.position.set(fx+o*1.0,SW,rand(-2,2));grp.add(m);}
     else if(Math.random()<0.5&&put('chorten',{h:1.6},fx+o*0.95,SW,rand(-2,2),rand(0,6)));   // the little votive stupas lining the stairs
