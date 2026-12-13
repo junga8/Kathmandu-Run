@@ -7,7 +7,7 @@ const PU_INFO={
   shield:{icon:'☸',label:'Prayer Wheel Shield',dur:8,w:3},
   chiya:{icon:'☕',label:'Chiya Boost',dur:5,w:2},
   magnet:{icon:'🍩',label:'Sel Roti Magnet',dur:10,w:3},
-  kite:{icon:'🪁',label:'Kite Flight',dur:6,w:1.4},
+  kite:{icon:'🪁',label:'Kite Flight',dur:15,w:1.4},
   mask:{icon:'😷',label:'Dust Mask',dur:24,w:0},
   dalbhat:{icon:'🍛',label:'Dal Bhat Power',dur:9,w:0},     // placed where it rewards skill, see placeDalbhat()
 };
