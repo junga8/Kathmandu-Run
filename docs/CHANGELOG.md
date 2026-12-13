@@ -124,6 +124,12 @@ The service-worker cache is now `momo-run-v18`.
 
 The service-worker cache is now `momo-run-v42`.
 
+## Round 6: the graphics refactor (docs/briefs/graphics-refactor.md)
+
+| Commit | Change | Before → after | Why it's better for the player |
+| --- | --- | --- | --- |
+| (this) | Two measuring tools. `npm run lookbook` photographs every place with no screen text, and every obstacle 30 m ahead, with frame rate, draw calls and triangles (`docs/lookbook/<label>/`; images stay local). `npm run perf` runs three busy places in Chrome's phone profile (390×844 at 3×, 4× slower CPU) and fails when the budget breaks. | **Baseline (this Mac on battery, real GPU):** Swayambhu 60 fps, 1% low 60, 343 draw calls, 346k triangles; Boudha 60 fps, 340, 309k; Thamel at night 60 fps, 353, 440k. Longest start-up task 359 ms. **Over budget:** draw calls (300) in all three, start-up task (300 ms). Look-book: 188–358 draw calls across the 13 places. At 30 m in a portrait phone view, a microbus is about 25 px wide. | Every look change from now on is measured against this, so nothing gets prettier at the cost of a phone. |
+
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
 2. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.
