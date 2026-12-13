@@ -17,8 +17,11 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 function refreshTitle(){$('tBest').textContent=fmt(SAVE.best);$('tBank').textContent=fmt(SAVE.bank);}
 
 // --- banners, quips, toasts ---
-let bannerT=0,quipT=0,toastT=0,toastQ=[];
-function banner(title,sub,dur=2.6){ui.banner.querySelector('.t').textContent=title;ui.banner.querySelector('.s').textContent=sub||'';ui.banner.className='show';bannerT=dur;}
+/* One line of text in the sky at a time: a place banner clears any quip, and a quip that comes while a banner is up waits
+   its turn (dropped if it's gone stale, since quips are about what's happening now). Bottom toasts wait for a tutorial hint. */
+let bannerT=0,quipT=0,toastT=0,toastQ=[],quipQ=[],uiClock=0;
+const QUIP_STALE=4;
+function banner(title,sub,dur=2.6){quipT=0;ui.quip.className='';ui.banner.querySelector('.t').textContent=title;ui.banner.querySelector('.s').textContent=sub||'';ui.banner.className='show';bannerT=dur;}
 const QUIPS={
   ls:['Batti gayo!','Power cut! Load-shedding for a few seconds'],
   caught:['Oho! Bandar le samatyo!','The monkeys caught you!'],
@@ -55,7 +58,9 @@ const QUIPS={
   jam:['Jam chha, dai!','Total jam! Take the ramp and run across the bus roofs'],
 };
 /** A call-out: the line in big letters, what it means underneath. On-screen text is in English letters only (Devanagari stays on the street's signs). */
-function quip(key,dur=2.0){const q=QUIPS[key];if(!q)return;ui.quip.querySelector('.np').textContent=q[0];ui.quip.querySelector('.rom').textContent='';
+function quip(key,dur=2.0){const q=QUIPS[key];if(!q)return;
+  if(bannerT>0){if(!quipQ.some(e=>e.key===key)){quipQ.push({key,dur,t:uiClock}); if(quipQ.length>2) quipQ.shift();} return;}
+  ui.quip.querySelector('.np').textContent=q[0];ui.quip.querySelector('.rom').textContent='';
   ui.quip.querySelector('.en').textContent=q[1];ui.quip.className='show';quipT=dur;}
 function toast(msg){if(toastQ[toastQ.length-1]===msg||(toastT>0&&ui.toast.textContent===msg))return;toastQ.push(msg);}
 function hint(msg){if(msg){ui.hint.textContent=msg;ui.hint.className='show';}else ui.hint.className='';}
@@ -162,10 +167,12 @@ function updateHUD(dt){
   const ek=evs.join('|'); if(hudCache.evt!==ek){hudCache.evt=ek;ui.evt.innerHTML=evs.map(s=>`<div class="evp">${s}</div>`).join('');}
 }
 function updateOverlays(dt){
+  uiClock+=dt;
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)ui.banner.className='';}
+  else if(quipQ.length&&quipT<=0){const e=quipQ.shift(); if(uiClock-e.t<QUIP_STALE) quip(e.key,e.dur);}
   if(quipT>0){quipT-=dt;if(quipT<=0)ui.quip.className='';}
   if(toastT>0){toastT-=dt;if(toastT<=0)ui.toast.className='';}
-  else if(toastQ.length){ui.toast.textContent=toastQ.shift();ui.toast.className='show';toastT=2.6;}
+  else if(toastQ.length&&ui.hint.className!=='show'){ui.toast.textContent=toastQ.shift();ui.toast.className='show';toastT=2.6;}
 }
 
 // --- missions ---

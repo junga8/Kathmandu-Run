@@ -26,7 +26,7 @@ function resetRun(){
   for(const r of rangolis){r.on=false;r.m.visible=false;} for(const k of skyKites){k.on=false;k.g.visible=false;}   // festival leftovers
   for(const k in PW) PW[k]=0;
   Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0,bigLand:false});
-  ev=null; fest=null; maxZone=0;
+  ev=null; fest=null; maxZone=0; quipQ.length=0;
   runStart=dist; zoneOrigin=dist-TSTART[startStage]-1; curZone=zoneAt(dist); resetTrack();
   nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
@@ -110,7 +110,7 @@ function showGameOver(){
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
   for(const k in pwEls) pwEls[k].el.classList.add('hidden');
   $('lvlbar').classList.add('hidden');
-  quipT=0; ui.quip.className=''; bannerT=0; ui.banner.className=''; showCombo(0);   // clear sky call-outs off the bill
+  quipT=0; quipQ.length=0; ui.quip.className=''; bannerT=0; ui.banner.className=''; showCombo(0);   // clear sky call-outs off the bill
   show('results'); Snd.musicLevel(0.2); Snd.setRain(0);
   if(isBest) Snd.cheer();
 }
