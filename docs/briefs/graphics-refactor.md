@@ -192,7 +192,7 @@ Assets are about 3.6 MB of models. There are no shadow maps. Most materials are 
 |---|---|
 | Tone mapping: ACES filmic, or keep linear? | ACES filmic, but only after the owner approves the before/after. |
 | Boudha stupa: build in code, or a model? | Build in code from primitives (no licence risk). Propose a CC0/CC BY model only if code can't reach the look. |
-| The sculpted runners (Biralo Didi, Kichkandi) vs. the simple Raju and Hero Dai rig? | Leave the runners as they are. Bring the *world* up to them, not them down. |
+| The sculpted runners (Biralo Didi, Zombie) vs. the simple Raju and Hero Dai rig? | Leave the runners as they are. Bring the *world* up to them, not them down. |
 | Momo size and count? | Don't change them until the owner says yes. |
 | Remove the unused `bull.kdm`, `goat.kdm` and the untracked `mockups/`? | Leave them. Ask the owner. |
 | Biralo Didi's look resembles a known comic character? | The owner chose to keep her as she is. Don't change her. |

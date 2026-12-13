@@ -6,7 +6,7 @@
 //   top, vest, legs, shoes recolour the clothes regions of Raju's model (sleeves, chest, trousers, shoes)
 //   hat: 'topi'|'beanie'|'cap'|'fedora' (+ beanie / cap colour), sash, scarf, pack (the rucksack), selfie (the tourist look that carries the Selfie Stick, if bought), bandana, shades, mous, tika, daura
 //   Rucksack, bandana, sunglasses and fedora are Sketchfab models (credits in js/game/04b-models.js).
-// Biralo Didi and Kichkandi wear only their own clothes (the owner's call).
+// Biralo Didi and Zombie wear only their own clothes (the owner's call).
 
 export const WARDROBE = {
   raju: {

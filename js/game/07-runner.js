@@ -7,7 +7,7 @@ const RUNNERS={
   raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
   hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
-  boksi:{name:'Kichkandi',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
+  boksi:{name:'Zombie',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
 };
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha and Dorje Lama were removed at the owner's request; old saves become Raju.) */
 const RIG_OF=id=>id==='raju'||id==='hero'?'raju':(RUNNERS[id]&&RUNNERS[id].model)||null;
@@ -28,7 +28,7 @@ const LOOKS={
 };
 /** How each runner runs. cad: steps per metre (×), hip: stride, knee: heel kick, arm: arm swing, fwd: arms held forward,
  *  elbow: elbow bend, out: arms away from the body, lean: forward lean (−) or chest up (+), bob: bounce, twist: shoulder
- *  turn, float: hover off the ground (Kichkandi glides). The run cycle in poseRunner (17-flow.js) reads these. */
+ *  turn, float: hover off the ground (Zombie glides). The run cycle in poseRunner (17-flow.js) reads these. */
 const RUN_STYLE={
   raju:  {cad:1,   hip:0.85,knee:1.5, arm:0.75,fwd:0,   elbow:1.15,out:0,   lean:0,    bob:0.06,twist:0.1, float:0},   // an everyday jog
   hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping

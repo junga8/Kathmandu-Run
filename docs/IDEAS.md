@@ -34,7 +34,7 @@ Ranked by how much they would add for the effort, in my opinion.
 4. **Festival meter.** Momo streaks fill a meter that, when full, turns the street into a short festival
    (Holi colours, Tihar lights) already in the game. It joins two systems players already understand.
 5. **Ghost of your best run.** A faint Raju running your best line in endless mode; beating him is a clear, personal goal.
-6. **Smoother runner animation for Biralo Didi and Kichkandi.** Raju's rig gets motion capture; the two own models
+6. **Smoother runner animation for Biralo Didi and Zombie.** Raju's rig gets motion capture; the two own models
    run on hand-tuned code. A short run cycle per model from a CC0 library (Quaternius's Universal Animation Library)
    would match them up; it needs retargeting to their skeletons.
 7. **Clothes that are real meshes.** Today outfits recolour Raju's model and add simple code-built accessories.

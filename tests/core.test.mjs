@@ -399,7 +399,7 @@ test('a Lucky Chit helps whoever is struggling', () => {
   assert.equal(base.kite, 1.4, 'the base weights are not changed');
 });
 
-test('the withdrawn Biralo Didi and Kichkandi add-ons are refunded', () => {
+test('the withdrawn Biralo Didi and Zombie add-ons are refunded', () => {
   const s = migrate({ bank: 10, owned: ['classic', 'biralo:scarf', 'boksi:garland', 'raju:dashain'], outfits: { biralo: 'scarf', boksi: 'garland' } });
   assert.equal(s.bank, 10 + 150 + 250);
   assert.deepEqual(s.owned.filter(k => k.includes(':')), ['raju:dashain']);
