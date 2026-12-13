@@ -8,7 +8,7 @@ import {
   tickTimers, createCombo, comboHit, comboReset, grantLives,
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
   SAVE_KEY, BACKUP_KEY, CORRUPT_KEY, defaults, migrate, loadSave, writeSave,
-  planRow, planSetPiece, checkPassable, LEN, PASS, DRIVES, driveStart, planLevelPiece, levelStars, levelUnlocked,
+  planRow, planSetPiece, checkPassable, LEN, PASS, DRIVES, TRAFFIC, PLACE_TRAFFIC, driveStart, planLevelPiece, levelStars, levelUnlocked,
   WARDROBE, outfitKey, outfitOf,
 } from '../js/core/index.js';
 
@@ -253,6 +253,22 @@ test('a bandh road has no traffic or stalls, and every row still leaves a way th
     assert.ok(res.ok, `row ${i} blocked at ${res.at}`);
     d = plan.next;
   }
+});
+
+test('each place keeps its own traffic, and every row still leaves a way through', () => {
+  const never = { lanes: ['microbus', 'sajha', 'ramp'], old: ['microbus', 'sajha', 'ramp', 'taxi'], quiet: ['microbus', 'sajha', 'ramp', 'taxi', 'tempo', 'bike', 'matwala'] };
+  for (const [mix, bad] of Object.entries(never)) {
+    const R = makeRand(mulberry32(31 + bad.length));
+    let d = 100; const bikeBlock = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < 3000; i++) {
+      const plan = planRow(ctx(R, d, { bikeBlock, traffic: mix, bandh: false }), R);
+      for (const it of plan.items) if (it.k === 'obs' || it.k === 'obsC') assert.ok(!bad.includes(it.type), `${mix} row ${i}: a ${it.type}`);
+      const res = checkPassable(plan.items);
+      assert.ok(res.ok, `${mix} row ${i} blocked at ${res.at}`);
+      d = plan.next;
+    }
+  }
+  for (const id of Object.keys(PLACE_TRAFFIC)) assert.ok(TRAFFIC[PLACE_TRAFFIC[id]], id);
 });
 
 test('traffic drives in along a clear lane: no later row puts anything in its path', () => {

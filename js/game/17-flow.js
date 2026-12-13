@@ -171,7 +171,9 @@ const HOLI_COLS=[0xff2d8a,0xffc928,0x19c37d,0x1e4fd8,0xff7a00,0x8e24aa];
 function updateEvents(dt){
   if(tutorial) return;
   if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)&&!levelAt(dist+110)){
-    const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,jam:1.4}; if(timeAlive<45){w.police=0;w.jam=0;} startEvent(weighted(w));   // protests have their own place (the Maitighar bandh) and small sit-ins at Ratna Park
+    const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,jam:1.4}; if(timeAlive<45){w.police=0;w.jam=0;}
+    const tr=trafficAt(dist+60); if(tr!=='main') w.jam=0; if(tr==='old'||tr==='quiet') w.rush=0; if(tr==='quiet') w.police=0;   // no microbus jams in the lanes, no rush hour at the shrines
+    startEvent(weighted(w));   // protests have their own place (the Maitighar bandh) and small sit-ins at Ratna Park
   }
   if(ev){
     ev.t+=dt;
@@ -216,17 +218,19 @@ function refreshAfterModels(){
   decorZ=0; decorI=0;   // the background builder makes the other places' decor again
 }
 /** Places an obstacle by its front edge. Animals walk towards you, so they start further on and meet you where planned. */
-function spawnAt(type,lane,dFront,parked){if(type==='tempo'&&MODELS.maruti&&Math.random()<0.3) type='taxi';   // a Kathmandu taxi now and then
+function spawnAt(type,lane,dFront,parked){if(type==='tempo'&&MODELS.maruti&&rowCtx.traffic!=='old'&&Math.random()<0.3) type='taxi';   // a Kathmandu taxi now and then (none in the old city)
   const v=parked?0:OBS[type].vel; if(v&&type!=='bike'&&type!=='chariot') dFront+=v*Math.max(0,dFront-dist)/Math.max(runSpeed,8);
   const o=spawnObs(type,lane,dFront+OBS[type].len/2); o.vel=v; return o;}
 let rowLevel=null;
-const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,bandh:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false};
+const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,bandh:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false,traffic:'main'};
+/** The traffic mix of the stop at d (KDCore.TRAFFIC): main roads, narrow lanes, the old city or quiet holy places. */
+function trafficAt(d){return KDCore.PLACE_TRAFFIC[TOUR[stageAt(d)].id]||'main';}
 function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
   c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d); c.bandh=!!rowLevel&&rowLevel.mech==='bandh';
   c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'); c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar');
-  c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD;
+  c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD; c.traffic=trafficAt(d);
   const plan=KDCore.planRow(c,RNG);
   buildPlan(plan.items,true);
   if(dalbhatReady()&&Math.random()<0.6){   // reward for taking the ramp: dal bhat waits at the end of the bus roof
