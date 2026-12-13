@@ -8,9 +8,8 @@ const RUNNERS={
   hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
   boksi:{name:'Kichkandi',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
-  lama:{name:'Dorje Lama',tag:'A warrior monk: shaven head, steel arm guards & baggy trousers',model:'lama'},
 };
-/** The skinned model a runner is built from. (Aarav, Maya and Kanchha were removed at the owner's request; old saves become Raju.) */
+/** The skinned model a runner is built from. (Aarav, Maya, Kanchha and Dorje Lama were removed at the owner's request; old saves become Raju.) */
 const RIG_OF=id=>id==='raju'||id==='hero'?'raju':(RUNNERS[id]&&RUNNERS[id].model)||null;
 const OUTFITS={
   classic:{name:'Classic',price:0},
@@ -53,10 +52,9 @@ const RUN_STYLE={
   hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
   boksi: {cad:0.7, hip:0.22,knee:0.3, arm:0.12,fwd:0.55,elbow:0.15,out:0.1, lean:-0.04,bob:0,   twist:0.03,float:0.14},  // a ghost glides, feet under the gown
-  lama:  {cad:1.14,hip:1.08,knee:1.85,arm:0.9, fwd:0.25,elbow:1.75,out:0,   lean:-0.22,bob:0.05,twist:0.06,float:0},   // a kung-fu sprint: low, fists tight at the chest
 };
 const ORIG4={classic:{orig:true},dashain:{orig:true},school:{orig:true},trekker:{orig:true}};   // their own clothes in every outfit
-LOOKS.biralo=ORIG4; LOOKS.boksi=ORIG4; LOOKS.lama=ORIG4;
+LOOKS.biralo=ORIG4; LOOKS.boksi=ORIG4;
 const rigLater=m=>!MODELS[m]&&(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave
 if(!RUNNERS[SAVE.runner]) SAVE.runner='raju';
 /** Hide runners whose model failed to load (or never will); falls back to Raju if the saved runner is one of them. */

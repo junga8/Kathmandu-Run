@@ -34,7 +34,6 @@ const MODEL_CREDITS=[
   {id:'people', title:'Free Pack - Lowpoly People', author:'PolyOne Studio (polyone)', url:'https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548'},
   {id:'biralo', title:'Catwoman', author:'DshGames', url:'https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc'},
   {id:'boksi', title:'Lady of the Asylum', author:'Nvikelo.Nyathi', url:'https://sketchfab.com/3d-models/lady-of-the-asylum-03c5802f43bb4fa7b7aef87ae290b9e6'},
-  {id:'lama', title:'WARRIOR MONK [Stylized] IDLE animation', author:'nottodayrender', url:'https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4'},
   {id:'himal', title:'Mount Everest, Himalayan Mountains', author:'Nate Loper (ArizonaGuide)', url:'https://sketchfab.com/3d-models/mount-everest-himalayan-mountains-d7ff695074b847b9b71744ebf20b82ea'},
   {id:'discoball', title:'Animated Disco Ball - Low Poly', author:'GrafilArtwork', url:'https://sketchfab.com/3d-models/animated-disco-ball-low-poly-714f0b588bf64c0daf83ea48588ca082'},
   {id:'dancefloor', title:'Animated Dance Floor neon lights', author:'WwWuengy', url:'https://sketchfab.com/3d-models/animated-dance-floor-neon-lights-440e71d520d94dccbb397a8a7df9bb47'},
