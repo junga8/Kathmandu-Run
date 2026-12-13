@@ -140,3 +140,25 @@ function updateWalkers(dt,t){
     w.g.position.set(w.x,0.25+Math.abs(Math.sin(t*5+w.ph))*0.05,-(w.d-dist)); w.g.rotation.z=Math.sin(t*5+w.ph)*0.04;
   }
 }
+
+/* ---------- contact shadows: a soft dark patch on the ground under every obstacle, vehicle, animal, the dogs and dancers on the
+   pavement and the chasing monkeys, so nothing floats. One instanced mesh: one draw call for all of them. ---------- */
+const SHADOW_MAX=72, NO_SHADOW=new Set(['wires','laundry','flyers','puddle','teargas','pothole','manhole','wheels','arrow','gate','bandh','nybanner','spring','dhara']);
+const shadowIM=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),
+  new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:0.85,polygonOffset:true,polygonOffsetFactor:-2}),SHADOW_MAX);
+shadowIM.frustumCulled=false; shadowIM.renderOrder=1; scene.add(shadowIM);
+const _sm=new THREE.Matrix4(), _sp=new THREE.Vector3(), _sq=new THREE.Quaternion(), _ss=new THREE.Vector3(), _sl=new THREE.Matrix4();
+function updateShadows(){
+  let n=0; world.updateMatrixWorld();
+  for(const o of activeObs){
+    if(n>=SHADOW_MAX) break;
+    const d=o.def, m=o.mesh; if(!m.visible||d.full||NO_SHADOW.has(o.type)) continue;
+    const ahead=o.d-dist; if(ahead<-8||ahead>90) continue;
+    const x=m.position.x, onPave=Math.abs(x)>3.62;   // the pavement is 0.3 m up beyond the kerb
+    const w=d.hw>0?d.hw*2+0.25:1.3, l=(d.len||1)+0.5;
+    _sl.compose(_sp.set(x,onPave?0.31:0.03,m.position.z),_sq.identity(),_ss.set(w,1,l)); _sm.multiplyMatrices(world.matrixWorld,_sl);
+    shadowIM.setMatrixAt(n++,_sm);
+  }
+  for(const k of monkeys){ if(n>=SHADOW_MAX||!k.g.visible) continue; _sm.compose(_sp.set(k.g.position.x,0.03,k.g.position.z),_sq.identity(),_ss.set(0.9,1,1.1)); shadowIM.setMatrixAt(n++,_sm); }
+  shadowIM.count=n; shadowIM.instanceMatrix.needsUpdate=true;
+}

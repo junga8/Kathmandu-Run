@@ -122,13 +122,14 @@ The service-worker cache is now `momo-run-v18`.
 | (this) | Losar, a new festival (Sonam Losar 5–9 Feb, Gyalpo Losar 8–11 Mar 2027). Families in their best dark bakhu, with the striped pangden apron, and men in chuba walk the kora at Boudha and climb Swayambhu. More butter lamps are lit at Boudha, every string of prayer flags in Thamel is up, and the greeting is "Losar Tashi Delek!". No masked dances (your call: they are monastery rites). | No new models: the families are the existing people with a new apron. Boudha with Losar crowds: 219 draw calls. | The Sherpa, Tamang and Tibetan new year is part of Kathmandu too. |
 | (this) | Nepali New Year, a new festival (12–15 Apr 2027). Red cloth banners across the street read "नयाँ वर्ष २०८४ को शुभकामना" (the year is worked out from the date), more people are out and dancing, and Basantapur has concert stages with a band and a crowd. | No new assets: the banner uses the Baloo 2 font the game already ships (OFL, in LICENSES). Basantapur with stages: 220 draw calls; Thamel with a banner: 266. | Every Nepali knows 1 Baisakh, at home and abroad. |
 
-The service-worker cache is now `momo-run-v42`.
+The service-worker cache is now `momo-run-v44`.
 
 ## Round 6: the graphics refactor (docs/briefs/graphics-refactor.md)
 
 | Commit | Change | Before → after | Why it's better for the player |
 | --- | --- | --- | --- |
 | (this) | Two measuring tools. `npm run lookbook` photographs every place with no screen text, and every obstacle 30 m ahead, with frame rate, draw calls and triangles (`docs/lookbook/<label>/`; images stay local). `npm run perf` runs three busy places in Chrome's phone profile (390×844 at 3×, 4× slower CPU) and fails when the budget breaks. | **Baseline (this Mac on battery, real GPU):** Swayambhu 60 fps, 1% low 60, 343 draw calls, 346k triangles; Boudha 60 fps, 340, 309k; Thamel at night 60 fps, 353, 440k. Longest start-up task 359 ms. **Over budget:** draw calls (300) in all three, start-up task (300 ms). Look-book: 188–358 draw calls across the 13 places. At 30 m in a portrait phone view, a microbus is about 25 px wide. | Every look change from now on is measured against this, so nothing gets prettier at the cost of a phone. |
+| (this) | Contact shadows: a soft dark patch on the ground under every obstacle, vehicle, animal, the dogs and dancers on the pavement, and the chasing monkeys. | One instanced mesh for all of them: +1 draw call (260 → 261 in the same frozen view). Phone profile: Swayambhu 343 → 337 draw calls, Boudha 340 → 332, Thamel 353 → 332 (run-to-run spread; still over the 300 budget, which the atlas step addresses); 60 fps unchanged. | Nothing floats: you can see where a tempo or a cart stands on the road, so you can judge when to jump. |
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.

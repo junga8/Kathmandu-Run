@@ -54,7 +54,7 @@ function frame(now){
   if(dbg) updateDebug(dt);
   adaptResolution(dt);
   if(dt>0.05) dt=0.05;
-  if(freezeT>0&&state!=='paused'){freezeT-=dt;updateOverlays(dt);renderer.render(scene,camera);return;}   // hit-stop
+  if(freezeT>0&&state!=='paused'){freezeT-=dt;updateOverlays(dt);updateShadows();renderer.render(scene,camera);return;}   // hit-stop
   if(slowT>0&&state==='play'){const ts=0.35+0.65*(1-slowT/0.7);slowT=Math.max(0,slowT-dt);dt*=ts;}       // slow motion after losing a life
   try{
   if(state!=='paused'){
@@ -66,7 +66,7 @@ function frame(now){
     else if(state==='over') overT+=dt;
     updateTrack(tSec); updateObstacles(dt); updateMomos(dt,tSec); updatePickups(dt,tSec);
     updateEmitters(dt); updateParticles(dt); updateFlocks(dt,tSec); updateSkyKites(tSec); updateTihar(tSec); updateBirds(dt,tSec); updateWalkers(dt,tSec); updateRain(dt);
-    poseRunner(dt,tSec); updateMonkeys(dt,tSec); updateLighting(dt,tSec); updateLandmarks(dt); updateCamera(dt,tSec);
+    poseRunner(dt,tSec); updateMonkeys(dt,tSec); updateShadows(); updateLighting(dt,tSec); updateLandmarks(dt); updateCamera(dt,tSec);
     if(state==='play'){hudAcc+=dt;if(hudAcc>=0.1){updateHUD(hudAcc);hudAcc=0;}}   // DOM updates 10× a second
     updateOverlays(dt);
   }
