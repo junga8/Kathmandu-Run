@@ -52,7 +52,7 @@ const ZONES=[
   {key:'basantapur',name:'Basantapur Durbar Square',sub:'Pagodas & pigeons',len:650,tint:0xffd8b0,road:2,roadTint:0xffffff,sw:0xe6dccb,pigeons:true},
   {key:'patan',name:'Patan Durbar Square',sub:'Stone temples of Lalitpur',len:650,tint:0xffe2c4,road:5,roadTint:0xffffff,sw:0xe2d2bc,pigeons:true},
   {key:'pashupati',name:'Pashupatinath Ghats',sub:'Evening aarti by the Bagmati',len:600,tint:0xffa080,road:2,roadTint:0xb8aa98,sw:0xc8b8a4,dusk:true},
-  {key:'boudha',name:'Boudhanath',sub:'Circle the great stupa',len:700,tint:0xe0ecff,road:3,roadTint:0xffffff,sw:0xf6f4f0},
+  {key:'boudha',name:'Boudhanath',sub:'Circle the great stupa',len:700,tint:0xe0ecff,road:3,roadTint:0xffffff,sw:0xf6f4f0,pigeons:true},   // the pigeons round the stupa
   {key:'swayambhu',name:'Swayambhu Stairs',sub:'365 steps to the top',len:650,tint:0xdcffd4,road:4,roadTint:0xffffff,sw:0xc8c4b8,uphill:true},
   {key:'ring',name:'Ring Road Bonus Stage',sub:'Dusty! Grab a mask, grab the momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
 ];
