@@ -2,7 +2,7 @@
 'use strict';
 /* =====================================================================
    8b. STREET LIFE — the people and animals of the road, built from the CC-BY models (see MODEL_CREDITS):
-   street dogs, goats and chickens, protesters and riot police for a bandh.
+   street dogs (trotting, and asleep in the road), chickens, protesters and riot police for a bandh.
    People reuse Raju's model: posed once, then baked into a plain mesh, so a whole crowd is one draw call.
    Every builder falls back to the hand-built version when a model did not load.
    ===================================================================== */
@@ -10,7 +10,7 @@ const STREET_MAT=new THREE.MeshLambertMaterial({vertexColors:true});
 
 /* ---------- animals ---------- */
 const DOG_RY=Math.PI;   // the dog model faces -z; turn it to face +z (towards the runner)
-const DOG_FIT={h:0.6}, GOAT_FIT={h:0.92}, HEN_FIT={h:0.58};
+const DOG_FIT={h:0.6}, HEN_FIT={h:0.58};
 const DOG_TINTS=[0xffffff,0xb09078,0x5a4c44,0x2e2a28];   // tan as modelled, brown, dark brown, black
 const _tintMats={};
 /** The model's material, multiplied by a tint (vertex colour x material colour): a brown dog from the tan one. */
@@ -160,23 +160,37 @@ function buildDogPair(){
   g.userData.dog=a; g.userData.anim=animDogPair; return g;
 }
 function animDogPair(o,t){const a=o.mesh.userData.dog, f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*_dogFrames.length); if(a.geometry!==_dogFrames[f]) a.geometry=_dogFrames[f]; a.position.x=Math.sin(t*0.8+o.ph*6)*0.12;}
-/** A herd of three goats walking down the road towards you (Dashain is coming). Jump them. */
-function buildGoats(){
-  const at=[[-0.45,-0.7,rand(-.2,.2),rand(0.88,1.02),0],[0.4,0.05,rand(-.2,.2),rand(0.88,1.02),1.9],[-0.1,0.8,rand(-.2,.2),rand(0.88,1.02),3.7]];
-  const fr=gaitFrames('goat',GOAT_FIT,0.45,at,6,0.45); if(!fr) return null;
-  const g=new THREE.Group(), m=new THREE.Mesh(fr[0],tintMat('goat',pick([0xffffff,0xffffff,0xd8c4a8]))); g.add(m);
-  g.userData.frames=fr; g.userData.body=m; g.userData.herd=true; g.userData.anim=animGoats; return g;
+/** Street dogs asleep in the road, as they are all over the valley: two or three stretched out on their sides in the
+ *  sun, taking no notice of the traffic. Jump them. One mesh (one draw call); n = 1 for a single dog on the pavement. */
+const _napGeos={};
+function napGeo(n){
+  const V=_napGeos[n]||(_napGeos[n]=[]); if(V.length>=3) return pick(V);   // a few layouts per size, shared
+  const src=modelGeo('dog',DOG_FIT); if(!src||!walkingModel('dog',DOG_FIT,0.34)) return null; const sp=compactSplit('dog'); if(!sp) return null;
+  if(!src.boundingBox) src.computeBoundingBox(); const b=src.boundingBox, w=b.max.x-b.min.x, h=b.max.y-b.min.y;
+  const spots=n===1?[[0,0]]:[[-0.42,-0.6],[0.42,0.1],[-0.12,0.82]], parts=[], M=new THREE.Matrix4(), T=new THREE.Matrix4(), L=new THREE.Matrix4();
+  for(let i=0;i<n;i++){const [x,z]=spots[i], side=Math.random()<0.5?1:-1, sc=rand(1.0,1.15), tuck=rand(0.45,0.8);
+    // roll onto its side about the long axis, rest it on the road, turn it any which way
+    M.makeTranslation(x,0,z).multiply(T.makeRotationY(rand(0,Math.PI*2))).multiply(T.makeScale(sc,sc,sc))
+     .multiply(T.makeTranslation(side*h*0.5,w*0.5-0.03,0)).multiply(T.makeRotationZ(side*Math.PI/2));
+    parts.push({g:sp.geos[4],c:null,m:M.clone()});
+    // legs drawn in towards the belly, as a dog sleeps (the model faces -z: legs 0 and 1 are the front pair)
+    for(let q=0;q<4;q++){const [px,pz]=sp.piv[q], a=(q<2?-1:1)*tuck*rand(0.8,1.2);
+      L.copy(M).multiply(T.makeTranslation(px,sp.top,pz)).multiply(T.makeRotationX(a)).multiply(T.makeTranslation(-px,-sp.top,-pz)); parts.push({g:sp.geos[q],c:null,m:L.clone()});}}
+  const g=mergeParts(parts); V.push(g); return g;
 }
-function animGoats(o,t){const u=o.mesh.userData, f=Math.floor(((o.d*0.72+o.ph*3)%1+1)%1*u.frames.length); if(u.body.geometry!==u.frames[f]) u.body.geometry=u.frames[f]; o.mesh.rotation.y=Math.sin(t*0.7+o.ph*5)*0.06;}
-/** Pavement life, always on the move: chickens strutting and pecking, a dog trotting along, a goat being walked
- *  to market, or a row of parked scooters. Decoration only. */
+function buildDogNap(n){
+  const geo=napGeo(n||(Math.random()<0.5?2:3)); if(!geo) return null;
+  const g=new THREE.Group(), m=new THREE.Mesh(geo,tintMat('dog',pick(DOG_TINTS))); g.add(m);
+  g.userData.nap=m; g.userData.anim=(o,t)=>{m.scale.y=1+Math.sin(t*1.9+o.ph*7)*0.04;}; return g;   // slow breathing
+}
+/** Pavement life: chickens strutting and pecking, a dog trotting along or one asleep on the step, or a row of
+ *  parked scooters. Decoration only. */
 function buildHens(){const g=new THREE.Group(); for(let i=0;i<randi(1,2);i++){const m=modelMesh('hen',HEN_FIT); if(!m) return buildScooters(); m.position.set(rand(-.4,.4),0,rand(-.7,.7)); m.rotation.y=rand(-.5,.5); g.add(m);}
   g.userData.anim=(o,t)=>o.mesh.children.forEach((m,i)=>{const p=t*2.6+i*2+o.ph*9; m.rotation.x=Math.max(0,Math.sin(p))*0.45; m.position.y=Math.abs(Math.sin(p*3.2))*0.03;}); return g;}
-let _paveDog=null, _paveGoat=null;
+let _paveDog=null;
 function walker(frames,tint,id){const g=new THREE.Group(), m=new THREE.Mesh(frames[0],tintMat(id,tint)); g.add(m);
   g.userData.anim=(o)=>{const f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*frames.length); if(m.geometry!==frames[f]) m.geometry=frames[f];}; return g;}
 function buildPaveDog(){_paveDog=_paveDog||gaitFrames('dog',DOG_FIT,0.34,[[0,0,DOG_RY,1.15,0]],6,0.6); return _paveDog?walker(_paveDog,pick(DOG_TINTS),'dog'):buildScooters();}
-function buildPaveGoat(){_paveGoat=_paveGoat||gaitFrames('goat',GOAT_FIT,0.45,[[0,0,0,1,0],[0.35,-0.9,0.1,0.8,2]],6,0.45); return _paveGoat?walker(_paveGoat,0xffffff,'goat'):buildScooters();}
 
 /* ---- People moving to real motion capture (MOVES, 08a-moves.js) on the Raju rig: one skinned mesh each, keyframes blended live ---- */
 const _moveQ={}, _lookCols={};

@@ -21,7 +21,7 @@ Every asset and dependency that ships with the game. **Status** is OK, FLAG (OK 
 | assets/models/bhairav.kdm + bhairav.jpg | [Kala Bhairava w/ 2 LOD - Nepal Heritage](https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7) | 3Dystopia | CC BY 4.0 | yes (in game) | yes | OK |
 | assets/models/kastha.kdm | [Kasthamandap \|\| Nepali Temple](https://sketchfab.com/3d-models/kasthamandap-nepali-temple-f9b6e7c807a04690beb3a071236ada3f) | RPSMABT | CC BY 4.0 | yes (in game) | yes | OK |
 | assets/models/dog.kdm | [Low poly doggy](https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a) | Joe McDowall | CC BY 4.0 | yes (in game) | yes | OK |
-| assets/models/goat.kdm | [Goat](https://sketchfab.com/3d-models/goat-a1008ad98bdf420e80d46c29af1928c4) | sambasivarao | CC BY 4.0 | yes (in game) | yes | OK |
+| assets/models/goat.kdm | [Goat](https://sketchfab.com/3d-models/goat-a1008ad98bdf420e80d46c29af1928c4) | sambasivarao | CC BY 4.0 | no: file kept, no longer loaded (goats taken off the road) | yes | OK |
 | assets/models/hen.kdm | [Handpainted rooster and hen](https://sketchfab.com/3d-models/handpainted-rooster-and-hen-34b79d3f8adb43c583d08babf3ef6dc0) | Enkarra | CC BY 4.0 | yes (in game) | yes | OK |
 | assets/models/hiace.kdm | [1990 Toyota Hiace (H100)](https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71) | ImperialBlue3D | CC BY 4.0 | yes (in game) | yes | OK |
 | assets/models/tanker.kdm | [10,000L Clean Water Bowser Truck](https://sketchfab.com/3d-models/10000l-clean-water-bowser-truck-dec9adee220b4bc186a07a75d83a9210) | KABURA KURIA | CC BY 4.0 | yes (in game) | yes | OK |

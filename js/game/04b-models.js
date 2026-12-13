@@ -24,7 +24,6 @@ const MODEL_CREDITS=[
   {id:'bhairav',title:'Kala Bhairava w/ 2 LOD - Nepal Heritage', author:'3Dystopia', url:'https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7'},
   {id:'kastha',title:'Kasthamandap || Nepali Temple', author:'RPSMABT', url:'https://sketchfab.com/3d-models/kasthamandap-nepali-temple-f9b6e7c807a04690beb3a071236ada3f'},
   {id:'dog',   title:'Low poly doggy', author:'Joe McDowall', url:'https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a'},
-  {id:'goat',  title:'Goat', author:'sambasivarao', url:'https://sketchfab.com/3d-models/goat-a1008ad98bdf420e80d46c29af1928c4'},
   {id:'hen',   title:'Handpainted rooster and hen', author:'Enkarra', url:'https://sketchfab.com/3d-models/handpainted-rooster-and-hen-34b79d3f8adb43c583d08babf3ef6dc0'},
   {id:'hiace', title:'1990 Toyota Hiace (H100)', author:'ImperialBlue3D', url:'https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71'},
   {id:'tanker',title:'10,000L Clean Water Bowser Truck', author:'KABURA KURIA', url:'https://sketchfab.com/3d-models/10000l-clean-water-bowser-truck-dec9adee220b4bc186a07a75d83a9210'},

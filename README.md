@@ -16,7 +16,7 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **One continuous run:** Play takes you through twelve places in a row, from Thamel in the morning to Thamel at night, and the day moves on as you go. Score, lives and momos carry on throughout. Most places have their own challenge and music: porters in Asan, shop shutters in Putalisadak, rooftops in Patan, the Kalanki jam, thieving monkeys at Swayambhu, the Dharahara climb, washing lines in Samakhusi and blackouts in Thamel at night. After the last place the tour starts again at dawn, faster.
 - **Places:** start a run from any place you have reached before.
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
-- **Street life:** street dogs and goat herds trotting down the road towards you, chickens, dogs and goats walking the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
+- **Street life:** street dogs trotting down the road towards you or asleep in it, chickens and dogs walking or napping on the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
 - **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Raju and Hero Dai dancing on the runner screen.
 - **Runners:** Raju in daura-suruwal, **Hero Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit) and **Kichkandi** (the ghost of the old tales). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
 - **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
@@ -72,7 +72,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Kala Bhairava w/ 2 LOD - Nepal Heritage](https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7) | Dystopia | Kala Bhairav in Basantapur |
 | [Kasthamandap \|\| Nepali Temple](https://sketchfab.com/3d-models/kasthamandap-nepali-temple-f9b6e7c807a04690beb3a071236ada3f) | rpsmabt | Kasthamandap in Basantapur |
 | [Low poly doggy](https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a) | Joe McDowall | Street dogs and the chasing pack |
-| [Goat](https://sketchfab.com/3d-models/goat-a1008ad98bdf420e80d46c29af1928c4) | sambasivarao | Goat herds in the road and goats tied up on the pavement |
 | [Handpainted rooster and hen](https://sketchfab.com/3d-models/handpainted-rooster-and-hen-34b79d3f8adb43c583d08babf3ef6dc0) | Enkarra | Chickens on the pavement |
 | [1990 Toyota Hiace (H100)](https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71) | ImperialBlue3D | Microbuses |
 | [10,000L Clean Water Bowser Truck](https://sketchfab.com/3d-models/10000l-clean-water-bowser-truck-dec9adee220b4bc186a07a75d83a9210) | KABURA KURIA | Drinking-water tankers |

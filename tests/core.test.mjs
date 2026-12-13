@@ -245,7 +245,7 @@ test('10,000 generated rows each leave a way through', () => {
 test('a bandh road has no traffic or stalls, and every row still leaves a way through', () => {
   const R = makeRand(mulberry32(5150));
   let d = 100;
-  const bikeBlock = [-1e9, -1e9, -1e9], ok = new Set(['dog', 'crowd', 'bricks', 'tyre', 'goats', 'barrier', 'pothole', 'puddle']);
+  const bikeBlock = [-1e9, -1e9, -1e9], ok = new Set(['dog', 'crowd', 'bricks', 'tyre', 'dognap', 'barrier', 'pothole', 'puddle']);
   for (let i = 0; i < 5000; i++) {
     const plan = planRow(ctx(R, d, { bikeBlock, bandh: true, bonus: false, rush: false, indra: false }), R);
     for (const it of plan.items) if (it.k === 'obs' || it.k === 'obsC') assert.ok(ok.has(it.type), `row ${i}: a ${it.type} on a bandh day`);

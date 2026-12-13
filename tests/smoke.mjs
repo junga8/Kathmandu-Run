@@ -106,10 +106,10 @@ try {
       if(!activeObs.some(o=>o.type==='crowd'&&o.mesh.userData.frames)) throw new Error('protesters are not the Raju model');
       if(!activeObs.some(o=>o.type==='riot'&&o.mesh.userData.frames)) throw new Error('riot police are not the Raju model');
       for(let i=0;i<300&&ev;i++){ ${wait(0.05)}; } __kd.state`, 'bandh'],
-    ['street life: dogs, goats, chickens, scooters, microbus, tanker', `clearObstacles(); nextRowD=Infinity; const rs=Math.random;
-      try{ for(const r of [0.1,0.6,0.9]){ Math.random=()=>r; for(const t of ['dog','goats','hens','pavedog','pavegoat','scooters','microbus','bike','sajha']) spawnObs(t,1,dist+30+r*20,t.startsWith('pave')||t==='hens'||t==='scooters'?3.9:undefined); } } finally { Math.random=rs; }
+    ['street life: dogs (trotting, asleep), chickens, scooters, microbus, tanker', `clearObstacles(); nextRowD=Infinity; const rs=Math.random;
+      try{ for(const r of [0.1,0.6,0.9]){ Math.random=()=>r; for(const t of ['dog','dognap','hens','pavedog','pavenap','scooters','microbus','bike','sajha']) spawnObs(t,1,dist+30+r*20,t.startsWith('pave')||t==='hens'||t==='scooters'?3.9:undefined); } } finally { Math.random=rs; }
       if(!activeObs.some(o=>o.type==='dog'&&o.mesh.userData.dog)) throw new Error('dogs are not the model');
-      if(!activeObs.some(o=>o.type==='goats'&&o.mesh.userData.herd)) throw new Error('goats are not the model');
+      if(!activeObs.some(o=>o.type==='dognap'&&o.mesh.userData.nap)) throw new Error('sleeping dogs are not the model');
       if(!chaseDogs.every(d=>d.legs.length===4)) throw new Error('chasing dogs broken');
       ${wait(1.5)}; __kd.state`, 'street'],
     ['people moving to motion capture: a drunk uncle, wedding dancers', `clearObstacles(); const m=spawnObs('matwala',1,dist+40), d=spawnObs('dancers',1,dist+40,3.9);

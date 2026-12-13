@@ -238,11 +238,11 @@ function genRow(d){
   if(plan.usedPower) nextPowerD=d+rand(300,480);
   nextRowD=plan.next;
 }
-/** Life on the pavement beside a row: chickens, a dog or goats walking along, parked scooters. Decoration only. */
-const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavegoat',1],['dancers',0.9]];
+/** Life on the pavement beside a row: chickens, a dog walking along or asleep, parked scooters. Decoration only. */
+const PAVE=[['scooters',3],['hens',2],['pavedog',1.4],['pavenap',1.2],['dancers',0.9]];
 function pavement(d,len){
   if(Math.random()>0.42) return;
-  const t=rowCtx.bandh?pick(['scooters','hens','pavedog','pavegoat']):weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
+  const t=rowCtx.bandh?pick(['scooters','hens','pavedog','pavenap','pavenap']):weighted(Object.fromEntries(PAVE)), side=Math.random()<0.5?-1:1, o=spawnObs(t,1,d+rand(-2,len+4),side*rand(3.75,4.15));
   o.mesh.rotation.y=t==='scooters'?(side>0?0:Math.PI):0; o.ph=Math.random();
 }
 /** Tear gas: the screen hazes over and the runner coughs. */
@@ -335,9 +335,9 @@ function stumble(o,bounce){
 }
 /** People, animals and sacred things are never smashed, whatever power you have: they step aside (or, for a
  *  chaitya or the chariot, you slip past) and the run carries on. Only traffic and street clutter break. */
-const SPARE=new Set(['dog','goats','crowd','riot','porter','matwala','chaitya','chariot']);
+const SPARE=new Set(['dog','dognap','crowd','riot','porter','matwala','chaitya','chariot']);
 function spare(o){
-  o.ignore=true; if(o.type==='goats')Snd.bleat();
+  o.ignore=true; if(o.type==='dognap')Snd.bark();
   if(o.type!=='chaitya'&&o.type!=='chariot'){o.aside=o.x>P.x?1:o.x<P.x?-1:(Math.random()<0.5?-1:1); o.asideT=0;}
 }
 function hitObstacle(o){
@@ -511,7 +511,7 @@ function updateObstacles(dt){
       o.alerted=true; const s=o.def.sound;
       if(s==='tempo'){if(Math.random()<0.5)Snd.putter();else if(Math.random()<0.5)Snd.honk();}
       else if(s==='bus'){if(Math.random()<0.35)Snd.busTune();else if(Math.random()<0.5)Snd.honk();}
-      else if(s==='goat')Snd.bleat(); else if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
+      if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
     }
   }
 }
