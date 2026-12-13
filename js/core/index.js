@@ -7,3 +7,4 @@ export * from './powerups.js';
 export * from './score.js';
 export * from './save.js';
 export * from './spawn.js';
+export * from './wardrobe.js';

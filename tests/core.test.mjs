@@ -9,6 +9,7 @@ import {
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
   SAVE_KEY, BACKUP_KEY, CORRUPT_KEY, defaults, migrate, loadSave, writeSave,
   planRow, planSetPiece, checkPassable, LEN, PASS, DRIVES, driveStart, planLevelPiece, levelStars, levelUnlocked,
+  WARDROBE, outfitKey, outfitOf,
 } from '../js/core/index.js';
 
 const DT = 1 / 120;
@@ -149,12 +150,36 @@ test('a v2 save migrates to v3 without losing progress', () => {
   const s = loadSave(memStore({ kd_save_v2: JSON.stringify(v2) }));
   assert.equal(s.v, 3);
   assert.equal(s.best, 4210); assert.equal(s.bank, 380); assert.equal(s.runner, 'boksi'); assert.equal(s.outfit, 'dashain');
-  assert.deepEqual(s.owned, ['classic', 'dashain', 'pet']); assert.equal(s.pet, true); assert.equal(s.tut, true);
+  assert.deepEqual(s.owned, ['classic', 'dashain', 'pet', 'raju:dashain', 'hero:disco']); assert.equal(s.pet, true); assert.equal(s.tut, true);
+  assert.deepEqual(s.outfits, { raju: 'dashain', hero: 'disco' });   // the shared outfit becomes Raju's and Hero Dai's
   assert.deepEqual(s.missions.done, ['run500', 'cut']); assert.equal(s.missions.prog.dogs10, 4);
   assert.equal(s.set.music, false); assert.equal(s.set.dev, true);
   assert.equal(s.set.shake, true); assert.equal(s.set.reducedMotion, false);  // new settings get defaults
   assert.deepEqual(s.set.keys.jump, ['ArrowUp', 'w', 'W', ' ']);
   assert.deepEqual(s.levels, {});
+});
+
+test('every runner has a wardrobe: a free classic and priced outfits', () => {
+  for (const r of ['raju', 'hero', 'biralo', 'boksi']) {
+    const W = WARDROBE[r]; assert.ok(W && W.classic, r); assert.equal(W.classic.price, 0);
+    for (const id of Object.keys(W)) { assert.equal(typeof W[id].name, 'string'); assert.ok(W[id].price >= 0); assert.equal(typeof W[id].look, 'object'); }
+  }
+});
+
+test('outfits bought before wardrobes stay bought, for Raju and for Hero Dai', () => {
+  const s = migrate({ runner: 'hero', outfit: 'school', owned: ['classic', 'dashain', 'school', 'pet'] });
+  for (const k of ['raju:dashain', 'raju:school', 'hero:disco', 'hero:denim']) assert.ok(s.owned.includes(k), k);
+  assert.ok(!s.owned.includes('hero:inspector'));
+  assert.equal(outfitOf(s, 'raju'), 'school'); assert.equal(outfitOf(s, 'hero'), 'denim');
+  assert.equal(outfitOf(s, 'biralo'), 'classic');
+  const again = migrate(JSON.parse(JSON.stringify(s)));   // a new save keeps its own choices
+  assert.deepEqual(again.outfits, s.outfits); assert.deepEqual(again.owned, s.owned);
+});
+
+test('an outfit that is not owned or does not exist is never worn', () => {
+  const s = migrate({ owned: ['classic'], outfits: { raju: 'trekker', boksi: 'crown', hero: 7 } });
+  assert.equal(outfitOf(s, 'raju'), 'classic'); assert.equal(outfitOf(s, 'boksi'), 'classic'); assert.equal(s.outfits.hero, undefined);
+  s.owned.push(outfitKey('raju', 'trekker')); assert.equal(outfitOf(s, 'raju'), 'trekker');
 });
 
 test('the first version\'s best score is kept', () => {

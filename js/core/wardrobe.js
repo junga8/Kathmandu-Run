@@ -1,0 +1,61 @@
+// The wardrobe: each runner's own outfits, what they cost, and what each one looks like. One table for every
+// runner, so the runner screen, the save and the model builder all read the same thing.
+//
+// A look is plain data read by buildRaju (js/game/07-runner.js):
+//   orig: true            the model's own clothes (Biralo Didi, Kichkandi); add-ons below go on top
+//   top, vest, legs, shoes recolour the clothes regions of Raju's model (sleeves, chest, trousers, shoes)
+//   hat: 'topi'|'beanie'|'cap' (+ beanie / cap colour), sash, scarf, hasuli, garland, chain, pack, shades, mous, tika, daura
+
+export const WARDROBE = {
+  raju: {
+    classic: { name: 'Daura-Suruwal', price: 0, look: { top: 0xefe6cf, vest: 0x2b2d42, legs: 0xe8dfc6, sash: 0xe8202a, hat: 'topi', daura: true } },
+    dashain: { name: 'Dashain New Clothes', price: 150, look: { top: 0x1e88e5, vest: 0xd4a72c, legs: 0x23305e, sash: 0xffd400, hat: 'topi', daura: true, tika: true } },
+    school: { name: 'School Uniform', price: 300, look: { orig: true, hat: 'topi' } },   // the model's own sweater
+    trekker: { name: 'Everest Trekker', price: 500, look: { top: 0xff7a00, vest: 0x37474f, legs: 0x2b2d42, shoes: 0x6b4220, hat: 'beanie', beanie: 0xd32f2f, pack: 0x37474f } },
+  },
+  hero: {   // Raju's model as an old-school film hero: jacket sleeves (top), the shirt under it (vest), trousers
+    classic: { name: 'Leather Jacket', price: 0, look: { top: 0x2a1d16, vest: 0xf2efe8, legs: 0x1c2230, shoes: 0x111111, shades: true, mous: true, scarf: 0xc8102e } },
+    disco: { name: 'White Disco Suit', price: 150, look: { top: 0xf4f1ea, vest: 0xf4f1ea, legs: 0xf4f1ea, shoes: 0xf4f1ea, shades: true, mous: true, scarf: 0xd4a72c } },
+    denim: { name: 'Denim Jacket', price: 300, look: { top: 0x3c5a86, vest: 0xf2efe8, legs: 0x2a3550, shoes: 0x3a2a20, shades: true, mous: true } },
+    inspector: { name: 'Film Inspector', price: 500, look: { top: 0x24314f, vest: 0x2c3c60, legs: 0x24314f, shoes: 0x111111, shades: true, mous: true, hat: 'cap', cap: 0x24314f } },
+  },
+  biralo: {
+    classic: { name: 'Catsuit', price: 0, look: { orig: true } },
+    scarf: { name: 'Red Silk Scarf', price: 150, look: { orig: true, scarf: 0xc8102e } },
+    chain: { name: 'Gold Chain', price: 250, look: { orig: true, chain: 0xd4a72c } },
+  },
+  boksi: {
+    classic: { name: 'Pale Gown', price: 0, look: { orig: true } },
+    hasuli: { name: 'Silver Hasuli', price: 150, look: { orig: true, hasuli: 0xc9ccd2 } },
+    garland: { name: 'Marigold Garland', price: 250, look: { orig: true, garland: true } },
+  },
+};
+
+/** What an outfit is called in `save.owned`. Classic is everyone's and needs no key of its own. */
+export const outfitKey = (runner, id) => (id === 'classic' ? 'classic' : `${runner}:${id}`);
+export const ownsOutfit = (s, runner, id) => s.owned.includes(outfitKey(runner, id));
+
+/** The outfit a runner wears: the one picked for them, if it exists and is owned, else their classic. */
+export function outfitOf(s, runner) {
+  const W = WARDROBE[runner], id = s.outfits && s.outfits[runner];
+  return W && id && W[id] && ownsOutfit(s, runner, id) ? id : 'classic';
+}
+
+// Before every runner had a wardrobe, the four outfits were shared. A player who bought one keeps it for Raju and
+// gets Hero Dai's outfit at the same price.
+const HERO_FROM_SHARED = { dashain: 'disco', school: 'denim', trekker: 'inspector' };
+
+/** Fills s.outfits from `raw` (a save as read), or converts the shared outfits of an older save. */
+export function migrateWardrobe(s, raw) {
+  s.outfits = {};
+  if (raw && raw.outfits && typeof raw.outfits === 'object') {
+    for (const r of Object.keys(raw.outfits)) if (typeof raw.outfits[r] === 'string') s.outfits[r] = raw.outfits[r];
+    return s;
+  }
+  for (const k of Object.keys(HERO_FROM_SHARED)) {
+    if (!s.owned.includes(k)) continue;
+    for (const key of [outfitKey('raju', k), outfitKey('hero', HERO_FROM_SHARED[k])]) if (!s.owned.includes(key)) s.owned.push(key);
+  }
+  if (HERO_FROM_SHARED[s.outfit]) { s.outfits.raju = s.outfit; s.outfits.hero = HERO_FROM_SHARED[s.outfit]; }
+  return s;
+}

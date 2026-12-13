@@ -145,15 +145,17 @@ function refreshMissions(){
 const RUN_KEYS=Object.keys(RUNNERS);
 function refreshSelect(){
   const r=RUNNERS[SAVE.runner]; $('rName').textContent=r.name; $('rTag').textContent=r.tag;
-  const fixed=LOOKS[SAVE.runner]===ORIG4; $('outfits').style.display=$('outfitsHead').style.display=fixed?'none':'';   // Biralo Didi, Kichkandi and the warrior monk always wear their own clothes
-  $('outfits').innerHTML=Object.keys(OUTFITS).map(k=>{const o=OUTFITS[k],own=SAVE.owned.includes(k);
-    return `<button class="chip ${SAVE.outfit===k?'on':''} ${own?'':'lock'}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
+  // this runner's own wardrobe (js/core/wardrobe.js); Biralo Didi and Kichkandi keep their own clothes and add something on top
+  const W=WARDROBE[SAVE.runner]||{}, wearing=KDCore.outfitOf(SAVE,SAVE.runner);
+  $('outfitsHead').textContent=W.classic&&W.classic.look.orig&&SAVE.runner!=='raju'?'Add-ons':'Outfits';
+  $('outfits').innerHTML=Object.keys(W).map(k=>{const o=W[k],own=KDCore.ownsOutfit(SAVE,SAVE.runner,k);
+    return `<button class="chip ${wearing===k?'on':''} ${own?'':'lock'}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
   $('extras').innerHTML=Object.keys(EXTRAS).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];
     return `<button class="chip ${on?'on':''} ${own?'':'lock'}" data-ex="${k}">${own?'':LOCK_I}${e.name}${own?(on?' · on':' · off'):` · ${e.price}${MOMO_I}`}</button>`;}).join('');
   $('bankLine').textContent=`You have ${fmt(SAVE.bank)} momos to spend. Earn more by running and finishing missions.`;
-  $('outfits').querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const k=b.dataset.of,o=OUTFITS[k];
-    if(!SAVE.owned.includes(k)){if(SAVE.bank<o.price){toast(`Need ${o.price-SAVE.bank} more momos for ${o.name}`);Snd.thud();return;}SAVE.bank-=o.price;SAVE.owned.push(k);Snd.cheer();}
-    SAVE.outfit=k;save();rebuildRunner();refreshSelect();});
+  $('outfits').querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const k=b.dataset.of,o=W[k],key=KDCore.outfitKey(SAVE.runner,k);
+    if(!SAVE.owned.includes(key)){if(SAVE.bank<o.price){toast(`Need ${o.price-SAVE.bank} more momos for ${o.name}`);Snd.thud();return;}SAVE.bank-=o.price;SAVE.owned.push(key);Snd.cheer();}
+    SAVE.outfits[SAVE.runner]=k;save();rebuildRunner();refreshSelect();});
   $('extras').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const k=b.dataset.ex,e=EXTRAS[k];
     if(!SAVE.owned.includes(k)){if(SAVE.bank<e.price){toast(`Need ${e.price-SAVE.bank} more momos for the ${e.name}`);Snd.thud();return;}SAVE.bank-=e.price;SAVE.owned.push(k);SAVE[k]=true;Snd.cheer();}
     else SAVE[k]=!SAVE[k];

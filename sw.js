@@ -1,10 +1,10 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
 // Updates arrive automatically (network first); bump CACHE when files are added or removed so old copies are cleared.
-const CACHE = 'momo-run-v30';
+const CACHE = 'momo-run-v31';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js', 'js/boot.js', 'js/core/collide.js',
   'js/core/index.js', 'js/core/physics.js', 'js/core/powerups.js', 'js/core/rng.js', 'js/core/save.js',
-  'js/core/score.js', 'js/core/spawn.js', 'js/game/01-base.js', 'js/game/02-scene.js',
+  'js/core/score.js', 'js/core/spawn.js', 'js/core/wardrobe.js', 'js/game/01-base.js', 'js/game/02-scene.js',
   'js/game/03-textures.js', 'js/game/04-kit.js', 'js/game/04b-models.js', 'js/game/05-sky.js', 'js/game/06-track.js', 'js/game/06b-shops.js',
   'js/game/07-runner.js', 'js/game/08-monkeys.js', 'js/game/08a-moves.js', 'js/game/08b-street.js', 'js/game/09-obstacles.js', 'js/game/10-momos.js',
   'js/game/11-powerups.js', 'js/game/12-fx.js', 'js/game/13-lighting.js', 'js/game/14-audio.js',

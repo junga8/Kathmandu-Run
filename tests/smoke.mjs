@@ -92,7 +92,7 @@ try {
     ['Sketchfab models', `for(let i=0;i<300&&!lateModelsDone;i++) await new Promise(r=>setTimeout(r,100)); const n=Object.keys(MODELS).length; const miss=MODEL_CREDITS.filter(c=>!c.id.startsWith('move-')&&!MODELS[c.id]).map(c=>c.id).concat(MODELS.topip?[]:['topip']); if(miss.length) throw new Error(n+' models loaded, missing: '+miss.join(','));
       const rs=Math.random; try{ for(const r of [0.1,0.5,0.9]){ Math.random=()=>r; buildTempo(); buildSajha(); buildCow(); buildStall(); buildWheels(); buildGate(); buildChaitya(); for(const z of Object.values(Z)) for(let i=0;i<8;i++) buildDecor(z,new THREE.Group(),i%2?1:-1,i); } } finally { Math.random=rs; }
       if(!monkeys.every(m=>m.sync)) throw new Error('monkeys are not the skinned model');
-      const keep=[SAVE.runner,SAVE.outfit]; try{ for(const r of Object.keys(RUNNERS)) for(const o of Object.keys(OUTFITS)){ SAVE.runner=r; SAVE.outfit=o; rebuildRunner(); poseRunner(0.1,1); } } finally { [SAVE.runner,SAVE.outfit]=keep; rebuildRunner(); }
+      const keep=[SAVE.runner,SAVE.owned.slice(),{...SAVE.outfits}]; try{ for(const r of Object.keys(RUNNERS)) for(const o of Object.keys(WARDROBE[r])){ SAVE.runner=r; SAVE.owned.push(KDCore.outfitKey(r,o)); SAVE.outfits[r]=o; rebuildRunner(); poseRunner(0.1,1); } } finally { [SAVE.runner,SAVE.owned,SAVE.outfits]=keep; rebuildRunner(); }
       if(!RUNNERS.raju||!R) throw new Error('Raju missing');
       show('credits'); if(document.querySelectorAll('#credList .cred').length!==MODEL_CREDITS.length) throw new Error('credits list incomplete'); show('title'); n+' models'`, null],
     ['start a run as Raju', `SAVE.runner='raju'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],

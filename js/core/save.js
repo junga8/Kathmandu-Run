@@ -1,5 +1,6 @@
 // Save data: defaults, loading with migration from older versions, and writing.
 // Storage is any object with get(key, fallback) and set(key, value), so tests can use a plain map.
+import { migrateWardrobe } from './wardrobe.js';
 
 export const SAVE_KEY = 'kd_save_v3';
 export const BACKUP_KEY = 'kd_save_v3_backup';   // the last save that was written and read back intact
@@ -18,7 +19,8 @@ export const DEFAULT_KEYS = {
 const DEFAULTS = {
   v: 3,
   best: 0, bank: 0, bill: 1,
-  runner: 'raju', outfit: 'classic', owned: ['classic'],
+  runner: 'raju', outfit: 'classic', owned: ['classic'],   // outfit: the shared outfit of older saves (read only by the migration)
+  outfits: {},                                 // each runner's outfit: { raju: 'dashain', hero: 'disco' } (see wardrobe.js)
   pet: false, selfie: false, tut: false,
   missions: { prog: {}, done: [] },
   levels: {},                                  // per-level best: { stars, score, time }
@@ -65,6 +67,7 @@ export function migrate(raw, legacyBest = 0) {
     }
   }
   if (!s.owned.includes('classic')) s.owned.unshift('classic');
+  migrateWardrobe(s, raw);
   s.best = Math.max(s.best | 0, legacyBest | 0);
   s.v = 3;
   return s;

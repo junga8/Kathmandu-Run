@@ -1,7 +1,7 @@
 // Kathmandu Dash: Momo Run — runner. Loaded in order by js/boot.js; scripts share one global scope.
 'use strict';
 /* =====================================================================
-   7. RUNNERS — Aarav & Maya, outfits, extras
+   7. RUNNERS — the runners, their wardrobes, extras
    ===================================================================== */
 const RUNNERS={
   raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
@@ -11,12 +11,6 @@ const RUNNERS={
 };
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha and Dorje Lama were removed at the owner's request; old saves become Raju.) */
 const RIG_OF=id=>id==='raju'||id==='hero'?'raju':(RUNNERS[id]&&RUNNERS[id].model)||null;
-const OUTFITS={
-  classic:{name:'Classic',price:0},
-  dashain:{name:'Dashain New Clothes',price:150},
-  school:{name:'School Uniform',price:300},
-  trekker:{name:'Everest Trekker',price:500},
-};
 const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
@@ -31,18 +25,6 @@ const LOOKS={
     school:{top:0xf4f4f4,skirt:0x23305e,legs:0xf4f4f4,shoes:0x111111,ribbon:0x23305e,tie:0x23305e},
     trekker:{top:0x00a0b0,legs:0x37474f,shoes:0x6b4220,hat:'beanie',beanie:0x7b1fa2,pack:0xff7043,ribbon:0x7b1fa2},
   },
-  raju:{ // top = daura sleeves, vest = istakot over the chest, legs = suruwal; school keeps his own sweater
-    classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,sash:0xe8202a,hat:'topi',daura:true},
-    dashain:{top:0x1e88e5,vest:0xd4a72c,legs:0x23305e,sash:0xffd400,hat:'topi',daura:true,tika:true},
-    school:{orig:true,hat:'topi'},
-    trekker:{top:0xff7a00,vest:0x37474f,legs:0x2b2d42,shoes:0x6b4220,hat:'beanie',beanie:0xd32f2f,pack:0x37474f},
-  },
-  hero:{ // Raju's model as a film hero: jacket sleeves (top), the shirt under it (vest), trousers; dark glasses and a moustache
-    classic:{top:0x2a1d16,vest:0xf2efe8,legs:0x1c2230,shoes:0x111111,shades:true,mous:true,scarf:0xc8102e},
-    dashain:{top:0xf4f1ea,vest:0xf4f1ea,legs:0xf4f1ea,shoes:0xf4f1ea,shades:true,mous:true,tika:true,scarf:0xd4a72c},
-    school:{top:0x3c5a86,vest:0xf2efe8,legs:0x2a3550,shoes:0x3a2a20,shades:true,mous:true},
-    trekker:{top:0x1d3a2a,vest:0x2b2b2b,legs:0x3a3a30,shoes:0x6b4220,shades:true,mous:true,hat:'beanie',beanie:0x111111,pack:0x37474f},
-  },
 };
 /** How each runner runs. cad: steps per metre (×), hip: stride, knee: heel kick, arm: arm swing, fwd: arms held forward,
  *  elbow: elbow bend, out: arms away from the body, lean: forward lean (−) or chest up (+), bob: bounce, twist: shoulder
@@ -53,8 +35,9 @@ const RUN_STYLE={
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
   boksi: {cad:0.7, hip:0.22,knee:0.3, arm:0.12,fwd:0.55,elbow:0.15,out:0.1, lean:-0.04,bob:0,   twist:0.03,float:0.14},  // a ghost glides, feet under the gown
 };
-const ORIG4={classic:{orig:true},dashain:{orig:true},school:{orig:true},trekker:{orig:true}};   // their own clothes in every outfit
-LOOKS.biralo=ORIG4; LOOKS.boksi=ORIG4;
+// every runner's outfits come from one table, the wardrobe (js/core/wardrobe.js); aarav and maya above are the hand-built stand-in
+const WARDROBE=KDCore.WARDROBE;
+for(const id in WARDROBE){LOOKS[id]={}; for(const o in WARDROBE[id]) LOOKS[id][o]=WARDROBE[id][o].look;}
 const rigLater=m=>!MODELS[m]&&(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave
 if(!RUNNERS[SAVE.runner]) SAVE.runner='raju';
 /** Hide runners whose model failed to load (or never will); falls back to Raju if the saved runner is one of them. */
@@ -283,6 +266,7 @@ function skinnedRig(id,colours,mat,outlineMat){
   return {body,mesh,hull,bones,ix,restW,restP,holder,armDown,drive};
 }
 const RAJU_AT={Hips:[0,0.924,0],Head:[0,1.508,0],Spine2:[0,1.272,0.023]};   // where Raju's bones are: hats, masks and capes are placed for him
+const NECK_FIT={biralo:[0,-0.035,0.02],boksi:[0,-0.015,0.012]};
 function buildRaju(outfit,id='raju'){
   const mid=RIG_OF(id), L=LOOKS[id][outfit]||LOOKS[id].classic, M=MODELS[mid];
   const root=new THREE.Group(), rig=skinnedRig(mid,rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
@@ -301,9 +285,16 @@ function buildRaju(outfit,id='raju'){
   if(L.mous) khead.box(0.06,0.013,0.012,0x1a1310,0,1.538,-0.146);
   if(L.scarf){kc.add(gTor(1,0.25),L.scarf,0,1.43,-0.01,0.085,0.09,0.06,Math.PI/2,0,0); kc.box(0.05,0.2,0.016,L.scarf,0.04,1.3,-0.11,0,0,0.1);}
   if(L.hat==='beanie'){khead.add(gHemi,L.beanie,0,1.6,-0.045,0.112,0.15,0.14,0.15,0,0); khead.add(gTor(1,0.2),L.beanie,0,1.6,-0.045,0.11,0.13,0.135,Math.PI/2+0.15,0,0); khead.sph(0.04,0xffffff,0,1.76,-0.02);}
+  if(L.chain){kc.add(gTor(1,0.07),L.chain,0,1.4,-0.02,0.085,0.09,0.085,Math.PI/2+0.45,0,0); kc.sph(0.018,L.chain,0,1.335,-0.1,8);}   // gold chain with a pendant
+  if(L.hasuli) kc.add(gTor(1,0.17),L.hasuli,0,1.41,-0.04,0.11,0.11,0.105,Math.PI/2+0.5,0,0);   // a hasuli: the thick silver neck ring of village jewellery
+  if(L.garland) for(let i=0;i<20;i++){const a=i/20*Math.PI*2;   // marigolds strung round the neck, hanging lower in front
+    kc.sph(0.03,i%2?0xffb300:0xff6f00,Math.cos(a)*0.13,1.4+Math.sin(a)*0.11,Math.sin(a)*0.12,6);}
+  if(L.hat==='cap'){khead.cyl(0.113,0.08,L.cap,0,1.655,-0.045,16); khead.cyl(0.128,0.03,L.cap,0,1.705,-0.055,16,-0.1,0,0);   // peaked cap with a black visor and band
+    khead.cyl(0.115,0.018,0x111111,0,1.625,-0.045,16); khead.box(0.17,0.012,0.09,0x111111,0,1.622,-0.15,0.22,0,0);}
   if(L.pack){kc.box(0.3,0.38,0.14,L.pack,0,1.2,0.2); kc.box(0.24,0.12,0.06,L.pack,0,1.08,0.29);
     for(const s of [-1,1]) kc.box(0.035,0.34,0.02,0x222222,s*0.11,1.25,-0.13);}
-  addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(chestH,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
+  const neck=new THREE.Group(); neck.position.fromArray(NECK_FIT[id]||[0,0,0]); chestH.add(neck);   // scarves and garlands sit a little differently on each body
+  addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(neck,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
   let hat=null;
   if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
   const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(0,1.535,-0.135); mask.visible=false; headH.add(mask);
@@ -325,7 +316,7 @@ function rebuildRunner(){
   if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}
   // the chosen runner's model; while it is still loading, Raju stands in (the hand-built figure only if no model loaded at all)
   const ready=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&MODELS[m].bones);}, id=ready(SAVE.runner)?SAVE.runner:ready('raju')?'raju':null;
-  R=id?buildRaju(SAVE.outfit,id):buildRunner('aarav',SAVE.outfit); R.who=id; player.add(R.root);
+  R=id?buildRaju(KDCore.outfitOf(SAVE,id),id):buildRunner('aarav','classic'); R.who=id; player.add(R.root);
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);
