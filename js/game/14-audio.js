@@ -16,9 +16,14 @@ const MEL_DB=buildMel([[5,1],[5,1],[7,1],[5,1],[8,2],[7,1],[5,1],[6,1],[5,1],[3,
   [3,1],[3,1],[5,1],[3,1],[2,2],[3,1],[2,1],[1,1],[2,1],[0,2],[1,1],[2,1],[3,1],[-1,1],
   [5,1],[5,1],[7,1],[5,1],[8,2],[7,1],[8,1],[7,1],[5,1],[6,2],[5,1],[3,1],[5,1],[-1,1],
   [6,1],[5,1],[3,1],[5,1],[6,2],[7,2],[5,2],[3,1],[2,1],[0,2],[-1,2]]);
+const NO_MEL=[];
+// Om Mani Padme Hum, twice a bar of 16 half-beats: [syllable, half-beats, onset, vowel F1 & F2, nasal tail]
+const MANI=[['om',2,'',450,800,true],['ma',1,'m',700,1150,false],['ni',1,'n',300,2100,false],['pe',1,'p',450,1800,false],['me',1,'m',420,1900,false],['hum',2,'h',330,850,true]];
 const TRACKS={
   main:{bpm:BPM,low:LOW,slap:SLAP,mel:()=>MEL,tickEvery:2},
   dalbhat:{bpm:150,low:[1,0,1,0,1,0,0,1,1,0,1,0,1,0,1,0],slap:[0,1,0,1,0,1,1,0,0,1,0,1,0,1,1,1],mel:()=>MEL_DB,tickEvery:1},
+  // the prayer wheel: a low monks' chant of Om Mani Padme Hum over a drone, a slow drum and a singing bowl (synthesised, no recording)
+  mani:{bpm:84,low:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],slap:new Array(16).fill(0),mel:()=>NO_MEL,tickEvery:99,drone:98,bell:true,chant:true},
 };
 const Snd={
   ctx:null,master:null,mus:null,sfx:null,noise:null,rainG:null,step:0,nextT:0,last:{},track:'main',base:'main',bpmMul:1,
@@ -63,7 +68,20 @@ const Snd={
   playStep(s,t){const tr=TRACKS[this.track],i=s%16,sd=60/(tr.bpm*this.bpmMul)/2;if(tr.low[i])this.dhim(t);if(tr.slap[i])this.ta(t);if(i%tr.tickEvery===tr.tickEvery-1)this.tick(t);
     if(tr.drone&&i===0)this.drone(t,tr.drone,sd*16);
     if(tr.bell&&s%64===0)this.templeBell(t);
+    if(tr.chant){let at=0;for(const syl of MANI){if(at===s%8){this.voice(t,syl,syl[1]*sd);break;}at+=syl[1];}}
     const m=tr.mel()[s%64];if(m)this.flute(t,m.f,m.l*sd);},
+  /** One chanted syllable in a deep monk's voice: two buzzing oscillators through the vowel's two formants, a short
+   *  consonant at the start (m/n hum, p puff, h breath) and, for Om and Hum, a long closing hum. */
+  voice(t,[,,on,f1,f2,hum],dur){
+    const f=98, vEnd=hum?t+dur*0.5:t+dur*0.92;
+    const vg=this.g(this.mus); vg.gain.setValueAtTime(0.0001,t); vg.gain.exponentialRampToValueAtTime(0.09,t+(on==='m'||on==='n'?0.09:0.04)); vg.gain.setValueAtTime(0.09,vEnd-0.05); vg.gain.exponentialRampToValueAtTime(0.0001,vEnd+0.08);
+    const a=this.flt('bandpass',f1,6,vg), b=this.flt('bandpass',f2,9,vg), b2=this.ctx.createGain(); b2.gain.value=0.5; b2.connect(b);
+    for(const d of [1,1.006]){const o=this.osc('sawtooth',f*d,t,dur+0.1,a); o.connect(b2); if(hum) o.frequency.setValueAtTime(f*d,vEnd); o.frequency.linearRampToValueAtTime(f*d*(hum?0.97:1),t+dur);}
+    if(on==='m'||on==='n'||hum){const ng=this.g(this.mus), s0=hum?vEnd-0.06:t, s1=hum?t+dur:t+0.1;   // the nasal hum
+      ng.gain.setValueAtTime(0.0001,s0); ng.gain.exponentialRampToValueAtTime(0.11,s0+0.06); ng.gain.setValueAtTime(0.11,Math.max(s0+0.06,s1-0.12)); ng.gain.exponentialRampToValueAtTime(0.0001,s1+0.05);
+      this.osc('sawtooth',f*(hum?0.97:1),s0,s1-s0+0.1,this.flt('lowpass',320,0.8,ng));}
+    if(on==='p'||on==='h'){const pg=this.g(this.mus); this.env(pg,t,0.004,on==='p'?0.05:0.03,on==='p'?0.04:0.1); this.nz(t,0.12,this.flt('bandpass',on==='p'?900:1600,1,pg));}
+  },
   /** Tanpura-style drone under a level's track: the root and fifth, swelling once a bar. */
   drone(t,f,dur){for(const [r,a] of [[0.5,0.05],[0.75,0.03],[1,0.025]]){const g=this.g(this.mus);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+dur*0.3);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*1.02);
     const o=this.osc('triangle',f*r,t,dur*1.05,this.flt('lowpass',900,0.7,g));this.lfo(o.frequency,0.3,0.6,t,dur*1.05);}},

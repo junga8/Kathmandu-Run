@@ -98,7 +98,7 @@ const LEVEL_PIECES={
 function enterStage(i){
   const info=stageInfo(i), S=TOUR[i], L=info.lv; curStage=i;
   if(state==='play'){banner(info.name.toUpperCase(),info.desc.split(/[,.:]/)[0],2.6);Snd.bell();}
-  Snd.base=L&&TRACKS[L.id]?L.id:'main'; if(PW.dalbhat<=0) Snd.setTrack(Snd.base);
+  Snd.base=L&&TRACKS[L.id]?L.id:'main'; if(PW.dalbhat<=0&&PW.shield<=0) Snd.setTrack(Snd.base);
   const rec=SAVE.levels[S.id]||{stars:0,score:0}; if(!rec.reached){rec.reached=true;SAVE.levels[S.id]=rec;save();}
   maxStage=Math.max(maxStage,i);
   if(L){thiefT=6;blackoutAtD=dist+120;climbing=false;if(L.mech!=='blackout'&&state==='play'){hint(L.tip);tipT=4.5;}}

@@ -283,11 +283,13 @@ function startStarPower(){
   quip('dalbhat',2.4); Snd.oneUp(); Snd.setTrack('dalbhat'); shake(0.3); buzz([40,30,80]);
   burst(P.x,1.2,dist,0xffd23a,18); mission('dalbhat2');
 }
+/** The prayer wheel's music: monks chanting Om Mani Padme Hum while the shield lasts (Dal Bhat Power's track wins). */
+function shieldMusic(on){if(on){if(PW.dalbhat<=0)Snd.setTrack('mani');}else if(Snd.track==='mani')Snd.setTrack(Snd.base);}
 /** Ends the power: palette, outline, combo and music back to normal. quiet = no sound (run reset). */
 function endStarPower(quiet){
   for(const m of RUNNER_MATS) m.emissive.setRGB(0,0,0);
   if(R&&R.hulls) for(const h of R.hulls) h.visible=false;
-  Snd.setTrack(Snd.base); Snd.bpmMul=1; comboT=0; KDCore.comboReset(combo); showCombo(0);
+  Snd.setTrack(PW.shield>0&&!quiet?'mani':Snd.base); Snd.bpmMul=1; comboT=0; KDCore.comboReset(combo); showCombo(0);
   if(!quiet&&state==='play'){Snd.powerDown();grace=Math.max(grace,1.0);}
 }
 /** Star-power visuals each frame: golden/rainbow palette, outline, sparkle trail, steam, last-2-seconds warning. */
@@ -320,7 +322,7 @@ function hulkSmash(o){const m=KDCore.comboHit(combo);comboT=2;showCombo(m);
   burst(o.x,1.2,o.d,0xffd23a,10);burst(o.x,0.8,o.d,0xc8b898,14);Snd.smash(m);hitStop(0.06);shake(0.25);buzz(40);
   score+=50*m*mult();releaseObs(o);}
 function smash(o){burst(o.x,1,o.d,0xc8b898,12);Snd.thud();shake(0.15);releaseObs(o);}
-function consumeShield(){lvlHits++;PW.shield=0;grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
+function consumeShield(){lvlHits++;PW.shield=0;shieldMusic(false);grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
 function stumble(o,bounce){
   o.ignore=true;
   if(invincible()) return;
@@ -560,6 +562,7 @@ function activatePower(type){
   if(type==='topi'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhaka topi! +1 life');return;}
   if(type==='achar'){score+=150*mult();streak+=5;Snd.cheer();toast('Achar! +150');return;}
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
+  if(type==='shield') shieldMusic(true);
   if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}
 }
 function updatePickups(dt,t){
@@ -588,7 +591,7 @@ function updatePlay(dt,t){
   const nSub=Math.max(1,Math.ceil(dt*120)), h=dt/nSub;
   for(let i=0;i<nSub&&state==='play';i++){dist+=speed*h;updatePlayer(h);}
   if(Math.floor((dist-runStart)/50)!==Math.floor((dist-runStart-step)/50)){mission('run500',dist-runStart,true);mission('run2k',dist-runStart,true);}
-  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='kite'){grace=Math.max(grace,1.6);P.vy=0;P.grounded=false;}if(k==='chiya')grace=Math.max(grace,1.0);if(k==='dalbhat')endStarPower();}
+  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='kite'){grace=Math.max(grace,1.6);P.vy=0;P.grounded=false;}if(k==='chiya')grace=Math.max(grace,1.0);if(k==='dalbhat')endStarPower();if(k==='shield')shieldMusic(false);}
   if(comboT>0){comboT-=dt;if(comboT<=0)showCombo(0);}
   updateStarPower(dt,t);
   grace=Math.max(0,grace-dt); blinkT=Math.max(0,blinkT-dt); chaseClose=Math.max(0,chaseClose-dt/5);
