@@ -118,9 +118,10 @@ function buildStall(){return mkModel(k=>{
 function buildBricks(){return mkModel(k=>{
   [[3,2],[3,1],[2,1]].forEach(([nx,nz],ly)=>{for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)k.box(0.42,0.26,0.62,pick([0xa0452c,0x8f3b25,0xb5523a]),(i-(nx-1)/2)*0.45,0.13+ly*0.27,(j-(nz-1)/2)*0.65,0,rand(-.1,.1),0);});
   for(let i=0;i<4;i++) k.box(0.4,0.12,0.2,0x9c4a30,rand(-0.8,0.8),0.06,rand(0.4,0.7),0,rand(0,3),0);});}
-function buildPothole(){return mkModel(k=>{
-  k.add(gCyl(1,1,14),0x3b3226,0,0.015,0,0.85,0.03,0.75); k.add(gCyl(1,1,14),0x6b6450,0,0.035,0,0.7,0.02,0.6);
-  for(let i=0;i<9;i++){const a=i/9*Math.PI*2;k.box(0.3,0.06,0.18,0x4a4640,Math.cos(a)*0.85,0.03,Math.sin(a)*0.75,0,-a,0);}});}
+function buildPothole(){return mkModel(k=>{   // a dark hole with a pale broken edge, and the bricks people stand round it as a warning
+  k.add(gCyl(1,1,14),0x1e1812,0,0.015,0,0.85,0.03,0.75); k.add(gCyl(1,1,14),0x3a2e22,0,0.03,0,0.55,0.02,0.45);
+  for(let i=0;i<11;i++){const a=i/11*Math.PI*2;k.box(rand(0.22,0.34),rand(0.05,0.1),0.16,0x9a9180,Math.cos(a)*0.86,0.04,Math.sin(a)*0.77,0,-a,rand(-0.2,0.2));}
+  for(let i=0;i<5;i++){const a=(i/5+rand(-0.04,0.04))*Math.PI*2;k.box(0.22,0.1,0.1,pick([0xa4512f,0x9a4a2c,0xb05a36]),Math.cos(a)*1.02,0.11,Math.sin(a)*0.92,rand(-0.3,0.3),-a+Math.PI/2,Math.PI/2*0.9);}});}
 function buildPuddle(){return mkModel(k=>{k.add(gCyl(1,1,16),0x4f6a78,0,0.02,0,1.0,0.02,1.1);k.add(gCyl(1,1,16),0x7d9aa8,0.2,0.035,-0.2,0.4,0.01,0.35);});}
 function buildWires(){   // sagging cables to slide under; a string of prayer flags tangled in them only where flags belong (flagPlace)
   const g=mkModel(k=>{
@@ -209,9 +210,11 @@ function buildArrow(){return mkModel((k,gk)=>{ // 'take the ramp' sign over a la
   for(const y of [2.86,3.12]){gk.box(0.36,0.07,0.04,0x3dff8a,-0.13,y,0.06,0,0,0.6);gk.box(0.36,0.07,0.04,0x3dff8a,0.13,y,0.06,0,0,-0.6);}});}
 // ---- Phase 3 level obstacles ----
 function buildManhole(){return mkModel(k=>{ // open manhole (Kalanki): a pit you must jump
-  k.add(gCyl(1,1,18),0x0b0b0b,0,0.012,0,0.62,0.02,0.62); k.tor(0.64,0.07,0x6d6d6d,0,0.03,0,Math.PI/2,0,0);
+  k.add(gCyl(1,1,18),0x0b0b0b,0,0.012,0,0.62,0.02,0.62); k.tor(0.64,0.07,0xa8a8a2,0,0.03,0,Math.PI/2,0,0);
   k.add(gCyl(1,1,18),0x5a5a5a,0.95,0.06,0.2,0.6,0.04,0.6,0.35,0,0.2);           // the lifted cover
-  k.cone(0.16,0.45,0xff6d00,-0.95,0.22,0.3,10); k.cyl(0.06,0.08,0xffffff,-0.95,0.26,0.3,10);});}
+  // road-works cones either side and a low striped tape between them: a low thing across the lane says "jump"
+  for(const x of [-0.72,0.72]){k.cone(0.15,0.6,0xff6d00,x,0.3,0.45,10); k.cyl(0.085,0.09,0xffffff,x,0.36,0.45,10); k.box(0.34,0.04,0.34,0x222222,x,0.02,0.45);}
+  for(let i=0;i<10;i++) k.box(0.144,0.06,0.015,i%2?0xffffff:0xd32f2f,-0.65+i*0.144+0.072,0.42,0.45);});}
 function buildSajha(){ // the big-vehicle slot: a Sajha bus, a long-route bus or a painted truck
   const r=Math.random();
   return (r<0.28&&modelGroup('bus',{ry:Math.PI/2,len:7.0,w:1.95,h:2.8,stretch:true}))
