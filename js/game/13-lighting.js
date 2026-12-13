@@ -7,8 +7,8 @@ const TODK=[[0.00,0xffc890,0xffc070,0.8,0.62,0.1],[0.10,0xf9d9a8,0xffe0a8,0.95,0
   [0.47,0xffc07a,0xffb070,0.9,0.72,0],[0.57,0xf47a4c,0xff7a40,0.68,0.56,0.2],[0.66,0x3d2d5e,0x9080c0,0.32,0.4,0.72],
   [0.73,0x101839,0x7f8fd0,0.22,0.32,1],[0.92,0x18204a,0x7f8fd0,0.22,0.32,1],[1.00,0xffc890,0xffc070,0.8,0.62,0.1]]
   .map(k=>({t:k[0],sky:new THREE.Color(k[1]),sun:new THREE.Color(k[2]),si:k[3],hi:k[4],n:k[5]}));
-let todT=0.03, lsTimer=0, lsNext=40, lsF=0, darkness=0, nightF=0, upF=0, rainF=0, fogF=0, duskF=0, dustF=0, fogDay=Math.random()<0.6;
-const zoneTint=new THREE.Color(0xffffff),_c1=new THREE.Color(),_c2=new THREE.Color(),WHITE=new THREE.Color(0xffffff),DUSK=new THREE.Color(0xff8a60),RAINSKY=new THREE.Color(0x7d8794),FOGSKY=new THREE.Color(0xe6e2da),DUSTSKY=new THREE.Color(0xc8a878);
+let todT=0.03, lsTimer=0, lsNext=40, lsF=0, darkness=0, nightF=0, upF=0, rainF=0, fogF=0, duskF=0, dustF=0, smogF=0, fogDay=Math.random()<0.6;
+const zoneTint=new THREE.Color(0xffffff),_c1=new THREE.Color(),_c2=new THREE.Color(),WHITE=new THREE.Color(0xffffff),DUSK=new THREE.Color(0xff8a60),RAINSKY=new THREE.Color(0x7d8794),FOGSKY=new THREE.Color(0xe6e2da),SMOGSKY=new THREE.Color(0xc9b48e),DUSTSKY=new THREE.Color(0xc8a878);
 const vignette=document.getElementById('vignette'), dustEl=document.getElementById('dust');
 function updateLighting(dt,t){
   if(state==='title'){const prev=todT;todT=(todT+dt/DAY_LEN)%1;if(todT<prev)fogDay=Math.random()<0.6;}
@@ -21,13 +21,16 @@ function updateLighting(dt,t){
   fogF+=((fogDay&&todT<0.16&&state!=='title'?1:0)-fogF)*damp(0.5,dt);
   duskF+=((zone.dusk?1:0)-duskF)*damp(0.5,dt);
   dustF+=((zone.bonus&&!curLevel&&PW.mask<=0&&state==='play'?1:0)-dustF)*damp(1.2,dt);
+  // exhaust and road dust on the main roads, thicker in a jam or rush hour; clean air on a bandh day and at the shrines
+  const smogT=state==='play'&&trafficAt(dist+20)==='main'?(ev&&(ev.type==='jam'||ev.type==='rush')?1:0.55):state==='play'&&trafficAt(dist+20)==='lanes'?0.25:0;
+  smogF+=(smogT-smogF)*damp(0.35,dt);
   nightF=lerp(a.n,b.n,f); const dayLight=1-nightF;
   darkness=Math.max(nightF,lsF,duskF*0.35);
   const bright=(1-0.82*lsF)*(1-0.3*rainF);
   _c1.copy(a.sky).lerp(b.sky,f).multiply(_c2.copy(WHITE).lerp(zoneTint,0.35));
-  _c1.lerp(DUSK,duskF*0.55*dayLight).lerp(RAINSKY,rainF*0.6*dayLight).lerp(FOGSKY,fogF*0.7*dayLight).lerp(DUSTSKY,dustF*0.75).multiplyScalar(bright);
+  _c1.lerp(DUSK,duskF*0.55*dayLight).lerp(RAINSKY,rainF*0.6*dayLight).lerp(FOGSKY,fogF*0.7*dayLight).lerp(SMOGSKY,smogF*0.45*(1-nightF*0.6)).lerp(DUSTSKY,dustF*0.75).multiplyScalar(bright);
   skyCol.copy(_c1); scene.fog.color.copy(_c1);
-  scene.fog.far=140-35*darkness-55*fogF-30*rainF-70*dustF; scene.fog.near=Math.max(4,45-20*darkness-32*fogF-15*rainF-38*dustF);
+  scene.fog.near=Math.max(4,45-20*darkness-32*fogF-15*rainF-38*dustF-22*smogF); scene.fog.far=Math.max(scene.fog.near+12,140-35*darkness-55*fogF-30*rainF-70*dustF-38*smogF);
   sunLight.color.copy(a.sun).lerp(b.sun,f).lerp(DUSK,duskF*0.4); sunLight.intensity=lerp(a.si,b.si,f)*(1-0.9*lsF)*(1-0.4*rainF);
   hemi.intensity=lerp(a.hi,b.hi,f)*(1-0.75*lsF); hemi.color.copy(WHITE).lerp(_c1,0.3);
   headlamp.intensity=darkness*1.9;
