@@ -1,6 +1,6 @@
 # Street life: making the road look like the Kathmandu Valley
 
-A plan; Phase 1 onwards is not yet built. It covers the owner's ask:
+A plan. Phase 1 is built (commits c93cb92 to 5b94256); Phases 2 to 4 need the owner's model picks. It covers the owner's ask:
 - Remove the cows and goats from the road.
 - Add street dogs, traffic, construction, pollution and noise.
 - Let each place feel like itself.

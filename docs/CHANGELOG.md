@@ -96,8 +96,19 @@ The service-worker cache is now `momo-run-v18`.
 | 4053309 | Real accessories from Sketchfab: Raju's trekker rucksack and a new Dusty Road Bandana outfit; Hero Dai's sunglasses on every look and a new Fedora Don outfit. | 4 CC BY models, +132 KB, credited. | Your picks: 1, 4, 11, 12. |
 | 55e387b | Rucksack straps now lie on Raju's chest and go over his shoulders; Hero Dai's moustache curves along his lip instead of sticking out. | Checked in run, jump, slide and back poses. | Your ask: make the new clothes fit. |
 | 435ccac | The pet puppy no longer wears the marigold mala or tika. | | Your ask. |
+| 71df436 | The top bar names the place you're in, then the next one ("SWAYAMBHU → PASHUPATI"). | **Before:** it showed only the next stop, and kept the last run's name for the first seconds. **After:** right from the first frame (checked starting at Swayambhu, Boudha and Maitighar). | Your report: the labels looked wrong. |
+| 7e510c9 | The Selfie Stick only shows with the Everest Trekker look. | Its shop button is hidden with other outfits. | Your ask. |
+| 9e7b129 | Prayer flags only in Thamel, Swayambhu and Boudha; everywhere else, black electric wires and cable coils. | Flags: Thamel 6 of 15 overheads, Asan and Patan 0 of 9, Swayambhu 9 of 10. | Your ask: look like Kathmandu. |
+| b660953 | Your four heritage models placed: the golden Nandi at Pashupatinath, Bhairav masks at Thamel curio shops and Basantapur, Yetkha Bahal's stupa in Thamel and Asan squares, chortens on Swayambhu's stairs. | Photo-scans cut to 4–5k triangles each, +178 KB, credited. | Your downloads. |
+| c58f7d1 | The street-life plan (docs/STREET-LIFE.md). | | Your ask: research first. |
+| c93cb92 | Cows off the road: taxis take their place. | The bull model is no longer loaded: −43.7 KB. | Your ask. |
+| 47c13af | Goats off the road: street dogs asleep in it instead, and asleep on the pavement. | The goat model is no longer loaded: −52.4 KB. Sleeping dogs are one mesh each, as the goats were. | Your ask: more street dogs. |
+| d4c904b | Each place gets its own traffic: buses only on the main roads, no taxis in the old city, no engines at the shrines. | New test: 9,000 rows across the mixes, none with the wrong vehicle, all passable. | Each place feels like itself. |
+| 457eb91 | Face masks on passers-by, most on the Ring Road and New Road. | Merged into the street mesh: no extra draw calls. | Air pollution, shown not told. |
+| fa85730 | Distant horns by place, more in a jam, none at the shrines or on a bandh day. | | Noise pollution, and the shrines' quiet feels like relief. |
+| 5b94256 | A light haze on the main roads, thicker in a jam. | Fog edge at Putalisadak 124 m (was 140 m). | Air pollution. |
 
-The service-worker cache is now `momo-run-v35`.
+The service-worker cache is now `momo-run-v38`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
