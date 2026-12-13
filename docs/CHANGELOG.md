@@ -90,8 +90,9 @@ The service-worker cache is now `momo-run-v18`.
 | a1dddff | The Dhaka topi gives +1 life (like juju dhau); the Topi Multiplier is gone. | Turns up only while you have fewer than 5 lives. | Your request. |
 | c48068e | Kite Flight lasts 15 seconds (was 6). | | Your request. |
 | 4bc236d | The prayer wheel shield plays a monks' chant of Om Mani Padme Hum while it lasts. | Synthesised in the browser, no recording. | Your request. |
+| 62692d0 | Power-ups come in a Lucky Chit (चिठ्ठा): grab it and a three-window reel spins; the middle one is yours. The draw helps whoever is struggling (more lives and shields on your last life or with the monkeys close); Dal Bhat Power is a rare jackpot. | Built in code, no new assets. Tested: the draw's bias, and a full chit payout in the smoke test. | Your request, picked from the mock-up. |
 
-The service-worker cache is now `momo-run-v32`.
+The service-worker cache is now `momo-run-v33`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
