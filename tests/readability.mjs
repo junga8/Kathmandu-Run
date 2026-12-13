@@ -2,7 +2,7 @@
 // how much of the picture it changes. The same frozen frame is drawn with the obstacle (and its contact shadow) and
 // without; "px" is how many pixels change visibly (luma step > 24 of 255), "strong" how many change a lot (> 64), and
 // "contrast" the mean luma step over the changed pixels, each averaged over 4 builds. Small px and low contrast = hard to read at speed.
-// Usage: node tests/readability.mjs [type,type…]   (prints a table; Q env adds query params, e.g. Q='&tone=old')
+// Usage: node tests/readability.mjs [type,type…]   (prints a table; Q env adds query params, e.g. Q='&tone=old'; TOD=0.8 for night)
 import { serve, launch, boot, sleep } from './lib/browser.mjs';
 
 const only = process.argv[2] ? process.argv[2].split(',') : null;
@@ -17,11 +17,12 @@ const GRAB = `window.__grab=()=>{renderer.render(scene,camera);const gl=renderer
 try {
   await boot(b, port, process.env.Q || '');
   await b.ev('__kd.skipTut(); __kd.start(); new Promise(r=>setTimeout(r,4000))'); await b.ev('__kd.god()');
-  await b.ev(`__kd.stage(0); clearObstacles(); new Promise(r=>setTimeout(r,4000))`);
+  const tod = process.env.TOD ? `setInterval(()=>{todT=${+process.env.TOD}},30);` : '';   // TOD=0.8: measure at night
+  await b.ev(`__kd.stage(0); clearObstacles(); ${tod} new Promise(r=>setTimeout(r,4000))`);
   await b.ev('hitStop(1e6); 1'); await sleep(300); await b.ev(GRAB);
   const types = only || await b.ev(`Object.keys(OBS).filter(t=>!OBS[t].decor)`);
   const rows = [];
-  for (const t of types) rows.push(await b.ev(`__measure('${t}',4)`));   // 4 builds each: colours and layouts are random
+  for (const t of types) rows.push(await b.ev(`__measure('${t}',${+(process.env.N||4)})`));   // 4 builds each (N=…): colours and layouts are random
   rows.sort((x, y) => x.px - y.px);
   console.log('type'.padEnd(10), 'px'.padStart(6), 'strong'.padStart(7), 'contrast'.padStart(9));
   for (const r of rows) console.log(r.t.padEnd(10), String(r.px).padStart(6), String(r.strong).padStart(7), String(r.contrast).padStart(9));
