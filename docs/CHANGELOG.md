@@ -107,6 +107,10 @@ The service-worker cache is now `momo-run-v18`.
 | 457eb91 | Face masks on passers-by, most on the Ring Road and New Road. | Merged into the street mesh: no extra draw calls. | Air pollution, shown not told. |
 | fa85730 | Distant horns by place, more in a jam, none at the shrines or on a bandh day. | | Noise pollution, and the shrines' quiet feels like relief. |
 | 5b94256 | A light haze on the main roads, thicker in a jam. | Fog edge at Putalisadak 124 m (was 140 m). | Air pollution. |
+| 60b0f29 | Face masks sit a little lower, over the mouth and chin. | | Looked like blindfolds on some faces. |
+| cbcff03 | Swayambhu starts on the busy road at the foot of the hill: full traffic, a bus and microbus jam to climb over, then the stairs. | Stop length 750 → 900 m (300 m of road). | Your ask: Swayambhu has traffic jams and buses. |
+| 8ede09c | More monkeys at Swayambhu. | Railing monkeys 0–2 → 1–3 per stretch, plus some on the wall and steps; thief monkeys every 5.5–9 s (was 9–14 s). | Your ask: it is the Monkey Temple. |
+| ab8592a | Mixed crowds at Swayambhu and Boudha: monks, devotees in red, tourists with backpacks, children, families. | 1–3 more people per stretch, merged into the street mesh: no extra draw calls. | Your ask: show how diverse these places are. |
 
 The service-worker cache is now `momo-run-v38`.
 
