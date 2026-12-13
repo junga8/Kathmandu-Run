@@ -284,13 +284,16 @@ function buildRaju(outfit,id='raju'){
     for(const s of [-1,1]) khead.box(0.006,0.01,0.1,0x0c0c0e,s*0.068,1.592,-0.1);}
   if(L.hat==='fedora'&&!acc('fedora',{w:0.34},headH,0,1.615,-0.04,0)) khead.cyl(0.13,0.1,0x2b2b2b,0,1.66,-0.04,14);
   if(L.bandana&&!acc('bandana',{w:0.2},headH,0,1.37,-0.07)) khead.box(0.18,0.1,0.03,0xb71c1c,0,1.5,-0.14);
-  if(L.mous) khead.box(0.06,0.013,0.012,0x1a1310,0,1.538,-0.146);
+  if(L.mous){khead.box(0.026,0.012,0.008,0x1a1310,0,1.538,-0.131);   // a moustache curved along the lip (measured on the body: the face is 13 cm in front of the head bone here)
+    for(const s of [-1,1]) khead.box(0.03,0.011,0.008,0x1a1310,s*0.024,1.535,-0.122,0,s*-0.55,s*-0.18);}
   if(L.scarf){kc.add(gTor(1,0.25),L.scarf,0,1.43,-0.01,0.085,0.09,0.06,Math.PI/2,0,0); kc.box(0.05,0.2,0.016,L.scarf,0.04,1.3,-0.11,0,0,0.1);}
   if(L.hat==='beanie'){khead.add(gHemi,L.beanie,0,1.6,-0.045,0.112,0.15,0.14,0.15,0,0); khead.add(gTor(1,0.2),L.beanie,0,1.6,-0.045,0.11,0.13,0.135,Math.PI/2+0.15,0,0); khead.sph(0.04,0xffffff,0,1.76,-0.02);}
   if(L.hat==='cap'){khead.cyl(0.113,0.08,L.cap,0,1.655,-0.045,16); khead.cyl(0.128,0.03,L.cap,0,1.705,-0.055,16,-0.1,0,0);   // peaked cap with a black visor and band
     khead.cyl(0.115,0.018,0x111111,0,1.625,-0.045,16); khead.box(0.17,0.012,0.09,0x111111,0,1.622,-0.15,0.22,0,0);}
   if(L.pack&&!acc('rucksack',{h:0.46},chestH,0,0.98,0.2)){kc.box(0.3,0.38,0.14,L.pack,0,1.2,0.2); kc.box(0.24,0.12,0.06,L.pack,0,1.08,0.29);}
-  if(L.pack) for(const s of [-1,1]) kc.box(0.035,0.34,0.02,0x222222,s*0.11,1.25,-0.13);   // the straps over the shoulders
+  if(L.pack){const sp=[[1.1,-0.112],[1.26,-0.106],[1.34,-0.097],[1.395,-0.074],[1.44,-0.036],[1.462,0.01],[1.44,0.06],[1.39,0.11]];   // straps laid along the chest and over the shoulders (1 cm off the body)
+    for(const s of [-1,1]) for(let i=0;i<sp.length-1;i++){const [y1,z1]=sp[i],[y2,z2]=sp[i+1],L_=Math.hypot(y2-y1,z2-z1);
+      kc.box(0.034,L_+0.006,0.01,0x222222,s*0.1,(y1+y2)/2,(z1+z2)/2,Math.atan2(z2-z1,y2-y1),0,0);}}
   addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(chestH,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
   let hat=null;
   if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
