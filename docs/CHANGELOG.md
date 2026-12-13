@@ -91,8 +91,10 @@ The service-worker cache is now `momo-run-v18`.
 | c48068e | Kite Flight lasts 15 seconds (was 6). | | Your request. |
 | 4bc236d | The prayer wheel shield plays a monks' chant of Om Mani Padme Hum while it lasts. | Synthesised in the browser, no recording. | Your request. |
 | 62692d0 | Power-ups come in a Lucky Chit (चिठ्ठा): grab it and a three-window reel spins; the middle one is yours. The draw helps whoever is struggling (more lives and shields on your last life or with the monkeys close); Dal Bhat Power is a rare jackpot. | Built in code, no new assets. Tested: the draw's bias, and a full chit payout in the smoke test. | Your request, picked from the mock-up. |
+| 8f1b6bd | Biralo Didi and Kichkandi wear only their own clothes; their add-ons are withdrawn and refunded. | Tested: the refund happens once. | Your request. |
+| 35e9e86 | A grander chit reveal: it flies up and unfolds, spins to a madal roll, rings out with bell, cymbal, golden rays and marigold petals, and the prize flies to where it applies. The Dal Bhat jackpot glows gold. | No new assets. | Your request. |
 
-The service-worker cache is now `momo-run-v33`.
+The service-worker cache is now `momo-run-v34`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
