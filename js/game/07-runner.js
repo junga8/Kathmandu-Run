@@ -45,6 +45,16 @@ const LOOKS={
     trekker:{top:0x1d3a2a,vest:0x2b2b2b,legs:0x3a3a30,shoes:0x6b4220,shades:true,mous:true,hat:'beanie',beanie:0x111111,pack:0x37474f},
   },
 };
+/** How each runner runs. cad: steps per metre (×), hip: stride, knee: heel kick, arm: arm swing, fwd: arms held forward,
+ *  elbow: elbow bend, out: arms away from the body, lean: forward lean (−) or chest up (+), bob: bounce, twist: shoulder
+ *  turn, float: hover off the ground (Kichkandi glides). The run cycle in poseRunner (17-flow.js) reads these. */
+const RUN_STYLE={
+  raju:  {cad:1,   hip:0.85,knee:1.5, arm:0.75,fwd:0,   elbow:1.15,out:0,   lean:0,    bob:0.06,twist:0.1, float:0},   // an everyday jog
+  hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping
+  biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
+  boksi: {cad:0.7, hip:0.22,knee:0.3, arm:0.12,fwd:0.55,elbow:0.15,out:0.1, lean:-0.04,bob:0,   twist:0.03,float:0.14},  // a ghost glides, feet under the gown
+  lama:  {cad:1.14,hip:1.08,knee:1.85,arm:0.9, fwd:0.25,elbow:1.75,out:0,   lean:-0.22,bob:0.05,twist:0.06,float:0},   // a kung-fu sprint: low, fists tight at the chest
+};
 const ORIG4={classic:{orig:true},dashain:{orig:true},school:{orig:true},trekker:{orig:true}};   // their own clothes in every outfit
 LOOKS.biralo=ORIG4; LOOKS.boksi=ORIG4; LOOKS.lama=ORIG4;
 const rigLater=m=>!MODELS[m]&&(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave

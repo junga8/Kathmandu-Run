@@ -399,13 +399,14 @@ function poseRunner(dt,t){
   const sel=state==='title'&&screen==='select';
   const running=state==='play'||(state==='intro'&&introT>1.3)||(state==='title'&&!sel);
   const cheer=!(r.rigId&&r.rigId!=='raju')&&(sel||(state==='intro'&&introT<1.3)||levelWon);   // the runners in their own models' clothes just stand, like people
-  P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8):2.5);
+  const St=RUN_STYLE[r.who]||RUN_STYLE.raju;   // each runner's own way of running
+  P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8)*St.cad:2.5);
   const p=P.runPhase,s=Math.sin(p);
   const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon,kite=PW.kite>0&&state==='play';
   // run cycle: hip swing, knee kicks up behind, elbows bent, arms opposite to legs
-  const knee=ph=>-(0.22+Math.max(0,-Math.sin(ph-0.4))*1.5);
-  let hL=s*0.85,hR=-s*0.85,kL=knee(p),kR=knee(p+Math.PI),fL=0.2,fR=0.2;
-  let sL=-s*0.75,sR=s*0.75,eL=1.15+Math.max(0,s)*0.3,eR=1.15+Math.max(0,-s)*0.3;
+  const knee=ph=>-(0.22+Math.max(0,-Math.sin(ph-0.4))*St.knee);
+  let hL=s*St.hip,hR=-s*St.hip,kL=knee(p),kR=knee(p+Math.PI),fL=0.2,fR=0.2;
+  let sL=St.fwd-s*St.arm,sR=St.fwd+s*St.arm,eL=St.elbow+Math.max(0,s)*0.3,eR=St.elbow+Math.max(0,-s)*0.3;
   if(!running&&!cheer){hL=hR=0;kL=kR=-0.05;sL=sR=0.05;eL=eR=0.2;}
   if(cheer){const w=Math.sin(t*6);hL=hR=0;kL=kR=-0.05;sL=2.7+w*0.15;sR=2.7-w*0.15;eL=eR=0.25;}
   if(air){hL=1.0;kL=-1.4;hR=-0.35;kR=-0.9;sL=sR=2.2;eL=eR=0.5;fL=fR=-0.3;}
@@ -418,8 +419,8 @@ function poseRunner(dt,t){
   ap(L[0].hip.rotation,hL);ap(L[1].hip.rotation,hR);ap(L[0].knee.rotation,kL);ap(L[1].knee.rotation,kR);
   ap(L[0].ankle.rotation,fL);ap(L[1].ankle.rotation,fR);
   ap(A[0].sh.rotation,sL);ap(A[1].sh.rotation,sR);ap(A[0].el.rotation,eL);ap(A[1].el.rotation,eR);
-  A[0].sh.rotation.z=-0.08; A[1].sh.rotation.z=0.08;
-  r.body.rotation.y=running&&!slide&&!cheer?s*0.1:0;
+  const out=running&&!cheer&&!air&&!slide&&!down?St.out:0; A[0].sh.rotation.z=-0.08-out; A[1].sh.rotation.z=0.08+out;
+  r.body.rotation.y=running&&!slide&&!cheer?s*St.twist:0;
   r.head.rotation.y=cheer?Math.sin(t*1.5)*0.25:(running?-s*0.08:0);
   r.head.rotation.x=running&&!slide?0.1:0;
   if(r.braid){r.braid.rotation.x=0.25+(running?0.35+Math.abs(s)*0.25:Math.sin(t*2)*0.06)+(air?0.5:0);r.braid.rotation.z=running?Math.cos(p)*0.22:0;}
@@ -430,7 +431,7 @@ function poseRunner(dt,t){
   if(r.hat&&(r.hat.material===topiMat||r.hat.material===topiGold)) r.hat.material=PW.multi>0?topiGold:topiMat;
   let rx=0; if(slide)rx=1.15; if(down)rx=1.45;
   P.rotX+=(rx-P.rotX)*damp(14,dt);
-  r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?-0.12:0);
+  r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?-0.12+St.lean:0);
   if(P.tumbleT>0) r.body.rotation.y+=Math.PI*4*(1-P.tumbleT/0.55);   // losing a life: a dizzy double spin, then back to running
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
@@ -449,7 +450,7 @@ function poseRunner(dt,t){
   hulkAura.visible=hulk;
   if(hulk){const pl=1+Math.sin(t*8)*0.08;hulkAura.scale.set(2.4*cs*pl,3.0*cs*pl,1);hulkAura.material.opacity=PW.dalbhat<2?(Math.sin(t*20)>0?0.5:0.12):0.42;}
   r.root.visible=!(blinkT>0&&Math.floor(blinkT*14)%2===0);
-  const bob=(P.grounded&&running&&!slide&&!cheer)?Math.abs(Math.sin(p))*0.06:0;
+  const glide=P.grounded&&running&&!slide&&!cheer, bob=glide?Math.abs(Math.sin(p))*St.bob+(St.float?St.float+Math.sin(t*2.2)*0.04:0):0;
   player.position.set(P.x,P.y+bob-(P.landT>0?P.landT*0.3:0)+(slide?0.05:0),0);
   shieldFx.visible=PW.shield>0; shieldFx.rotation.y=t*4; magFx.visible=PW.magnet>0; magFx.rotation.y=t*5;
   shadow.position.x=P.x; const sh=clamp(1-P.y/6,0.25,1); shadow.scale.setScalar(sh*cs); shadow.material.opacity=sh;
