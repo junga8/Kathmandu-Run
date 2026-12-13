@@ -17,7 +17,7 @@ let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true
 let tutorial=false, tutSteps=[], tutDid={};
 let nextRowD=0; const bikeBlock=[-1e9,-1e9,-1e9];
 const expired=[];   // reused list of power-ups that ran out this frame
-const mult=()=>PW.multi>0?2:1;
+const mult=()=>1;   // points multiplier: the Topi Multiplier is gone (the topi is an extra life now); every score line still goes through here
 const invincible=()=>PW.chiya>0||PW.kite>0||grace>0;
 
 function resetRun(){
@@ -428,7 +428,6 @@ function poseRunner(dt,t){
   r.mask.visible=PW.mask>0;
   if(r.cape){const hero=PW.dalbhat>0&&state==='play'; r.cape.visible=r.cape.userData.emblem.visible=hero;   // Dal Bhat hero suit
     if(hero) r.cape.rotation.x=-(0.12+(running&&!slide?0.32+Math.sin(t*16)*0.1:0.02)+(air?0.35:0));}
-  if(r.hat&&(r.hat.material===topiMat||r.hat.material===topiGold)) r.hat.material=PW.multi>0?topiGold:topiMat;
   let rx=0; if(slide)rx=1.15; if(down)rx=1.45;
   P.rotX+=(rx-P.rotX)*damp(14,dt);
   r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?-0.12+St.lean:0);
@@ -558,6 +557,7 @@ function activatePower(type){
   if(type==='marigold'){marigolds++;score+=25*mult();Snd.pop(1);mission('marigold20');return;}
   if(type==='dalbhat'){startStarPower();return;}
   if(type==='juju'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Juju dhau! +1 life');return;}
+  if(type==='topi'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhaka topi! +1 life');return;}
   if(type==='achar'){score+=150*mult();streak+=5;Snd.cheer();toast('Achar! +150');return;}
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
   if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}

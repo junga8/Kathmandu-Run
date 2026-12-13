@@ -61,7 +61,6 @@ const PU_ICONS={
   shield:svgI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M12 14v6M4 12h6M14 12h6"/>'),
   chiya:svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/>'),
   magnet:svgI('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>'),
-  multi:'x2',
   kite:svgI('<path d="M12 2 19 10 12 18 5 10z"/><path d="M12 2v16M5 10h14M12 18c1 2 -1 3 0 4"/>'),
   mask:svgI('<path d="M4 9c3-1 13-1 16 0v4c0 3-4 5-8 5s-8-2-8-5z"/><path d="M4 10 1 8M20 10l3-2M8 12h8"/>'),
 };

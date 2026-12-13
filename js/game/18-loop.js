@@ -111,7 +111,7 @@ const loadBar=$('loadBar');
  *  so nothing stalls the first time it appears in a run. */
 function prewarm(){
   for(const t in OBS) spawnObs(t,1,dist+30);
-  for(const t of Object.keys(PU_INFO).concat('marigold','juju','achar')) spawnPickup(t,1,dist+32);
+  for(const t of Object.keys(PU_INFO).concat('marigold','juju','topi','achar')) spawnPickup(t,1,dist+32);
   const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}});
   renderer.compile(scene,camera);
   for(const o of hidden) o.visible=false;

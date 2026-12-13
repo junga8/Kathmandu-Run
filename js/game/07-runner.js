@@ -47,7 +47,6 @@ function dropMissingRunners(final){
 }
 dropMissingRunners(false);
 const topiMat=new THREE.MeshLambertMaterial({map:topiTex});
-const topiGold=new THREE.MeshLambertMaterial({map:topiTex,color:0xffe680,emissive:0x664400});
 const omMat=new THREE.MeshLambertMaterial({map:omTex});
 const player=new THREE.Group(); scene.add(player);
 let R=null;   // current runner rig
