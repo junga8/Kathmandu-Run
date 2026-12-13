@@ -187,8 +187,8 @@ function buildRope(){return mkModel(k=>{ // Shivaratri: two kids hold a rope acr
   const KID=[0xe8202a,0x2f5f9a,0xf6c90e,0x3f7a42,0xd84315,0xe8e8f0];
   for(const s of [-1,1]) person(k,s*1.18,0,0,pick(KID),{woman:Math.random()<0.4,h:rand(1.0,1.22),ry:s*Math.PI/2,mask:false});
   for(let i=0;i<8;i++){const x0=-1.05+i*0.2625,x1=x0+0.2625,sag=y=>1.12-0.06*(1-y*y/1.1);   // a slack rope: lowest in the middle
-    const ya=sag(x0),yb=sag(x1); k.box(0.28,0.06,0.06,i%2?0xf2e6c8:0xe8202a,(x0+x1)/2,(ya+yb)/2,0,0,0,Math.atan2(yb-ya,0.2625));}   // a striped rope, readable from far
-  for(let i=0;i<9;i++){const x=-0.95+i*0.24; k.box(0.12,0.24,0.015,[0xff7a00,0xf6c90e,0x2f9a4a,0x2f5f9a,0xe8202a][i%5],x,1.0+0.06*(x*x/1.1)-0.06,0);}   // cloth strips tied on
+    const ya=sag(x0),yb=sag(x1); k.box(0.28,0.09,0.09,i%2?0xf2e6c8:0xe8202a,(x0+x1)/2,(ya+yb)/2,0,0,0,Math.atan2(yb-ya,0.2625));}   // a striped rope, readable from far
+  for(let i=0;i<9;i++){const x=-0.95+i*0.24; k.box(0.14,0.32,0.015,[0xff7a00,0xf6c90e,0x2f9a4a,0x2f5f9a,0xe8202a][i%5],x,0.97+0.06*(x*x/1.1)-0.06,0);}   // cloth strips tied on
 });}
 function buildCrowdKit(){ // a sit-in of protesters with placards and flags (andolan)
   const g=mkModel(k=>{for(let i=0;i<5;i++){const x=-0.7+i*0.35+rand(-.05,.05),z=rand(-0.5,0.5);person(k,x,0,z,pick(CLOTH),{topi:Math.random()<0.3});
@@ -291,10 +291,10 @@ function buildShutter(){ // a shop front frame across a lane; its rolling shutte
 }
 function buildFlyers(){ // coaching-centre flyers blowing about at head height (slide under)
   const g=new THREE.Group(),mats=FLYER_COLS.map(c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide})),sheets=[];
-  for(let i=0;i<9;i++){const m=new THREE.Mesh(FLYER_GEO,pick(mats));m.position.set(rand(-0.8,0.8),rand(1.15,2.1),rand(-0.4,0.4));m.rotation.set(rand(-1,1),rand(-1,1),rand(-1,1));g.add(m);sheets.push({m,ph:rand(0,6),y:m.position.y,x:m.position.x});}
+  for(let i=0;i<13;i++){const m=new THREE.Mesh(FLYER_GEO,pick(mats));m.position.set(rand(-0.8,0.8),rand(1.15,2.1),rand(-0.4,0.4));m.rotation.set(rand(-1,1),rand(-1,1),rand(-1,1));g.add(m);sheets.push({m,ph:rand(0,6),y:m.position.y,x:m.position.x});}
   g.userData.sheets=sheets; return g;
 }
-const FLYER_GEO=new THREE.PlaneGeometry(0.32,0.44), FLYER_COLS=[0xffffff,0xfff59d,0xffcdd2,0xb3e5fc,0xc8e6c9];
+const FLYER_GEO=new THREE.PlaneGeometry(0.32,0.44), FLYER_COLS=[0xffffff,0xffee58,0xf48fb1,0x4fc3f7,0x81c784,0xffffff];   // white and bright printed flyers
 function buildLaundry(){return mkModel(k=>{ // washing line across the street: slide under the clothes
   for(const x of [-4.4,4.4]) k.cyl(0.06,3.0,0x8b5a2b,x,1.5,0,6);
   cableParts(k,new THREE.Vector3(-4.4,2.7,0),new THREE.Vector3(4.4,2.6,0),0.35,0.02,0xeeeeee);
