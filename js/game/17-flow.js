@@ -536,7 +536,6 @@ function collectMomo(i){
   mission('streak40',streak,true);
 }
 function updateMomos(dt,t){
-  if(!momoReal&&MODELS.momopick) useMomoModel();
   const mag=PW.magnet>0,py=P.y+0.8; let n=0,recol=false;
   for(let i=0;i<MAX_MOMOS;i++){
     if(!MM.act[i]) continue;

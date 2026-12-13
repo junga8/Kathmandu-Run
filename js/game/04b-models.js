@@ -31,7 +31,6 @@ const MODEL_CREDITS=[
   {id:'tanker',title:'10,000L Clean Water Bowser Truck', author:'KABURA KURIA', url:'https://sketchfab.com/3d-models/10000l-clean-water-bowser-truck-dec9adee220b4bc186a07a75d83a9210'},
   {id:'scooter',title:'Old Scooter', author:'Nadia Ribitis', url:'https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9'},
   {id:'maruti',title:'PS1-Style Maruti 800 - Game Ready', author:'PROJEKTSANSSTUDIOS', url:'https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0'},
-  {id:'momopick', title:'Momo (food)', author:'seirogan', url:'https://sketchfab.com/3d-models/momo-food-c7fca235524a4a62b652da0571ebc824'},
   {id:'people', title:'Free Pack - Lowpoly People', author:'PolyOne Studio (polyone)', url:'https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548'},
   {id:'biralo', title:'Catwoman', author:'DshGames', url:'https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc'},
   {id:'boksi', title:'Lady of the Asylum', author:'Nvikelo.Nyathi', url:'https://sketchfab.com/3d-models/lady-of-the-asylum-03c5802f43bb4fa7b7aef87ae290b9e6'},

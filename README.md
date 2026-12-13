@@ -81,7 +81,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Police Shield / RiotShield](https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1) | StVoronckov | Riot-police shields in a bandh |
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
 | [Baby Dog](https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab) | noahmostafa664 | Your pet puppy, in a Kukur Tihar garland |
-| [Momo (food)](https://sketchfab.com/3d-models/momo-food-c7fca235524a4a62b652da0571ebc824) | seirogan | The momos you collect: one momo cut from this scan of a real plate |
 | [Free Pack - Lowpoly People](https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548) | PolyOne Studio (polyone) | The shopkeepers and passers-by, dressed in kurta suruwal, saris, daura suruwal and dhaka topis |
 | [Catwoman](https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc) | DshGames | The runner Biralo Didi |
 | [Lady of the Asylum](https://sketchfab.com/3d-models/lady-of-the-asylum-03c5802f43bb4fa7b7aef87ae290b9e6) | Nvikelo.Nyathi | The runner Kichkandi |
