@@ -173,9 +173,9 @@ function refreshMissions(){
 const RUN_KEYS=Object.keys(RUNNERS);
 function refreshSelect(){
   const r=RUNNERS[SAVE.runner]; $('rName').textContent=r.name; $('rTag').textContent=r.tag;
-  // this runner's own wardrobe (js/core/wardrobe.js); Biralo Didi and Kichkandi keep their own clothes and add something on top
+  // this runner's own wardrobe (js/core/wardrobe.js); a runner with only their own clothes shows no outfits
   const W=WARDROBE[SAVE.runner]||{}, wearing=KDCore.outfitOf(SAVE,SAVE.runner);
-  $('outfitsHead').textContent=W.classic&&W.classic.look.orig&&SAVE.runner!=='raju'?'Add-ons':'Outfits';
+  const many=Object.keys(W).length>1; $('outfitsHead').hidden=!many; $('outfits').hidden=!many;
   $('outfits').innerHTML=Object.keys(W).map(k=>{const o=W[k],own=KDCore.ownsOutfit(SAVE,SAVE.runner,k);
     return `<button class="chip ${wearing===k?'on':''} ${own?'':'lock'}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
   $('extras').innerHTML=Object.keys(EXTRAS).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];

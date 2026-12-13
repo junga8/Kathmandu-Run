@@ -265,7 +265,6 @@ function skinnedRig(id,colours,mat,outlineMat){
   return {body,mesh,hull,bones,ix,restW,restP,holder,armDown,drive};
 }
 const RAJU_AT={Hips:[0,0.924,0],Head:[0,1.508,0],Spine2:[0,1.272,0.023]};   // where Raju's bones are: hats, masks and capes are placed for him
-const NECK_FIT={biralo:[0,-0.035,0.02],boksi:[0,-0.015,0.012]};
 function buildRaju(outfit,id='raju'){
   const mid=RIG_OF(id), L=LOOKS[id][outfit]||LOOKS[id].classic, M=MODELS[mid];
   const root=new THREE.Group(), rig=skinnedRig(mid,rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
@@ -284,16 +283,11 @@ function buildRaju(outfit,id='raju'){
   if(L.mous) khead.box(0.06,0.013,0.012,0x1a1310,0,1.538,-0.146);
   if(L.scarf){kc.add(gTor(1,0.25),L.scarf,0,1.43,-0.01,0.085,0.09,0.06,Math.PI/2,0,0); kc.box(0.05,0.2,0.016,L.scarf,0.04,1.3,-0.11,0,0,0.1);}
   if(L.hat==='beanie'){khead.add(gHemi,L.beanie,0,1.6,-0.045,0.112,0.15,0.14,0.15,0,0); khead.add(gTor(1,0.2),L.beanie,0,1.6,-0.045,0.11,0.13,0.135,Math.PI/2+0.15,0,0); khead.sph(0.04,0xffffff,0,1.76,-0.02);}
-  if(L.chain){kc.add(gTor(1,0.07),L.chain,0,1.4,-0.02,0.085,0.09,0.085,Math.PI/2+0.45,0,0); kc.sph(0.018,L.chain,0,1.335,-0.1,8);}   // gold chain with a pendant
-  if(L.hasuli) kc.add(gTor(1,0.17),L.hasuli,0,1.41,-0.04,0.11,0.11,0.105,Math.PI/2+0.5,0,0);   // a hasuli: the thick silver neck ring of village jewellery
-  if(L.garland) for(let i=0;i<20;i++){const a=i/20*Math.PI*2;   // marigolds strung round the neck, hanging lower in front
-    kc.sph(0.03,i%2?0xffb300:0xff6f00,Math.cos(a)*0.13,1.4+Math.sin(a)*0.11,Math.sin(a)*0.12,6);}
   if(L.hat==='cap'){khead.cyl(0.113,0.08,L.cap,0,1.655,-0.045,16); khead.cyl(0.128,0.03,L.cap,0,1.705,-0.055,16,-0.1,0,0);   // peaked cap with a black visor and band
     khead.cyl(0.115,0.018,0x111111,0,1.625,-0.045,16); khead.box(0.17,0.012,0.09,0x111111,0,1.622,-0.15,0.22,0,0);}
   if(L.pack){kc.box(0.3,0.38,0.14,L.pack,0,1.2,0.2); kc.box(0.24,0.12,0.06,L.pack,0,1.08,0.29);
     for(const s of [-1,1]) kc.box(0.035,0.34,0.02,0x222222,s*0.11,1.25,-0.13);}
-  const neck=new THREE.Group(); neck.position.fromArray(NECK_FIT[id]||[0,0,0]); chestH.add(neck);   // scarves and garlands sit a little differently on each body
-  addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(neck,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
+  addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(chestH,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
   let hat=null;
   if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
   const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(0,1.535,-0.135); mask.visible=false; headH.add(mask);

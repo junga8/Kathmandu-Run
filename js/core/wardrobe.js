@@ -2,9 +2,10 @@
 // runner, so the runner screen, the save and the model builder all read the same thing.
 //
 // A look is plain data read by buildRaju (js/game/07-runner.js):
-//   orig: true            the model's own clothes (Biralo Didi, Kichkandi); add-ons below go on top
+//   orig: true            the model's own clothes
 //   top, vest, legs, shoes recolour the clothes regions of Raju's model (sleeves, chest, trousers, shoes)
-//   hat: 'topi'|'beanie'|'cap' (+ beanie / cap colour), sash, scarf, hasuli, garland, chain, pack, shades, mous, tika, daura
+//   hat: 'topi'|'beanie'|'cap' (+ beanie / cap colour), sash, scarf, pack, shades, mous, tika, daura
+// Biralo Didi and Kichkandi wear only their own clothes (the owner's call).
 
 export const WARDROBE = {
   raju: {
@@ -21,13 +22,9 @@ export const WARDROBE = {
   },
   biralo: {
     classic: { name: 'Catsuit', price: 0, look: { orig: true } },
-    scarf: { name: 'Red Silk Scarf', price: 150, look: { orig: true, scarf: 0xc8102e } },
-    chain: { name: 'Gold Chain', price: 250, look: { orig: true, chain: 0xd4a72c } },
   },
   boksi: {
     classic: { name: 'Pale Gown', price: 0, look: { orig: true } },
-    hasuli: { name: 'Silver Hasuli', price: 150, look: { orig: true, hasuli: 0xc9ccd2 } },
-    garland: { name: 'Marigold Garland', price: 250, look: { orig: true, garland: true } },
   },
 };
 
@@ -46,7 +43,14 @@ export function outfitOf(s, runner) {
 const HERO_FROM_SHARED = { dashain: 'disco', school: 'denim', trekker: 'inspector' };
 
 /** Fills s.outfits from `raw` (a save as read), or converts the shared outfits of an older save. */
+// Add-ons sold for a few hours on 13 Dec 2026, then withdrawn: whoever bought one gets the momos back.
+const RETIRED = { 'biralo:scarf': 150, 'biralo:chain': 250, 'boksi:hasuli': 150, 'boksi:garland': 250 };
+function refundRetired(s) {
+  for (const k of Object.keys(RETIRED)) { const i = s.owned.indexOf(k); if (i >= 0) { s.owned.splice(i, 1); s.bank = (s.bank || 0) + RETIRED[k]; } }
+  return s;
+}
 export function migrateWardrobe(s, raw) {
+  refundRetired(s);
   s.outfits = {};
   if (raw && raw.outfits && typeof raw.outfits === 'object') {
     for (const r of Object.keys(raw.outfits)) if (typeof raw.outfits[r] === 'string') s.outfits[r] = raw.outfits[r];
