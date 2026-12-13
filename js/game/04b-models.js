@@ -16,7 +16,6 @@ const MODEL_CREDITS=[
   {id:'chiya', title:'Tea_stall', author:'ProfoundTray1711', url:'https://sketchfab.com/3d-models/tea-stall-35bf0cfdd2e542ac9bfcfffba57194af'},
   {id:'cart',  title:'Low Poly Street Food Cart', author:'chongdashu', url:'https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977'},
   {id:'bell',  title:'Hindu Temple Bell', author:'Rush At Games', url:'https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d'},
-  {id:'bull',  title:'Bull Low Poly Game Asset', author:'kane_sk06', url:'https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1'},
   {id:'raju',  title:'Raju Sitting Talking', author:'faizalramlan', url:'https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2'},
   {id:'topi',  title:'Nepali Dhaka Topi 3D Model', author:'Zarus.m', url:'https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9'},
   {id:'monkey',title:'Monkey', author:'charles.tizon250', url:'https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6'},

@@ -12,7 +12,7 @@ Every asset and dependency that ships with the game. **Status** is OK, FLAG (OK 
 | assets/models/chiya.kdm | [Tea_stall](https://sketchfab.com/3d-models/tea-stall-35bf0cfdd2e542ac9bfcfffba57194af) | ProfoundTray1711 | CC BY 4.0 | yes (in game) | yes | OK |
 | assets/models/cart.kdm | [Low Poly Street Food Cart](https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977) | chongdashu | CC BY 4.0 | yes (in game) | yes | OK |
 | assets/models/bell.kdm | [Hindu Temple Bell](https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d) | Rush At Games | CC BY 4.0 | yes (in game) | yes | OK |
-| assets/models/bull.kdm | [Bull Low Poly Game Asset](https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1) | kane_sk06 | CC BY 4.0 | yes (in game) | yes | OK |
+| assets/models/bull.kdm | [Bull Low Poly Game Asset](https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1) | kane_sk06 | CC BY 4.0 | no: file kept, no longer loaded (cows taken off the road) | yes | OK |
 | assets/models/raju.kdm | [Raju Sitting Talking](https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2) | faizalramlan | CC BY 4.0 | yes (in game) | yes | PROBLEM: tagged "bodyscan" on Sketchfab, likely a scan of a real person (see AUDIT.md section 7) |
 | assets/models/topi.kdm + topi.jpg | [Nepali Dhaka Topi 3D Model](https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9) | Zarus.m | CC BY 4.0 | yes (in game) | yes | OK |
 | assets/models/monkey.kdm | [Monkey](https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6) | charles.tizon250 | CC BY 4.0 | yes (in game) | yes | OK |

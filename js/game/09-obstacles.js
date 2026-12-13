@@ -79,8 +79,6 @@ function buildRamp(){return mkModel(k=>{const L=4,top=2.3,len=Math.hypot(L,top),
   k.box(1.5,0.12,len,0xa0703c,0,top/2,0,ang,0,0);
   for(let i=0;i<5;i++){const zz=1.6-i*0.85,hh=top/2+(-zz)*Math.tan(ang);k.box(1.52,0.13,0.18,i%2?0xffd400:0x1d1d1d,0,hh+0.01,zz,ang,0,0);}
   for(const x of [-0.65,0.65]){k.box(0.1,1.72,0.1,0x6b4220,x,0.86,-1);k.box(0.1,2.2,0.1,0x6b4220,x,1.1,-1.9);}});}
-/** Kathmandu's cows amble down the road. The bull model's legs are split off into four pivots so they can walk. */
-function buildCow(){return walkingModel('bull',{len:2.0,h:1.7,w:0.9},0.42)||buildCowKit();}
 const _walkSplit={};
 function walkingModel(id,fit,legFrac,matOverride){
   const src=modelGeo(id,fit); if(!src) return null;
@@ -103,12 +101,6 @@ function walkingModel(id,fit,legFrac,matOverride){
     p.position.set(x,sp.top,z); m.position.set(-x,-sp.top,-z); p.add(m); body.add(p); return p;});
   g.userData.walk={body,legs}; return g;
 }
-function buildCowKit(){return mkModel(k=>{const c=pick([0xf2ede4,0xe8e0d0,0xd9cbb5]);
-  k.box(0.95,0.6,1.7,c,0,0.4,-0.1); k.box(0.7,0.3,0.6,c,0,0.8,0.45); k.box(0.36,0.6,0.4,c,0,0.95,0.85,0.4,0,0);
-  k.box(0.42,0.42,0.62,c,0,1.25,1.05); k.box(0.3,0.22,0.2,0xd8a0a0,0,1.15,1.38);
-  for(const s of [-1,1]){k.box(0.05,0.06,0.06,0x111111,s*0.22,1.33,1.18);k.cone(0.06,0.4,0xe6d6a8,s*0.17,1.62,1.0,6,0,0,-s*0.45);k.box(0.25,0.08,0.12,c,s*0.3,1.38,0.95);k.box(0.2,0.2,0.6,c,s*0.5,0.15,0.4);}
-  k.box(0.09,0.09,0.02,0xd81b1b,0,1.4,1.37); k.tor(0.3,0.07,0xff8c00,0,0.86,0.8,1.1,0,0); k.tor(0.22,0.06,0xffc107,0,0.74,0.92,1.1,0,0);
-  k.box(0.08,0.08,0.6,c,0.3,0.3,-1.0,0,0.3,0);});}
 function buildDogs(){return buildDogPair()||buildDogsKit();}
 function buildDogsKit(){return mkModel(k=>{for(const [x0,z0,dir] of [[-0.3,0.2,1],[0.35,-0.25,-1]]){const c=pick([0x8d6e63,0x3e2f25,0xc9a46a,0xe0d0b0]);
   k.box(0.85,0.28,0.38,c,x0,0.16,z0); k.box(0.3,0.25,0.32,c,x0+dir*0.55,0.18,z0); k.box(0.14,0.12,0.18,0x2a1d15,x0+dir*0.72,0.14,z0);
@@ -329,7 +321,6 @@ const OBS={
   taxi:{len:3.3,hw:0.85,y1:1.5,top:1.5,platform:true,vel:4,drives:true,build:buildTaxi,sound:'tempo'},
   microbus:{len:5.4,hw:0.95,y1:2.3,top:2.3,platform:true,vel:4,drives:true,build:buildBus,sound:'bus'},
   ramp:{len:4,hw:0.8,ramp:true,top:2.3,build:buildRamp},
-  cow:{len:2.0,hw:0.8,y1:1.65,vel:2.4,build:buildCow,sound:'moo'},
   dog:{len:1.2,hw:0.85,y1:0.55,vel:2.2,build:buildDogs},
   cart:{len:1.6,hw:0.85,y1:1.0,build:buildCart},
   stall:{len:1.3,hw:0.9,y1:1.2,build:buildStall,steam:true},

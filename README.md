@@ -1,6 +1,6 @@
 # Kathmandu Dash: Momo Run
 
-A 3D endless runner through the streets of Kathmandu, built with Three.js. Grab momos, dodge tempos and sacred cows, and outrun the temple monkeys from Thamel to the Swayambhu stairs.
+A 3D endless runner through the streets of Kathmandu, built with Three.js. Grab momos, dodge tempos, taxis and street dogs, and outrun the temple monkeys from Thamel to the Swayambhu stairs.
 
 ## ▶ [Play now](https://junga8.github.io/Kathmandu-Run/)
 
@@ -16,7 +16,7 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **One continuous run:** Play takes you through twelve places in a row, from Thamel in the morning to Thamel at night, and the day moves on as you go. Score, lives and momos carry on throughout. Most places have their own challenge and music: porters in Asan, shop shutters in Putalisadak, rooftops in Patan, the Kalanki jam, thieving monkeys at Swayambhu, the Dharahara climb, washing lines in Samakhusi and blackouts in Thamel at night. After the last place the tour starts again at dawn, faster.
 - **Places:** start a run from any place you have reached before.
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
-- **Street life:** street dogs and goat herds trotting down the road towards you, cows ambling along, chickens, dogs and goats walking the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
+- **Street life:** street dogs and goat herds trotting down the road towards you, chickens, dogs and goats walking the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
 - **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Raju and Hero Dai dancing on the runner screen.
 - **Runners:** Raju in daura-suruwal, **Hero Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit) and **Kichkandi** (the ghost of the old tales). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
 - **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
@@ -64,7 +64,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Tea_stall](https://sketchfab.com/3d-models/tea-stall-35bf0cfdd2e542ac9bfcfffba57194af) | ProfoundTray1711 | Chiya stalls in Asan and Kalanki |
 | [Low Poly Street Food Cart](https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977) | chongdashu | Food carts on New Road |
 | [Hindu Temple Bell](https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d) | Rush At Games | Bells on the finish gate and temple frames |
-| [Bull Low Poly Game Asset](https://sketchfab.com/3d-models/bull-low-poly-game-asset-a10a93a4333f4f7e88ba9f44a18787c1) | kane_sk06 | Street bulls |
 | [Raju Sitting Talking](https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2) | faizalramlan | Raju and Hero Dai: repainted into daura-suruwal or a hero's jacket, animated in code |
 | [Nepali Dhaka Topi 3D Model](https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9) | Zarus.m | The runners' Dhaka topi, and the topis worn by men on the street |
 | [Monkey](https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6) | charles.tizon250 | The chasing and thieving monkeys (recoloured, tail added, posed on all fours) |

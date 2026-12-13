@@ -228,7 +228,7 @@ $('rPrev').onclick=()=>cycleRunner(-1); $('rNext').onclick=()=>cycleRunner(1);
 
 // --- settings ---
 const SETTINGS=[
-  ['music','Music','Madal & bansuri loop'],['sfx','Sound effects','Horns, cows, monkeys, momos'],
+  ['music','Music','Madal & bansuri loop'],['sfx','Sound effects','Horns, dogs, monkeys, momos'],
   ['dev','Devanagari numerals','Show numbers as ०१२३ (off by default)'],['saver','Battery saver','Caps at 30 fps and lowers resolution'],
   ['haptics','Vibration','Buzz on bumps and power-ups (Android phones)'],
   ['shake','Screen shake','Subtle camera shake on crashes and smashes'],

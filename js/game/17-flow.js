@@ -84,13 +84,13 @@ function die(reason,o){
   if(tutorial){if(o)o.ignore=true;grace=1.2;blinkT=1.2;flash(0.5);Snd.thud();return;}   // the first run is forgiving
   if(lives>0){ // extra life: hit-stop, slow motion, tumble and get back up, blink, keep running
     lives--; lvlHits++; if(o) o.ignore=true; if(PW.dalbhat>0){PW.dalbhat=0;endStarPower();} grace=Math.max(grace,2.4); blinkT=2.4; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
-    shake(0.4); flash(); hitStop(0.08); slowT=0.7; P.stumbleT=0.5; P.tumbleT=0.55; P.vy=5; P.grounded=false; if(reason==='crash'||reason==='cow') penalty=0.6;
+    shake(0.4); flash(); hitStop(0.08); slowT=0.7; P.stumbleT=0.5; P.tumbleT=0.55; P.vy=5; P.grounded=false; if(reason==='crash') penalty=0.6;
     Snd.thud(); Snd.bell(); buzz([60,40,60]); quip('life',1.6); burst(P.x,1.1,dist,0xff5c7a,14);
     return;
   }
   state='dying'; dieT=0; deathReason=reason; shake(0.5); flash(); hitStop(0.1); buzz([100,50,160]); endStarPower(true);
   Snd.crash(); Snd.screech(); Snd.musicLevel(0.1); quip('caught',2);
-  if(reason==='crash'||reason==='cow'){P.vy=4;P.grounded=false;}
+  if(reason==='crash'){P.vy=4;P.grounded=false;}
   hint(null);
 }
 function showGameOver(){
@@ -98,7 +98,7 @@ function showGameOver(){
   const fs=Math.floor(score), isBest=mode==='endless'&&fs>SAVE.best;   // levels keep their own bests
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
-  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',cow:'You bumped into the sacred cow. Never hit the cow!',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
+  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest place',stageInfo(maxStage).name]];
@@ -335,9 +335,9 @@ function stumble(o,bounce){
 }
 /** People, animals and sacred things are never smashed, whatever power you have: they step aside (or, for a
  *  chaitya or the chariot, you slip past) and the run carries on. Only traffic and street clutter break. */
-const SPARE=new Set(['cow','dog','goats','crowd','riot','porter','matwala','chaitya','chariot']);
+const SPARE=new Set(['dog','goats','crowd','riot','porter','matwala','chaitya','chariot']);
 function spare(o){
-  o.ignore=true; if(o.type==='cow')Snd.moo(); else if(o.type==='goats')Snd.bleat();
+  o.ignore=true; if(o.type==='goats')Snd.bleat();
   if(o.type!=='chaitya'&&o.type!=='chariot'){o.aside=o.x>P.x?1:o.x<P.x?-1:(Math.random()<0.5?-1:1); o.asideT=0;}
 }
 function hitObstacle(o){
@@ -349,7 +349,6 @@ function hitObstacle(o){
   if(invincible()){o.ignore=true;return;}
   if(kind==='head'){
     if(PW.shield>0){consumeShield();if(SPARE.has(o.type))spare(o);else smash(o);return;}
-    if(o.type==='cow'){Snd.moo();die('cow',o);return;}
     die('crash',o);
   } else stumble(o,kind==='side');
 }
@@ -501,7 +500,6 @@ function updateObstacles(dt){
     o.mesh.position.z=-(o.d-dist);
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
     else if(o.def.drives&&o.vel) o.mesh.position.y=Math.abs(Math.sin(o.d*9))*0.012;   // engine running, road bumps
-    else if(o.type==='cow'&&o.mesh.userData.walk) walkCow(o);
     if(o.mesh.userData.anim&&o.d-dist<95) o.mesh.userData.anim(o,tSec,dt);
     if(o.aside){o.asideT=Math.min(1,o.asideT+dt*3.5); const e=1-(1-o.asideT)**3; o.mesh.position.x=o.x+o.aside*1.1*e;}   // stepping out of your way
     if(o.lurch&&moving) updateLurch(o,dt);
@@ -513,15 +511,9 @@ function updateObstacles(dt){
       o.alerted=true; const s=o.def.sound;
       if(s==='tempo'){if(Math.random()<0.5)Snd.putter();else if(Math.random()<0.5)Snd.honk();}
       else if(s==='bus'){if(Math.random()<0.35)Snd.busTune();else if(Math.random()<0.5)Snd.honk();}
-      else if(s==='moo'&&Math.random()<0.75)Snd.moo(); else if(s==='goat')Snd.bleat(); else if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
+      else if(s==='goat')Snd.bleat(); else if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant();
     }
   }
-}
-/** A slow four-beat walk: diagonal legs swing together, the body sways and nods. Driven by distance walked. */
-function walkCow(o){
-  const w=o.mesh.userData.walk, p=o.d*3.2+o.ph*9, s=Math.sin(p);
-  w.legs[0].rotation.x=w.legs[3].rotation.x=s*0.38; w.legs[1].rotation.x=w.legs[2].rotation.x=-s*0.38;
-  w.body.position.y=Math.abs(Math.cos(p))*0.035; w.body.rotation.z=Math.sin(p)*0.025; o.mesh.rotation.y=Math.sin(o.d*0.35+o.ph*5)*0.06;
 }
 function collectMomo(i){
   const ty=MM.type[i],info=MOMO_TYPES[ty];
