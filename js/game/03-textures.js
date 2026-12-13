@@ -79,16 +79,20 @@ const roadTex=[
     laneLines(g,0.12);},1,3),
 ];
 // Prayer flags (lungta): one woodblock print, tinted per flag by vertex colour. A border, the wind horse carrying the
-// jewel in the middle, a guardian roundel in each corner and rows of print. The print stands for the mantra text
-// without spelling it out. The bottom edge is frayed (transparent notches, cut with alphaTest). The top strip of
-// pixels stays plain white for the cord.
-const flagTex=canvasTex(128,128,(g,w,h)=>{
-  g.clearRect(0,0,w,h); g.fillStyle='#fff'; g.fillRect(0,0,w,118);
-  for(let x=0;x<w;x+=4){const d=rand(0,10); g.fillRect(x,118,4,d);}   // frayed threads
-  speckle(g,w,118,260,['rgba(0,0,0,.05)','rgba(255,255,255,.6)'],1,3);   // weathered cotton
-  g.globalAlpha=0.78; g.strokeStyle='#202020'; g.fillStyle='#202020'; g.lineWidth=2.5; g.strokeRect(10,12,108,98);
+// jewel in the middle, a guardian roundel in each corner, and the mantra Om Mani Padme Hum (ༀ་མ་ཎི་པདྨེ་ཧཱུྃ) printed in
+// Tibetan above and below the horse. The mantra is a picture (assets/textures/lungta-mantra.png, set in Noto Serif
+// Tibetan, SIL OFL) so the game needs no Tibetan font; until it loads, plain lines of print stand in. The bottom edge is
+// frayed (transparent notches, cut with alphaTest). The top strip of pixels stays plain white for the cord.
+let mantraImg=null;
+function drawLungta(g,w,h){
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,w,h); g.scale(w/128,h/128);
+  g.fillStyle='#fff'; g.fillRect(0,0,128,118);
+  for(let x=0;x<128;x+=4){const d=rand(0,10); g.fillRect(x,118,4,d);}   // frayed threads
+  speckle(g,128,118,260,['rgba(0,0,0,.05)','rgba(255,255,255,.6)'],1,3);   // weathered cotton
+  g.globalAlpha=0.8; g.strokeStyle='#202020'; g.fillStyle='#202020'; g.lineWidth=2.5; g.strokeRect(10,12,108,98);
   for(const [cx,cy] of [[22,24],[106,24],[22,98],[106,98]]){g.beginPath();g.arc(cx,cy,6,0,7);g.fill();}
-  for(let y=20;y<104;y+=7) if(y<40||y>84) for(let x=32;x<96;x+=rand(5,9)) g.fillRect(x,y,rand(2,5),3);   // lines of print
+  if(mantraImg) for(const y of [18,87]){const th=15, tw=th*mantraImg.width/mantraImg.height; g.drawImage(mantraImg,64-tw/2,y,tw,th);}
+  else for(let y=20;y<104;y+=7) if(y<40||y>84) for(let x=32;x<96;x+=rand(5,9)) g.fillRect(x,y,rand(2,5),3);   // lines of print
   g.save(); g.translate(64,63); g.lineCap='round';   // the wind horse galloping, with the jewel on its back
   g.beginPath(); g.ellipse(2,0,17,8,0,0,7); g.fill();   // body
   g.beginPath(); g.moveTo(-10,-4); g.lineTo(-20,-17); g.lineTo(-13,-20); g.lineTo(-6,-6); g.closePath(); g.fill();   // neck
@@ -98,8 +102,10 @@ const flagTex=canvasTex(128,128,(g,w,h)=>{
   g.beginPath(); g.moveTo(2,-9); g.lineTo(6,-20); g.lineTo(10,-9); g.closePath(); g.fill(); g.beginPath(); g.arc(6,-21,3.5,0,7); g.fill();   // the jewel
   g.restore();
   g.globalAlpha=1;
-},1,1);
+}
+const flagTex=canvasTex(256,256,drawLungta,1,1);
 flagTex.anisotropy=1;
+{const im=new Image(); im.onload=()=>{mantraImg=im; const c=flagTex.image; drawLungta(c.getContext('2d'),c.width,c.height); flagTex.needsUpdate=true;}; im.src='assets/textures/lungta-mantra.png';}
 const swTex=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#6e675d'; g.fillRect(0,0,w,h);   // Kathmandu pavement: 60 cm concrete slabs, none quite the same
   for(let y=0;y<h;y+=64)for(let x=0;x<w;x+=64){const v=rand(-16,14), old=Math.random()<0.15, c=old?[128,120,108]:[156,151,142];
     g.fillStyle=`rgb(${c[0]+v|0},${c[1]+v|0},${c[2]+v|0})`; g.fillRect(x+2+rand(-1,1),y+2+rand(-1,1),60,60);
