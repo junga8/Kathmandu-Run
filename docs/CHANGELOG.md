@@ -82,8 +82,9 @@ The service-worker cache is now `momo-run-v18`.
 | f3cd604 | Boksi is renamed **Kichkandi**. | Saves keep working (same internal id). | Your request. |
 | 51bb7d8 | The warrior monk (Dorje Lama) is back in the original model's own colours, without the maroon and saffron recolour. | Same skeleton, 31k triangles, 225 KB gzipped. | Your request. |
 | 8d98730 | No Devanagari on screen titles: the logo, the map, the place banners and the call-outs are in English letters. Nepali script stays on shop signs, protest placards and the welcome arches. | No Devanagari found in the title, map or call-outs. | Your request. |
+| 29c91c3 | The momo you collect is modelled in code: a round base with ten twisted pleats and a small knot on top, like a real Kathmandu momo. | 1,040 triangles per momo (was 487): about +14k triangles in a typical run, draw calls unchanged; 4.6 KB less to download. | Your request. |
 
-The service-worker cache is now `momo-run-v27`.
+The service-worker cache is now `momo-run-v28`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
