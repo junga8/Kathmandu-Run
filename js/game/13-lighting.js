@@ -45,6 +45,7 @@ function updateLighting(dt,t){
   VC_GLOW.color.setScalar(0.85+0.15*Math.sin(t*13));
   const mt=(0.45+0.55*(1-darkness))*(1-0.5*Math.max(rainF,fogF,dustF));
   mtnFar.material.color.setRGB(mt*(0.9+0.1*dayLight),mt,mt*(1+0.1*nightF)); mtnNear.material.color.copy(mtnFar.material.color).multiplyScalar(0.92);
+  mtnFar.material.opacity=0.8*(1-darkness*0.85)*(1-Math.max(rainF,fogF,dustF,smogF));   // the snow peaks show only on a clear day
   stars.material.opacity=nightF*0.9*(1-rainF);
   const dayP=clamp(todT/0.62,0,1),nightP=clamp((todT-0.62)/0.38,0,1);
   if(todT<0.62){sunMesh.position.set(lerp(-160,160,dayP),15+Math.sin(dayP*Math.PI)*95,-470);sunMesh.material.color.copy(sunLight.color).lerp(WHITE,0.4);sunGlow.material.opacity=0.6*(1-rainF);}
@@ -79,7 +80,6 @@ function updateLandmarks(dt){
     L.group.position.set(L.baseX+camera.position.x*0.5,-90*(1-L.pres)+(L.zone===Z.swayambhu?upF*10:0),L.baseZ);
     if(L.zone===Z.newroad){L.group.position.x-=climbF*38; L.group.position.z+=climbF*70; L.group.position.y-=climbF*18; L.group.rotation.y+=dt*0.25*climbF;}   // circling up the tower
   }
-  if(!himalReal&&MODELS.himal) useHimalModel();
   mtnFar.position.x=camera.position.x*0.92; mtnNear.position.x=camera.position.x*0.72;
   updateCity(dt,ZONES[zoneAt(dist+170)].key,mtnNear.material.color);
 }

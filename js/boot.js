@@ -35,7 +35,7 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'himal', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall'];
+  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall'];
   var MODEL_TEX = { bank: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
     pine1: 'pine.png', pine2: 'pine.png', pine3: 'pine.png', broadleaf1: 'broadleaf.png', broadleaf2: 'broadleaf.png', broadleaf3: 'broadleaf.png', stonewall: 1 };   // a name: a shared texture (PNG: see-through leaves)
   window.KD_MODEL_DATA = {};
@@ -48,7 +48,7 @@
   }
   // First wave: models the game reads while starting up (runners, chasing monkeys and dogs, the pet).
   // Everything else (temples, vehicles, animals) loads after the title is up: see loadLateModels() in 04b-models.js.
-  var FIRST = ['topi', 'monkey', 'dog', 'puppy', 'people', 'topip', 'himal'];
+  var FIRST = ['topi', 'monkey', 'dog', 'puppy', 'people', 'topip'];
   try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
     var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
     var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', lama: 'lama' };   // runners built from a skinned model

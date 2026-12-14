@@ -199,13 +199,13 @@ const SIGN_ATLAS=(()=>{
 // unlit copies of the day signs, for shops shut for the night (Thamel) or for a bandh (New Road)
 for(const m of SIGN_MATS.thamel.concat(SIGN_MATS.newroad)){const off=new THREE.MeshLambertMaterial(); SIGN_RECT.set(off,SIGN_RECT.get(m)); SIGN_CLASS.set(off,'off'); SIGN_OFF.set(m,off);}
 function texMountains(layer){return canvasTex(1024,256,(g,w,h)=>{
-  const peaks=layer===0?[[90,60,1.1],[230,34,1.3],[380,70,0.9],[520,12,2.4],[556,30,1.9],[700,46,1.2],[850,26,1.3],[980,60,1.0]]
+  const peaks=layer===0?[[70,176,1.3],[150,168,1.5],[300,184,1.1],[455,160,1.8],[480,170,1.6],[640,178,1.3],[760,164,1.7],[905,180,1.2],[1000,172,1.4]]   // Langtang, Ganesh and Jugal Himal: small and far
     :[[60,128,.75],[250,108,.8],[430,136,.6],[640,100,.75],[850,118,.7],[1010,130,.7]];
   const H=new Float32Array(w);
   for(let x=0;x<w;x++){let y=h;for(const p of peaks)y=Math.min(y,p[1]+Math.abs(x-p[0])*p[2]);y+=Math.sin(x*0.09)*2+Math.sin(x*0.27+layer)*1.3+Math.sin(x*0.6)*0.7;H[x]=Math.min(h,y);}
-  g.fillStyle=layer===0?'#93a6c6':'#56688a'; g.beginPath(); g.moveTo(0,h); for(let x=0;x<w;x++) g.lineTo(x,H[x]); g.lineTo(w,h); g.fill();
-  const snowLine=layer===0?175:150;
-  for(let x=0;x<w;x++){const depth=Math.max(0,(snowLine-H[x]))*(layer===0?0.55:0.35)+Math.sin(x*0.5)*3;if(depth<=0)continue;
+  g.fillStyle=layer===0?'#a9b8d2':'#56688a'; g.beginPath(); g.moveTo(0,h); for(let x=0;x<w;x++) g.lineTo(x,H[x]); g.lineTo(w,h); g.fill();
+  const snowLine=layer===0?214:0;   // the valley rim (near layer) never has snow
+  for(let x=0;x<w;x++){const depth=Math.max(0,(snowLine-H[x]))*(layer===0?0.7:0.35)+Math.sin(x*0.5)*2;if(depth<=0||!snowLine)continue;
     g.fillStyle=(H[Math.min(w-1,x+3)]-H[Math.max(0,x-3)])>0?'#ffffff':'#dfe8f5'; g.fillRect(x,H[x],1,depth);}
   if(layer===1){g.fillStyle='rgba(40,60,50,.5)';g.beginPath();g.moveTo(0,h);for(let x=0;x<w;x+=8)g.lineTo(x,h-30-Math.sin(x*0.02)*12-Math.sin(x*0.07)*6);g.lineTo(w,h);g.fill();}
 });}
