@@ -150,8 +150,8 @@ test('a v2 save migrates to v3 without losing progress', () => {
   const s = loadSave(memStore({ kd_save_v2: JSON.stringify(v2) }));
   assert.equal(s.v, 3);
   assert.equal(s.best, 4210); assert.equal(s.bank, 380); assert.equal(s.runner, 'boksi'); assert.equal(s.outfit, 'dashain');
-  assert.deepEqual(s.owned, ['classic', 'dashain', 'pet', 'raju:dashain', 'hero:disco']); assert.equal(s.pet, true); assert.equal(s.tut, true);
-  assert.deepEqual(s.outfits, { raju: 'dashain', hero: 'disco' });   // the shared outfit becomes Raju's and Hero Dai's
+  assert.deepEqual(s.owned, ['classic', 'dashain', 'pet', 'hero:disco']); assert.equal(s.pet, true); assert.equal(s.tut, true);
+  assert.deepEqual(s.outfits, { hero: 'disco' });   // the shared outfit becomes Hero Dai's
   assert.deepEqual(s.missions.done, ['run500', 'cut']); assert.equal(s.missions.prog.dogs10, 4);
   assert.equal(s.set.music, false); assert.equal(s.set.dev, true);
   assert.equal(s.set.shake, true); assert.equal(s.set.reducedMotion, false);  // new settings get defaults
@@ -160,26 +160,26 @@ test('a v2 save migrates to v3 without losing progress', () => {
 });
 
 test('every runner has a wardrobe: a free classic and priced outfits', () => {
-  for (const r of ['raju', 'hero', 'biralo', 'shila']) {
+  for (const r of ['majid', 'hero', 'biralo', 'shila']) {
     const W = WARDROBE[r]; assert.ok(W && W.classic, r); assert.equal(W.classic.price, 0);
     for (const id of Object.keys(W)) { assert.equal(typeof W[id].name, 'string'); assert.ok(W[id].price >= 0); assert.equal(typeof W[id].look, 'object'); }
   }
 });
 
-test('outfits bought before wardrobes stay bought, for Raju and for Hero Dai', () => {
+test('outfits bought before wardrobes: Hero Dai keeps his, the ones only Raju could wear are paid back', () => {
   const s = migrate({ runner: 'hero', outfit: 'dashain', owned: ['classic', 'dashain', 'school', 'pet'] });
-  for (const k of ['raju:dashain', 'raju:school', 'hero:disco']) assert.ok(s.owned.includes(k), k);
+  assert.ok(s.owned.includes('hero:disco')); assert.ok(!s.owned.some(k => k.startsWith('raju:'))); assert.equal(s.bank, 300);
   assert.ok(!s.owned.some(k => k === 'hero:denim' || k === 'hero:inspector'));
-  assert.equal(outfitOf(s, 'raju'), 'dashain'); assert.equal(outfitOf(s, 'hero'), 'disco');
+  assert.equal(outfitOf(s, 'hero'), 'disco');
   assert.equal(outfitOf(s, 'biralo'), 'classic');
   const again = migrate(JSON.parse(JSON.stringify(s)));   // a new save keeps its own choices
-  assert.deepEqual(again.outfits, s.outfits); assert.deepEqual(again.owned, s.owned);
+  assert.deepEqual(again.outfits, s.outfits); assert.deepEqual(again.owned, s.owned); assert.equal(again.bank, 300, 'paid back once only');
 });
 
 test('an outfit that is not owned or does not exist is never worn', () => {
-  const s = migrate({ owned: ['classic'], outfits: { raju: 'trekker', boksi: 'crown', hero: 7 } });
-  assert.equal(outfitOf(s, 'raju'), 'classic'); assert.equal(outfitOf(s, 'boksi'), 'classic'); assert.equal(s.outfits.hero, undefined);
-  s.owned.push(outfitKey('raju', 'trekker')); assert.equal(outfitOf(s, 'raju'), 'trekker');
+  const s = migrate({ owned: ['classic'], outfits: { biralo: 'jacket', boksi: 'crown', hero: 7 } });
+  assert.equal(outfitOf(s, 'biralo'), 'classic'); assert.equal(outfitOf(s, 'boksi'), 'classic'); assert.equal(s.outfits.hero, undefined);
+  s.owned.push(outfitKey('biralo', 'jacket')); assert.equal(outfitOf(s, 'biralo'), 'jacket');
 });
 
 test('the first version\'s best score is kept', () => {
@@ -399,10 +399,17 @@ test('a Lucky Chit helps whoever is struggling', () => {
   assert.equal(base.kite, 1.4, 'the base weights are not changed');
 });
 
+test('Raju is gone: every outfit bought for him is paid back, once', () => {
+  const s = migrate({ bank: 10, runner: 'raju', owned: ['classic', 'raju:dashain', 'raju:school', 'raju:trekker', 'raju:dusty', 'hero:disco'], outfits: { raju: 'trekker', hero: 'disco' } });
+  assert.equal(s.bank, 10 + 150 + 300 + 500 + 400); assert.deepEqual(s.owned, ['classic', 'hero:disco']); assert.equal(outfitOf(s, 'hero'), 'disco');
+  assert.equal(migrate(JSON.parse(JSON.stringify(s))).bank, s.bank);
+  assert.equal(defaults().runner, 'majid');
+});
+
 test('the withdrawn Biralo Didi and Zombie add-ons are refunded', () => {
-  const s = migrate({ bank: 10, owned: ['classic', 'biralo:scarf', 'boksi:garland', 'raju:dashain'], outfits: { biralo: 'scarf', boksi: 'garland' } });
+  const s = migrate({ bank: 10, owned: ['classic', 'biralo:scarf', 'boksi:garland', 'biralo:jacket'], outfits: { biralo: 'scarf', boksi: 'garland' } });
   assert.equal(s.bank, 10 + 150 + 250);
-  assert.deepEqual(s.owned.filter(k => k.includes(':')), ['raju:dashain']);
+  assert.deepEqual(s.owned.filter(k => k.includes(':')), ['biralo:jacket']);
   assert.equal(outfitOf(s, 'biralo'), 'classic'); assert.equal(outfitOf(s, 'boksi'), 'classic');
   assert.equal(migrate(JSON.parse(JSON.stringify(s))).bank, s.bank, 'refunded once only');
 });

@@ -17,8 +17,8 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **Places:** start a run from any place you have reached before.
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
 - **Street life:** street dogs trotting down the road towards you or asleep in it, chickens and dogs walking or napping on the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
-- **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Raju and Rajesh Dai dancing on the runner screen.
-- **Runners:** Raju in daura-suruwal, **Rajesh Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit) and **Shila** (a girl in a yellow kurta). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
+- **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Rajesh Dai dancing on the runner screen.
+- **Runners:** **Majid** (a boy in glasses, a green T-shirt and a chequered scarf), **Rajesh Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit) and **Shila** (a girl in a yellow kurta). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
 - **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
 
 ## Files
@@ -64,7 +64,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Tea_stall](https://sketchfab.com/3d-models/tea-stall-35bf0cfdd2e542ac9bfcfffba57194af) | ProfoundTray1711 | Chiya stalls in Asan and Kalanki |
 | [Low Poly Street Food Cart](https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977) | chongdashu | Food carts on New Road |
 | [Hindu Temple Bell](https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d) | Rush At Games | Bells on the finish gate and temple frames |
-| [Raju Sitting Talking](https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2) | faizalramlan | Raju and Rajesh Dai: repainted into daura-suruwal or a hero's jacket, animated in code |
+| [Raju Sitting Talking](https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2) | faizalramlan | Rajesh Dai and the people on the street: repainted, animated in code |
 | [Nepali Dhaka Topi 3D Model](https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9) | Zarus.m | The runners' Dhaka topi, and the topis worn by men on the street |
 | [Monkey](https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6) | charles.tizon250 | The chasing and thieving monkeys (recoloured, tail added, posed on all fours) |
 | [Shrine (Temple) Low Poly Photogrammetry](https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d) | nepalvr360 | Patan shikhara and the stone-shrine wall |
@@ -84,18 +84,18 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Mount Everest, Himalayan Mountains](https://sketchfab.com/3d-models/mount-everest-himalayan-mountains-d7ff695074b847b9b71744ebf20b82ea) | Nate Loper (ArizonaGuide) | The snow peaks on the skyline (shape only) |
 | [Animated Disco Ball - Low Poly](https://sketchfab.com/3d-models/animated-disco-ball-low-poly-714f0b588bf64c0daf83ea48588ca082) | GrafilArtwork | The mirror ball in Thamel's clubs at night |
 | [Animated Dance Floor neon lights](https://sketchfab.com/3d-models/animated-dance-floor-neon-lights-440e71d520d94dccbb397a8a7df9bb47) | WwWuengy | The lit dance floor in front of Thamel's clubs |
-| [Rucksack](https://sketchfab.com/3d-models/rucksack-ba8cd12090ce40ca8a649cf6d8cf8096) | sudreyskr | Raju's rucksack (Everest Trekker) |
-| [Bandana Mask](https://sketchfab.com/3d-models/bandana-mask-1d39e7ae6b5748acb2ffddf420893f5a) | Tactical_Beard | Raju's dust bandana (Dusty Road Bandana) |
+| [Rucksack](https://sketchfab.com/3d-models/rucksack-ba8cd12090ce40ca8a649cf6d8cf8096) | sudreyskr | A rucksack for outfits (none wears it now) |
+| [Bandana Mask](https://sketchfab.com/3d-models/bandana-mask-1d39e7ae6b5748acb2ffddf420893f5a) | Tactical_Beard | A dust bandana for outfits (none wears it now) |
 | [Sunglasses](https://sketchfab.com/3d-models/sunglasses-2e4a9f9bc3fe4e8ab622907dae33f0f1) | Pacheco2099 | Rajesh Dai's sunglasses |
 | [150th model - Golden Ox w/3 LOD - Nepal Heritage](https://sketchfab.com/3d-models/150th-model-golden-ox-w3-lod-nepal-heritage-7d84c5a0e4d04eba904d49a4c55a978f) | Dystopia | The golden Nandi at Pashupatinath |
 | [Nepalese tribal mask](https://sketchfab.com/3d-models/nepalese-tribal-mask-916f5ac8df4849ed910d8b3f5ec455ef) | Rigsters | The Bhairav masks in Thamel's and Basantapur's curio shops |
 | [YETKHA BAHAL](https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1) | Airlift Technology (airliftnepal) | The street stupas of Thamel and Asan |
 | [Himalayan Stupa](https://sketchfab.com/3d-models/himalayan-stupa-558fac1fa00c43a49f131327ea7f0245) | niraju (Niraju Tamang) | The little votive stupas by Swayambhu's stairs |
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
-| [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Rajesh Dai on the runner screen |
+| [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Rajesh Dai on the runner screen |
 | [Female Leather Jacket - Free Model](https://sketchfab.com/3d-models/female-leather-jacket-free-model-1dc7708fd7bd4ea1b035f4c48dbd7868) | CG StudioX | Biralo Didi's leather jacket |
 | [Majd the Girl](https://sketchfab.com/3d-models/majd-the-girl-839a873262a544c9906f3f5799ca4648) | saadajaj35 | Shila (warmer skin, softer brows, a small smile) |
 | [State Bank Of Pakistan, Low Poly Pakistan Bank](https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c) | 00amza | The bank on Putalisadak (its name and flag painted out) |
 | [Horse Stable Animal](https://sketchfab.com/3d-models/horse-stable-animal-bfb8a392534b412b9be2743529b93288) | 00amza | The stable by the brick kilns |
 | [Wood Gate Lowpoly](https://sketchfab.com/3d-models/wood-gate-lowpoly-06689f3bd8d342c79c0bd9bdb595edc8) | 00amza | The stable's yard gate |
-| [A basic man character](https://sketchfab.com/3d-models/a-basic-man-character-91e910b5a9f64b70ba5d9175105b7b7f) (Sketchfab Standard licence, not CC BY) | Shela_girl | Raju and Rajesh Dai's body (new painted face) |
+| [Majd the Boy](https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917) | saadajaj35 | Majid (warmer skin, deeper colours, a small smile) |

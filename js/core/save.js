@@ -19,8 +19,8 @@ export const DEFAULT_KEYS = {
 const DEFAULTS = {
   v: 3,
   best: 0, bank: 0, bill: 1,
-  runner: 'raju', outfit: 'classic', owned: ['classic'],   // outfit: the shared outfit of older saves (read only by the migration)
-  outfits: {},                                 // each runner's outfit: { raju: 'dashain', hero: 'disco' } (see wardrobe.js)
+  runner: 'majid', outfit: 'classic', owned: ['classic'],   // outfit: the shared outfit of older saves (read only by the migration)
+  outfits: {},                                 // each runner's outfit: { hero: 'disco', biralo: 'jacket' } (see wardrobe.js)
   pet: false, selfie: false, tut: false,
   missions: { prog: {}, done: [] },
   levels: {},                                  // per-level best: { stars, score, time }

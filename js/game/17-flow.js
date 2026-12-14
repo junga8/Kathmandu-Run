@@ -212,8 +212,7 @@ const reserved=(l,d)=>d<bikeBlock[l];
 /** The second wave of models has arrived: drop pooled obstacles and decor that were built from the hand-made
  *  fallbacks so they are rebuilt with the real models. What is on screen now stays until it is recycled. */
 function refreshAfterModels(){
-  dropMissingRunners(true);
-  if(R.who!==SAVE.runner) rebuildRunner();   // picked while the model was still on its way (Raju stood in)
+  if(R.who!==SAVE.runner) rebuildRunner();   // picked while the model was still on its way (someone else stood in), or try once more if it never came
   for(const t in pools){const p=pools[t]; for(let i=p.length-1;i>=0;i--){const o=p[i]; if(o.active){o.stale=true;continue;} world.remove(o.mesh); p.splice(i,1);}}
   for(const s of slots) for(let zi=0;zi<s.zg.length;zi++) if(s.zg[zi]){if(zi!==s.zone){s.g.remove(s.zg[zi]);s.zg[zi]=null;} else s.zg[zi].userData.stale=true;}   // the place on screen is rebuilt as each slot comes round again
   decorZ=0; decorI=0;   // the background builder makes the other places' decor again
@@ -409,7 +408,7 @@ function poseRunner(dt,t){
   const sel=state==='title'&&screen==='select';
   const running=state==='play'||(state==='intro'&&introT>1.3)||(state==='title'&&!sel);
   const cheer=r.who==='hero'&&(sel||(state==='intro'&&introT<1.3)||levelWon);   // only Hero Dai shows off; the others just stand, like people
-  const St=RUN_STYLE[r.who]||RUN_STYLE.raju;   // each runner's own way of running
+  const St=RUN_STYLE[r.who]||RUN_STYLE.majid;   // each runner's own way of running
   P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8)*St.cad:2.5);
   const p=P.runPhase,s=Math.sin(p);
   const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon,kite=PW.kite>0&&state==='play';
@@ -445,7 +444,7 @@ function poseRunner(dt,t){
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
   if(r.sync) r.sync();   // skinned runner: copy the pose onto the bones
-  if(r.rig&&r.who==='hero'&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Hero Dai does his filmy disco dance on the runner screen and at a finish (the dance is Raju's skeleton: other models cheer)
+  if(r.rig&&r.who==='hero'&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Hero Dai does his filmy disco dance on the runner screen and at a finish (the dance fits his skeleton only)
   // Dal Bhat Power: flicker between small and big for 0.6 s (mushroom-style), then stay big; shrink smoothly after
   const hulk=PW.dalbhat>0&&state==='play';
   let cs=r.root.userData.cs||1;

@@ -4,14 +4,14 @@
    7. RUNNERS — the runners, their wardrobes, extras
    ===================================================================== */
 const RUNNERS={
-  raju:{name:'Raju'},
-  hero:{name:'Rajesh Dai'},
+  majid:{name:'Majid',model:'majid'},
+  hero:{name:'Rajesh Dai',model:'raju'},   // the old Raju model, which also dresses the street people
   biralo:{name:'Biralo Didi',model:'biralo'},
   shila:{name:'Shila',model:'shila'},
 };
-/** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Dorje Lama and Zombie were removed at the owner's request; old saves become Raju.) */
-// Raju wears the new man's body; Hero Dai keeps his old face and body, the old Raju model (owner, 14 Dec 2026)
-const RIG_OF=id=>id==='raju'?(MODELS.man||!MODELS.raju?'man':'raju'):id==='hero'?(MODELS.raju||!MODELS.man?'raju':'man'):(RUNNERS[id]&&RUNNERS[id].model)||null;
+const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
+/** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Dorje Lama, Zombie and Raju were removed at the owner's request; old saves become Majid.) */
+const RIG_OF=id=>(RUNNERS[id]&&RUNNERS[id].model)||null;
 const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
@@ -31,7 +31,7 @@ const LOOKS={
  *  elbow: elbow bend, out: arms away from the body, lean: forward lean (−) or chest up (+), bob: bounce, twist: shoulder
  *  turn, float: hover off the ground. The run cycle in poseRunner (17-flow.js) reads these. */
 const RUN_STYLE={
-  raju:  {cad:1.2, hip:0.7, knee:1.25,arm:0.95,fwd:0.15,elbow:1.0, out:0.12,lean:-0.12,bob:0.11,twist:0.26,float:0},   // a boy late for school: quick short steps, leaning in, bouncing, elbows flapping
+  majid: {cad:1.2, hip:0.7, knee:1.25,arm:0.95,fwd:0.15,elbow:1.0, out:0.12,lean:-0.12,bob:0.11,twist:0.26,float:0},   // a boy late for school: quick short steps, leaning in, bouncing, elbows flapping
   hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
   shila: {cad:1.12,hip:0.95,knee:1.5, arm:0.95,fwd:0.2, elbow:1.35,out:0.08,lean:-0.06,bob:0.1, twist:0.2, float:0},   // light and springy: free legs, high heels behind, elbows tucked
@@ -39,14 +39,17 @@ const RUN_STYLE={
 // every runner's outfits come from one table, the wardrobe (js/core/wardrobe.js); aarav and maya above are the hand-built stand-in
 const WARDROBE=KDCore.WARDROBE;
 for(const id in WARDROBE){LOOKS[id]={}; for(const o in WARDROBE[id]) LOOKS[id][o]=WARDROBE[id][o].look;}
-const rigLater=m=>!MODELS[m]&&(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave
-if(!RUNNERS[SAVE.runner]) SAVE.runner='raju';
-/** Hide runners whose model failed to load (or never will); falls back to Raju if the saved runner is one of them. */
-function dropMissingRunners(final){
-  for(const id of Object.keys(RUNNERS)){const m=RIG_OF(id); if(!m||(MODELS[m]&&MODELS[m].bones)||(!final&&rigLater(m))) continue;
-    delete RUNNERS[id]; if(SAVE.runner===id){SAVE.runner='raju'; if(final) rebuildRunner();}}
+if(!RUNNERS[SAVE.runner]) SAVE.runner=FIRST_RUNNER;
+const rigReady=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&MODELS[m].bones);};
+const rigLater=m=>(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave
+const rigFetching={};
+/** A runner whose model failed to load (or was too slow) stays on the runner screen under their own name; picking them tries again. */
+function fetchRig(id){
+  const m=RIG_OF(id); if(rigReady(id)||rigFetching[m]||rigLater(m)||!window.KD_LOAD_MODEL) return;
+  rigFetching[m]=true;
+  window.KD_LOAD_MODEL(m).then(()=>{rigFetching[m]=false; const d=window.KD_MODEL_DATA[m]; if(!d) return; delete window.KD_MODEL_DATA[m];
+    registerModels({[m]:d}); if(rigReady(id)&&SAVE.runner===id&&R.who!==id) rebuildRunner();});
 }
-dropMissingRunners(false);
 const topiMat=new THREE.MeshLambertMaterial({map:topiTex});
 const omMat=new THREE.MeshLambertMaterial({map:omTex});
 const player=new THREE.Group(); scene.add(player);
@@ -208,7 +211,7 @@ function addHeroSuit(back,chest,w,len){
   cape.userData.emblem=emb; return cape;
 }
 
-/* Raju and Hero Dai: the skinned "basic man" (see MODEL_CREDITS; the old Raju model still dresses the street people). His bones follow the same pose controls as the
+/* The runners' skinned models (see MODEL_CREDITS). Their bones follow the same pose controls as the
    hand-built runners (hip/knee/ankle, shoulder/elbow, head groups), so every run, jump, slide and cheer
    pose works unchanged: sync() turns those rotations into bone rotations each frame. */
 const SKIN_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,skinning:true,side:THREE.DoubleSide});   // both sides: thin sleeves and lips simplified for phones would otherwise show holes
@@ -219,7 +222,7 @@ const RUNNER_MATS=[RUNNER_MAT,RUNNER_MAT_DS,SKIN_MAT,HAIR_MAT];
 /** Vertex colours for an outfit: clothing regions are repainted but keep the texture's folds and shading. */
 function rajuColours(m,L){
   const src=m.geo.attributes.color.array, reg=m.geo.userData.region, n=reg.length, out=new Float32Array(src.length), c=new THREE.Color();
-  const P=m.geo.attributes.position, tint=[null,L.top,L.vest||L.top,L.legs,L.shoes,L.legs,L.top,null], sum=[0,0,0,0,0,0,0,0], cnt=[0,0,0,0,0,0,0,0];   // 5, 6: the new man's bare shins and forearms, painted as trousers and long sleeves
+  const P=m.geo.attributes.position, tint=[null,L.top,L.vest||L.top,L.legs,L.shoes,L.legs,L.top,null], sum=[0,0,0,0,0,0,0,0], cnt=[0,0,0,0,0,0,0,0];   // 5, 6: bare shins and forearms, painted as trousers and long sleeves
   const lum=i=>0.3*src[i*3]+0.59*src[i*3+1]+0.11*src[i*3+2];
   for(let i=0;i<n;i++){sum[reg[i]]+=lum(i);cnt[reg[i]]++;}
   for(let i=0;i<n;i++){
@@ -282,9 +285,9 @@ const RAJU_AT={Hips:[0,0.924,0],Head:[0,1.508,0],Spine2:[0,1.272,0.023]};   // w
 const FACE_FIT={
   raju:{shades:[0,1.556,-0.1],bandana:[0,1.41,-0.05],mous:[0,1.538,-0.131],mousSide:-0.122,tika:[0,1.63,-0.142],mask:[0,1.535,-0.135],scarf:[0,1.43,-0.01],tail:[0.04,1.3,-0.11]},
   shila:{shades:[0,1.35,-0.1],bandana:[0,1.2,-0.05],mous:[0,1.31,-0.13],mousSide:-0.12,tika:[0,1.4,-0.125],mask:[0,1.3,-0.125],scarf:[0,1.2,0.0],tail:[0.04,1.1,-0.09]},
-  man: {shades:[0,1.566,-0.074],bandana:[0,1.41,-0.034],mous:[0,1.528,-0.121],mousSide:-0.112,tika:[0,1.645,-0.11],mask:[0,1.535,-0.128],scarf:[0,1.465,0.0],tail:[0.04,1.34,-0.105]},
+  majid:{shades:[0,1.41,-0.11],bandana:[0,1.25,-0.05],mous:[0,1.36,-0.14],mousSide:-0.13,tika:[0,1.46,-0.13],mask:[0,1.34,-0.137],scarf:[0,1.25,0.0],tail:[0.04,1.13,-0.1]},
 };
-function buildRaju(outfit,id='raju'){
+function buildRaju(outfit,id){
   const mid=RIG_OF(id), L=LOOKS[id][outfit]||LOOKS[id].classic, M=MODELS[mid];
   const root=new THREE.Group(), rig=skinnedRig(mid,rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
   const {ix,restW}=rig, bones=rig.bones, hulls=[rig.hull];
@@ -296,7 +299,7 @@ function buildRaju(outfit,id='raju'){
   const holder=n=>{const h=rig.holder(n); if(!RAJU_AT[n]) return h; const o=new THREE.Group(); o.position.copy(rig.restP[ix(n)]).sub(_v.fromArray(RAJU_AT[n])); h.add(o); return o;};
   const addKit=(h,k,mat)=>{if(!k.parts.length)return;const m=new THREE.Mesh(mergeParts(k.parts),mat);h.add(m);const o=new THREE.Mesh(m.geometry,OUTLINE_MAT);o.visible=false;h.add(o);hulls.push(o);};
   const hips=holder('Hips'), headH=holder('Head'), chestH=holder('Spine2');
-  const FF=FACE_FIT[mid]||FACE_FIT.man, faceH=rig.holder('Head'), neckH=rig.holder('Spine2');   // face and neck things: placed on this body's own measurements
+  const FF=FACE_FIT[mid]||FACE_FIT.raju, faceH=rig.holder('Head'), neckH=rig.holder('Spine2');   // face and neck things: placed on this body's own measurements
   const kh=new Kit(), khd=new Kit(), kc=new Kit(), khead=new Kit(), kface=new Kit(), kneck=new Kit();
   if(L.daura) khd.add(LG([[0.232,-0.36],[0.2,-0.18],[0.176,0]]),L.top,0,0.95,0.012,1,1,0.88);
   if(L.sash){kh.add(gTor(1,0.17),L.sash,0,0.93,0.012,0.185,0.155,0.2,Math.PI/2,0,0);
@@ -349,8 +352,9 @@ function rebuildRunner(slide){
   if(R&&slide&&!reducedMotion()){swap.t=1;swap.dir=slide;swap.w=camera.position.z*Math.tan(camera.fov*Math.PI/360)*camera.aspect+0.8;   // from just outside the picture
     swap.out=R.root;scene.add(R.root);R.root.position.copy(player.position);}
   else if(R) dropRoot(R.root);
-  // the chosen runner's model; while it is still loading, Raju stands in (the hand-built figure only if no model loaded at all)
-  const ready=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&MODELS[m].bones);}, id=ready(SAVE.runner)?SAVE.runner:ready('raju')?'raju':null;
+  // the chosen runner's model; while it is still loading, whoever is ready stands in (the hand-built figure only if no model loaded at all)
+  fetchRig(SAVE.runner);
+  const id=rigReady(SAVE.runner)?SAVE.runner:Object.keys(RUNNERS).find(rigReady)||null;
   const fit=id&&tryOn&&tryOn.runner===id?tryOn.outfit:id&&KDCore.outfitOf(SAVE,id);
   R=id?buildRaju(fit,id):buildRunner('aarav','classic'); R.who=id; R.root.rotation.y=ry; player.add(R.root);   // facing the way the last one did, so nobody spins round
 }

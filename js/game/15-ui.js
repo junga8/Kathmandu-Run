@@ -240,7 +240,7 @@ function refreshSelect(){
   if(tw){$('tryTxt').innerHTML=`You have <b>${fmt(SAVE.bank)}</b>${MOMO_I}`+(short>0?` · <b>${fmt(short)}</b> more to buy this: run to earn them`:'');
     $('btnBuy').hidden=short>0; $('btnBuy').innerHTML=`Buy · ${tw.price}${MOMO_I}`;
     $('btnBuy').onclick=()=>{if(SAVE.bank<tw.price)return; SAVE.bank-=tw.price; SAVE.owned.push(KDCore.outfitKey(SAVE.runner,trying)); SAVE.outfits[SAVE.runner]=trying; tryOn=null; save(); Snd.cheer(); rebuildRunner(); refreshSelect();};}
-  const look=W[wearing]&&W[wearing].look||{};   // the Selfie Stick goes with a tourist look (Raju's Everest Trekker) only
+  const look=W[wearing]&&W[wearing].look||{};   // the Selfie Stick goes with a tourist look only (selfie:true in the wardrobe)
   $('extras').innerHTML=Object.keys(EXTRAS).filter(k=>k!=='selfie'||look.selfie).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];
     return `<button class="chip ${on?'on':''} ${own?'':'lock'}" data-ex="${k}">${own?'':LOCK_I}${e.name}${own?(on?' · on':' · off'):` · ${e.price}${MOMO_I}`}</button>`;}).join('');
   $('bankLine').innerHTML=`You have <b>${fmt(SAVE.bank)}</b>${MOMO_I} to spend`;
