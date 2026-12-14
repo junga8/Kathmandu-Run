@@ -313,11 +313,14 @@ function buildRaju(outfit,id='raju'){
   const sync=rig.drive(chains);
   return {root,body,legs,arms,head,braid:null,shawlTail:null,hat,mask,plate:null,selfie,girl:false,hulls,cape,sync,skinned:rig.mesh,rig,rigId:mid};
 }
+/** On the runner screen you can try on an outfit you don't own yet: {runner, outfit}. Cleared when you leave the screen. */
+let tryOn=null;
 function rebuildRunner(){
   if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}
   // the chosen runner's model; while it is still loading, Raju stands in (the hand-built figure only if no model loaded at all)
   const ready=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&MODELS[m].bones);}, id=ready(SAVE.runner)?SAVE.runner:ready('raju')?'raju':null;
-  R=id?buildRaju(KDCore.outfitOf(SAVE,id),id):buildRunner('aarav','classic'); R.who=id; player.add(R.root);
+  const fit=id&&tryOn&&tryOn.runner===id?tryOn.outfit:id&&KDCore.outfitOf(SAVE,id);
+  R=id?buildRaju(fit,id):buildRunner('aarav','classic'); R.who=id; player.add(R.root);
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);

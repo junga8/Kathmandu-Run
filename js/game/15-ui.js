@@ -8,11 +8,13 @@ const ui={hud:$('hud'),hudBtns:$('hudBtns'),dist:$('vDist'),momo:$('vMomo'),scor
   danger:$('edge'),pw:$('pw'),evt:$('evt'),banner:$('banner'),quip:$('quip'),toast:$('toast'),hint:$('hint'),skip:$('skip'),splat:$('splat')};
 const SCREENS={title:$('sTitle'),select:$('sSelect'),missions:$('sMissions'),settings:$('sSettings'),credits:$('sCredits'),pause:$('sPause'),results:$('sResults'),map:$('sMap')};
 let screen='title';
-function show(name){screen=name;for(const k in SCREENS)SCREENS[k].classList.toggle('on',k===name);
+/** Leaving the runner screen takes off any outfit you were only trying on. */
+function endTryOn(){if(tryOn){tryOn=null;rebuildRunner();}}
+function show(name){if(name!=='select')endTryOn();screen=name;for(const k in SCREENS)SCREENS[k].classList.toggle('on',k===name);
   if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings(); if(name==='map')refreshMap(); if(name==='credits')refreshCredits();}
 const escHtml=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function refreshCredits(){$('credList').innerHTML=MODEL_CREDITS.map(c=>`<div class="row cred"><span>“<a href="${escHtml(c.url)}" target="_blank" rel="noopener">${escHtml(c.title)}</a>” by ${escHtml(c.author)}</span></div>`).join('');}
-function hideScreens(){screen=null;for(const k in SCREENS)SCREENS[k].classList.remove('on');}
+function hideScreens(){endTryOn();screen=null;for(const k in SCREENS)SCREENS[k].classList.remove('on');}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{Snd.init();show(b.dataset.go);}));
 function refreshTitle(){$('tBest').textContent=fmt(SAVE.best);$('tBank').textContent=fmt(SAVE.bank);}
 
@@ -221,21 +223,28 @@ function refreshSelect(){
   // this runner's own wardrobe (js/core/wardrobe.js); a runner with only their own clothes shows no outfits
   const W=WARDROBE[SAVE.runner]||{}, wearing=KDCore.outfitOf(SAVE,SAVE.runner);
   const many=Object.keys(W).length>1; $('outfitsHead').hidden=!many; $('outfits').hidden=!many;
+  const trying=tryOn&&tryOn.runner===SAVE.runner&&W[tryOn.outfit]?tryOn.outfit:null, shown=trying||wearing;
   $('outfits').innerHTML=Object.keys(W).map(k=>{const o=W[k],own=KDCore.ownsOutfit(SAVE,SAVE.runner,k);
-    return `<button class="chip ${wearing===k?'on':''} ${own?'':'lock'}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
+    return `<button class="chip ${shown===k?'on':''} ${own?'':'lock'} ${trying===k?'try':''}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
+  // trying on a locked outfit: buy it here, or see how many more momos it needs
+  const tw=trying&&W[trying], short=tw?tw.price-SAVE.bank:0;
+  $('tryBar').hidden=!tw; $('bankLine').hidden=!!tw;
+  if(tw){$('tryTxt').innerHTML=`You have <b>${fmt(SAVE.bank)}</b>${MOMO_I}`+(short>0?` · <b>${fmt(short)}</b> more to buy this: run to earn them`:'');
+    $('btnBuy').hidden=short>0; $('btnBuy').innerHTML=`Buy · ${tw.price}${MOMO_I}`;
+    $('btnBuy').onclick=()=>{if(SAVE.bank<tw.price)return; SAVE.bank-=tw.price; SAVE.owned.push(KDCore.outfitKey(SAVE.runner,trying)); SAVE.outfits[SAVE.runner]=trying; tryOn=null; save(); Snd.cheer(); rebuildRunner(); refreshSelect();};}
   const look=W[wearing]&&W[wearing].look||{};   // the Selfie Stick goes with a tourist look (Raju's Everest Trekker) only
   $('extras').innerHTML=Object.keys(EXTRAS).filter(k=>k!=='selfie'||look.selfie).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];
     return `<button class="chip ${on?'on':''} ${own?'':'lock'}" data-ex="${k}">${own?'':LOCK_I}${e.name}${own?(on?' · on':' · off'):` · ${e.price}${MOMO_I}`}</button>`;}).join('');
-  $('bankLine').textContent=`You have ${fmt(SAVE.bank)} momos to spend. Earn more by running and finishing missions.`;
-  $('outfits').querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const k=b.dataset.of,o=W[k],key=KDCore.outfitKey(SAVE.runner,k);
-    if(!SAVE.owned.includes(key)){if(SAVE.bank<o.price){toast(`Need ${o.price-SAVE.bank} more momos for ${o.name}`);Snd.thud();return;}SAVE.bank-=o.price;SAVE.owned.push(key);Snd.cheer();}
-    SAVE.outfits[SAVE.runner]=k;save();rebuildRunner();refreshSelect();});
+  $('bankLine').innerHTML=`You have <b>${fmt(SAVE.bank)}</b>${MOMO_I} to spend`;
+  $('outfits').querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const k=b.dataset.of,key=KDCore.outfitKey(SAVE.runner,k);
+    if(!SAVE.owned.includes(key)){tryOn={runner:SAVE.runner,outfit:k};Snd.whoosh();rebuildRunner();refreshSelect();return;}   // locked: try it on first
+    tryOn=null;SAVE.outfits[SAVE.runner]=k;save();rebuildRunner();refreshSelect();});
   $('extras').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const k=b.dataset.ex,e=EXTRAS[k];
     if(!SAVE.owned.includes(k)){if(SAVE.bank<e.price){toast(`Need ${e.price-SAVE.bank} more momos for the ${e.name}`);Snd.thud();return;}SAVE.bank-=e.price;SAVE.owned.push(k);SAVE[k]=true;Snd.cheer();}
     else SAVE[k]=!SAVE[k];
     save();rebuildRunner();refreshSelect();});
 }
-function cycleRunner(dir){const i=(RUN_KEYS.indexOf(SAVE.runner)+dir+RUN_KEYS.length)%RUN_KEYS.length;SAVE.runner=RUN_KEYS[i];save();rebuildRunner();refreshSelect();Snd.whoosh();}
+function cycleRunner(dir){tryOn=null;const i=(RUN_KEYS.indexOf(SAVE.runner)+dir+RUN_KEYS.length)%RUN_KEYS.length;SAVE.runner=RUN_KEYS[i];save();rebuildRunner();refreshSelect();Snd.whoosh();}
 $('rPrev').onclick=()=>cycleRunner(-1); $('rNext').onclick=()=>cycleRunner(1);
 
 // --- settings ---
