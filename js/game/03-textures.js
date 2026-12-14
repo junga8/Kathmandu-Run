@@ -148,13 +148,15 @@ function signMat(txt,bg,fg,w=256,h=72){
   tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;
   return new THREE.MeshLambertMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:0});
 }
+/* Shop signs in the way Kathmandu actually letters them: English and Devanagari mixed, the shop's trade rather than a
+   brand (never a real business name). */
 const SIGN_SETS={
-  thamel:[['MOMO HOUSE','#e8202a','#ffd400'],['TREKKING GEAR','#1e4fd8','#fff'],['PASHMINA','#19c37d','#fff'],['चिया पसल','#ffd400','#e8202a'],['SINGING BOWLS','#7a1fa2','#ffd400'],
-    ['BOOK SHOP','#ff2d8a','#fff'],['मोमो','#ff7a00','#fff'],['GUEST HOUSE','#00a0b0','#fff'],['थकाली भान्सा','#c2185b','#fff'],['ROOFTOP CAFE','#2e7d32','#ffd400'],['सेकुवा','#e8202a','#fff']],
-  newroad:[['MOBILE BAZAAR','#1e4fd8','#fff'],['ELECTRONICS','#111111','#ffd400'],['SALE! 50% OFF','#e8202a','#fff'],['CYBER CAFE','#00a0b0','#fff'],['PHOTO STUDIO','#7a1fa2','#fff'],
-    ['न्युरोड','#ffd400','#e8202a'],['SAREE PALACE','#c2185b','#ffd400'],['SWEETS & BAKERY','#ff7a00','#fff'],['GOLD & SILVER','#3b2314','#ffd400']],
-  ring:[['CEMENT · EXTRA STRONG','#9e9e9e','#111'],['INSTANT NOODLES','#e8202a','#ffd400'],['4G DATA PACK','#1e4fd8','#fff'],['DRIVING SCHOOL','#ffd400','#111'],
-    ['HOTEL & LODGE','#2e7d32','#fff'],['इँटा भट्टा','#8d4e2a','#fff'],['TYRE PUNCTURE','#111','#ff7a00']],
+  thamel:[['MOMO & CHOWMEIN','#e8202a','#ffd400'],['TREKKING GEAR','#1e4fd8','#fff'],['PASHMINA HOUSE','#19c37d','#fff'],['चिया नास्ता','#ffd400','#e8202a'],['SINGING BOWL & HANDICRAFT','#7a1fa2','#ffd400'],
+    ['BOOKS & MAPS','#ff2d8a','#fff'],['खाजा घर','#ff7a00','#fff'],['GUEST HOUSE','#00a0b0','#fff'],['थकाली भान्छा','#c2185b','#fff'],['ROOFTOP RESTAURANT','#2e7d32','#ffd400'],['सेकुवा','#e8202a','#fff']],
+  newroad:[['मोबाइल सेन्टर','#1e4fd8','#fff'],['ELECTRONICS & REPAIRING','#111111','#ffd400'],['रेडिमेड पसल','#e8202a','#fff'],['CYBER & PHOTOCOPY','#00a0b0','#fff'],['PHOTO STUDIO','#7a1fa2','#fff'],
+    ['TAILORING & CUTTING','#ffd400','#e8202a'],['SAREE CENTRE','#c2185b','#ffd400'],['मिठाई पसल','#ff7a00','#fff'],['GOLD & SILVER JEWELLERS','#3b2314','#ffd400']],
+  ring:[['CEMENT & ROD SUPPLIERS','#9e9e9e','#111'],['किराना पसल','#e8202a','#ffd400'],['रिचार्ज कार्ड','#1e4fd8','#fff'],['DRIVING SCHOOL','#ffd400','#111'],
+    ['होटल तथा लज','#2e7d32','#fff'],['इँटा भट्टा','#8d4e2a','#fff'],['टायर पंक्चर','#111','#ff7a00']],
   // Thamel after dark: what stays open (bars, dohori, sekuwa and momo), lettered like neon on a dark board
   thamelNight:[['LIVE MUSIC','#12061c','#ff3df0'],['HAPPY HOUR','#04121c','#3de8ff'],['ROOFTOP BAR','#140a02','#ffb020'],['दोहोरी साँझ','#1c0404','#ff4848'],
     ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400'],['DJ NIGHT','#0a0618','#7cff4a']],

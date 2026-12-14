@@ -7,10 +7,10 @@
    momo counter. Merged into the building's one mesh each time a slot is placed
    (configureSlot in 06-track.js), so it costs no extra draw calls.
    ===================================================================== */
-const SHOP_KIND={'MOMO HOUSE':'food','मोमो':'food','थकाली भान्सा':'food','सेकुवा':'grill','ROOFTOP CAFE':'food','चिया पसल':'chiya',
-  'TREKKING GEAR':'gear','PASHMINA':'pashmina','SINGING BOWLS':'bowls','BOOK SHOP':'books','GUEST HOUSE':'guest'};
-Object.assign(SHOP_KIND,{'MOBILE BAZAAR':'phones','ELECTRONICS':'tv','SALE! 50% OFF':'clothes','न्युरोड':'clothes','CYBER CAFE':'cyber',
-  'PHOTO STUDIO':'photo','SAREE PALACE':'saree','SWEETS & BAKERY':'sweets','GOLD & SILVER':'gold'});
+const SHOP_KIND={'MOMO & CHOWMEIN':'food','खाजा घर':'food','थकाली भान्छा':'food','सेकुवा':'grill','ROOFTOP RESTAURANT':'food','चिया नास्ता':'chiya',
+  'TREKKING GEAR':'gear','PASHMINA HOUSE':'pashmina','SINGING BOWL & HANDICRAFT':'bowls','BOOKS & MAPS':'books','GUEST HOUSE':'guest'};
+Object.assign(SHOP_KIND,{'मोबाइल सेन्टर':'phones','ELECTRONICS & REPAIRING':'tv','रेडिमेड पसल':'clothes','TAILORING & CUTTING':'clothes','CYBER & PHOTOCOPY':'cyber',
+  'PHOTO STUDIO':'photo','SAREE CENTRE':'saree','मिठाई पसल':'sweets','GOLD & SILVER JEWELLERS':'gold'});
 Object.assign(SHOP_KIND,{'LIVE MUSIC':'bar','HAPPY HOUR':'bar','ROOFTOP BAR':'bar','दोहोरी साँझ':'dohori','सेकुवा कर्नर':'grill','MOMO & THUKPA':'food','DJ NIGHT':'club'});
 const ASAN_KINDS=['spice','spice','pots','cloth'];   // Asan has no signs: grain and spice sellers, utensil shops, cloth
 const SIGN_KIND=new Map();
