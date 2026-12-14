@@ -89,6 +89,3 @@ addLandmark(Z.swayambhu,(()=>{const g=new THREE.Group(),k=new Kit();
   const r=stupaParts(k,0.42,42);g.add(k.build(VC_FAR));g.add(harmika(0.42,r.hy));
   const fk=new Kit();for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2;flagStringParts(fk,new THREE.Vector3(0,r.top-1.5,0),new THREE.Vector3(Math.sin(a)*16,40,Math.cos(a)*16),18,1.2,0.6);}
   g.add(fk.build(VC_FAR_DS));return g;})(),0,-240);
-addLandmark(Z.ring,(()=>{const g=new THREE.Group(),k=new Kit(); // brick-kiln chimneys on the valley edge
-  for(const [x,z] of [[-60,0],[-25,-30],[45,-10],[80,-40]]){k.cyl(2.2,34,0x8d4e2a,x,17,z,10,0,0,0,1.5);k.cyl(2.4,1.2,0x5a2e1a,x,34.5,z,10);}
-  g.add(k.build(VC_FAR));return g;})(),0,-260);

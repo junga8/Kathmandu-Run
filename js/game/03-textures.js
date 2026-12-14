@@ -156,7 +156,7 @@ const SIGN_SETS={
   newroad:[['मोबाइल सेन्टर','#1e4fd8','#fff'],['ELECTRONICS & REPAIRING','#111111','#ffd400'],['रेडिमेड पसल','#e8202a','#fff'],['CYBER & PHOTOCOPY','#00a0b0','#fff'],['PHOTO STUDIO','#7a1fa2','#fff'],
     ['TAILORING & CUTTING','#ffd400','#e8202a'],['SAREE CENTRE','#c2185b','#ffd400'],['मिठाई पसल','#ff7a00','#fff'],['GOLD & SILVER JEWELLERS','#3b2314','#ffd400']],
   ring:[['CEMENT & ROD SUPPLIERS','#9e9e9e','#111'],['किराना पसल','#e8202a','#ffd400'],['रिचार्ज कार्ड','#1e4fd8','#fff'],['DRIVING SCHOOL','#ffd400','#111'],
-    ['होटल तथा लज','#2e7d32','#fff'],['इँटा भट्टा','#8d4e2a','#fff'],['टायर पंक्चर','#111','#ff7a00']],
+    ['होटल तथा लज','#2e7d32','#fff'],['टायर पंक्चर','#111','#ff7a00']],
   // Thamel after dark: what stays open (bars, dohori, sekuwa and momo), lettered like neon on a dark board
   thamelNight:[['LIVE MUSIC','#12061c','#ff3df0'],['HAPPY HOUR','#04121c','#3de8ff'],['ROOFTOP BAR','#140a02','#ffb020'],['दोहोरी साँझ','#1c0404','#ff4848'],
     ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400'],['DJ NIGHT','#0a0618','#7cff4a']],
