@@ -49,7 +49,7 @@ function updateLighting(dt,t){
   const dayP=clamp(todT/0.62,0,1),nightP=clamp((todT-0.62)/0.38,0,1);
   if(todT<0.62){sunMesh.position.set(lerp(-160,160,dayP),15+Math.sin(dayP*Math.PI)*95,-470);sunMesh.material.color.copy(sunLight.color).lerp(WHITE,0.4);sunGlow.material.opacity=0.6*(1-rainF);}
   else{sunMesh.position.set(lerp(-160,160,nightP),15+Math.sin(nightP*Math.PI)*90,-470);sunMesh.material.color.set(0xe8ecff);sunGlow.material.opacity=0.25;}
-  const candlesOn=darkness>0.35; for(const s of slots) s.candle.visible=candlesOn&&(!s.nk||s.nk==='food'||s.nk==='grill');   // only where there is a counter to stand them on
+  const candlesOn=darkness>0.35; for(const s of slots) s.candle.on=candlesOn&&(!s.nk||s.nk==='food'||s.nk==='grill');   // only where there is a counter to stand them on
   vignette.style.opacity=(lsF*0.75).toFixed(3); dustEl.style.opacity=(dustF*0.6).toFixed(3);
   upF+=(Math.max(ZONES[zoneAt(dist+40)].uphill?1:0,climbF*1.7)-upF)*damp(0.5,dt); world.rotation.x=upF*0.065;
 }

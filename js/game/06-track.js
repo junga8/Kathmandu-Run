@@ -202,6 +202,17 @@ function updateSignInstances(){
     I.im.setMatrixAt(I.n,_signM); I.iUv.array.set(r,I.n*4); I.n++;}
   for(const c in SIGN_INST){const I=SIGN_INST[c]; I.im.count=I.n; I.im.visible=I.n>0; if(I.n){I.im.instanceMatrix.needsUpdate=true; I.iUv.needsUpdate=true;}}
 }
+/* Butter lamps on the shop counters after dark: every lamp on the street is one instance of a wax stub and one of a
+   flame (two draw calls in all, was two per shop). 13-lighting.js decides which slots have them lit (candle.on). */
+const CANDLES=(()=>{const wk=new Kit(), fk=new Kit(); wk.cyl(0.05,0.16,0xf5f0e0,0,0,0,6); fk.sph(0.06,0xffc040,0,0.14,0,5,1,1.8,1);
+  const N=SLOTS_PER_SIDE*2*2, mk=(geo,mat)=>{const m=new THREE.InstancedMesh(geo,mat,N); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled=false; m.count=0; m.visible=false; world.add(m); return m;};
+  return {wax:mk(mergeParts(wk.parts),VC), flame:mk(mergeParts(fk.parts),VC_GLOW)};})();
+const _candleM=new THREE.Matrix4(), _candleT=new THREE.Matrix4();
+function updateCandles(){let n=0;
+  for(const s of slots){const c=s.candle; if(!c.on) continue; s.g.updateMatrix();
+    for(const z of c.z){_candleM.multiplyMatrices(s.g.matrix,_candleT.makeTranslation(c.x,1.33,z)); CANDLES.wax.setMatrixAt(n,_candleM); CANDLES.flame.setMatrixAt(n,_candleM); n++;}}
+  for(const m of [CANDLES.wax,CANDLES.flame]){m.count=n; m.visible=n>0; if(n) m.instanceMatrix.needsUpdate=true;}
+}
 const slots=[]; const nextSlotD=[0,0];
 function makeSlot(side,index){
   const g=new THREE.Group(); world.add(g);
@@ -210,8 +221,7 @@ function makeSlot(side,index){
   const vc=new THREE.Mesh(new THREE.BufferGeometry(),VC); g.add(vc);   // roof + water tank + this place's shop decor, one draw call
   const glow=new THREE.Mesh(new THREE.BufferGeometry(),NEON); glow.visible=false; g.add(glow);   // night Thamel's neon, only when there is some
   const fx=-side*3,o=-side;
-  const candle=mkModel((k,gk)=>{for(let i=0;i<2;i++){const cz=rand(-1.8,1.8);k.cyl(0.05,0.16,0xf5f0e0,fx+o*0.3,1.33,cz,6);gk.sph(0.06,0xffc040,fx+o*0.3,1.47,cz,5,1,1.8,1);}});
-  g.add(candle);
+  const candle={on:false,x:fx+o*0.3,z:[rand(-1.8,1.8),rand(-1.8,1.8)]};   // two butter lamps on the counter, drawn by CANDLES
   const zg=ZONES.map(()=>null);   // zone decor is built on demand, see ensureDecor()
   return {g,side,index,bld,vc,glow,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null,grillAt:new THREE.Vector3()};
 }
@@ -334,6 +344,6 @@ function updateTrack(t){
     if(s.club){const c=s.club, near=(s.d-dist)<40; c.ball.rotation.y=t*1.3;   // dancers (15k triangles each) only when you are close enough to see them
       for(let j=0;j<c.ds.length;j++){const p=c.ds[j]; p.visible=near; if(near) p.userData.play(t/2.37+c.ph+j*0.37);}}
   }
-  updateSignInstances();
+  updateSignInstances(); updateCandles();
   for(const o of overheads){if(o.d<dist-10){placeOverhead(o,nextOverD);nextOverD+=rand(16,26);}o.g.position.z=-(o.d-dist);o.fl.rotation.x=Math.sin(t*1.7+o.phase)*0.14;}
 }
