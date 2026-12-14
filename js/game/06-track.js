@@ -45,24 +45,44 @@ function miniMonkey(k,x,y,z,o){k.sph(0.18,0x7d6248,x,y+0.2,z,8,1,1.2,1);k.sph(0.
 function tree(k,x,y,z,s=1){k.cyl(0.15*s,1.4*s,0x5d4030,x,y+0.7*s,z,6);k.sph(1.0*s,0x2f6b2a,x,y+1.9*s,z,7,1,1.1,1);k.sph(0.7*s,0x3c7f33,x+0.4*s,y+2.5*s,z+0.2*s,6);}
 /** Chir pine, the pine of the Nagarjun forest: a long bare trunk and an open, light-green crown. */
 function pine(k,x,y,z,s=1){k.cyl(0.11*s,3.0*s,0x5a4030,x,y+1.5*s,z,5); k.cone(0.95*s,1.7*s,0x4e7a3a,x,y+3.4*s,z,7); k.cone(0.7*s,1.4*s,0x5a8a42,x,y+4.3*s,z,7); k.sph(0.55*s,0x4a7436,x+0.3*s,y+3.0*s,z,5,1,0.6,1);}
-/** Trees from Sketchfab models (see-through needles and leaves, 04b-models.js), placed while one slot is built and added as
- *  one mesh per model at the end of buildDecor; the hand-built pine() and tree() stand in until the models arrive. */
-let slotTrees=null, slotPine='pine1', slotBroad='broadleaf1';   // one pine and one broadleaf kind per slot: at most two draw calls
-function pineAt(k,x,y,z,s=1){if(slotTrees&&MODELS.pine1){slotTrees.push([slotPine,x,y,z,rand(0,6.28),s]); return;} pine(k,x,y,z,s);}
-function broadleafAt(k,x,y,z,s=1){if(slotTrees&&MODELS.broadleaf1){slotTrees.push([slotBroad,x,y,z,rand(0,6.28),s]); return;} tree(k,x,y,z,s);}
-const TREE_FIT={pine1:{h:6.2},pine2:{h:7.4},pine3:{h:5.4},broadleaf1:{h:5.6},broadleaf2:{h:6.4},broadleaf3:{h:5.0}};
-function addSlotTrees(grp){
-  if(!slotTrees||!slotTrees.length) return; const by={};
-  for(const [id,x,y,z,ry,s] of slotTrees) (by[id]=by[id]||[]).push([x,y,z,ry,s]);
-  for(const id in by){const m=modelCopies(id,TREE_FIT[id],by[id]); if(m) grp.add(m);}
+/** Textured models (the Sketchfab trees with see-through needles and leaves, the scanned stone wall), placed while one slot
+ *  is built and added as one mesh per model at the end of buildDecor; the hand-built pine(), tree() and a plain wall stand
+ *  in until the models arrive. */
+let slotModels=null, slotPine='pine1', slotBroad='broadleaf1';   // one pine and one broadleaf kind per slot: at most two draw calls
+function pineAt(k,x,y,z,s=1){if(slotModels&&MODELS.pine1){slotModels.push([slotPine,x,y,z,rand(0,6.28),s]); return;} pine(k,x,y,z,s);}
+function broadleafAt(k,x,y,z,s=1){if(slotModels&&MODELS.broadleaf1){slotModels.push([slotBroad,x,y,z,rand(0,6.28),s]); return;} tree(k,x,y,z,s);}
+const SLOT_FIT={stonewall:{len:7.8,h:1.0,w:0.9,stretch:true},pine1:{h:6.2},pine2:{h:7.4},pine3:{h:5.4},broadleaf1:{h:5.6},broadleaf2:{h:6.4},broadleaf3:{h:5.0}};
+/** The dry-stone retaining wall below a hillside, its face on the building line: a real dry-stone wall (the Los Hitos scan,
+ *  baked to a light relief and a photo texture), else a plain grey one. */
+function stoneWall(k,fx,o){
+  if(slotModels&&MODELS.stonewall){slotModels.push(['stonewall',fx-o*0.24,0,0,o>0?0:Math.PI,1]); return;}   // the face just proud of the bank
+  k.box(0.5,1.0,7.8,0x8a8174,fx-o*0.25,0.5,0);
+}
+function addSlotModels(grp){
+  if(!slotModels||!slotModels.length) return; const by={};
+  for(const [id,x,y,z,ry,s] of slotModels) (by[id]=by[id]||[]).push([x,y,z,ry,s]);
+  for(const id in by){const m=modelCopies(id,SLOT_FIT[id],by[id]); if(m) grp.add(m);}
 }
 /** The green hillside where Raniban road has no house: a stone retaining wall, the slope rising away, pines and a broadleaf tree. */
 function hillside(k,side,fx,o,n){
-  k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); k.box(4.2,2.4,7.8,0x5f7436,side*0.9,1.2,0);
+  stoneWall(k,fx,o); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); k.box(4.2,2.4,7.8,0x5f7436,side*0.9,1.2,0);
   for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pineAt(k,side*px,px>-1.1?2.4:1.0,rand(-3.3,3.3),rand(0.85,1.35));}
   broadleafAt(k,side*rand(-1,2),1.0,rand(-3,3),rand(0.9,1.2));
 }
 /** A stone water spout (dhunge dhara) on the pavement: sunken basin, carved spout, people filling jerry cans and water pots. */
+function busStop(grp,k,fx,o,SW){
+  const X=d=>fx+o*d, zc=2.15, POST=0x2e5a4a, ry=o>0?-Math.PI/2:Math.PI/2;
+  for(const pz of [0.6,3.7]){k.box(0.08,2.25,0.08,POST,X(1.0),SW+1.12,pz); k.box(0.08,2.45,0.08,POST,X(0.08),SW+1.22,pz);}
+  k.box(1.3,0.05,3.35,0x9aa3a8,X(0.55),SW+2.35,zc,0,0,-0.16*o); k.box(0.04,0.14,3.35,POST,X(1.18),SW+2.22,zc);   // tin roof, sloping to the road
+  k.box(0.42,0.06,2.6,0x2e6b8a,X(0.32),SW+0.46,zc); k.box(0.06,0.34,2.6,0x2e6b8a,X(0.1),SW+0.72,zc);   // a steel bench and its back rail
+  for(const pz of [1.0,3.3]) k.box(0.36,0.44,0.05,0x3a3a3a,X(0.32),SW+0.22,pz);
+  addSign(grp,'busstop',X(1.2),SW+2.75,zc,o);
+  person(k,X(0.34),SW+0.28,rand(1.2,1.9),pick(CLOTH),{h:1.25,ry});   // sitting on the bench
+  for(let j=randi(1,3);j>0;j--) person(k,X(rand(0.6,1.4)),SW,rand(2.4,3.5),pick(CLOTH),{ry:pick([ry,0,Math.PI]),pack:Math.random()<0.4?pick(PACKS):undefined});
+  if(MODELS.hiace){const vz=-1.55, stripe=pick([0x1f6fb2,0x1f8a4c,0xc8102e]);   // a microbus pulled in, its conductor calling the route at the door
+    k.model('hiace',{len:4.6,w:1.75,h:2.0,stretch:true},X(1.62),SW,vz,Math.PI);   // facing the way the traffic on this side goes for(const dx of [-0.885,0.885]) k.box(0.02,0.12,3.6,stripe,X(1.62)+dx,SW+0.86,vz+0.2);
+    person(k,X(0.55),SW,vz+0.6,pick(CLOTH),{ry:-ry});}
+}
 function dhungeDhara(k,fx,o,SW,spouts){
   const X=d=>fx+o*d, n=spouts||1;
   k.box(1.7,0.3,2.6+n*0.5,0x8f8571,X(1.1),SW+0.02,0); k.box(1.3,0.08,2.2+n*0.5,0x3d6b6a,X(1.1),SW+0.12,0);
@@ -78,7 +98,7 @@ function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SI
 // Face masks are common in Kathmandu, most of all on the dusty main roads
 const MASK_P={newroad:0.4,ring:0.5,asan:0.25,thamel:0.2,patan:0.15,basantapur:0.15};
 function buildDecor(zi,grp,side,idx){
-  const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={}; slotTrees=[]; slotPine='pine'+randi(1,3); slotBroad='broadleaf'+randi(1,3);
+  const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={}; slotModels=[]; slotPine='pine'+randi(1,3); slotBroad='broadleaf'+randi(1,3);
   personMaskP=MASK_P[key]||0.1;
   // a photo-scanned model standing in the slot (own material, so not merged into the kit); false if it has not loaded
   const put=(id,fit,x,y,z,ry=0)=>{const m=MODELS[id]&&modelMesh(id,fit); if(!m) return false; m.position.set(x,y,z); m.rotation.y=ry; grp.add(m); return m;};
@@ -208,6 +228,8 @@ function buildDecor(zi,grp,side,idx){
     } else if((v===5&&side<0)||(v===7&&side>0)){   // a gap between the houses: the green hillside
       grp.userData.open=true; hillside(k,side,fx,o,randi(3,5));
       if(Math.random()<0.4&&MODELS.dog) k.model('dog',{len:0.85},fx+o*1.6,SW,rand(-2,2),rand(0,6));   // a street dog asleep on the warm pavement
+    } else if(v===6&&side<0){   // a microbus stop cut into the hillside: a tin-roofed shelter against the stone wall, a bench, people waiting, a microbus pulled in at the kerb
+      grp.userData.open=true; hillside(k,side,fx,o,randi(2,3)); busStop(grp,k,fx,o,SW);
     } else if(v===7){   // a dhunge dhara below a house: the water spouts the chowk is named after
       dhungeDhara(k,fx,o,SW,1);
     } else if(v===1){   // a family house behind its gate: a painted metal gate, pots of flowers on the wall, a scooter
@@ -223,10 +245,10 @@ function buildDecor(zi,grp,side,idx){
   } else if(key==='nagarjun'){   // Tin Dhara and the edge of the Nagarjun forest: no more houses, pines and broadleaf trees above a dry-stone wall
     grp.userData.open=true; const v=idx%8;
     if(v===4&&side>0){   // Tin Dhara: three stone spouts in the wall, people queuing with jerry cans and water pots
-      k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); for(let j=0;j<3;j++) pineAt(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
+      stoneWall(k,fx,o); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); for(let j=0;j<3;j++) pineAt(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
       dhungeDhara(k,fx,o,SW,3); visitor(k,fx+o*2.2,SW,-2.4,0,'child'); person(k,fx+o*2.25,SW,-0.6,pick(CLOTH),{woman:true});
     } else if(v===2&&side<0){   // a chautari: a stone resting platform round a big pipal tree, people sitting in its shade
-      k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0);
+      stoneWall(k,fx,o); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0);
       k.box(2.6,0.55,2.6,0x8a8174,fx+o*1.2,SW+0.27,0); k.box(2.7,0.08,2.7,0x9a9283,fx+o*1.2,SW+0.58,0);
       k.cyl(0.35,3.6,0x6a5440,fx+o*1.2,SW+2.3,0,7); for(const [dx,dy,dz,r] of [[0,5.0,0,2.1],[0.8,4.4,1.0,1.5],[-0.7,4.6,-1.1,1.6]]) k.sph(r,0x3f7a34,fx+o*(1.2+dx),SW+dy,dz,7,1,0.75,1);
       for(const pz of [-0.9,0.8]) person(k,fx+o*1.9,SW+0.58,pz,pick(CLOTH),{h:1.2,ry:o>0?-Math.PI/2:Math.PI/2});
@@ -234,7 +256,7 @@ function buildDecor(zi,grp,side,idx){
       hillside(k,side,fx,o,randi(4,6));
       if(v===6) {k.box(0.5,0.7,0.5,0x8a8174,fx+o*0.5,SW+0.35,0); k.cone(0.3,0.5,0x8a8174,fx+o*0.5,SW+0.95,0,4,0,Math.PI/4,0); k.sph(0.08,0xd81b1b,fx+o*0.76,SW+0.8,0,5); for(let i=0;i<4;i++) k.sph(0.06,0xff8c00,fx+o*0.75,SW+0.72,rand(-.2,.2),5);}   // a little roadside shrine, red tika and marigolds
     }
-    for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx-o*0.25,1.1,rand(-3.2,3.2),o);   // the forest's rhesus monkeys sit along the wall
+    for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx-o*0.25,1.0,rand(-3.2,3.2),o);   // the forest's rhesus monkeys sit along the wall
   } else if(key==='ring'){
     if(idx%2===0){ // billboard on poles
       for(const pz of [-1.8,1.8]) k.box(0.15,4.6,0.15,0x5a5a5a,fx+o*1.2,2.3,pz);
@@ -249,7 +271,7 @@ function buildDecor(zi,grp,side,idx){
   }
   grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
   if(gk.parts.length) grp.add(grp.userData.glow=gk.build(VC_GLOW));
-  addSlotTrees(grp); slotTrees=null;
+  addSlotModels(grp); slotModels=null;
   personMaskP=0.12;
 }
 
