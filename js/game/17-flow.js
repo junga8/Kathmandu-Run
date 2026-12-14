@@ -461,8 +461,10 @@ function poseRunner(dt,t){
   r.root.visible=!(blinkT>0&&Math.floor(blinkT*14)%2===0);
   const glide=P.grounded&&running&&!slide&&!cheer, bob=glide?Math.abs(Math.sin(p))*St.bob+(St.float?St.float+Math.sin(t*2.2)*0.04:0):0;
   player.position.set(P.x,P.y+bob-(P.landT>0?P.landT*0.3:0)+(slide?0.05:0),0);
+  if(swap.t>0){ if(!sel) endSwap(); else{swap.t=Math.max(0,swap.t-dt/0.42); const e=swap.t**3;   // quick at first, then settling
+    player.position.x+=swap.dir*swap.w*e; swap.out.position.x=P.x-swap.dir*swap.w*(1-e); if(!swap.t) endSwap();}}
   shieldFx.visible=PW.shield>0; shieldFx.rotation.y=t*4; magFx.visible=PW.magnet>0; magFx.rotation.y=t*5;
-  shadow.position.x=P.x; const sh=clamp(1-P.y/6,0.25,1); shadow.scale.setScalar(sh*cs); shadow.material.opacity=sh;
+  shadow.position.x=player.position.x; const sh=clamp(1-P.y/6,0.25,1); shadow.scale.setScalar(sh*cs); shadow.material.opacity=sh;
   headlamp.position.set(P.x,P.y+2.2,-4);
   flyKite.visible=kiteLine.visible=kite;
   if(kite){

@@ -9,8 +9,8 @@ function updateCamera(dt,t){
   let tx=P.x*0.6+lead*0.5,ty=4.0+P.y*0.55,tz=7.8,lx=P.x*0.45+lead,ly=1.0+P.y*0.6,lz=-6,kk=6;
   const sel=state==='title'&&screen==='select';
   if(state==='title'&&!sel){tx=Math.sin(t*0.2)*0.8;ty=3.0;tz=8.2;lx=0;ly=5;lz=-30;kk=1.5;}
-  if(sel){tx=-0.1;ty=1.25;tz=4.4;lx=0;ly=0.45;lz=0;kk=3; if(camera.aspect<0.85){   // portrait phone: frame the runner in the space above the card, however tall the card is
-    const top=SCREENS.select.querySelector('.card').getBoundingClientRect().top, f=clamp(top/innerHeight,0.2,0.9), th=Math.tan(camera.fov*Math.PI/360);
+  if(sel){tx=-0.1;ty=1.25;tz=4.4;lx=0;ly=0.45;lz=0;kk=3; const top=SCREENS.select.querySelector('.card').getBoundingClientRect().top; if(camera.aspect<0.85||top>150){   // frame the runner in the space above the card, however tall the card is (a phone held sideways has none)
+    const f=clamp(top/innerHeight,0.2,0.9), th=Math.tan(camera.fov*Math.PI/360);
     const D=1.1*1.2/(f*th), a=Math.atan((1-f)*th);   // 1.1 m: half the runner with an arm raised; a: look down so they sit in the top band
     tx=0;ty=1.0;tz=D;lx=0;ly=1.0-D*Math.tan(a);lz=0;}}
   if(state==='intro'){if(introT<1.3){tx=0.3;ty=1.7;tz=3.4;lx=0;ly=1.0;lz=0;kk=4;}else kk=3;}

@@ -4,10 +4,10 @@
    7. RUNNERS — the runners, their wardrobes, extras
    ===================================================================== */
 const RUNNERS={
-  raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
-  hero:{name:'Rajesh Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
-  biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
-  shila:{name:'Shila',tag:'Yellow kurta, loose suruwal, canvas shoes: the quickest feet in the bazaar',model:'shila'},
+  raju:{name:'Raju'},
+  hero:{name:'Rajesh Dai'},
+  biralo:{name:'Biralo Didi',model:'biralo'},
+  shila:{name:'Shila',model:'shila'},
 };
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Dorje Lama and Zombie were removed at the owner's request; old saves become Raju.) */
 // Raju wears the new man's body; Hero Dai keeps his old face and body, the old Raju model (owner, 14 Dec 2026)
@@ -339,12 +339,20 @@ function buildRaju(outfit,id='raju'){
 }
 /** On the runner screen you can try on an outfit you don't own yet: {runner, outfit}. Cleared when you leave the screen. */
 let tryOn=null;
-function rebuildRunner(){
-  if(R){player.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});}
+const dropRoot=root=>{root.parent.remove(root);root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.parameters&&!o.userData.keep)o.geometry.dispose();});};
+// switching on the runner screen: the old runner slides out as the new one slides in. t: 1 → 0, dir: +1 in from the right, w: how far, out: the one leaving
+const swap={t:0,dir:1,w:3,out:null};
+function endSwap(){swap.t=0;if(swap.out){dropRoot(swap.out);swap.out=null;}}
+/** slide: −1 or +1 to slide the new runner in (see swap); left out, the change is instant. */
+function rebuildRunner(slide){
+  endSwap(); const ry=R?R.root.rotation.y:0;
+  if(R&&slide&&!reducedMotion()){swap.t=1;swap.dir=slide;swap.w=camera.position.z*Math.tan(camera.fov*Math.PI/360)*camera.aspect+0.8;   // from just outside the picture
+    swap.out=R.root;scene.add(R.root);R.root.position.copy(player.position);}
+  else if(R) dropRoot(R.root);
   // the chosen runner's model; while it is still loading, Raju stands in (the hand-built figure only if no model loaded at all)
   const ready=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&MODELS[m].bones);}, id=ready(SAVE.runner)?SAVE.runner:ready('raju')?'raju':null;
   const fit=id&&tryOn&&tryOn.runner===id?tryOn.outfit:id&&KDCore.outfitOf(SAVE,id);
-  R=id?buildRaju(fit,id):buildRunner('aarav','classic'); R.who=id; player.add(R.root);
+  R=id?buildRaju(fit,id):buildRunner('aarav','classic'); R.who=id; R.root.rotation.y=ry; player.add(R.root);   // facing the way the last one did, so nobody spins round
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);

@@ -218,14 +218,22 @@ function refreshMissions(){
 
 // --- runner select & wardrobe ---
 const RUN_KEYS=Object.keys(RUNNERS);
+let fitsFor='';
+const outfitChip=(who,k,cls)=>{const o=WARDROBE[who][k],own=KDCore.ownsOutfit(SAVE,who,k);
+  return `<button class="chip ${own?'':'lock'} ${cls}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;};
+/** Every runner gets the room the biggest wardrobe needs, so the card (and the camera that frames the runner above it) never jumps. */
+function steadyCard(){
+  const key=innerWidth+'|'+innerHeight+'|'+SAVE.owned.join(); if(fitsFor===key||!$('outfits').offsetWidth) return; fitsFor=key; const el=$('outfits'); let h=0; el.style.minHeight='';
+  for(const r of RUN_KEYS){el.innerHTML=Object.keys(WARDROBE[r]).map(k=>outfitChip(r,k,'')).join(''); h=Math.max(h,el.offsetHeight);}
+  el.style.minHeight=h+'px';
+}
 function refreshSelect(){
-  const r=RUNNERS[SAVE.runner]; $('rName').textContent=r.name; $('rTag').textContent=r.tag;
-  // this runner's own wardrobe (js/core/wardrobe.js); a runner with only their own clothes shows no outfits
+  steadyCard();
+  const r=RUNNERS[SAVE.runner]; $('rName').textContent=r.name;
+  // this runner's own wardrobe (js/core/wardrobe.js)
   const W=WARDROBE[SAVE.runner]||{}, wearing=KDCore.outfitOf(SAVE,SAVE.runner);
-  const many=Object.keys(W).length>1; $('outfitsHead').hidden=!many; $('outfits').hidden=!many;
   const trying=tryOn&&tryOn.runner===SAVE.runner&&W[tryOn.outfit]?tryOn.outfit:null, shown=trying||wearing;
-  $('outfits').innerHTML=Object.keys(W).map(k=>{const o=W[k],own=KDCore.ownsOutfit(SAVE,SAVE.runner,k);
-    return `<button class="chip ${shown===k?'on':''} ${own?'':'lock'} ${trying===k?'try':''}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;}).join('');
+  $('outfits').innerHTML=Object.keys(W).map(k=>outfitChip(SAVE.runner,k,`${shown===k?'on':''} ${trying===k?'try':''}`)).join('');
   // trying on a locked outfit: buy it here, or see how many more momos it needs
   const tw=trying&&W[trying], short=tw?tw.price-SAVE.bank:0;
   $('tryBar').hidden=!tw; $('bankLine').hidden=!!tw;
@@ -244,7 +252,8 @@ function refreshSelect(){
     else SAVE[k]=!SAVE[k];
     save();rebuildRunner();refreshSelect();});
 }
-function cycleRunner(dir){tryOn=null;const i=(RUN_KEYS.indexOf(SAVE.runner)+dir+RUN_KEYS.length)%RUN_KEYS.length;SAVE.runner=RUN_KEYS[i];save();rebuildRunner();refreshSelect();Snd.whoosh();}
+function cycleRunner(dir){tryOn=null;const i=(RUN_KEYS.indexOf(SAVE.runner)+dir+RUN_KEYS.length)%RUN_KEYS.length;SAVE.runner=RUN_KEYS[i];save();rebuildRunner(dir);refreshSelect();Snd.whoosh();
+  if($('rName').animate&&!reducedMotion()) $('rName').animate([{opacity:0,transform:`translateX(${dir*16}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}
 $('rPrev').onclick=()=>cycleRunner(-1); $('rNext').onclick=()=>cycleRunner(1);
 
 // --- settings ---
