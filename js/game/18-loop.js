@@ -32,12 +32,16 @@ function updateCamera(dt,t){
 let tSec=0,last=performance.now(),saverAcc=0,hudAcc=0;
 /** Adaptive resolution: on a phone that cannot keep up, render fewer pixels rather than drop frames; raise it again
  *  once there is headroom. Checked every 2 s of play, so it never flickers. */
-let arT=0,arN=0,arGood=0;
+// Each cut is a trial: if the next 2 s are not at least 10% faster, the frame time doesn't depend on pixels (a busy CPU,
+// Low Power Mode's 30 fps cap) and blurring buys nothing, so the sharpness comes back and no more cuts are tried this run.
+// High-density screens (phones) never go below 1×. Measured on an iPhone 15 in Low Power Mode: 0.75×, 294×521 px, at 22 fps.
+let arT=0,arN=0,arGood=0,arTry=null,arStuck=false;
 function adaptResolution(rawDt){
-  if(state!=='play'||SAVE.set.saver||document.hidden){arT=arN=0;return;}
+  if(state!=='play'||SAVE.set.saver||document.hidden){arT=arN=0;arTry=null;if(state!=='play')arStuck=false;return;}
   arT+=rawDt; arN++; if(arT<2) return;
-  const fps=arN/arT, cur=renderer.getPixelRatio(); arT=arN=0;
-  if(fps<48&&cur>0.75){renderer.setPixelRatio(Math.max(0.75,cur-0.25));arGood=0;}
+  const fps=arN/arT, cur=renderer.getPixelRatio(), floor=DPR>=2?1:0.75; arT=arN=0;
+  if(arTry){if(fps<arTry.fps*1.1){renderer.setPixelRatio(arTry.res);arStuck=true;} arTry=null;arGood=0;return;}
+  if(fps<48&&cur>floor&&!arStuck){arTry={fps,res:cur};renderer.setPixelRatio(Math.max(floor,cur-0.25));arGood=0;}
   else if(fps>58&&cur<DPR){if(++arGood>=3){renderer.setPixelRatio(Math.min(DPR,cur+0.25));arGood=0;}}
   else arGood=0;
 }

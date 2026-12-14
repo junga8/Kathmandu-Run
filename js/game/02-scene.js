@@ -5,7 +5,7 @@
    ===================================================================== */
 let DPR=Math.min(window.devicePixelRatio||1,1.75);
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:DPR<1.5,powerPreference:'high-performance'});}
+try{renderer=new THREE.WebGLRenderer({antialias:DPR<1.5||COARSE,powerPreference:'high-performance'});}   // phones smooth edges too: their tile-based GPUs do it almost free
 catch(e){const er=document.getElementById('err');er.style.display='block';er.textContent='This device or browser cannot run 3D graphics (WebGL). Try an up-to-date Safari, Chrome or Firefox.';document.getElementById('loading').style.display='none';throw e;}
 renderer.setPixelRatio(SAVE.set.saver?1:DPR);
 renderer.setSize(innerWidth,innerHeight);
