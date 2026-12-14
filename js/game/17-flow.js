@@ -41,7 +41,7 @@ function resetRun(){
 }
 function startGame(){
   Snd.init(); Snd.musicLevel(0.3);
-  resetRun(); state='intro'; introT=0; P.rotY=Math.PI; monkeyGap=14;
+  resetRun(); state='intro'; introT=0; P.rotY=Math.PI; monkeyGap=14; packMix=dogPlace()?1:0;
   hideScreens(); ui.hud.classList.remove('hidden'); ui.hudBtns.classList.remove('hidden'); ui.skip.classList.remove('hidden');
 }
 function skipIntro(){if(state!=='intro')return;introT=99;}
@@ -89,7 +89,7 @@ function die(reason,o){
     return;
   }
   state='dying'; dieT=0; deathReason=reason; shake(0.5); flash(); hitStop(0.1); buzz([100,50,160]); endStarPower(true);
-  Snd.crash(); Snd.screech(); Snd.musicLevel(0.1); quip('caught',2);
+  Snd.crash(); chaserCry(); Snd.musicLevel(0.1); quip(packMix>0.5?'caughtDog':'caught',2);
   if(reason==='crash'){P.vy=4;P.grounded=false;}
   hint(null);
 }
@@ -98,8 +98,8 @@ function showGameOver(){
   const fs=Math.floor(score), isBest=mode==='endless'&&fs>SAVE.best;   // levels keep their own bests
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
-  const why={caught:'Two stumbles in five seconds: the monkeys grabbed the plate.',dog:'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
-  $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the monkeys!'; $('resWhy').textContent=why;
+  const dogs=packMix>0.5, why={caught:'Two stumbles in five seconds: the '+chaserWord()+' grabbed the plate.',dog:dogs?'A street dog tripped you up and the pack pounced.':'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
+  $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the '+chaserWord()+'!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest place',stageInfo(maxStage).name]];
   if(marigolds) lines.push(['Tihar marigolds',fmt(marigolds)]);
@@ -136,7 +136,7 @@ function updateTutorial(){
   if(ui.hint.textContent!==msg||!!msg!==ui.hint.classList.contains('show')) hint(msg);
   if(rel<-4){
     if(done){tutStep++;tutTries=0;}else tutTries++;
-    if(tutStep>=TUT.length){tutorial=false;SAVE.tut=true;save();hint(null);nextRowD=dist+40;toast('Tutorial done. The monkeys are getting closer…');return;}
+    if(tutStep>=TUT.length){tutorial=false;SAVE.tut=true;save();hint(null);nextRowD=dist+40;toast('Tutorial done. The '+chaserWord()+' are getting closer…');return;}
     tutStart(dist+55);
   }
 }
@@ -338,7 +338,7 @@ function stumble(o,bounce){
   if(ev&&ev.type==='dog'){die('dog');return;}
   if(timeAlive-lastStumble<5){die('caught');return;}
   lvlHits++; lastStumble=timeAlive; chaseClose=1; penalty=0.8; shake(0.35); flash(0.45); P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
-  streak=0; Snd.thud(); Snd.screech(); buzz(80);
+  streak=0; Snd.thud(); chaserCry(); buzz(80);
   if(bounce&&P.fromLane!==P.lane) setLane(P.fromLane);
 }
 /** People, animals and sacred things are never smashed, whatever power you have: they step aside (or, for a
@@ -474,29 +474,41 @@ function poseRunner(dt,t){
   if(pup.g.visible){const side=P.lane===2?-1:1;const tx=P.x+side*0.8;pup.g.position.x+=(tx-pup.g.position.x)*damp(6,dt);
     const run=running&&!cheer;pup.ph+=dt*(run?16:4);pup.g.position.y=run?Math.abs(Math.sin(pup.ph))*0.08:0;pup.g.position.z=sel?0.4:0.5;
     pup.g.rotation.y=sel?Math.PI*0.75:0;pup.legs.forEach((l,i)=>l.rotation.x=run?Math.sin(pup.ph+(i%2?Math.PI:0)+(i>1?1:0))*0.8:0);pup.tail.rotation.y=Math.sin(t*14)*0.5;}
-  // street-dog pack
-  const dogOn=state==='play'&&ev&&ev.type==='dog';
+  // street-dog pack: the chasers in dog places (see updateMonkeys), and the dog-chase event's pack everywhere
+  const dogOn=state==='play'&&ev&&ev.type==='dog', caught=(state==='over'||state==='dying')&&!levelWon;
   chaseDogZ+=((dogOn?1.9:10)-chaseDogZ)*damp(dogOn?2:1.5,dt);
-  chaseDogs.forEach((d,i)=>{const z=chaseDogZ+d.oz;d.g.visible=z<9.5;if(!d.g.visible)return;d.ph+=dt*18;
-    d.g.position.set(P.x*0.9+d.ox,Math.abs(Math.sin(d.ph))*0.1,z);d.legs.forEach((l,j)=>l.rotation.x=Math.sin(d.ph+(j%2?Math.PI:0))*0.9);d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
+  chaseDogs.forEach((d,i)=>{   // the event's pack rests out of sight at 10 m; as chasers, dogs (low) run a metre closer than the monkeys to stay in view
+    const z=Math.min(chaseDogZ<9.4?chaseDogZ:99,Math.max(1.1,monkeyGap-0.9)+(1-packMix)*16)+d.oz*(caught?0.3:0.7);d.g.visible=z<15;if(!d.g.visible)return;
+    const moving=state!=='over'&&state!=='paused'; d.ph+=dt*(moving?18:9);
+    if(state==='over'&&!levelWon){d.g.position.set(P.x+(i-1)*0.75,Math.abs(Math.sin(t*7+i*2))*0.07,0.75+d.oz*0.3);d.legs.forEach(l=>l.rotation.x=0);d.tail.rotation.y=Math.sin(t*14+i)*0.6;return;}   // the pack has you: they stand round you barking
+    d.g.position.set(P.x*0.9+d.ox,moving?Math.abs(Math.sin(d.ph))*0.1:0,z);d.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(d.ph+(j%2?Math.PI:0))*0.9:0);d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
 }
+/* Who chases you depends on the place (owner's realism decision, 14 Dec 2026): the temple monkeys at Swayambhu and
+   Pashupati, a pack of street dogs everywhere else. Where the places meet, one pack drops back and the other runs up. */
+const MONKEY_PLACES=new Set(['swayambhu','pashupati']);
+let packMix=1;   // 0: monkeys chase, 1: street dogs chase
+function dogPlace(){return !MONKEY_PLACES.has(ZONES[zoneAt(dist)].key);}
+function chaserWord(){return packMix>0.5?'street dogs':'monkeys';}
+function chaserCry(){if(packMix>0.5)Snd.bark();else Snd.screech();}
 function updateMonkeys(dt,t){
   let target=PW.dalbhat>0&&state==='play'?5.5:lerp(3.3,1.5,chaseClose);
   if(state==='dying'||state==='over') target=levelWon?20:0.55;   // beaten monkeys sulk off at the finish
   if(state==='intro') target=introT<0.9?14:3.3;
   if(state==='select'||(state==='title'&&screen==='select')) target=20;
   monkeyGap+=(target-monkeyGap)*damp(state==='dying'?5:state==='intro'?3:2.5,dt);
+  if(state!=='over'&&state!=='dying') packMix+=((dogPlace()?1:0)-packMix)*damp(0.9,dt);   // the handover takes a couple of seconds
+  const mGap=monkeyGap+packMix*16;
   monkeys.forEach((m,i)=>{
     const moving=state!=='over'&&state!=='paused';
-    m.g.visible=monkeyGap<15;
+    m.g.visible=mGap<15;
     m.ph+=dt*(moving?13:4); const s=Math.sin(m.ph);
     m.limbs[0].rotation.x=s*0.9; m.limbs[1].rotation.x=Math.sin(m.ph+0.5)*0.9; m.limbs[2].rotation.x=-s*0.9; m.limbs[3].rotation.x=-Math.sin(m.ph+0.5)*0.9;
     m.body.rotation.x=Math.sin(m.ph)*0.12; m.tail.rotation.x=Math.sin(m.ph*0.5)*0.3;
     let y=moving?Math.abs(Math.sin(m.ph))*0.28:0;
-    if(state==='over'&&!levelWon){y=0.9+Math.abs(Math.sin(t*6+i))*0.25;m.limbs[0].rotation.x=-2.4;m.limbs[1].rotation.x=-2.4;}
-    const gx=state==='over'&&!levelWon?P.x+(i-1)*0.45:P.x*0.75+m.ox;
+    if(state==='over'&&!levelWon&&packMix<0.5){y=0.9+Math.abs(Math.sin(t*6+i))*0.25;m.limbs[0].rotation.x=-2.4;m.limbs[1].rotation.x=-2.4;}
+    const gx=state==='over'&&!levelWon&&packMix<0.5?P.x+(i-1)*0.45:P.x*0.75+m.ox;
     m.g.position.x+=(gx-m.g.position.x)*damp(4,dt);
-    m.g.position.y=y; m.g.position.z=monkeyGap+m.oz*(state==='over'?0.3:1);
+    m.g.position.y=y; m.g.position.z=mGap+m.oz*(state==='over'?0.3:1);
     if(m.sync&&m.g.visible) m.sync();
   });
 }
@@ -579,7 +591,7 @@ function updatePickups(dt,t){
 }
 function updateIntro(dt){
   introT+=dt;
-  if(introT>0.9&&introT-dt<=0.9){quip('intro',1.8);Snd.screech();}
+  if(introT>0.9&&introT-dt<=0.9){quip('intro',1.8);chaserCry();}
   if(introT>1.3){P.rotY=0;speed=Math.min(BASE_SPEED,speed+dt*14);dist+=speed*dt;}
   if(introT>2.6) beginRun();
 }
@@ -613,7 +625,7 @@ function updatePlay(dt,t){
   if(lsTimer>0){lsTimer-=dt;if(lsTimer<=0){lsTimer=0;if(lsClean)mission('cut');}}
   updateEvents(dt);
   // ambience
-  screechT-=dt; if(screechT<=0){screechT=rand(7,12);if(chaseClose>0||Math.random()<0.5)Snd.screech();}
+  screechT-=dt; if(screechT<=0){screechT=rand(7,12);if(chaseClose>0||Math.random()<0.5)chaserCry();}
   ambT-=dt; if(ambT<=0){ambT=rand(14,26);if(nightF>0.6)Snd.shutter();else if(['thamel','asan','newroad','patan'].includes(zone.key))Snd.cooker();}
   if(dustF>0.6&&Math.random()<dt*0.4) Snd.cough();
   if(state==='play'&&nightF<0.7&&Math.random()<dt*HORNS[trafficAt(dist)]*(ev&&(ev.type==='jam'||ev.type==='rush')?2.5:1)) Snd.farHonk();   // the valley's horns: constant on the main roads, none at the shrines

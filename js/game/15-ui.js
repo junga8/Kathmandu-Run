@@ -27,6 +27,7 @@ function banner(title,sub,dur=2.6){quipT=0;ui.quip.className='';ui.banner.queryS
 const QUIPS={
   ls:['Batti gayo!','Power cut! Load-shedding for a few seconds'],
   caught:['Oho! Bandar le samatyo!','The monkeys caught you!'],
+  caughtDog:['Oho! Kukur le samatyo!','The street dogs caught you!'],
   streak:['Sasto ra mitho!','Cheap and tasty: momo streak bonus!'],
   rush:['Gaadi nai gaadi!','Rush hour: vehicles everywhere'],
   conductor:['Kalanki! Kalanki!','A bus conductor shouts his route'],
@@ -35,7 +36,7 @@ const QUIPS={
   intro:['Momo chor!','Momo thief! Run!'],
   dog:['Kukur!','A street dog is on your tail!'],
   matwala:['Maateko dai!','An uncle weaving home from Thamel. Go round him'],
-  hero:['Hero dai aaipuge!','The hero has arrived. The monkeys are in trouble'],
+  hero:['Hero dai aaipuge!','The hero has arrived. The chasers are in trouble'],
   police:['Roknus!','Traffic police! Follow his hand signal'],
   rain:['Paani paryo!','Monsoon rain: puddles slow you down'],
   fog:['Hussu!','Thick morning fog'],
