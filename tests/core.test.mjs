@@ -149,9 +149,9 @@ test('a v2 save migrates to v3 without losing progress', () => {
   };
   const s = loadSave(memStore({ kd_save_v2: JSON.stringify(v2) }));
   assert.equal(s.v, 3);
-  assert.equal(s.best, 4210); assert.equal(s.bank, 380); assert.equal(s.runner, 'boksi'); assert.equal(s.outfit, 'dashain');
-  assert.deepEqual(s.owned, ['classic', 'dashain', 'pet', 'hero:disco']); assert.equal(s.pet, true); assert.equal(s.tut, true);
-  assert.deepEqual(s.outfits, { hero: 'disco' });   // the shared outfit becomes Hero Dai's
+  assert.equal(s.best, 4210); assert.equal(s.bank, 380 + 150); assert.equal(s.runner, 'boksi'); assert.equal(s.outfit, 'dashain');
+  assert.deepEqual(s.owned, ['classic', 'dashain', 'pet']); assert.equal(s.pet, true); assert.equal(s.tut, true);
+  assert.deepEqual(s.outfits, {});   // the shared Dashain outfit is withdrawn: paid back (bank checked in the wardrobe test)
   assert.deepEqual(s.missions.done, ['run500', 'cut']); assert.equal(s.missions.prog.dogs10, 4);
   assert.equal(s.set.music, false); assert.equal(s.set.dev, true);
   assert.equal(s.set.shake, true); assert.equal(s.set.reducedMotion, false);  // new settings get defaults
@@ -166,14 +166,13 @@ test('every runner has a wardrobe: a free classic and priced outfits', () => {
   }
 });
 
-test('outfits bought before wardrobes: Hero Dai keeps his, the ones only Raju could wear are paid back', () => {
+test('outfits bought before wardrobes are paid back: the shared ones are all withdrawn', () => {
   const s = migrate({ runner: 'hero', outfit: 'dashain', owned: ['classic', 'dashain', 'school', 'pet'] });
-  assert.ok(s.owned.includes('hero:disco')); assert.ok(!s.owned.some(k => k.startsWith('raju:'))); assert.equal(s.bank, 300);
-  assert.ok(!s.owned.some(k => k === 'hero:denim' || k === 'hero:inspector'));
-  assert.equal(outfitOf(s, 'hero'), 'disco');
+  assert.ok(!s.owned.some(k => k.startsWith('hero:') || k.startsWith('raju:'))); assert.equal(s.bank, 150 + 300);
+  assert.equal(outfitOf(s, 'hero'), 'classic');
   assert.equal(outfitOf(s, 'biralo'), 'classic');
   const again = migrate(JSON.parse(JSON.stringify(s)));   // a new save keeps its own choices
-  assert.deepEqual(again.outfits, s.outfits); assert.deepEqual(again.owned, s.owned); assert.equal(again.bank, 300, 'paid back once only');
+  assert.deepEqual(again.outfits, s.outfits); assert.deepEqual(again.owned, s.owned); assert.equal(again.bank, 450, 'paid back once only');
 });
 
 test('an outfit that is not owned or does not exist is never worn', () => {
@@ -401,7 +400,7 @@ test('a Lucky Chit helps whoever is struggling', () => {
 
 test('Raju is gone: every outfit bought for him is paid back, once', () => {
   const s = migrate({ bank: 10, runner: 'raju', owned: ['classic', 'raju:dashain', 'raju:school', 'raju:trekker', 'raju:dusty', 'hero:disco'], outfits: { raju: 'trekker', hero: 'disco' } });
-  assert.equal(s.bank, 10 + 150 + 300 + 500 + 400); assert.deepEqual(s.owned, ['classic', 'hero:disco']); assert.equal(outfitOf(s, 'hero'), 'disco');
+  assert.equal(s.bank, 10 + 150 + 300 + 500 + 400 + 150); assert.deepEqual(s.owned, ['classic']); assert.equal(outfitOf(s, 'hero'), 'classic');
   assert.equal(migrate(JSON.parse(JSON.stringify(s))).bank, s.bank);
   assert.equal(defaults().runner, 'majid');
 });
@@ -414,8 +413,10 @@ test('the withdrawn Biralo Didi and Zombie add-ons are refunded', () => {
   assert.equal(migrate(JSON.parse(JSON.stringify(s))).bank, s.bank, 'refunded once only');
 });
 
-test('Hero Dai has three outfits; the withdrawn Denim Jacket and Film Inspector are refunded', () => {
-  assert.deepEqual(Object.keys(WARDROBE.hero).sort(), ['classic', 'disco', 'fedora']);
+test('Rajesh Dai has two outfits, the daura suruwal and the suit; the withdrawn ones are refunded', () => {
+  assert.deepEqual(Object.keys(WARDROBE.hero).sort(), ['classic', 'fedora']); assert.equal(WARDROBE.hero.classic.name, 'Daura Suruwal');
+  const d = migrate({ bank: 0, owned: ['classic', 'hero:disco', 'hero:fedora'], outfits: { hero: 'disco' } });
+  assert.equal(d.bank, 150); assert.deepEqual(d.owned, ['classic', 'hero:fedora']); assert.equal(outfitOf(d, 'hero'), 'classic');
   const s = migrate({ bank: 0, owned: ['classic', 'hero:denim', 'hero:inspector', 'hero:fedora'], outfits: { hero: 'inspector' } });
   assert.equal(s.bank, 800); assert.deepEqual(s.owned, ['classic', 'hero:fedora']);
   assert.equal(outfitOf(s, 'hero'), 'classic');

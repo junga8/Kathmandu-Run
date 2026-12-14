@@ -13,9 +13,8 @@ export const WARDROBE = {
   majid: {   // the owner's runner (14 Dec 2026), who replaced Raju: a boy in glasses and a chequered scarf
     classic: { name: 'Green T-Shirt', price: 0, look: { orig: true, selfie: true } },   // he carries the Selfie Stick, if bought
   },
-  hero: {   // Rajesh Dai (called Hero Dai until 14 Dec 2026; the id stays 'hero'). three looks only, the owner's call (14 Dec 2026). Raju's model as an old-school film hero: jacket sleeves (top), the shirt under it (vest), trousers
-    classic: { name: 'Leather Jacket', price: 0, look: { top: 0x2a1d16, vest: 0xf2efe8, legs: 0x1c2230, shoes: 0x111111, shades: true, mous: true, scarf: 0xc8102e } },
-    disco: { name: 'White Disco Suit', price: 150, look: { top: 0xf4f1ea, vest: 0xf4f1ea, legs: 0xf4f1ea, shoes: 0xf4f1ea, shades: true, mous: true, scarf: 0xd4a72c } },
+  hero: {   // Rajesh Dai (called Hero Dai until 14 Dec 2026; the id stays 'hero'). Two looks only, the owner's call (14 Dec 2026): the daura suruwal and the suit. Raju's model as an old-school film hero
+    classic: { name: 'Daura Suruwal', price: 0, look: { top: 0xefe6cf, vest: 0x2b2d42, legs: 0xe8dfc6, shoes: 0x2a2420, sash: 0xe8202a, hat: 'topi', daura: true, shades: true, mous: true } },   // the daura suruwal Raju wore, with Rajesh Dai's moustache and dark glasses
     fedora: { name: 'Don Suit', price: 400, look: { top: 0x3e2a20, vest: 0x1f1f1f, legs: 0x2b211b, shoes: 0x111111, shades: true, mous: true } },   // no hat: the fedora was dropped (owner, 14 Dec 2026); the id stays 'fedora' so saves keep it
   },
   biralo: {
@@ -43,13 +42,14 @@ export function outfitOf(s, runner) {
 // Before every runner had a wardrobe, the outfits were shared. Hero Dai gets his outfit at the same price; the ones only
 // Raju could still wear are paid back (he was removed on 14 Dec 2026).
 const SHARED = ['dashain', 'school', 'trekker'];
-const HERO_FROM_SHARED = { dashain: 'disco' }, SHARED_BACK = { school: 300, trekker: 500 };
+const HERO_FROM_SHARED = {}, SHARED_BACK = { dashain: 150, school: 300, trekker: 500 };   // the Dashain outfit became the White Disco Suit, now withdrawn too
 
 /** Fills s.outfits from `raw` (a save as read), or converts the shared outfits of an older save. */
 // Add-ons sold for a few hours on 13 Dec 2026, then withdrawn: whoever bought one gets the momos back.
 // Hero Dai's Denim Jacket and Film Inspector were withdrawn on 14 Dec 2026 (he keeps the leather jacket, the Don suit and the
 // white disco suit): whoever had one gets its price back. So does anyone who bought outfits for Raju, removed the same day.
-const RETIRED = { 'biralo:scarf': 150, 'biralo:chain': 250, 'boksi:hasuli': 150, 'boksi:garland': 250, 'hero:denim': 300, 'hero:inspector': 500,
+// Later that day the leather jacket (free) and the White Disco Suit went too: he wears the daura suruwal or the Don suit.
+const RETIRED = { 'biralo:scarf': 150, 'biralo:chain': 250, 'boksi:hasuli': 150, 'boksi:garland': 250, 'hero:denim': 300, 'hero:inspector': 500, 'hero:disco': 150,
   'raju:dashain': 150, 'raju:school': 300, 'raju:trekker': 500, 'raju:dusty': 400 };
 function refundRetired(s) {
   for (const k of Object.keys(RETIRED)) { const i = s.owned.indexOf(k); if (i >= 0) { s.owned.splice(i, 1); s.bank = (s.bank || 0) + RETIRED[k]; } }
