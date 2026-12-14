@@ -1,6 +1,6 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
 // Updates arrive automatically (network first); bump CACHE when files are added or removed so old copies are cleared.
-const CACHE = 'momo-run-v58';
+const CACHE = 'momo-run-v59';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js', 'js/boot.js', 'js/core/collide.js', 'js/core/festivals.js',
   'js/core/index.js', 'js/core/physics.js', 'js/core/powerups.js', 'js/core/rng.js', 'js/core/save.js',

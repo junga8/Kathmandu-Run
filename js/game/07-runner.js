@@ -30,7 +30,7 @@ const LOOKS={
  *  elbow: elbow bend, out: arms away from the body, lean: forward lean (−) or chest up (+), bob: bounce, twist: shoulder
  *  turn, float: hover off the ground (Zombie glides). The run cycle in poseRunner (17-flow.js) reads these. */
 const RUN_STYLE={
-  raju:  {cad:1,   hip:0.85,knee:1.5, arm:0.75,fwd:0,   elbow:1.15,out:0,   lean:0,    bob:0.06,twist:0.1, float:0},   // an everyday jog
+  raju:  {cad:1.2, hip:0.7, knee:1.25,arm:0.95,fwd:0.15,elbow:1.0, out:0.12,lean:-0.12,bob:0.11,twist:0.26,float:0},   // a boy late for school: quick short steps, leaning in, bouncing, elbows flapping
   hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
   boksi: {cad:0.7, hip:0.22,knee:0.3, arm:0.12,fwd:0.55,elbow:0.15,out:0.1, lean:-0.04,bob:0,   twist:0.03,float:0.14},  // a ghost glides, feet under the gown
