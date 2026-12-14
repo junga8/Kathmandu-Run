@@ -44,7 +44,6 @@ const MODEL_CREDITS=[
   {id:'rucksack', title:'Rucksack', author:'sudreyskr', url:'https://sketchfab.com/3d-models/rucksack-ba8cd12090ce40ca8a649cf6d8cf8096'},
   {id:'bandana', title:'Bandana Mask', author:'Tactical_Beard', url:'https://sketchfab.com/3d-models/bandana-mask-1d39e7ae6b5748acb2ffddf420893f5a'},
   {id:'shades', title:'Sunglasses', author:'Pacheco2099', url:'https://sketchfab.com/3d-models/sunglasses-2e4a9f9bc3fe4e8ab622907dae33f0f1'},
-  {id:'fedora', title:'Fedora', author:'photon (that one larry)', url:'https://sketchfab.com/3d-models/fedora-fe4fceb5a7a544439278edf2181bc875'},
   {id:'nandi', title:'150th model - Golden Ox w/3 LOD - Nepal Heritage', author:'Dystopia', url:'https://sketchfab.com/3d-models/150th-model-golden-ox-w3-lod-nepal-heritage-7d84c5a0e4d04eba904d49a4c55a978f'},
   {id:'bmask', title:'Nepalese tribal mask', author:'Rigsters', url:'https://sketchfab.com/3d-models/nepalese-tribal-mask-916f5ac8df4849ed910d8b3f5ec455ef'},
   {id:'yetkha', title:'YETKHA BAHAL', author:'Airlift Technology (airliftnepal)', url:'https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1'},

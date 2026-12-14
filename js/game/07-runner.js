@@ -5,7 +5,7 @@
    ===================================================================== */
 const RUNNERS={
   raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
-  hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
+  hero:{name:'Rajesh Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
   shila:{name:'Shila',tag:'Yellow kurta, loose suruwal, canvas shoes: the quickest feet in the bazaar',model:'shila'},
   boksi:{name:'Zombie',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
@@ -304,11 +304,10 @@ function buildRaju(outfit,id='raju'){
   if(L.sash){kh.add(gTor(1,0.17),L.sash,0,0.93,0.012,0.185,0.155,0.2,Math.PI/2,0,0);
     kh.sph(0.035,L.sash,0.13,0.92,-0.1,8); kh.box(0.045,0.17,0.014,L.sash,0.14,0.82,-0.115,0,0,0.12);}
   if(L.tika) kface.box(0.02,0.032,0.006,0xd81b1b,...FF.tika);
-  // Sketchfab accessories: sunglasses, fedora, bandana, rucksack (drawn stand-ins if a model failed to load)
+  // Sketchfab accessories: sunglasses, bandana, rucksack (drawn stand-ins if a model failed to load)
   const acc=(id,fit,h,x,y,z,ry=Math.PI,sc)=>{const g=modelGeo(id,fit); if(!g) return false; const m=new THREE.Mesh(g,RUNNER_MAT_DS); m.position.set(x,y,z); m.rotation.y=ry; if(sc) m.scale.set(...sc); m.userData.keep=true; h.add(m); return true;};
   if(L.shades&&!acc('shades',{w:0.16},faceH,...FF.shades)){for(const s of [-1,1]) khead.box(0.058,0.034,0.012,0x0c0c0e,s*0.036,1.588,-0.146); khead.box(0.02,0.01,0.01,0x0c0c0e,0,1.594,-0.148);
     for(const s of [-1,1]) khead.box(0.006,0.01,0.1,0x0c0c0e,s*0.068,1.592,-0.1);}
-  if(L.hat==='fedora'&&!acc('fedora',{w:0.34},headH,0,1.615,-0.04,0)) khead.cyl(0.13,0.1,0x2b2b2b,0,1.66,-0.04,14);
   // the bandana is fitted to Raju's face: narrower, flatter against it
   if(L.bandana&&!acc('bandana',{w:0.16},faceH,...FF.bandana,Math.PI,[1,0.9,0.72])) kface.box(0.18,0.1,0.03,0xb71c1c,0,FF.bandana[1]+0.09,FF.bandana[2]-0.09);
   if(L.mous){const [mx,my,mz]=FF.mous; kface.box(0.026,0.012,0.008,0x1a1310,mx,my,mz);   // a moustache curved along the lip
