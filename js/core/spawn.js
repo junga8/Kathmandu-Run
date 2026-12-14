@@ -33,7 +33,7 @@ export const TRAFFIC = {
     hard: ['chaitya', 'dog', 'cart', 'stall', 'pothole', 'dognap'], pair: ['chaitya'], bus: 0, train: 0.6, bike: 0 },
 };
 /** Which traffic each stop on the tour has (TOUR ids in 01-base.js); any other stop is 'main'. */
-export const PLACE_TRAFFIC = { start: 'lanes', thamel: 'lanes', samakhusi: 'lanes', asan: 'old', basantapur: 'old', patan: 'old', swayambhu: 'quiet', pashupati: 'quiet', boudha: 'quiet' };
+export const PLACE_TRAFFIC = { start: 'lanes', thamel: 'lanes', samakhusi: 'lanes', asan: 'old', basantapur: 'old', patan: 'old', swayambhu: 'quiet', raniban: 'lanes', pashupati: 'quiet', boudha: 'quiet' };
 
 /** Obstacle lengths (m) and speeds (m/s, towards the player). Mirrors OBS in 09-obstacles.js. */
 export const LEN = {

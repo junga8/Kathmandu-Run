@@ -210,6 +210,7 @@ const AMB={
   temple:{rumble:0.02,murmur:0.03,one:['bell','bird','bird','pigeon'],every:[2,5]},
   night:{rumble:0.04,murmur:0.02,one:['cricket','cricket','dog'],every:[1.2,3.5]},
   ring:{rumble:0.16,murmur:0.01,one:['horn','horn','horn'],every:[1.5,4]},
+  forest:{rumble:0.01,murmur:0.0,one:['bird','bird','bird','bell'],every:[1.2,3.2]},   // the Nagarjun forest edge: birds, a temple bell down the hill
 };
 Object.assign(Snd,{
   amb:null,ambKind:'',ambNext:3,rumbleG:null,murmurG:null,

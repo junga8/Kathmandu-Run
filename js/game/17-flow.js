@@ -206,7 +206,7 @@ function splat(){
 
 // ----- fair pattern generator: the plan comes from js/core/spawn.js (tested for fairness), the game builds it -----
 const RNG=KDCore.makeRand(Math.random);
-const ZONE_AMB={asan:'market',newroad:'street',thamel:'street',basantapur:'temple',patan:'temple',pashupati:'temple',boudha:'temple',swayambhu:'temple',ring:'ring'};
+const ZONE_AMB={asan:'market',newroad:'street',thamel:'street',basantapur:'temple',patan:'temple',pashupati:'temple',boudha:'temple',swayambhu:'temple',ring:'ring',raniban:'street',nagarjun:'forest'};
 const difficulty=()=>clamp((runSpeed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1);
 const reserved=(l,d)=>d<bikeBlock[l];
 /** The second wave of models has arrived: drop pooled obstacles and decor that were built from the hand-made

@@ -30,11 +30,12 @@ const PLACES={
   start:{name:'Thamel',np:'ठमेल',desc:'Morning in the backpacker lanes. Find your feet before the monkeys catch up.',x:170,y:124},
   basantapur:{name:'Basantapur Durbar Square',np:'बसन्तपुर',desc:'Pagodas, pigeons and Kala Bhairav, with Kasthamandap at the end of the square.',x:222,y:160},
   pashupati:{name:'Pashupatinath',np:'पशुपतिनाथ',desc:'Evening aarti on the ghats of the Bagmati.',x:282,y:132},
+  raniban:{name:'Raniban',np:'रानीबन',desc:'Up from the Ring Road at Dhungedhara, past gas shops, a gumba and the school gates, to the three stone spouts at Tin Dhara and the forest.',x:106,y:76},
   boudha:{name:'Boudhanath',np:'बौद्धनाथ',desc:'Butter lamps and prayer wheels around the great stupa.',x:308,y:102},
 };
 // Where each place sits on the Places map (roughly where it is in the valley), its short label, and which side the label goes.
 const MAPPOS={start:[180,104,'Thamel','a'],asan:[214,128,'Asan','r'],putali:[258,110,'Putalisadak','a'],basantapur:[196,156,'Basantapur','l'],
-  patan:[226,236,'Patan','b'],kalanki:[92,180,'Kalanki','b'],swayambhu:[118,112,'Swayambhu','b'],pashupati:[294,148,'Pashupati','b'],
+  patan:[226,236,'Patan','b'],kalanki:[92,180,'Kalanki','b'],swayambhu:[118,112,'Swayambhu','b'],raniban:[104,72,'Raniban','l'],pashupati:[294,148,'Pashupati','b'],
   dharahara:[238,182,'Dharahara','r'],bandh:[268,210,'Maitighar','r'],samakhusi:[184,62,'Samakhusi','a'],boudha:[328,104,'Boudha','a'],thamel:[180,104,'Thamel at night','a']};
 /** Display info for tour stage i: name, Nepali name, description, map position, and its level (or null). */
 function stageInfo(i){const S=TOUR[i],L=S.lv?LV[S.lv]:null,P_=PLACES[S.id]||{};

@@ -141,7 +141,7 @@ const cityBands=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(i?9
   m.position.set(0,i?14:20,i?-250:-300); m.renderOrder=i?-0.4:-0.6; scene.add(m); return m;});
 let cityPan=0;
 function updateCity(dt,zoneKey,tint){
-  const show=zoneKey!=='swayambhu'&&zoneKey!=='pashupati';
+  const show=zoneKey!=='swayambhu'&&zoneKey!=='pashupati'&&zoneKey!=='nagarjun';   // no city skyline from the forest edge
   cityPan+=dt*0.012*climbF;   // circling the tower pans the city past
   cityBands.forEach((m,i)=>{m.visible=show;m.position.x=camera.position.x*(i?0.6:0.8);m.material.map.offset.x=cityPan*(i?1.6:1);m.material.color.copy(tint).multiplyScalar(i?0.85:1);});
 }

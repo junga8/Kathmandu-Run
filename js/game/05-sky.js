@@ -62,7 +62,8 @@ function stupaParts(k,s,y0){
 function harmika(s,y){const em=new THREE.MeshLambertMaterial({map:eyesTex,fog:false}),gm=new THREE.MeshLambertMaterial({color:0xd4a72c,fog:false});
   const m=new THREE.Mesh(new THREE.BoxGeometry(6.4*s,6.4*s,6.4*s),[em,em,gm,gm,em,em]);m.position.y=y;return m;}
 const landmarks=[];
-function addLandmark(zone,group,x,z){group.position.set(x,-90,z);group.visible=false;scene.add(group);landmarks.push({zone,group,pres:0,baseX:x,baseZ:z});}
+/** zone: the zone index it rises in, or a list of them. */
+function addLandmark(zone,group,x,z){group.position.set(x,-90,z);group.visible=false;scene.add(group);const zs=Array.isArray(zone)?zone:null;landmarks.push({zone:zs?zs[0]:zone,zones:zs,group,pres:0,baseX:x,baseZ:z});}
 addLandmark(Z.newroad,(()=>{const g=new THREE.Group(),k=new Kit(); // Dharahara tower & Ratna Park trees
   k.box(16,3,16,0xd8d2c4,0,1.5,0); k.cyl(4.2,46,0xf4f2ec,0,26,0,12,0,0,0,1.25); k.cyl(5.2,1.2,0xdedbd2,0,36,0,12); k.cyl(3.4,8,0xf4f2ec,0,53,0,12,0,0,0,1.2);
   k.cyl(4.2,1,0xdedbd2,0,57.5,0,12); k.cone(3.2,7,0xe9e6dd,0,61.5,0,12); k.cone(0.4,4,0xd4a72c,0,66,0,6);
@@ -82,6 +83,15 @@ addLandmark(Z.pashupati,(()=>{const g=new THREE.Group(),k=new Kit(),gk=new Kit()
 addLandmark(Z.boudha,(()=>{const g=new THREE.Group(),k=new Kit(),S=1.55,r=stupaParts(k,S,2);g.add(k.build(VC_FAR));g.add(harmika(S,r.hy));
   const fk=new Kit();for(let i=0;i<14;i++){const a=(i/14)*Math.PI*2;flagStringParts(fk,new THREE.Vector3(0,r.top-6,0),new THREE.Vector3(Math.sin(a)*48,2+9*S,Math.cos(a)*48),26,4.5,1.9);}
   g.add(fk.build(VC_FAR_DS));return g;})(),0,-235);
+// Nagarjun hill, ahead all the way up Raniban road: a long forested ridge with Jamacho's white stupa and its flags on the summit
+addLandmark([Z.raniban,Z.nagarjun],(()=>{const g=new THREE.Group(),k=new Kit();
+  k.sph(60,0x3d6633,0,0,0,12,1.7,0.78,0.6); k.sph(48,0x456f38,-92,0,14,10,1.3,0.58,0.6); k.sph(40,0x426b35,96,0,10,10,1.2,0.5,0.6);
+  const humps=[[0,0,102,46.8,36],[-92,14,62,27.8,28.8],[96,10,48,20,24]];   // centre x, centre z, radii x, y, z (matching the three hills above)
+  for(let i=0;i<110;i++){const [cx,cz,rx,ry,rz]=humps[i%5<3?0:i%5-2], x=cx+rx*rand(-0.92,0.92), a=1-((x-cx)/rx)**2, y=ry*Math.sqrt(a)*rand(0.08,0.95);
+    k.sph(rand(2.2,4.2),pick([0x2f5a2a,0x37622f,0x4e7a3a,0x2a5226]),x,y,cz+rz*Math.sqrt(Math.max(0,a-(y/ry)**2))+0.5,5);}   // tree crowns on the slope facing the road
+  const r=stupaParts(k,0.2,45); g.add(k.build(VC_FAR)); g.add(harmika(0.2,r.hy));
+  const fk=new Kit(); for(let i=0;i<8;i++){const a=(i/8)*Math.PI*2; flagStringParts(fk,new THREE.Vector3(0,r.top-0.6,0),new THREE.Vector3(Math.sin(a)*12,45,Math.cos(a)*12+4),14,0.9,0.55);}
+  g.add(fk.build(VC_FAR_DS)); return g;})(),-20,-250);
 addLandmark(Z.swayambhu,(()=>{const g=new THREE.Group(),k=new Kit();
   k.cone(80,46,0x4f7a3a,0,19,0,14);
   for(let i=0;i<60;i++){const a=rand(-Math.PI,Math.PI),rr=rand(10,74),hh=46*(1-rr/80)-4;k.sph(rand(2.5,5),pick([0x2f6b2a,0x3c7f33,0x285c24]),Math.sin(a)*rr,hh,Math.cos(a)*rr,6);}

@@ -36,10 +36,31 @@ const MAT={
   newroad:[bmat(T.plaster,T.plasterG,0xe2e0da),bmat(T.plaster,T.plasterG,0xc6d0d4),bmat(T.plaster,T.plasterG,0xeadcc2),bmat(T.plaster,T.plasterG,0xcfcdc8),bmat(T.plaster,T.plasterG,0xe4cfc4)],
   boudha:[bmat(T.boudha,T.boudhaG,0xffffff),bmat(T.boudha,T.boudhaG,0xfff0d0)],
   ring:[bmat(T.plaster,T.plasterG,0xc8b8a0),bmat(T.plaster,T.plasterG,0xb0a898),bmat(T.newari,T.newariG,0xc0a090)],
+  // Raniban: concrete family houses, some painted, some still bare grey
+  raniban:[bmat(T.plaster,T.plasterG,0xe8d6c8),bmat(T.plaster,T.plasterG,0xd8dcd0),bmat(T.plaster,T.plasterG,0xb9b6ae),bmat(T.plaster,T.plasterG,0xf0e2b8),
+    bmat(T.plaster,T.plasterG,0xc8d8e0),bmat(T.plaster,T.plasterG,0xe6c2a8),bmat(T.plaster,T.plasterG,0xaaa69e)],
 };
 const SIGN_GEO=new THREE.PlaneGeometry(3,0.84), SIGN_GEO_BIG=new THREE.PlaneGeometry(5,1.66);
 function miniMonkey(k,x,y,z,o){k.sph(0.18,0x7d6248,x,y+0.2,z,8,1,1.2,1);k.sph(0.12,0x7d6248,x+o*0.03,y+0.46,z,8);k.sph(0.08,0xd9a07a,x+o*0.1,y+0.44,z,6,0.6,1,1);k.box(0.04,0.5,0.04,0x5e4834,x-o*0.12,y+0.15,z-0.2,0.6,0,0);}
 function tree(k,x,y,z,s=1){k.cyl(0.15*s,1.4*s,0x5d4030,x,y+0.7*s,z,6);k.sph(1.0*s,0x2f6b2a,x,y+1.9*s,z,7,1,1.1,1);k.sph(0.7*s,0x3c7f33,x+0.4*s,y+2.5*s,z+0.2*s,6);}
+/** Chir pine, the pine of the Nagarjun forest: a long bare trunk and an open, light-green crown. */
+function pine(k,x,y,z,s=1){k.cyl(0.11*s,3.0*s,0x5a4030,x,y+1.5*s,z,5); k.cone(0.95*s,1.7*s,0x4e7a3a,x,y+3.4*s,z,7); k.cone(0.7*s,1.4*s,0x5a8a42,x,y+4.3*s,z,7); k.sph(0.55*s,0x4a7436,x+0.3*s,y+3.0*s,z,5,1,0.6,1);}
+/** The green hillside where Raniban road has no house: a stone retaining wall, the slope rising away, pines and a broadleaf tree. */
+function hillside(k,side,fx,o,n){
+  k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); k.box(4.2,2.4,7.8,0x5f7436,side*0.9,1.2,0);
+  for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pine(k,side*px,px>-1.1?2.4:1.0,rand(-3.3,3.3),rand(0.85,1.35));}
+  tree(k,side*rand(-1,2),1.0,rand(-3,3),rand(0.9,1.2));
+}
+/** A stone water spout (dhunge dhara) on the pavement: sunken basin, carved spout, people filling jerry cans and water pots. */
+function dhungeDhara(k,fx,o,SW,spouts){
+  const X=d=>fx+o*d, n=spouts||1;
+  k.box(1.7,0.3,2.6+n*0.5,0x8f8571,X(1.1),SW+0.02,0); k.box(1.3,0.08,2.2+n*0.5,0x3d6b6a,X(1.1),SW+0.12,0);
+  k.box(0.35,1.2,2.4+n*0.5,0x9a8f7c,X(0.2),SW+0.6,0);
+  for(let i=0;i<n;i++){const z=(i-(n-1)/2)*0.95; k.cone(0.1,0.42,0xa8a088,X(0.48),SW+0.85,z,6,0,0,o*Math.PI/2); k.box(0.05,0.62,0.05,0x9fd8ff,X(0.62),SW+0.48,z);}
+  for(let i=0;i<4;i++) k.box(0.18,0.38,0.28,pick([0xf2c200,0x2e7d32,0x1e4fd8,0xe8e8e8]),X(2.1),SW+0.19,-1.5+i*0.45);   // jerry cans in the queue
+  const p=person(k,X(1.7),SW,1.2+n*0.2,pick(CLOTH),{woman:true,ry:o>0?-Math.PI/2:Math.PI/2}); k.sph(0.17,0xb87333,X(1.95),SW+0.8,1.2+n*0.2,6,1,0.9,1); k.cyl(0.06,0.1,0xb87333,X(1.95),SW+0.98,1.2+n*0.2,6);   // a copper gagri on her hip
+  return p;
+}
 function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SIGN_GEO,pick(SIGN_MATS[set]));s.position.set(x,y,z);s.rotation.y=o>0?Math.PI/2:-Math.PI/2;s.visible=false;s.updateMatrix();grp.add(s);grp.userData.sign=s;grp.userData.signSet=set;}   // drawn by SIGN_INST
 
 // Zone decor for one roadside slot (built once per slot & zone, toggled on recycle)
@@ -144,6 +165,65 @@ function buildDecor(zi,grp,side,idx){
     else if(Math.random()<0.5&&put('chorten',{h:1.6},fx+o*0.95,SW,rand(-2,2),rand(0,6)));   // the little votive stupas lining the stairs
     else if(Math.random()<0.5){const cx=fx+o*0.9,cz=rand(-2,2);k.box(0.7,0.5,0.7,0xe8e4da,cx,SW+0.25,cz);k.add(gHemi,0xf5f3ec,cx,SW+0.5,cz,0.33,0.3,0.33);
       k.box(0.22,0.2,0.22,0xd4a72c,cx,SW+0.9,cz);k.cone(0.12,0.45,0xd4a72c,cx,SW+1.2,cz,6);gk.sph(0.05,0xffb020,cx+o*0.38,SW+0.15,cz,5);}
+  } else if(key==='raniban'){   // the hill road from Dhungedhara to Tin Dhara (owner's guide, 14 Dec 2026)
+    const v=idx%8;
+    if(v===3&&side<0){   // a small Krishna temple in the shikhara style on a paved court, its bell at the gate, marigold and incense sellers (scenery: never smashed)
+      grp.userData.open=true; k.box(5.8,0.3,7.6,0x9a9283,0,0.15,0); shikharaParts(k,0.62,-side*0.4,0);
+      for(const pz of [-2.3,-1.5]) k.box(0.08,1.9,0.08,0x3b2314,fx+o*0.9,SW+0.95,pz);
+      k.box(0.1,0.1,0.95,0x3b2314,fx+o*0.9,SW+1.9,-1.9); if(!k.model('bell',{h:0.4},fx+o*0.9,SW+1.45,-1.9)) k.sph(0.18,0xc8951c,fx+o*0.9,SW+1.6,-1.9,8);
+      k.box(0.6,0.7,1.0,0x6b4220,fx+o*1.6,SW+0.35,1.8); for(let i=0;i<6;i++) k.sph(0.08,i%2?0xff8c00:0xffc107,fx+o*1.6+rand(-.2,.2),SW+0.78,1.8+rand(-.4,.4),5);
+      visitor(k,fx+o*1.4,SW,0.6,o>0?-Math.PI/2:Math.PI/2,'devotee'); if(Math.random()<0.6) visitor(k,fx+o*2.0,SW,-0.6,pick([0,Math.PI]),'local');
+      grp.userData.temple=true; grp.userData.emit=new THREE.Vector3(fx+o*0.9,1.3,0);
+    } else if(v===3){   // a red gumba behind its compound wall: prayer wheels set in the wall, a gilded gate, a monk
+      grp.userData.open=true; const RED=0x9b2226;
+      k.box(0.4,2.3,7.6,RED,fx-o*0.2,1.15,0); k.box(0.44,0.22,7.6,0xf4f1e8,fx-o*0.2,2.4,0); k.box(0.46,0.12,7.6,0x3a2a6a,fx-o*0.2,2.55,0);
+      for(const pz of [-0.7,0.7]) k.box(0.5,3.0,0.4,RED,fx+o*0.05,1.5,pz); k.box(0.6,0.3,1.9,0xd4a72c,fx+o*0.05,3.1,0); k.box(0.42,2.2,1.0,0x5a1a1a,fx-o*0.15,1.1,0);
+      k.box(0.55,0.08,2.6,0x7a1f1f,fx+o*0.25,SW+1.65,-2.3); k.box(0.55,0.08,2.6,0x7a1f1f,fx+o*0.25,SW+1.65,2.3);
+      for(const pz of [-3.2,-2.7,-2.2,-1.7,1.7,2.2,2.7,3.2]){k.cyl(0.14,0.42,0xd4a72c,fx+o*0.18,SW+1.15,pz,10); k.cyl(0.03,0.62,0x3b2314,fx+o*0.18,SW+1.15,pz,4);}
+      k.box(5,5.2,5.8,0xa4282c,0,2.6,0); k.box(5.4,0.35,6.2,0x7a1f1f,0,5.35,0); k.box(5.1,0.4,5.9,0xf4f1e8,0,4.7,0);
+      for(const wz of [-1.8,0,1.8]){k.box(0.06,1.1,0.9,0xf4f1e8,fx-o*0.48,3.3,wz); k.box(0.07,0.9,0.7,0x1c1c1c,fx-o*0.47,3.3,wz);}
+      for(const cz of [-2.6,2.6]) k.cyl(0.14,0.8,0xd4a72c,fx-o*0.6,5.9,cz,8); k.cyl(0.35,0.08,0xd4a72c,0,5.65,0,10,Math.PI/2,0,0);
+      visitor(k,fx+o*1.3,SW,rand(-1.2,1.2),pick([0,Math.PI]),'monk'); grp.userData.emit=new THREE.Vector3(fx+o*0.4,1.6,0);
+    } else if(v===5&&side>0){   // a school gate: pillars and a board, children in winter uniform with bags, a yellow school van at the kerb
+      grp.userData.open=true;
+      for(const pz of [-2.6,2.6]) k.box(0.3,1.4,2.4,0xe8e0d0,fx-o*0.15,0.7,pz); for(const pz of [-1.4,1.4]) k.box(0.45,3.3,0.45,0xd8cfc0,fx+o*0.02,1.65,pz);
+      k.box(0.3,0.25,3.2,0x1e4fd8,fx+o*0.02,3.35,0); addSign(grp,'school',fx+o*0.2,SW+2.75,0,o);
+      k.box(5,6.4,6,0xf2e6c8,0,3.2,0); k.box(5.2,0.3,6.2,0xcfc6b6,0,6.5,0);
+      for(const wy of [2.0,4.9]) for(const wz of [-1.9,0,1.9]){k.box(0.06,1.1,1.2,0x1e4fd8,fx-o*0.49,wy,wz); k.box(0.07,0.9,1.0,0x2a3a4a,fx-o*0.48,wy,wz);}
+      const tops=[0x7a1f2a,0x23305e,0x2e5a3a,0xf4f4f4];
+      for(let j=randi(3,5);j>0;j--) person(k,fx+o*rand(0.5,1.2),SW,rand(0.2,3.2),pick(tops),{h:rand(1.0,1.35),bottom:pick([0x23305e,0x4a4a52]),pack:pick(PACKS),mask:false,ry:pick([0,Math.PI,o*Math.PI/2])});
+      const vx=fx+o*1.6, vz=-2.0, Y=0xf2c200; k.box(1.55,1.35,3.6,Y,vx,SW+0.92,vz); k.box(1.57,0.42,3.0,0x2a3a4a,vx,SW+1.3,vz-0.05); k.box(1.57,0.1,3.62,0x1c1c1c,vx,SW+0.62,vz);
+      k.box(1.5,0.5,0.05,0x2a3a4a,vx,SW+1.25,vz-1.81); for(const dz of [-1.2,1.2]) for(const dx of [-0.7,0.7]) k.cyl(0.3,0.2,0x1c1c1c,vx+dx,SW+0.3,vz+dz,10,0,0,Math.PI/2);
+    } else if((v===5&&side<0)||(v===7&&side>0)){   // a gap between the houses: the green hillside
+      grp.userData.open=true; hillside(k,side,fx,o,randi(3,5));
+      if(Math.random()<0.4&&MODELS.dog) k.model('dog',{len:0.85},fx+o*1.6,SW,rand(-2,2),rand(0,6));   // a street dog asleep on the warm pavement
+    } else if(v===7){   // a dhunge dhara below a house: the water spouts the chowk is named after
+      dhungeDhara(k,fx,o,SW,1);
+    } else if(v===1){   // a family house behind its gate: a painted metal gate, pots of flowers on the wall, a scooter
+      k.box(0.25,1.5,7.6,0xe0d8c8,fx+o*0.12,SW+0.75,0); k.box(0.08,1.6,2.0,pick([0x2e5a7a,0x2e6b4a,0x7a1f1f]),fx+o*0.14,SW+0.8,0);
+      for(const pz of [-3.0,-2.0,2.0,3.0]){k.cyl(0.14,0.22,0xa0522d,fx+o*0.12,SW+1.62,pz,7); k.sph(0.16,0x3c7f33,fx+o*0.12,SW+1.82,pz,6); k.sph(0.06,0xff8c00,fx+o*0.12,SW+1.95,pz,5);}
+      if(!k.model('scooter',{len:1.7,ry:Math.PI},fx+o*1.4,SW,-2.4)) bicycle(k,fx+o*1.4,SW,-2.4,0x1e4fd8);
+      person(k,fx+o*rand(1.2,2.0),SW,rand(0.5,2.5),pick(CLOTH));
+    } else {   // a shop below a house, its trade on the board; the goods match the sign (06b-shops.js)
+      k.box(0.1,2.1,3.4,0x2a1e18,fx+o*0.05,SW+1.05,0); k.box(1.0,0.05,3.7,pick([0x8a8f94,0x2e5a7a,0x9a9a9a]),fx+o*0.55,SW+2.48,0,0,0,-0.18*o);
+      grp.userData.shop={fx,o,SW}; addSign(grp,'raniban',fx+o*0.07,SW+2.95,0,o);
+      if(Math.random()<0.5) person(k,fx+o*rand(1.6,2.2),SW,rand(-2.4,2.4),pick(CLOTH));
+    }
+  } else if(key==='nagarjun'){   // Tin Dhara and the edge of the Nagarjun forest: no more houses, pines and broadleaf trees above a dry-stone wall
+    grp.userData.open=true; const v=idx%8;
+    if(v===4&&side>0){   // Tin Dhara: three stone spouts in the wall, people queuing with jerry cans and water pots
+      k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); for(let j=0;j<3;j++) pine(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
+      dhungeDhara(k,fx,o,SW,3); visitor(k,fx+o*2.2,SW,-2.4,0,'child'); person(k,fx+o*2.25,SW,-0.6,pick(CLOTH),{woman:true});
+    } else if(v===2&&side<0){   // a chautari: a stone resting platform round a big pipal tree, people sitting in its shade
+      k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0);
+      k.box(2.6,0.55,2.6,0x8a8174,fx+o*1.2,SW+0.27,0); k.box(2.7,0.08,2.7,0x9a9283,fx+o*1.2,SW+0.58,0);
+      k.cyl(0.35,3.6,0x6a5440,fx+o*1.2,SW+2.3,0,7); for(const [dx,dy,dz,r] of [[0,5.0,0,2.1],[0.8,4.4,1.0,1.5],[-0.7,4.6,-1.1,1.6]]) k.sph(r,0x3f7a34,fx+o*(1.2+dx),SW+dy,dz,7,1,0.75,1);
+      for(const pz of [-0.9,0.8]) person(k,fx+o*1.9,SW+0.58,pz,pick(CLOTH),{h:1.2,ry:o>0?-Math.PI/2:Math.PI/2});
+    } else{
+      hillside(k,side,fx,o,randi(4,6));
+      if(v===6) {k.box(0.5,0.7,0.5,0x8a8174,fx+o*0.5,SW+0.35,0); k.cone(0.3,0.5,0x8a8174,fx+o*0.5,SW+0.95,0,4,0,Math.PI/4,0); k.sph(0.08,0xd81b1b,fx+o*0.76,SW+0.8,0,5); for(let i=0;i<4;i++) k.sph(0.06,0xff8c00,fx+o*0.75,SW+0.72,rand(-.2,.2),5);}   // a little roadside shrine, red tika and marigolds
+    }
+    for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx-o*0.25,1.1,rand(-3.2,3.2),o);   // the forest's rhesus monkeys sit along the wall
   } else if(key==='ring'){
     if(idx%2===0){ // billboard on poles
       for(const pz of [-1.8,1.8]) k.box(0.15,4.6,0.15,0x5a5a5a,fx+o*1.2,2.3,pz);
@@ -279,6 +359,7 @@ function configureSlot(s,d){
   else if(key==='basantapur'||key==='patan'){h=3.2*randi(2,3);showB=!ud.temple;}
   else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);showB=s.side<0;}   // the right side of the kora is open to the stupa (13-lighting.js)
   else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
+  else if(key==='raniban'){h=3.2*randi(2,4);mat=pick(MAT.raniban);showB=!ud.open;}
   else showB=false;
   const bs=key==='newroad'&&s.side===BANK.side&&bankSpan(s.d+s.len/2), atBank=bs&&s.d<bs[1]&&s.d+s.len>bs[0]&&bankModel();
   if(atBank){BANK.d=bs[0]; showB=false; s.zg[z].visible=false; nk='shut';}   // cleared for the bank: no building, no shop
@@ -289,9 +370,10 @@ function configureSlot(s,d){
   if(ud.shop&&!atBank) shopGoods(k,nk||(ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material)),ud.shop,nk?gk:null,neon);
   if(showB){
     s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
-    const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring');
+    const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring'||key==='raniban');
     k.box(6.9,0.3,s.len+0.3,flat?0xcfc6b6:(key==='boudha'?0x7a1f1f:0x3b2314),-s.side*0.45,h+0.15,0);   // roof
-    if((key==='thamel'||key==='asan'||key==='newroad'||key==='ring')&&Math.random()<0.5) k.cyl(0.7,1.1,0x1c1c1c,s.side*rand(0.5,2),h+0.7,rand(-1.5,1.5),10);   // black water tank
+    if((key==='thamel'||key==='asan'||key==='newroad'||key==='ring'||key==='raniban')&&Math.random()<(key==='raniban'?0.7:0.5)) k.cyl(0.7,1.1,0x1c1c1c,s.side*rand(0.5,2),h+0.7,rand(-1.5,1.5),10);   // black water tank
+    if(key==='raniban'&&Math.random()<0.35) for(const [cx,cz] of [[-2.6,-s.len/2+0.4],[-2.6,s.len/2-0.4],[2.6,-s.len/2+0.4],[2.6,s.len/2-0.4]]) k.cyl(0.03,rand(0.6,1.0),0x5a3a2a,cx,h+0.7,cz,4);   // rebar left sticking up for the next floor
   }
   s.vc.geometry.dispose(); s.vc.geometry=k.parts.length?mergeParts(k.parts):new THREE.BufferGeometry(); s.vc.visible=k.parts.length>0;
   s.glow.geometry.dispose(); s.glow.geometry=gk.parts.length?mergeParts(gk.parts):new THREE.BufferGeometry(); s.glow.visible=gk.parts.length>0;
@@ -342,14 +424,15 @@ for(let i=0;i<9;i++){const g=new THREE.Group();world.add(g);const fg=pick(FLAG_G
   const fl=new THREE.Mesh(fg,LUNGTA_MAT),wires=new THREE.Mesh(pick(WIRE_GEOS),VC);g.add(fl,wires);overheads.push({g,fl,wires,flagGeo:fg,d:0,phase:rand(0,6)});}
 // Prayer flags belong to the Buddhist and backpacker places: Thamel (morning and night), Swayambhu and Boudha. Everywhere
 // else the street is strung with bare electric and phone wires, as Kathmandu's streets are.
-const FLAG_PLACES=new Set(['start','thamel','swayambhu','boudha']);
+const FLAG_PLACES=new Set(['start','thamel','swayambhu','boudha','raniban']);   // Raniban: the gumbas' flags, strung between houses and trees
 function flagPlace(d){return FLAG_PLACES.has(TOUR[stageAt(d)].id);}
 function placeOverhead(o,d){
   o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar', fp=flagPlace(d);
   o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo; o.fl.material=tihar?FLAG_MAT:LUNGTA_MAT;   // marigold garlands are plain vertex colour
-  o.fl.visible=tihar||(fp&&(key!=='thamel'||fest&&fest.type==='losar'||Math.random()<0.75));   // at Losar every string of flags is up   // Tihar marigold garlands go up everywhere
-  o.wires.visible=!fp||(key==='thamel'?Math.random()<0.85:Math.random()<0.3);
-  if(!o.fl.visible&&!o.wires.visible) o.wires.visible=true;
+  const flagP=key==='thamel'?0.75:key==='raniban'?0.4:key==='nagarjun'?0.5:key==='ring'?0.1:1, wireP=key==='thamel'?0.85:key==='raniban'||key==='ring'?0.8:key==='nagarjun'?0:0.3;
+  o.fl.visible=tihar||(fp&&(fest&&fest.type==='losar'||Math.random()<flagP));   // at Losar every string of flags is up; Tihar marigold garlands go up everywhere
+  o.wires.visible=!fp||Math.random()<wireP;   // no electric wires strung across the forest edge
+  if(!o.fl.visible&&!o.wires.visible&&key!=='nagarjun') o.wires.visible=true;
   o.g.position.y=rand(5.6,6.9); o.g.rotation.y=rand(-0.12,0.12);
 }
 function resetTrack(){

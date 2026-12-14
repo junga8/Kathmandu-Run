@@ -12,6 +12,8 @@ const SHOP_KIND={'MOMO & CHOWMEIN':'food','खाजा घर':'food','थक�
 Object.assign(SHOP_KIND,{'मोबाइल सेन्टर':'phones','ELECTRONICS & REPAIRING':'tv','रेडिमेड पसल':'clothes','TAILORING & CUTTING':'clothes','CYBER & PHOTOCOPY':'cyber',
   'PHOTO STUDIO':'photo','SAREE CENTRE':'saree','मिठाई पसल':'sweets','GOLD & SILVER JEWELLERS':'gold'});
 Object.assign(SHOP_KIND,{'LIVE MUSIC':'bar','HAPPY HOUR':'bar','ROOFTOP BAR':'bar','दोहोरी साँझ':'dohori','सेकुवा कर्नर':'grill','MOMO & THUKPA':'food','DJ NIGHT':'club'});
+Object.assign(SHOP_KIND,{'ग्यास पसल · LP GAS':'gas','किराना पसल':'kirana','साइकल मर्मत':'cycle','NURSERY · नर्सरी':'nursery','मोमो पसल':'food',
+  'दूध दही पसल':'dahi','CYBER CAFE':'cyber','औषधि पसल · PHARMACY':'pharmacy'});
 const ASAN_KINDS=['spice','spice','pots','cloth'];   // Asan has no signs: grain and spice sellers, utensil shops, cloth
 const SIGN_KIND=new Map();
 for(const set in SIGN_SETS) SIGN_SETS[set].forEach((s,i)=>SIGN_KIND.set(SIGN_MATS[set][i],SHOP_KIND[s[0]]||'pashmina'));
@@ -23,6 +25,15 @@ const SPINE=[0x7a2e2a,0x2f4a6a,0x3e5f3a,0xb89a5a,0x5a3a5a,0xd8cfc0,0x8a5a2a,0x2a
 const SPICE=[0xd9a520,0xb02a1a,0x8a6a3a,0xc86a2a,0xeae2d0,0x2a2420,0x7a8a3a,0xe0c890];   // turmeric, chilli, cumin, masoor, rice, mustard seed, dried herbs, chiura
 const SILK=[0xa0182a,0x1f6a4a,0xd4a020,0x6a1a6a,0xc8325a,0x1a3a8a,0xe06a1a];
 const STEEL=0xb8bcc0, CONCRETE=0x9a9184, METAL=0x7e848a;
+const KIRANA=[0xe8202a,0xffd400,0x1e4fd8,0xff7a00,0x2e7d32,0xf4f4f4,0x7a1fa2,0xc62828];   // noodle packets, biscuits, soap, sachets
+const LPG=[0xb71c1c,0xc62828,0x9c1b1b];
+/** A bicycle standing along the road (z), wheels 0.6 m. */
+function bicycle(k,x,y,z,c){
+  for(const dz of [-0.48,0.48]){k.tor(0.3,0.03,0x1c1c1c,x,y+0.32,z+dz,0,Math.PI/2,0); k.cyl(0.03,0.06,0x8a8f94,x,y+0.32,z+dz,5,0,0,Math.PI/2);}
+  k.box(0.04,0.04,0.6,c,x,y+0.66,z); k.box(0.04,0.04,0.66,c,x,y+0.5,z-0.05,0.62,0,0); k.box(0.04,0.42,0.04,c,x,y+0.5,z+0.2,-0.25,0,0);
+  k.box(0.04,0.04,0.5,c,x,y+0.34,z+0.24); k.box(0.12,0.05,0.22,0x1c1c1c,x,y+0.78,z+0.24);   // chain stay, saddle
+  k.box(0.04,0.44,0.04,c,x,y+0.52,z-0.44,0.2,0,0); k.box(0.46,0.03,0.03,0x2a2a2a,x,y+0.86,z-0.4);   // fork, handlebar
+}
 
 /** Adds the shopfront for `kind` to kit k. s = {fx (facade x), o (+1 or -1, towards the road), SW (pavement height)}. */
 function shopGoods(k,kind,s,gk,neon){
@@ -117,6 +128,40 @@ function shopGoods(k,kind,s,gk,neon){
   } else if(kind==='saree'){   // sarees draped in a fan over stands, gold borders catching the light
     for(let z=-1.2;z<=1.21;z+=0.6){const c=pick(SILK); k.box(0.04,1.6,0.42,c,X(0.4),SW+1.1,z,0,0,o*0.08); k.box(0.045,0.1,0.42,0xd4a020,X(0.4),SW+0.35,z,0,0,o*0.08);}
     shelves(2,1.6,0.35,y=>{for(let z=-1.35;z<=1.36;z+=0.27) k.box(0.3,0.08,0.24,pick(SILK),X(0.28),y+0.04,z);});
+  } else if(kind==='gas'){   // LP gas: red cylinders stood in rows out front and chained, two lying ready to go out on a delivery bike, a weighing scale
+    const cyl=(x,z)=>{const c=pick(LPG); k.cyl(0.16,0.46,c,x,SW+0.25,z,10); k.sph(0.16,c,x,SW+0.48,z,6,1,0.45,1); k.cyl(0.045,0.1,0x9e9e9e,x,SW+0.58,z,6); k.cyl(0.13,0.04,0x2a2a2a,x,SW+0.03,z,10);};
+    for(let r=0;r<2;r++) for(let i=0;i<6;i++) cyl(X(0.42+r*0.36),-1.25+i*0.42+(r?0.2:0));
+    k.box(0.02,0.02,2.6,0x5a5a5a,X(0.98),SW+0.42,0); for(const z of [-1.4,1.4]) k.box(0.05,0.6,0.05,0x5a5a5a,X(0.98),SW+0.3,z);   // the chain and its posts
+    for(const z of [1.75,2.1]) k.cyl(0.16,0.5,pick(LPG),X(1.5),SW+0.16,z,10,0,0,Math.PI/2);
+    k.box(0.36,0.06,0.36,METAL,X(1.45),SW+0.1,-1.85); k.box(0.3,0.14,0.04,0xf4f4f4,X(1.45),SW+0.2,-2.02);
+  } else if(kind==='kirana'){   // a kirana: shelves of noodle packets and soap, plastic jars of biscuits on the counter, sachet strips hung at the front, a sack of rice
+    shelves(3,0.55,0.45,y=>{for(let z=-1.35;z<=1.36;z+=0.18){const h=rand(0.12,0.2); k.box(0.2,h,0.15,pick(KIRANA),X(0.28),y+h/2,z);}});
+    k.box(0.5,0.9,2.2,0x6b4a30,X(0.8),SW+0.45,0.2); k.box(0.54,0.04,2.24,0x4a3220,X(0.8),SW+0.92,0.2);
+    for(let i=0;i<4;i++){const z=-0.55+i*0.4; k.cyl(0.1,0.24,0xdfe8ea,X(0.8),SW+1.06,z,8); k.cyl(0.105,0.05,pick(KIRANA),X(0.8),SW+1.2,z,8);}
+    for(let i=0;i<6;i++) k.box(0.02,rand(0.7,1.0),0.11,pick(KIRANA),X(0.5),SW+1.68,-1.45+i*0.16);
+    k.cyl(0.22,0.52,0xe8dcc0,X(1.35),SW+0.26,-1.55,8); k.cyl(0.2,0.04,0xd8cba8,X(1.35),SW+0.54,-1.55,8);
+  } else if(kind==='cycle'){   // cycle repair: tyres and tubes hung on the wall, a bicycle out front, a pump, a basin of water for finding the puncture
+    for(let z=-1.3;z<=1.31;z+=0.45) k.tor(0.3,0.035,0x1c1c1c,X(0.16),SW+1.75,z,0,Math.PI/2,0);
+    for(let z=-1.1;z<=1.11;z+=0.55) k.tor(0.2,0.02,0x3a3a3a,X(0.16),SW+1.05,z,0,Math.PI/2,0);
+    bicycle(k,X(1.2),SW,0.5,pick([0x1e4fd8,0xc62828,0x2a2a2a,0x2e7d32]));
+    k.cyl(0.03,0.6,0x2a2a2a,X(0.7),SW+0.3,-1.2,6); k.box(0.22,0.03,0.06,0x2a2a2a,X(0.7),SW+0.62,-1.2); k.box(0.22,0.04,0.14,0x2a2a2a,X(0.7),SW+0.02,-1.2);
+    k.box(0.5,0.12,0.6,0x6a5a4a,X(1.35),SW+0.06,-1.75); k.box(0.46,0.02,0.56,0x4a6a7a,X(1.35),SW+0.12,-1.75);
+  } else if(kind==='nursery'){   // a plant nursery: pots of marigolds, saplings and flowering plants spill onto the pavement under a green shade net
+    for(let i=0;i<10;i++){const px=X(rand(0.35,1.7)), pz=rand(-1.7,1.7), r=rand(0.12,0.2), t=Math.random();
+      k.cyl(r,r*1.4,pick([0xa0522d,0x8b4a2b,0x2a2a2a]),px,SW+r*0.7,pz,8,0,0,0,0.75);
+      if(t<0.45){k.sph(r*1.2,0x3c7f33,px,SW+r*1.7,pz,6); for(let j=0;j<4;j++) k.sph(r*0.35,pick([0xff8c00,0xffb000,0xff6f00]),px+rand(-r,r),SW+r*2.2,pz+rand(-r,r),5);}   // marigolds
+      else if(t<0.7) k.cone(r*0.9,r*4,0x2f6b2a,px,SW+r*3.4,pz,6);
+      else{k.sph(r*1.3,0x4a8a3a,px,SW+r*1.8,pz,6); k.sph(r*0.4,pick([0xe91e63,0xffffff,0xd81b60]),px,SW+r*2.7,pz,5);}}
+    k.box(1.9,0.03,3.6,0x1f4a2a,X(1.0),SW+2.3,0); for(const z of [-1.7,1.7]) k.box(0.05,2.3,0.05,0x5a4a3a,X(1.9),SW+1.15,z);
+  } else if(kind==='dahi'){   // milk and curd: a white counter of clay pots of curd, steel milk cans on the step, a glass-fronted fridge
+    k.box(0.5,0.9,1.8,0xe8e8e8,X(0.45),SW+0.45,-0.5);
+    for(let i=0;i<5;i++) k.cyl(0.11,0.09,0xa0522d,X(0.45),SW+0.95,-1.2+i*0.3,8,0,0,0,0.7);
+    for(let i=0;i<3;i++){const z=0.8+i*0.36; k.cyl(0.15,0.5,STEEL,X(1.0),SW+0.25,z,10); k.cyl(0.08,0.12,STEEL,X(1.0),SW+0.56,z,8);}
+    k.box(0.5,1.5,0.7,0xf4f4f4,X(0.3),SW+0.75,1.0); k.box(0.02,1.25,0.58,0x9ac8e8,X(0.56),SW+0.85,1.0);
+  } else if(kind==='pharmacy'){   // a pharmacy: shelves of medicine boxes, a glass counter, a green cross on the pillar
+    shelves(4,0.5,0.4,y=>{for(let z=-1.35;z<=1.36;z+=0.14){const h=rand(0.08,0.14); k.box(0.16,h,0.11,pick([0xffffff,0xe3f2fd,0xfff3e0,0xe8f5e9,0xfce4ec]),X(0.28),y+h/2,z);}});
+    k.box(0.5,0.9,2.6,0xcfe8ee,X(0.85),SW+0.45,0); k.box(0.52,0.04,2.62,0x9ab0b8,X(0.85),SW+0.92,0);
+    k.box(0.05,0.36,0.12,0x2e7d32,X(0.27),SW+2.0,-1.82); k.box(0.05,0.12,0.36,0x2e7d32,X(0.27),SW+2.0,-1.82);
   } else if(kind==='cyber'){   // desks with monitors and plastic chairs
     k.box(0.6,0.04,3.0,0x7a5a3a,X(0.4),SW+0.75,0); k.box(0.5,0.72,0.04,0x5a3e2a,X(0.4),SW+0.37,0);
     for(let i=0;i<3;i++){const z=-1.0+i*1.0; k.box(0.08,0.36,0.46,0x1c1c1c,X(0.22),SW+1.0,z); k.box(0.02,0.3,0.4,0x3a7ab0,X(0.265),SW+1.0,z);

@@ -72,6 +72,9 @@ const ZONES=[
   {key:'boudha',name:'Boudhanath',sub:'Circle the great stupa',len:700,tint:0xe0ecff,road:3,roadTint:0xffffff,sw:0xf6f4f0,pigeons:true},   // the pigeons round the stupa
   {key:'swayambhu',name:'Swayambhu Stairs',sub:'365 steps to the top',len:650,tint:0xdcffd4,road:4,roadTint:0xffffff,sw:0xc8c4b8,uphill:true},
   {key:'ring',name:'Ring Road Bonus Stage',sub:'Dusty! Grab a mask, grab the momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
+  // Raniban (owner's guide, 14 Dec 2026): the hill road from the Ring Road up to the Nagarjun forest. uphill: how steep the road looks (0-1).
+  {key:'raniban',name:'Raniban',sub:'The hill road to the Queen\'s Forest',len:540,tint:0xf4fff0,road:0,roadTint:0xd8d2c8,sw:0xc8bca6,uphill:0.6},
+  {key:'nagarjun',name:'Tin Dhara',sub:'Stone spouts at the forest edge',len:240,tint:0xdcf4d8,road:6,roadTint:0xe0d6c0,sw:0x8f7f60,uphill:1},
 ];
 const Z={}; ZONES.forEach((z,i)=>{Z[z.key]=i;});
 // A run is one continuous tour of the city, like a day in Kathmandu: every stage is a place (a zone's look) and most
@@ -86,6 +89,7 @@ const TOUR=[
   {id:'patan',zone:'patan',lv:'patan',len:800,tod:0.4},
   {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46},
   {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:900,tod:0.54,foot:{zone:'newroad',len:300}},   // the busy road at the foot of the hill, then the stairs
+  {id:'raniban',zone:'raniban',len:1000,tod:0.57,foot:{zone:'ring',len:220},top:{zone:'nagarjun',len:240}},   // Dhungedhara Chowk on the Ring Road, the climb, then Tin Dhara and the forest edge
   {id:'pashupati',zone:'pashupati',len:600,tod:0.6},
   {id:'dharahara',zone:'newroad',lv:'dharahara',len:800,tod:0.64},
   {id:'samakhusi',zone:'thamel',lv:'samakhusi',len:750,tod:0.7},
@@ -101,4 +105,6 @@ function stageAt(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;for(let i=TOUR.length
 function stageStartD(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;return d-(r-TSTART[stageAt(d)]);}
 /** True on the stretch of road before a stage's own place begins (TOUR foot: the road at the foot of Swayambhu's hill). */
 function atFoot(d){const S=TOUR[stageAt(d)]; return !!S.foot&&d-stageStartD(d)<S.foot.len;}
-function zoneAt(d){if(levelZone>=0)return levelZone;const S=TOUR[stageAt(d)];return Z[atFoot(d)?S.foot.zone:S.zone];}
+/** True on the last stretch of a stage that ends somewhere else (TOUR top: Raniban's forest edge at Tin Dhara). */
+function atTop(d){const S=TOUR[stageAt(d)]; return !!S.top&&d-stageStartD(d)>=S.len-S.top.len;}
+function zoneAt(d){if(levelZone>=0)return levelZone;const S=TOUR[stageAt(d)];return Z[atFoot(d)?S.foot.zone:atTop(d)?S.top.zone:S.zone];}
