@@ -13,7 +13,7 @@ function endTryOn(){if(tryOn){tryOn=null;rebuildRunner();}}
 function show(name){if(name!=='select')endTryOn();screen=name;for(const k in SCREENS)SCREENS[k].classList.toggle('on',k===name);
   if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings(); if(name==='map')refreshMap(); if(name==='credits')refreshCredits();}
 const escHtml=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function refreshCredits(){$('credList').innerHTML=MODEL_CREDITS.map(c=>`<div class="row cred"><span>“<a href="${escHtml(c.url)}" target="_blank" rel="noopener">${escHtml(c.title)}</a>” by ${escHtml(c.author)}</span></div>`).join('');}
+function refreshCredits(){$('credList').innerHTML=MODEL_CREDITS.map(c=>`<div class="row cred"><span>“<a href="${escHtml(c.url)}" target="_blank" rel="noopener">${escHtml(c.title)}</a>” by ${escHtml(c.author)}${c.lic?` (${escHtml(c.lic)})`:''}</span></div>`).join('');}
 function hideScreens(){endTryOn();screen=null;for(const k in SCREENS)SCREENS[k].classList.remove('on');}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{Snd.init();show(b.dataset.go);}));
 function refreshTitle(){$('tBest').textContent=fmt(SAVE.best);$('tBank').textContent=fmt(SAVE.bank);}

@@ -24,6 +24,7 @@ const MODEL_CREDITS=[
   {id:'bank',  title:'State Bank Of Pakistan, Low Poly Pakistan Bank', author:'00amza', url:'https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c'},
   {id:'stable',title:'Horse Stable Animal', author:'00amza', url:'https://sketchfab.com/3d-models/horse-stable-animal-bfb8a392534b412b9be2743529b93288'},
   {id:'gate',  title:'Wood Gate Lowpoly', author:'00amza', url:'https://sketchfab.com/3d-models/wood-gate-lowpoly-06689f3bd8d342c79c0bd9bdb595edc8'},
+  {id:'man',   title:'A basic man character', author:'Shela_girl', url:'https://sketchfab.com/3d-models/a-basic-man-character-91e910b5a9f64b70ba5d9175105b7b7f', lic:'Sketchfab Standard licence'},   // Raju and Hero Dai's body (owner's choice, 14 Dec 2026)
   {id:'shrine',title:'Shrine (Temple) Low Poly Photogrammetry', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d'},
   {id:'stupa', title:'Buddhist Stupa Shrine Realistic Low Poly', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/buddhist-stupa-shrine-realistic-low-poly-bf73366362cb42bba9d10fd96568741a'},
   {id:'bhairav',title:'Kala Bhairava w/ 2 LOD - Nepal Heritage', author:'3Dystopia', url:'https://sketchfab.com/3d-models/kala-bhairava-w-2-lod-nepal-heritage-3975835d31634f1ca1027aa82836aba7'},

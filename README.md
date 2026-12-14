@@ -100,3 +100,4 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [State Bank Of Pakistan, Low Poly Pakistan Bank](https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c) | 00amza | The bank on Putalisadak (its name and flag painted out) |
 | [Horse Stable Animal](https://sketchfab.com/3d-models/horse-stable-animal-bfb8a392534b412b9be2743529b93288) | 00amza | The stable by the brick kilns |
 | [Wood Gate Lowpoly](https://sketchfab.com/3d-models/wood-gate-lowpoly-06689f3bd8d342c79c0bd9bdb595edc8) | 00amza | The stable's yard gate |
+| [A basic man character](https://sketchfab.com/3d-models/a-basic-man-character-91e910b5a9f64b70ba5d9175105b7b7f) (Sketchfab Standard licence, not CC BY) | Shela_girl | Raju and Hero Dai's body (new painted face) |

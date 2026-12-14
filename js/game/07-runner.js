@@ -11,7 +11,7 @@ const RUNNERS={
   boksi:{name:'Zombie',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
 };
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha and Dorje Lama were removed at the owner's request; old saves become Raju.) */
-const RIG_OF=id=>id==='raju'||id==='hero'?'raju':(RUNNERS[id]&&RUNNERS[id].model)||null;
+const RIG_OF=id=>id==='raju'||id==='hero'?(MODELS.man||!MODELS.raju?'man':'raju'):(RUNNERS[id]&&RUNNERS[id].model)||null;   // Raju and Hero Dai share the new man's body (owner, 14 Dec 2026); the street people keep the old Raju model
 const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
@@ -209,17 +209,17 @@ function addHeroSuit(back,chest,w,len){
   cape.userData.emblem=emb; return cape;
 }
 
-/* Raju: a skinned CC-BY character (see MODEL_CREDITS). His bones follow the same pose controls as the
+/* Raju and Hero Dai: the skinned "basic man" (see MODEL_CREDITS; the old Raju model still dresses the street people). His bones follow the same pose controls as the
    hand-built runners (hip/knee/ankle, shoulder/elbow, head groups), so every run, jump, slide and cheer
    pose works unchanged: sync() turns those rotations into bone rotations each frame. */
-const SKIN_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,skinning:true});
+const SKIN_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,skinning:true,side:THREE.DoubleSide});   // both sides: thin sleeves and lips simplified for phones would otherwise show holes
 const SKIN_OUTLINE=new THREE.MeshBasicMaterial({color:0xffd23a,side:THREE.BackSide,transparent:true,opacity:0.9,depthWrite:false,skinning:true});
 SKIN_OUTLINE.onBeforeCompile=OUTLINE_MAT.onBeforeCompile;
 const RUNNER_MATS=[RUNNER_MAT,RUNNER_MAT_DS,SKIN_MAT];
 /** Vertex colours for an outfit: clothing regions are repainted but keep the texture's folds and shading. */
 function rajuColours(m,L){
   const src=m.geo.attributes.color.array, reg=m.geo.userData.region, n=reg.length, out=new Float32Array(src.length), c=new THREE.Color();
-  const P=m.geo.attributes.position, tint=[null,L.top,L.vest||L.top,L.legs,L.shoes], sum=[0,0,0,0,0], cnt=[0,0,0,0,0];
+  const P=m.geo.attributes.position, tint=[null,L.top,L.vest||L.top,L.legs,L.shoes,L.legs,L.top], sum=[0,0,0,0,0,0,0], cnt=[0,0,0,0,0,0,0];   // 5, 6: the new man's bare shins and forearms, painted as trousers and long sleeves
   const lum=i=>0.3*src[i*3]+0.59*src[i*3+1]+0.11*src[i*3+2];
   for(let i=0;i<n;i++){sum[reg[i]]+=lum(i);cnt[reg[i]]++;}
   for(let i=0;i<n;i++){
@@ -267,6 +267,12 @@ function skinnedRig(id,colours,mat,outlineMat){
   return {body,mesh,hull,bones,ix,restW,restP,holder,armDown,drive};
 }
 const RAJU_AT={Hips:[0,0.924,0],Head:[0,1.508,0],Spine2:[0,1.272,0.023]};   // where Raju's bones are: hats, masks and capes are placed for him
+/** Where things sit on a face and neck, measured on each body (model space, the face looks down −z): glasses and
+ *  bandana (model origins), moustache, tika, the ring-road mask, and the scarf round the neck with its tail. */
+const FACE_FIT={
+  raju:{shades:[0,1.556,-0.1],bandana:[0,1.41,-0.05],mous:[0,1.538,-0.131],mousSide:-0.122,tika:[0,1.63,-0.142],mask:[0,1.535,-0.135],scarf:[0,1.43,-0.01],tail:[0.04,1.3,-0.11]},
+  man: {shades:[0,1.566,-0.074],bandana:[0,1.41,-0.034],mous:[0,1.528,-0.121],mousSide:-0.112,tika:[0,1.645,-0.11],mask:[0,1.535,-0.128],scarf:[0,1.465,0.0],tail:[0.04,1.34,-0.105]},
+};
 function buildRaju(outfit,id='raju'){
   const mid=RIG_OF(id), L=LOOKS[id][outfit]||LOOKS[id].classic, M=MODELS[mid];
   const root=new THREE.Group(), rig=skinnedRig(mid,rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
@@ -279,21 +285,22 @@ function buildRaju(outfit,id='raju'){
   const holder=n=>{const h=rig.holder(n); if(!RAJU_AT[n]) return h; const o=new THREE.Group(); o.position.copy(rig.restP[ix(n)]).sub(_v.fromArray(RAJU_AT[n])); h.add(o); return o;};
   const addKit=(h,k,mat)=>{if(!k.parts.length)return;const m=new THREE.Mesh(mergeParts(k.parts),mat);h.add(m);const o=new THREE.Mesh(m.geometry,OUTLINE_MAT);o.visible=false;h.add(o);hulls.push(o);};
   const hips=holder('Hips'), headH=holder('Head'), chestH=holder('Spine2');
-  const kh=new Kit(), khd=new Kit(), kc=new Kit(), khead=new Kit();
+  const FF=FACE_FIT[mid]||FACE_FIT.man, faceH=rig.holder('Head'), neckH=rig.holder('Spine2');   // face and neck things: placed on this body's own measurements
+  const kh=new Kit(), khd=new Kit(), kc=new Kit(), khead=new Kit(), kface=new Kit(), kneck=new Kit();
   if(L.daura) khd.add(LG([[0.232,-0.36],[0.2,-0.18],[0.176,0]]),L.top,0,0.95,0.012,1,1,0.88);
   if(L.sash){kh.add(gTor(1,0.17),L.sash,0,0.93,0.012,0.185,0.155,0.2,Math.PI/2,0,0);
     kh.sph(0.035,L.sash,0.13,0.92,-0.1,8); kh.box(0.045,0.17,0.014,L.sash,0.14,0.82,-0.115,0,0,0.12);}
-  if(L.tika) khead.box(0.02,0.032,0.006,0xd81b1b,0,1.63,-0.142);
+  if(L.tika) kface.box(0.02,0.032,0.006,0xd81b1b,...FF.tika);
   // Sketchfab accessories: sunglasses, fedora, bandana, rucksack (drawn stand-ins if a model failed to load)
   const acc=(id,fit,h,x,y,z,ry=Math.PI,sc)=>{const g=modelGeo(id,fit); if(!g) return false; const m=new THREE.Mesh(g,RUNNER_MAT_DS); m.position.set(x,y,z); m.rotation.y=ry; if(sc) m.scale.set(...sc); m.userData.keep=true; h.add(m); return true;};
-  if(L.shades&&!acc('shades',{w:0.16},headH,0,1.556,-0.1)){for(const s of [-1,1]) khead.box(0.058,0.034,0.012,0x0c0c0e,s*0.036,1.588,-0.146); khead.box(0.02,0.01,0.01,0x0c0c0e,0,1.594,-0.148);
+  if(L.shades&&!acc('shades',{w:0.16},faceH,...FF.shades)){for(const s of [-1,1]) khead.box(0.058,0.034,0.012,0x0c0c0e,s*0.036,1.588,-0.146); khead.box(0.02,0.01,0.01,0x0c0c0e,0,1.594,-0.148);
     for(const s of [-1,1]) khead.box(0.006,0.01,0.1,0x0c0c0e,s*0.068,1.592,-0.1);}
   if(L.hat==='fedora'&&!acc('fedora',{w:0.34},headH,0,1.615,-0.04,0)) khead.cyl(0.13,0.1,0x2b2b2b,0,1.66,-0.04,14);
   // the bandana is fitted to Raju's face: narrower, flatter against it
-  if(L.bandana&&!acc('bandana',{w:0.16},headH,0,1.41,-0.05,Math.PI,[1,0.9,0.72])) khead.box(0.18,0.1,0.03,0xb71c1c,0,1.5,-0.14);
-  if(L.mous){khead.box(0.026,0.012,0.008,0x1a1310,0,1.538,-0.131);   // a moustache curved along the lip (measured on the body: the face is 13 cm in front of the head bone here)
-    for(const s of [-1,1]) khead.box(0.03,0.011,0.008,0x1a1310,s*0.024,1.535,-0.122,0,s*-0.55,s*-0.18);}
-  if(L.scarf){kc.add(gTor(1,0.25),L.scarf,0,1.43,-0.01,0.085,0.09,0.06,Math.PI/2,0,0); kc.box(0.05,0.2,0.016,L.scarf,0.04,1.3,-0.11,0,0,0.1);}
+  if(L.bandana&&!acc('bandana',{w:0.16},faceH,...FF.bandana,Math.PI,[1,0.9,0.72])) kface.box(0.18,0.1,0.03,0xb71c1c,0,FF.bandana[1]+0.09,FF.bandana[2]-0.09);
+  if(L.mous){const [mx,my,mz]=FF.mous; kface.box(0.026,0.012,0.008,0x1a1310,mx,my,mz);   // a moustache curved along the lip
+    for(const s of [-1,1]) kface.box(0.03,0.011,0.008,0x1a1310,s*0.024,my-0.003,FF.mousSide,0,s*-0.55,s*-0.18);}
+  if(L.scarf){kneck.add(gTor(1,0.25),L.scarf,...FF.scarf,0.085,0.09,0.06,Math.PI/2,0,0); kneck.box(0.05,0.2,0.016,L.scarf,...FF.tail,0,0,0.1);}
   if(L.hat==='beanie'){khead.add(gHemi,L.beanie,0,1.6,-0.045,0.112,0.15,0.14,0.15,0,0); khead.add(gTor(1,0.2),L.beanie,0,1.6,-0.045,0.11,0.13,0.135,Math.PI/2+0.15,0,0); khead.sph(0.04,0xffffff,0,1.76,-0.02);}
   if(L.hat==='cap'){khead.cyl(0.113,0.08,L.cap,0,1.655,-0.045,16); khead.cyl(0.128,0.03,L.cap,0,1.705,-0.055,16,-0.1,0,0);   // peaked cap with a black visor and band
     khead.cyl(0.115,0.018,0x111111,0,1.625,-0.045,16); khead.box(0.17,0.012,0.09,0x111111,0,1.622,-0.15,0.22,0,0);}
@@ -301,10 +308,10 @@ function buildRaju(outfit,id='raju'){
   if(L.pack){const sp=[[1.1,-0.112],[1.26,-0.106],[1.34,-0.097],[1.395,-0.074],[1.44,-0.036],[1.462,0.01],[1.44,0.06],[1.39,0.11]];   // straps laid along the chest and over the shoulders (1 cm off the body)
     for(const s of [-1,1]) for(let i=0;i<sp.length-1;i++){const [y1,z1]=sp[i],[y2,z2]=sp[i+1],L_=Math.hypot(y2-y1,z2-z1);
       kc.box(0.034,L_+0.006,0.01,0x222222,s*0.1,(y1+y2)/2,(z1+z2)/2,Math.atan2(z2-z1,y2-y1),0,0);}}
-  addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(chestH,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT);
+  addKit(hips,kh,RUNNER_MAT); addKit(hips,khd,RUNNER_MAT_DS); addKit(chestH,kc,RUNNER_MAT); addKit(headH,khead,RUNNER_MAT); addKit(faceH,kface,RUNNER_MAT); addKit(neckH,kneck,RUNNER_MAT);
   let hat=null;
   if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
-  const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(0,1.535,-0.135); mask.visible=false; headH.add(mask);
+  const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(...FF.mask); mask.visible=false; faceH.add(mask);
   const cape=addHeroSuit(holder('Spine2'),chestH,0.3,0.74); cape.position.set(0,1.42,0.11); cape.userData.emblem.position.set(0,1.27,-0.135);
   let selfie=null;
   if(SAVE.selfie&&L.selfie){const hb=bones[ix('RightHand')];   // only the tourist look carries the stick
