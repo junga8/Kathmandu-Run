@@ -22,6 +22,7 @@ const MODEL_CREDITS=[
   {id:'biralo_jacket',title:'Female Leather Jacket - Free Model', author:'CG StudioX', url:'https://sketchfab.com/3d-models/female-leather-jacket-free-model-1dc7708fd7bd4ea1b035f4c48dbd7868'},
   {id:'shila', title:'Majd the Girl', author:'saadajaj35', url:'https://sketchfab.com/3d-models/majd-the-girl-839a873262a544c9906f3f5799ca4648'},
   {id:'bank',  title:'State Bank Of Pakistan, Low Poly Pakistan Bank', author:'00amza', url:'https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c'},
+  {id:'lama', title:'WARRIOR MONK [Stylized] IDLE animation', author:'nottodayrender', url:'https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4'},
   {id:'majid', title:'Majd the Boy', author:'saadajaj35', url:'https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917'},
   {id:'shrine',title:'Shrine (Temple) Low Poly Photogrammetry', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d'},
   {id:'stupa', title:'Buddhist Stupa Shrine Realistic Low Poly', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/buddhist-stupa-shrine-realistic-low-poly-bf73366362cb42bba9d10fd96568741a'},

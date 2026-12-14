@@ -22,6 +22,9 @@ export const WARDROBE = {
     classic: { name: 'Catsuit', price: 0, look: { orig: true } },
     jacket: { name: 'Leather Jacket', price: 300, look: { orig: true, jacket: 'biralo_jacket' } },   // a Sketchfab jacket fitted to her body and skeleton (credits in js/game/04b-models.js)
   },
+  lama: {   // Lama Dai, the warrior monk (owner, 14 Dec 2026): his maker's own look, nothing changed
+    classic: { name: 'Warrior Monk', price: 0, look: { orig: true } },
+  },
   shila: {   // the owner's runner (14 Dec 2026): a girl in a kurta who replaced the first Shila, a saree model
     classic: { name: 'Yellow Kurta', price: 0, look: { orig: true } },
   },

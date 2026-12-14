@@ -35,7 +35,7 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'himal', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid'];
+  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'himal', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama'];
   var MODEL_TEX = { bank: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1 };
   window.KD_MODEL_DATA = {};
   function loadModel(id) {
@@ -50,7 +50,7 @@
   var FIRST = ['topi', 'monkey', 'dog', 'puppy', 'people', 'topip', 'himal'];
   try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
     var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
-    var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila' };   // runners built from a skinned model
+    var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', lama: 'lama' };   // runners built from a skinned model
     FIRST.push(RIG[saved.runner] || 'majid');   // new players (and removed runners) start as Majid
     if (saved.runner === 'biralo') FIRST.push('biralo_jacket');   // her leather jacket, so it doesn't pop on late
   } catch (e) { FIRST.push('majid'); }

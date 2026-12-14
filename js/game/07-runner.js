@@ -8,9 +8,10 @@ const RUNNERS={
   hero:{name:'Rajesh Dai',model:'raju'},   // the old Raju model, which also dresses the street people
   biralo:{name:'Biralo Didi',model:'biralo'},
   shila:{name:'Shila',model:'shila'},
+  lama:{name:'Lama Dai',model:'lama'},   // the warrior monk, back on the owner's request (14 Dec 2026), exactly as its maker dressed him
 };
 const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
-/** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Dorje Lama, Zombie and Raju were removed at the owner's request; old saves become Majid.) */
+/** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Zombie and Raju were removed at the owner's request; old saves become Majid. Dorje Lama, removed on 13 Dec, came back as Lama Dai on 14 Dec 2026.) */
 const RIG_OF=id=>(RUNNERS[id]&&RUNNERS[id].model)||null;
 const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
@@ -34,6 +35,7 @@ const RUN_STYLE={
   majid: {cad:1.2, hip:0.7, knee:1.25,arm:0.95,fwd:0.15,elbow:1.0, out:0.12,lean:-0.12,bob:0.11,twist:0.26,float:0},   // a boy late for school: quick short steps, leaning in, bouncing, elbows flapping
   hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
+  lama:  {cad:1.14,hip:1.08,knee:1.85,arm:0.9, fwd:0.25,elbow:1.75,out:0,   lean:-0.22,bob:0.05,twist:0.06,float:0},   // a kung-fu sprint: low, fists tight at the chest
   shila: {cad:1.12,hip:0.95,knee:1.5, arm:0.95,fwd:0.2, elbow:1.35,out:0.08,lean:-0.06,bob:0.1, twist:0.2, float:0},   // light and springy: free legs, high heels behind, elbows tucked
 };
 // every runner's outfits come from one table, the wardrobe (js/core/wardrobe.js); aarav and maya above are the hand-built stand-in
