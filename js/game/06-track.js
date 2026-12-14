@@ -118,6 +118,7 @@ function buildDecor(zi,grp,side,idx){
       k.cone(0.4,0.75,0xff7a1a,sx,sy+0.36,sz,8); k.sph(0.15,0x9a6640,sx,sy+0.88,sz,8); k.sph(0.11,0xf0f0f0,sx+o*0.08,sy+0.78,sz,6); k.sph(0.12,0x3a2a1a,sx,sy+1.03,sz,6);
       k.box(0.02,0.04,0.12,0xffd400,sx+o*0.15,sy+0.92,sz); k.cyl(0.02,1.6,0x777777,sx+o*0.4,sy+0.8,sz+0.3,4); for(const dz of [-0.08,0,0.08]) k.cone(0.03,0.16,0x999999,sx+o*0.4,sy+1.65,sz+0.3+dz,4); }
   } else if(key==='boudha'){
+    if(side>0) k.box(44,0.2,8.4,0xe6e0d2,fx-o*22,SW-0.1,0);   // the open, stone-paved side of the kora between the wall and the stupa
     k.box(0.25,1.0,4.4,0x7a1f1f,fx+o*0.12,SW+1.2,0);
     for(let i=0;i<7;i++){k.cyl(0.15,0.4,0xd4a72c,fx+o*0.38,SW+1.2,-1.8+i*0.6,10);k.cyl(0.03,0.62,0x3b2314,fx+o*0.38,SW+1.2,-1.8+i*0.6,4);}
     k.box(0.5,0.6,2.6,0x8a7a6a,fx+o*1.4,SW+0.3,0);
@@ -256,7 +257,7 @@ function configureSlot(s,d){
   else if(key==='asan') mat=pick(MAT.asan);
   else if(key==='newroad'){h=3.2*randi(3,6);mat=pick(MAT.newroad);}
   else if(key==='basantapur'||key==='patan'){h=3.2*randi(2,3);showB=!ud.temple;}
-  else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);}
+  else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);showB=s.side<0;}   // the right side of the kora is open to the stupa (13-lighting.js)
   else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
   else showB=false;
   s.bld.visible=showB;

@@ -53,9 +53,28 @@ function updateLighting(dt,t){
   vignette.style.opacity=(lsF*0.75).toFixed(3); dustEl.style.opacity=(dustF*0.6).toFixed(3);
   upF+=(Math.max(ZONES[zoneAt(dist+40)].uphill?1:0,climbF*1.7)-upF)*damp(0.5,dt); world.rotation.x=upF*0.065;
 }
+/* Boudha: the great stupa rises at the end of the road as you approach, then, once you are on the kora, it comes to
+   stand ahead on your right, close and huge, and its eyes and flags turn as you run: one full circle (clockwise, as pilgrims walk it,
+   so it is always on your right) over the 700 m of Boudha. When Boudha ends it stays where it stands and you run
+   on past it. It never sinks out of sight while you can see it. */
+const KORA={x:27,z:-80,scale:0.42,len:700};
+function koraStupa(L,dt){
+  if((state==='paused'||state==='dying')&&L.kora) return true;   // hold it exactly where it stands
+  const inB=state==='play'&&zoneAt(dist)===Z.boudha;
+  if(inB){L.kora=true; L.passZ=0; L.rot=(L.rot||0)+speed*dt/KORA.len*Math.PI*2;}
+  else if(L.kora){L.passZ+=speed*dt; if(L.passZ>140||state!=='play'){L.kora=false; L.pres=0; L.group.visible=false;}}
+  const turn=L.group.children.slice(1);   // the harmika (the eyes) and the prayer-flag lines turn; the square platform stays square to the road
+  if(!L.kora){if(L.k){L.k=0; L.group.scale.setScalar(1); for(const c of turn) c.rotation.y=0;} return false;}
+  L.k=(L.k||0)+(1-(L.k||0))*damp(0.9,dt); L.pres=1;   // glides from the end of the road to your right as you enter the kora
+  const k=L.k, s=lerp(1,KORA.scale,k);
+  L.group.scale.setScalar(s); for(const c of turn) c.rotation.y=L.rot||0; L.group.visible=true;
+  L.group.position.set(lerp(L.baseX+camera.position.x*0.5,KORA.x,k), lerp(-90*(1-L.pres),-2*s+0.25,k), lerp(L.baseZ,KORA.z,k)+(L.passZ||0));
+  return true;
+}
 function updateLandmarks(dt){
   const z=zoneAt(dist+170);
   for(const L of landmarks){
+    if(L.zone===Z.boudha&&koraStupa(L,dt)) continue;
     L.pres+=((z===L.zone&&state!=='select'?1:0)-L.pres)*damp(0.8,dt); L.group.visible=L.pres>0.01;
     L.group.position.set(L.baseX+camera.position.x*0.5,-90*(1-L.pres)+(L.zone===Z.swayambhu?upF*10:0),L.baseZ);
     if(L.zone===Z.newroad){L.group.position.x-=climbF*38; L.group.position.z+=climbF*70; L.group.position.y-=climbF*18; L.group.rotation.y+=dt*0.25*climbF;}   // circling up the tower
