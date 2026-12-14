@@ -147,7 +147,9 @@ function shopGoods(k,kind,s,gk,neon){
     k.cyl(0.03,0.6,0x2a2a2a,X(0.7),SW+0.3,-1.2,6); k.box(0.22,0.03,0.06,0x2a2a2a,X(0.7),SW+0.62,-1.2); k.box(0.22,0.04,0.14,0x2a2a2a,X(0.7),SW+0.02,-1.2);
     k.box(0.5,0.12,0.6,0x6a5a4a,X(1.35),SW+0.06,-1.75); k.box(0.46,0.02,0.56,0x4a6a7a,X(1.35),SW+0.12,-1.75);
   } else if(kind==='nursery'){   // a plant nursery: pots of marigolds, saplings and flowering plants spill onto the pavement under a green shade net
-    for(let i=0;i<10;i++){const px=X(rand(0.35,1.7)), pz=rand(-1.7,1.7), r=rand(0.12,0.2), t=Math.random();
+    const bed=MODELS.garden&&Math.random()<0.85, bz=rand(-0.85,-0.75);   // a raised brick bed of flowers in bloom (Sketchfab's garden set), pots beside it
+    if(bed){k.box(1.5,0.26,1.5,0x9a4a2b,X(1.0),SW+0.13,bz); k.box(1.38,0.04,1.38,0x4a3626,X(1.0),SW+0.27,bz); k.model('garden',{w:1.36},X(1.0),SW+0.28,bz,rand(0,6.28));}
+    for(let i=0;i<(bed?6:10);i++){const px=X(rand(0.35,1.7)), pz=bed?rand(0.25,1.7):rand(-1.7,1.7), r=rand(0.12,0.2), t=Math.random();
       k.cyl(r,r*1.4,pick([0xa0522d,0x8b4a2b,0x2a2a2a]),px,SW+r*0.7,pz,8,0,0,0,0.75);
       if(t<0.45){k.sph(r*1.2,0x3c7f33,px,SW+r*1.7,pz,6); for(let j=0;j<4;j++) k.sph(r*0.35,pick([0xff8c00,0xffb000,0xff6f00]),px+rand(-r,r),SW+r*2.2,pz+rand(-r,r),5);}   // marigolds
       else if(t<0.7) k.cone(r*0.9,r*4,0x2f6b2a,px,SW+r*3.4,pz,6);

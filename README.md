@@ -99,4 +99,5 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Majd the Boy](https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917) | saadajaj35 | Majid (warmer skin, deeper colours, a small smile) |
 | [Pine Trees Pack \| PS1 Low Poly](https://sketchfab.com/3d-models/pine-trees-pack-ps1-low-poly-347d7f6122af4bf684f752df2dd0eb5a) | Vova Truestory (FlowOff) | The chir pines of the Nagarjun forest at Raniban |
 | [Tree Animate](https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2) | RandyGF | The broadleaf trees among them |
+| [garden 3D FBX](https://sketchfab.com/3d-models/garden-3d-fbx-092fc3acf8b14bdab630b205e9ffec10) | Solcito Kawaii 3D (solcito3D) | The flower beds outside Raniban's plant nurseries |
 | [WARRIOR MONK [Stylized] IDLE animation](https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4) | nottodayrender | Lama Dai, with his own colours, spear, beads and belt |
