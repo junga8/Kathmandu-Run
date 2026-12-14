@@ -8,15 +8,24 @@ const roadMats=ZONES.map(z=>new THREE.MeshPhongMaterial({map:roadTex[z.road],col
 const swMats=ZONES.map(z=>new THREE.MeshPhongMaterial({map:swTex,color:z.sw,shininess:4,specular:0x0a0a0a}));
 const curbMat=lam(0x8c857a);
 const tiles=[];
+/** Copies of a geometry at several (position, scale) places, merged into one (same material, so one draw call). */
+function boxesGeo(src,places){
+  const parts=places.map(([x,y,z,sx,sy,sz])=>src.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(sx,sy,sz))));
+  const out=new THREE.BufferGeometry(), idx=[]; let base=0;
+  for(const k of ['position','normal','uv']){const arr=new Float32Array(parts.reduce((n,p)=>n+p.attributes[k].array.length,0)); let o=0;
+    for(const p of parts){arr.set(p.attributes[k].array,o); o+=p.attributes[k].array.length;} out.setAttribute(k,new THREE.BufferAttribute(arr,parts[0].attributes[k].itemSize));}
+  for(const p of parts){for(const i of p.index.array) idx.push(i+base); base+=p.attributes.position.count;}
+  out.setIndex(idx); out.computeBoundingSphere(); return out;
+}
+const TILE_SW_GEO=boxesGeo(G_BOX,[[-4.8,0.125,0,2.4,0.25,TILE_LEN],[4.8,0.125,0,2.4,0.25,TILE_LEN]]);
+const TILE_CURB_GEO=boxesGeo(G_BOX,[[-3.62,0.15,0,0.16,0.3,TILE_LEN],[3.62,0.15,0,0.16,0.3,TILE_LEN]]);
 for(let i=0;i<N_TILES;i++){
   const g=new THREE.Group(); world.add(g);
   const road=new THREE.Mesh(ROAD_GEO,roadMats[0]); road.rotation.x=-Math.PI/2; g.add(road);
-  const swL=new THREE.Mesh(G_BOX,swMats[0]); swL.scale.set(2.4,0.25,TILE_LEN); swL.position.set(-4.8,0.125,0);
-  const swR=swL.clone(); swR.position.x=4.8;
-  const cL=new THREE.Mesh(G_BOX,curbMat); cL.scale.set(0.16,0.3,TILE_LEN); cL.position.set(-3.62,0.15,0); const cR=cL.clone(); cR.position.x=3.62;
-  g.add(swL,swR,cL,cR); tiles.push({g,road,swL,swR,d:0});
+  const sw=new THREE.Mesh(TILE_SW_GEO,swMats[0]), curbs=new THREE.Mesh(TILE_CURB_GEO,curbMat);   // both pavements in one mesh, both kerbs in another
+  g.add(sw,curbs); tiles.push({g,road,sw,d:0});
 }
-function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];t.swL.material=t.swR.material=swMats[z];}
+function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];t.sw.material=swMats[z];}
 
 const BMATS=[];
 function bmat(map,glow,color){const m=new THREE.MeshPhongMaterial({map,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:0,color,shininess:4,specular:0x111111});BMATS.push(m);return m;}
