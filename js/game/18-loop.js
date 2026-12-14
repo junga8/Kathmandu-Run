@@ -109,19 +109,25 @@ if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStar
 const loadBar=$('loadBar');
 /** Builds one of every obstacle and pickup and compiles every shader while the loader is up,
  *  so nothing stalls the first time it appears in a run. */
-function prewarm(){
-  for(const t in OBS) spawnObs(t,1,dist+30);
-  for(const t of Object.keys(PU_INFO).concat('marigold','juju','topi','achar','chit')) spawnPickup(t,1,dist+32);
-  const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}});
-  renderer.compile(scene,camera);
-  for(const o of hidden) o.visible=false;
-  clearObstacles(); clearPickups();
+function prewarmSteps(){
+  return [...Object.keys(OBS).map(t=>()=>spawnObs(t,1,dist+30)),
+    ...Object.keys(PU_INFO).concat('marigold','juju','topi','achar','chit').map(t=>()=>spawnPickup(t,1,dist+32)),
+    ()=>{const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}}); renderer.compile(scene,camera); for(const o of hidden) o.visible=false;},
+    ()=>{clearObstacles(); clearPickups();}];
 }
+/* Start-up runs in slices of at most ~12 ms a frame behind the loading bar (first Thamel's street, then the runner,
+   the title and the prewarm, one step at a time), so the page never blocks for long, even on a slow phone. */
+let bootQ=null, bootN=0;
 function bootStep(){
-  buildDecorStep(14);
-  if(loadBar) loadBar.style.width=Math.round(35+65*Math.min(1,(decorZ+decorI/slots.length)))+'%';
-  if(decorZ<1){requestAnimationFrame(bootStep);return;}
-  rebuildRunner(); resetTrack(); refreshTitle(); refreshMuteBtn(); prewarm();
+  if(!bootQ){
+    buildDecorStep(14);
+    if(loadBar) loadBar.style.width=Math.round(35+45*Math.min(1,(decorZ+decorI/slots.length)))+'%';
+    if(decorZ<1){requestAnimationFrame(bootStep);return;}
+    bootQ=[rebuildRunner,resetTrack,refreshTitle,refreshMuteBtn,...prewarmSteps()]; bootN=bootQ.length;
+  }
+  const t0=performance.now(); while(bootQ.length&&performance.now()-t0<12) bootQ.shift()();
+  if(loadBar) loadBar.style.width=Math.round(80+20*(1-bootQ.length/bootN))+'%';
+  if(bootQ.length){requestAnimationFrame(bootStep);return;}
   if(LOAD_INFO.recovered==='backup') toast('Your save was damaged, so we restored your last good one.');
   else if(LOAD_INFO.recovered==='damaged') toast('Your save was damaged. A copy is kept; starting fresh.');
   last=performance.now(); requestAnimationFrame(frame); window.KD_RUNNING=true;
