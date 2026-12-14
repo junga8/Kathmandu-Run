@@ -26,6 +26,9 @@ export const WARDROBE = {
     classic: { name: 'Catsuit', price: 0, look: { orig: true } },
     jacket: { name: 'Leather Jacket', price: 300, look: { orig: true, jacket: 'biralo_jacket' } },   // a Sketchfab jacket fitted to her body and skeleton (credits in js/game/04b-models.js)
   },
+  shila: {   // the owner's new runner (14 Dec 2026): a Sketchfab saree model with a new painted face
+    classic: { name: 'Purple Saree', price: 0, look: { orig: true } },
+  },
   boksi: {
     classic: { name: 'Pale Gown', price: 0, look: { orig: true } },
   },
