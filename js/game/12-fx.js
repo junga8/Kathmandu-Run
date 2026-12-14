@@ -3,14 +3,39 @@
 /* =====================================================================
    12. PARTICLES, RAIN, PIGEONS, SKY KITES, TIHAR LAMPS
    ===================================================================== */
+/* Particles: dust, smoke, steam and bursts. All of them are one instanced mesh of camera-facing quads (one draw call,
+   was one sprite each); each live puff writes its position, size, colour and fade into the instance buffers. */
 const NP=110, PUFFS=[]; let puffIdx=0;
-for(let i=0;i<NP;i++){const m=new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:0});const sp=new THREE.Sprite(m);sp.visible=false;world.add(sp);
-  PUFFS.push({sp,m,alive:false,life:0,max:1,x:0,y:0,d:0,vx:0,vy:0,vd:0,s0:0.4,s1:1.6,a:0.45});}
+for(let i=0;i<NP;i++) PUFFS.push({alive:false,life:0,max:1,x:0,y:0,d:0,vx:0,vy:0,vd:0,s0:0.4,s1:1.6,a:0.45,r:1,g:1,b:1});
+const puffGeo=new THREE.InstancedBufferGeometry();
+puffGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.5,0, .5,-.5,0, .5,.5,0, -.5,.5,0],3));
+puffGeo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0, 1,0, 1,1, 0,1],2)); puffGeo.setIndex([0,1,2, 0,2,3]);
+const puffPos=new THREE.InstancedBufferAttribute(new Float32Array(NP*3),3), puffCol=new THREE.InstancedBufferAttribute(new Float32Array(NP*3),3), puffSA=new THREE.InstancedBufferAttribute(new Float32Array(NP*2),2);
+for(const a of [puffPos,puffCol,puffSA]) a.setUsage(THREE.DynamicDrawUsage);
+puffGeo.setAttribute('iPos',puffPos); puffGeo.setAttribute('iCol',puffCol); puffGeo.setAttribute('iSA',puffSA); puffGeo.instanceCount=0;
+const puffMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,
+  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null}}]),
+  vertexShader:`attribute vec3 iPos; attribute vec3 iCol; attribute vec2 iSA; varying vec2 vUv; varying vec4 vCol;
+    #include <fog_pars_vertex>
+    void main(){ vUv=uv; vCol=vec4(iCol,iSA.y); vec4 mvPosition=modelViewMatrix*vec4(iPos,1.0); mvPosition.xy+=position.xy*iSA.x;
+      gl_Position=projectionMatrix*mvPosition;
+      #include <fog_vertex>
+    }`,
+  fragmentShader:`uniform sampler2D map; varying vec2 vUv; varying vec4 vCol;
+    #include <fog_pars_fragment>
+    void main(){ gl_FragColor=vec4(vCol.rgb,vCol.a*texture2D(map,vUv).a);
+      #include <tonemapping_fragment>
+      #include <encodings_fragment>
+      #include <fog_fragment>
+    }`});
+puffMat.uniforms.map.value=puffTex;
+const puffMesh=new THREE.Mesh(puffGeo,puffMat); puffMesh.frustumCulled=false; puffMesh.renderOrder=2; world.add(puffMesh);
+const _puffC=new THREE.Color();
 /** Spawns one particle. Positional arguments, so hot paths allocate nothing. */
 function puffRaw(x,y,d,color,life,vx,vy,vd,s0,s1,a){
   const p=PUFFS[puffIdx]; puffIdx=(puffIdx+1)%NP;
   p.alive=true;p.life=0;p.max=life;p.x=x;p.y=y;p.d=d;p.vx=vx;p.vy=vy;p.vd=vd;p.s0=s0;p.s1=s1;p.a=a;
-  p.m.color.setHex(color); p.sp.visible=true;
+  _puffC.setHex(color); p.r=_puffC.r; p.g=_puffC.g; p.b=_puffC.b;
 }
 const NO_OPTS={};
 /** Convenience form with an options object, for rare one-off effects. */
@@ -22,8 +47,13 @@ const flashEl=document.getElementById('flash');
 function flash(strength=0.8){if(!flashEl)return;flashEl.style.transition='none';flashEl.style.opacity=String(reducedMotion()?strength*0.4:strength);void flashEl.offsetWidth;flashEl.style.transition='opacity .45s ease-out';flashEl.style.opacity='0';}
 function burst(x,y,d,color,n=8){for(let i=0;i<n;i++)puffRaw(x+rand(-.4,.4),y+rand(-.3,.3),d+rand(-.4,.4),color,rand(.4,.7),rand(-2,2),rand(.5,2.5),rand(-1,1),.25,.9,.8);}
 function updateParticles(dt){
-  for(const p of PUFFS){if(!p.alive)continue;p.life+=dt;const k=p.life/p.max;if(k>=1||p.d<dist-12){p.alive=false;p.sp.visible=false;continue;}
-    p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=p.vd*dt;const s=lerp(p.s0,p.s1,k);p.sp.scale.set(s,s,1);p.m.opacity=p.a*(1-k)*(k<0.15?k/0.15:1);p.sp.position.set(p.x,p.y,-(p.d-dist));}
+  const P3=puffPos.array, C3=puffCol.array, SA=puffSA.array; let n=0;
+  for(const p of PUFFS){if(!p.alive)continue;p.life+=dt;const k=p.life/p.max;if(k>=1||p.d<dist-12){p.alive=false;continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=p.vd*dt;
+    P3[n*3]=p.x;P3[n*3+1]=p.y;P3[n*3+2]=-(p.d-dist); C3[n*3]=p.r;C3[n*3+1]=p.g;C3[n*3+2]=p.b;
+    SA[n*2]=lerp(p.s0,p.s1,k); SA[n*2+1]=p.a*(1-k)*(k<0.15?k/0.15:1); n++;}
+  puffGeo.instanceCount=n; puffMesh.visible=n>0;
+  if(n){puffPos.needsUpdate=puffCol.needsUpdate=puffSA.needsUpdate=true;}
 }
 // smoke & steam sources near the runner, refreshed 4× a second into a reused buffer
 const EMIT_MAX=64, emitBuf=[]; for(let i=0;i<EMIT_MAX;i++) emitBuf.push({x:0,y:0,d:0,k:0});
