@@ -8,9 +8,8 @@ const RUNNERS={
   hero:{name:'Rajesh Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
   shila:{name:'Shila',tag:'Yellow kurta, loose suruwal, canvas shoes: the quickest feet in the bazaar',model:'shila'},
-  boksi:{name:'Zombie',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
 };
-/** The skinned model a runner is built from. (Aarav, Maya, Kanchha and Dorje Lama were removed at the owner's request; old saves become Raju.) */
+/** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Dorje Lama and Zombie were removed at the owner's request; old saves become Raju.) */
 // Raju wears the new man's body; Hero Dai keeps his old face and body, the old Raju model (owner, 14 Dec 2026)
 const RIG_OF=id=>id==='raju'?(MODELS.man||!MODELS.raju?'man':'raju'):id==='hero'?(MODELS.raju||!MODELS.man?'raju':'man'):(RUNNERS[id]&&RUNNERS[id].model)||null;
 const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
@@ -30,13 +29,12 @@ const LOOKS={
 };
 /** How each runner runs. cad: steps per metre (×), hip: stride, knee: heel kick, arm: arm swing, fwd: arms held forward,
  *  elbow: elbow bend, out: arms away from the body, lean: forward lean (−) or chest up (+), bob: bounce, twist: shoulder
- *  turn, float: hover off the ground (Zombie glides). The run cycle in poseRunner (17-flow.js) reads these. */
+ *  turn, float: hover off the ground. The run cycle in poseRunner (17-flow.js) reads these. */
 const RUN_STYLE={
   raju:  {cad:1.2, hip:0.7, knee:1.25,arm:0.95,fwd:0.15,elbow:1.0, out:0.12,lean:-0.12,bob:0.11,twist:0.26,float:0},   // a boy late for school: quick short steps, leaning in, bouncing, elbows flapping
   hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
   shila: {cad:1.12,hip:0.95,knee:1.5, arm:0.95,fwd:0.2, elbow:1.35,out:0.08,lean:-0.06,bob:0.1, twist:0.2, float:0},   // light and springy: free legs, high heels behind, elbows tucked
-  boksi: {cad:0.7, hip:0.22,knee:0.3, arm:0.12,fwd:0.55,elbow:0.15,out:0.1, lean:-0.04,bob:0,   twist:0.03,float:0.14},  // a ghost glides, feet under the gown
 };
 // every runner's outfits come from one table, the wardrobe (js/core/wardrobe.js); aarav and maya above are the hand-built stand-in
 const WARDROBE=KDCore.WARDROBE;

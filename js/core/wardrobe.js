@@ -7,7 +7,7 @@
 //   hat: 'topi'|'beanie'|'cap' (+ beanie / cap colour), sash, scarf, pack (the rucksack), selfie (the tourist look that carries the Selfie Stick, if bought), bandana, shades, mous, tika, daura
 //   Rucksack, bandana and sunglasses are Sketchfab models (credits in js/game/04b-models.js).
 //   jacket: a skinned garment model (.kdm with the runner's own skeleton) worn over the body
-// Zombie wears only her own clothes; Biralo Didi can add a leather jacket (the owner's call, 14 Dec 2026).
+// Biralo Didi can add a leather jacket over her own clothes (the owner's call, 14 Dec 2026).
 
 export const WARDROBE = {
   raju: {
@@ -28,9 +28,6 @@ export const WARDROBE = {
   },
   shila: {   // the owner's runner (14 Dec 2026): a girl in a kurta who replaced the first Shila, a saree model
     classic: { name: 'Yellow Kurta', price: 0, look: { orig: true } },
-  },
-  boksi: {
-    classic: { name: 'Pale Gown', price: 0, look: { orig: true } },
   },
 };
 
