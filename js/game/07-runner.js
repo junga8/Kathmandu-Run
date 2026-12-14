@@ -269,6 +269,10 @@ function buildRaju(outfit,id='raju'){
   const mid=RIG_OF(id), L=LOOKS[id][outfit]||LOOKS[id].classic, M=MODELS[mid];
   const root=new THREE.Group(), rig=skinnedRig(mid,rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
   const {ix,restW}=rig, bones=rig.bones, hulls=[rig.hull];
+  if(L.jacket&&MODELS[L.jacket]){   // a garment skinned to this runner's skeleton: bound to the same bones, so it moves with her
+    const J=MODELS[L.jacket].geo, jg=new THREE.BufferGeometry();
+    for(const k of ['position','normal','color','skinIndex','skinWeight']) jg.setAttribute(k,J.attributes[k]); jg.setIndex(J.index);
+    for(const [mat,show] of [[SKIN_MAT,true],[SKIN_OUTLINE,false]]){const m=new THREE.SkinnedMesh(jg,mat); m.frustumCulled=false; m.visible=show; body.add(m); m.bind(rig.mesh.skeleton,rig.mesh.bindMatrix); if(!show) hulls.push(m);}}
   // another body: shift whatever is placed for Raju by how far this model's bone sits from his
   const holder=n=>{const h=rig.holder(n); if(!RAJU_AT[n]) return h; const o=new THREE.Group(); o.position.copy(rig.restP[ix(n)]).sub(_v.fromArray(RAJU_AT[n])); h.add(o); return o;};
   const addKit=(h,k,mat)=>{if(!k.parts.length)return;const m=new THREE.Mesh(mergeParts(k.parts),mat);h.add(m);const o=new THREE.Mesh(m.geometry,OUTLINE_MAT);o.visible=false;h.add(o);hulls.push(o);};

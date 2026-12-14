@@ -6,7 +6,8 @@
 //   top, vest, legs, shoes recolour the clothes regions of Raju's model (sleeves, chest, trousers, shoes)
 //   hat: 'topi'|'beanie'|'cap'|'fedora' (+ beanie / cap colour), sash, scarf, pack (the rucksack), selfie (the tourist look that carries the Selfie Stick, if bought), bandana, shades, mous, tika, daura
 //   Rucksack, bandana, sunglasses and fedora are Sketchfab models (credits in js/game/04b-models.js).
-// Biralo Didi and Zombie wear only their own clothes (the owner's call).
+//   jacket: a skinned garment model (.kdm with the runner's own skeleton) worn over the body
+// Zombie wears only her own clothes; Biralo Didi can add a leather jacket (the owner's call, 14 Dec 2026).
 
 export const WARDROBE = {
   raju: {
@@ -23,6 +24,7 @@ export const WARDROBE = {
   },
   biralo: {
     classic: { name: 'Catsuit', price: 0, look: { orig: true } },
+    jacket: { name: 'Leather Jacket', price: 300, look: { orig: true, jacket: 'biralo_jacket' } },   // a Sketchfab jacket fitted to her body and skeleton (credits in js/game/04b-models.js)
   },
   boksi: {
     classic: { name: 'Pale Gown', price: 0, look: { orig: true } },
