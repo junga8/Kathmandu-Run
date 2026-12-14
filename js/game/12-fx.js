@@ -111,7 +111,7 @@ const skyKites=[];
 for(let i=0;i<10;i++){const k=buildKite(rand(1.6,2.6));k.visible=false;world.add(k);skyKites.push({g:k,d:0,x:0,y:0,ph:rand(0,6),on:false});}
 function updateSkyKites(t){
   const dashain=fest&&fest.type==='dashain';
-  for(let i=0;i<skyKites.length;i++){const k=skyKites[i],active=dashain||(i<2&&nightF<0.4&&rainF<0.3&&(state==='play'||state==='title'));
+  for(let i=0;i<skyKites.length;i++){const k=skyKites[i],active=dashain;   // kites fill the sky only at Dashain, the kite season (owner's realism decision, 14 Dec 2026)
     if(!k.on){if(active){k.on=true;k.d=dist+rand(30,130);k.x=rand(-9,9);k.y=rand(9,17);k.g.visible=true;}else continue;}
     if(k.d<dist-8){if(active){k.d=dist+rand(90,130);k.x=rand(-9,9);k.y=rand(9,17);}else{k.on=false;k.g.visible=false;continue;}}
     k.g.position.set(k.x+Math.sin(t*0.7+k.ph)*2,k.y+Math.sin(t*1.3+k.ph)*1.2,-(k.d-dist)); k.g.rotation.z=Math.sin(t*1.1+k.ph)*0.35;}
