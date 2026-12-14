@@ -13,7 +13,7 @@ export const WARDROBE = {
     classic: { name: 'Daura-Suruwal', price: 0, look: { top: 0xefe6cf, vest: 0x2b2d42, legs: 0xe8dfc6, sash: 0xe8202a, hat: 'topi', daura: true } },
     dashain: { name: 'Dashain New Clothes', price: 150, look: { top: 0x1e88e5, vest: 0xd4a72c, legs: 0x23305e, sash: 0xffd400, hat: 'topi', daura: true, tika: true } },
     school: { name: 'School Uniform', price: 300, look: { orig: true, hat: 'topi' } },   // the model's own sweater
-    trekker: { name: 'Everest Trekker', price: 500, look: { top: 0xff7a00, vest: 0x37474f, legs: 0x2b2d42, shoes: 0x6b4220, hat: 'beanie', beanie: 0xd32f2f, pack: 0x37474f, selfie: true } },
+    trekker: { name: 'Everest Trekker', price: 500, look: { top: 0xff7a00, vest: 0x37474f, legs: 0x2b2d42, shoes: 0x6b4220, pack: 0x37474f, selfie: true } },   // no hat: the red beanie was dropped (owner, 14 Dec 2026)
     dusty: { name: 'Dusty Road Bandana', price: 400, look: { top: 0x8d6e63, vest: 0xf2e6c9, legs: 0x3e4a5c, shoes: 0x2b2b2b, hat: 'topi', bandana: true } },
   },
   hero: {   // three looks only, the owner's call (14 Dec 2026). Raju's model as an old-school film hero: jacket sleeves (top), the shirt under it (vest), trousers

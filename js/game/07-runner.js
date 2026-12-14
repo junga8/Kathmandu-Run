@@ -279,11 +279,11 @@ function buildRaju(outfit,id='raju'){
     kh.sph(0.035,L.sash,0.13,0.92,-0.1,8); kh.box(0.045,0.17,0.014,L.sash,0.14,0.82,-0.115,0,0,0.12);}
   if(L.tika) khead.box(0.02,0.032,0.006,0xd81b1b,0,1.63,-0.142);
   // Sketchfab accessories: sunglasses, fedora, bandana, rucksack (drawn stand-ins if a model failed to load)
-  const acc=(id,fit,h,x,y,z,ry=Math.PI)=>{const g=modelGeo(id,fit); if(!g) return false; const m=new THREE.Mesh(g,RUNNER_MAT_DS); m.position.set(x,y,z); m.rotation.y=ry; m.userData.keep=true; h.add(m); return true;};
+  const acc=(id,fit,h,x,y,z,ry=Math.PI,sc)=>{const g=modelGeo(id,fit); if(!g) return false; const m=new THREE.Mesh(g,RUNNER_MAT_DS); m.position.set(x,y,z); m.rotation.y=ry; if(sc) m.scale.set(...sc); m.userData.keep=true; h.add(m); return true;};
   if(L.shades&&!acc('shades',{w:0.16},headH,0,1.556,-0.1)){for(const s of [-1,1]) khead.box(0.058,0.034,0.012,0x0c0c0e,s*0.036,1.588,-0.146); khead.box(0.02,0.01,0.01,0x0c0c0e,0,1.594,-0.148);
     for(const s of [-1,1]) khead.box(0.006,0.01,0.1,0x0c0c0e,s*0.068,1.592,-0.1);}
   if(L.hat==='fedora'&&!acc('fedora',{w:0.34},headH,0,1.615,-0.04,0)) khead.cyl(0.13,0.1,0x2b2b2b,0,1.66,-0.04,14);
-  if(L.bandana&&!acc('bandana',{w:0.2},headH,0,1.37,-0.07)) khead.box(0.18,0.1,0.03,0xb71c1c,0,1.5,-0.14);
+  if(L.bandana&&!acc('bandana',{w:0.16},headH,0,1.41,-0.05,Math.PI,[1,0.9,0.72]))   // fitted to Raju's face: narrower, flatter against it khead.box(0.18,0.1,0.03,0xb71c1c,0,1.5,-0.14);
   if(L.mous){khead.box(0.026,0.012,0.008,0x1a1310,0,1.538,-0.131);   // a moustache curved along the lip (measured on the body: the face is 13 cm in front of the head bone here)
     for(const s of [-1,1]) khead.box(0.03,0.011,0.008,0x1a1310,s*0.024,1.535,-0.122,0,s*-0.55,s*-0.18);}
   if(L.scarf){kc.add(gTor(1,0.25),L.scarf,0,1.43,-0.01,0.085,0.09,0.06,Math.PI/2,0,0); kc.box(0.05,0.2,0.016,L.scarf,0.04,1.3,-0.11,0,0,0.1);}
