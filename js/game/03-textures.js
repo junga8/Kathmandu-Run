@@ -175,6 +175,9 @@ const SIGN_SETS={
     ['औषधि पसल · PHARMACY','#ffffff','#2e7d32'],['चिया नास्ता','#ffd400','#e8202a']],
   school:[['विद्यालय · SCHOOL','#1e4fd8','#ffffff']],
   busstop:[['बस बिसौनी · BUS STOP','#1e4fd8','#ffffff']],
+  // Raniban's two landmarks (owner's guide): the microbus stand and Nursery Chowk, on boards that face the runner
+  micro:[['माइक्रोबस बिसौनी · MICRO STATION','#1e4fd8','#ffffff']],
+  nchowk:[['नर्सरी चोक · NURSERY CHOWK','#2e7d32','#ffffff']],
   // Thamel after dark: what stays open (bars, dohori, sekuwa and momo), lettered like neon on a dark board
   thamelNight:[['LIVE MUSIC','#12061c','#ff3df0'],['HAPPY HOUR','#04121c','#3de8ff'],['ROOFTOP BAR','#140a02','#ffb020'],['दोहोरी साँझ','#1c0404','#ff4848'],
     ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400'],['DJ NIGHT','#0a0618','#7cff4a']],
@@ -186,7 +189,7 @@ const NEON_SIGN_MATS=[], NEON_COL=new Map(), SIGN_OFF=new Map();   // night sign
 const signMats=[]; const SIGN_MATS={}, SIGN_RECT=new Map(), SIGN_CLASS=new Map();
 const SIGN_ATLAS=(()=>{
   const W=1024, PAD=6, cells=[]; let x=0,y=0,rowH=0;
-  for(const k in SIGN_SETS) for(const s of SIGN_SETS[k]){const w=k==='ring'?384:256, h=k==='ring'?128:72;
+  for(const k in SIGN_SETS) for(const s of SIGN_SETS[k]){const [w,h]=k==='ring'?[384,128]:k==='micro'||k==='nchowk'?[480,160]:[256,72];   // the two landmark boards are 5 m wide (3:1)
     if(x+w+PAD*2>W){x=0;y+=rowH;rowH=0;} cells.push({k,s,x:x+PAD,y:y+PAD,w,h}); x+=w+PAD*2; rowH=Math.max(rowH,h+PAD*2);}
   const H=THREE.MathUtils.ceilPowerOfTwo(y+rowH);
   const tex=canvasTex(W,H,(g)=>{for(const c of cells){g.fillStyle=c.s[1]; g.fillRect(c.x-PAD,c.y-PAD,c.w+PAD*2,c.h+PAD*2);   // padding in the board colour, so far-off mipmaps don't bleed

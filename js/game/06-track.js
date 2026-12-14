@@ -99,12 +99,36 @@ function busStop(grp,k,fx,o,SW){
   k.box(1.3,0.05,3.35,0x9aa3a8,X(0.55),SW+2.35,zc,0,0,-0.16*o); k.box(0.04,0.14,3.35,POST,X(1.18),SW+2.22,zc);   // tin roof, sloping to the road
   k.box(0.42,0.06,2.6,0x2e6b8a,X(0.32),SW+0.46,zc); k.box(0.06,0.34,2.6,0x2e6b8a,X(0.1),SW+0.72,zc);   // a steel bench and its back rail
   for(const pz of [1.0,3.3]) k.box(0.36,0.44,0.05,0x3a3a3a,X(0.32),SW+0.22,pz);
-  addSign(grp,'busstop',X(1.2),SW+2.75,zc,o);
+  // the stand's name on a board on two tall posts at its near end, turned to face the oncoming runner
+  for(const d of [-1.55,3.25]) k.box(0.1,SW+4.4,0.1,POST,X(d),(SW+4.4)/2,-3.75);   // far end of the open stop: no house in front of it
+  k.box(4.86,1.62,0.05,0xf4f4f4,X(0.85),SW+3.75,-3.78); addSign(grp,'micro',X(0.85),SW+3.75,-3.74,o,true,0);
+  k.box(0.6,0.74,0.42,0x7a5a3a,X(1.0),SW+0.37,-3.4); k.box(0.62,0.04,0.44,0x5a3e2a,X(1.0),SW+0.76,-3.4);   // the line-man's ticket table, a ledger on it
+  k.box(0.2,0.02,0.28,0xf0e8d0,X(1.0),SW+0.79,-3.4); person(k,X(0.6),SW,-3.4,pick(CLOTH),{ry:-ry});
   person(k,X(0.34),SW+0.28,rand(1.2,1.9),pick(CLOTH),{h:1.25,ry});   // sitting on the bench
-  for(let j=randi(1,3);j>0;j--) person(k,X(rand(0.6,1.4)),SW,rand(2.4,3.5),pick(CLOTH),{ry:pick([ry,0,Math.PI]),pack:Math.random()<0.4?pick(PACKS):undefined});
+  for(let j=randi(3,5);j>0;j--) person(k,X(rand(0.6,1.4)),SW,rand(0.8,3.4),pick(CLOTH),{ry:pick([ry,0,Math.PI]),pack:Math.random()<0.4?pick(PACKS):undefined});   // a queue for the next micro
   if(MODELS.hiace){const vz=-1.55, stripe=pick([0x1f6fb2,0x1f8a4c,0xc8102e]);   // a microbus pulled in, its conductor calling the route at the door
     k.model('hiace',{len:4.6,w:1.75,h:2.0,stretch:true},X(1.62),SW,vz,Math.PI);   // facing the way the traffic on this side goes for(const dx of [-0.885,0.885]) k.box(0.02,0.12,3.6,stripe,X(1.62)+dx,SW+0.86,vz+0.2);
     person(k,X(0.55),SW,vz+0.6,pick(CLOTH),{ry:-ry});}
+}
+/** Nursery Chowk: an open nursery yard where a house would stand. A raised brick bed of flowers in bloom (Sketchfab's
+ *  garden set), stepped shelves of potted plants under a green shade net, saplings in black bags, marigolds along the
+ *  pavement, a gardener, and the chowk's name on a board that faces the runner. */
+function nurseryYard(grp,k,fx,o,SW){
+  const X=d=>fx+o*d, NET=0x1f4a2a, POLE=0x5a4a3a;
+  k.box(4.2,0.06,7.6,0x6e5a44,X(-2.0),SW+0.03,0);                                     // the yard: packed earth
+  k.box(2.0,1.3,7.8,0x5f7436,X(-5.0),0.65,0); for(let j=0;j<2;j++) pineAt(k,X(-5.2),1.3,rand(-3,3),rand(0.9,1.2));   // the hill behind
+  if(MODELS.garden){k.box(2.3,0.3,2.3,0x9a4a2b,X(-1.6),SW+0.15,-1.4); k.box(2.16,0.04,2.16,0x4a3626,X(-1.6),SW+0.31,-1.4); k.model('garden',{w:2.1},X(-1.6),SW+0.32,-1.4,rand(0,6.28));}
+  for(const [d,z] of [[-3.6,-3.5],[-3.6,3.5],[0.15,-3.5],[0.15,3.5]]) k.box(0.07,2.6,0.07,POLE,X(d),SW+1.3,z);
+  k.box(3.8,0.025,7.1,NET,X(-1.72),SW+2.6,0);                                          // the shade net
+  for(let i=0;i<3;i++){const d=-3.3+i*0.42, y=SW+0.3+i*0.32; k.box(0.4,0.06,3.0,0x8a6a4a,X(d),y,1.7);   // stepped plant shelves
+    for(let z=0.35;z<3.1;z+=0.3){const r=rand(0.09,0.13); k.cyl(r,r*1.3,pick([0xa0522d,0x8b4a2b,0x2a2a2a]),X(d),y+0.03+r*0.65,z,7,0,0,0,0.75);
+      if(Math.random()<0.5){k.sph(r*1.15,0x3c7f33,X(d),y+r*1.9,z,6); k.sph(r*0.45,pick([0xff8c00,0xffb000,0xe91e63,0xffffff]),X(d),y+r*2.5,z,5);} else k.cone(r*0.9,r*3.6,0x2f6b2a,X(d),y+r*3.0,z,6);}}
+  for(let i=0;i<7;i++){const d=rand(-1.2,-0.2), z=rand(0.6,3.2); k.cyl(0.11,0.24,0x1c1c1c,X(d),SW+0.12,z,7); k.cone(0.16,rand(0.7,1.1),0x3f7a34,X(d),SW+0.7,z,6);}   // saplings in black bags
+  for(let z=-3.3;z<3.4;z+=0.45){const r=rand(0.12,0.17); k.cyl(r,r*1.4,0xa0522d,X(1.2),SW+r*0.7,z,8,0,0,0,0.75); k.sph(r*1.15,0x3c7f33,X(1.2),SW+r*1.7,z,6);   // marigolds along the pavement
+    for(let j=0;j<3;j++) k.sph(r*0.38,pick([0xff8c00,0xffb000,0xff6f00]),X(1.2)+rand(-r,r),SW+r*2.25,z+rand(-r,r),5);}
+  person(k,X(-0.4),SW,-0.2,pick(CLOTH),{ry:o>0?Math.PI/2:-Math.PI/2}); if(Math.random()<0.6) person(k,X(0.6),SW,-2.6,pick(CLOTH),{woman:true,ry:Math.PI});
+  for(const d of [-1.55,3.25]) k.box(0.1,SW+4.4,0.1,POLE,X(d),(SW+4.4)/2,-3.8);           // the chowk's name board, at the yard's far end, facing the runner
+  k.box(4.86,1.62,0.05,0xf4f4f4,X(0.85),SW+3.75,-3.83); addSign(grp,'nchowk',X(0.85),SW+3.75,-3.79,o,true,0);
 }
 function dhungeDhara(k,fx,o,SW,spouts){
   const X=d=>fx+o*d, n=spouts||1;
@@ -115,7 +139,7 @@ function dhungeDhara(k,fx,o,SW,spouts){
   const p=person(k,X(1.7),SW,1.2+n*0.2,pick(CLOTH),{woman:true,ry:o>0?-Math.PI/2:Math.PI/2}); k.sph(0.17,0xb87333,X(1.95),SW+0.8,1.2+n*0.2,6,1,0.9,1); k.cyl(0.06,0.1,0xb87333,X(1.95),SW+0.98,1.2+n*0.2,6);   // a copper gagri on her hip
   return p;
 }
-function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SIGN_GEO,pick(SIGN_MATS[set]));s.position.set(x,y,z);s.rotation.y=o>0?Math.PI/2:-Math.PI/2;s.visible=false;s.updateMatrix();grp.add(s);grp.userData.sign=s;grp.userData.signSet=set;}   // drawn by SIGN_INST
+function addSign(grp,set,x,y,z,o,big,ry){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SIGN_GEO,pick(SIGN_MATS[set]));s.position.set(x,y,z);s.rotation.y=ry!==undefined?ry:o>0?Math.PI/2:-Math.PI/2;s.visible=false;s.updateMatrix();grp.add(s);grp.userData.sign=s;grp.userData.signSet=set;}   // drawn by SIGN_INST
 
 // Zone decor for one roadside slot (built once per slot & zone, toggled on recycle)
 // Face masks are common in Kathmandu, most of all on the dusty main roads
@@ -251,6 +275,8 @@ function buildDecor(zi,grp,side,idx){
     } else if((v===5&&side<0)||(v===7&&side>0)){   // a gap between the houses: the green hillside
       grp.userData.open=true; hillside(k,side,fx,o,randi(3,5));
       if(Math.random()<0.4&&MODELS.dog) k.model('dog',{len:0.85},fx+o*1.6,SW,rand(-2,2),rand(0,6));   // a street dog asleep on the warm pavement
+    } else if(v===2&&side>0){   // Nursery Chowk: a nursery yard in the gap between the houses
+      grp.userData.open=true; nurseryYard(grp,k,fx,o,SW);
     } else if(v===6&&side<0){   // a microbus stop cut into the hillside: a tin-roofed shelter against the stone wall, a bench, people waiting, a microbus pulled in at the kerb
       grp.userData.open=true; hillside(k,side,fx,o,randi(2,3)); busStop(grp,k,fx,o,SW);
     } else if(v===7){   // a dhunge dhara below a house: the water spouts the chowk is named after
