@@ -31,7 +31,7 @@ function resetRun(){
   nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
   streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[];
-  closeChit(); lives=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
+  closeChit(); lives=0; peakLives=0; panicOn=false; panicMix=0; panicQuipT=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
   lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
   ev=null; nextEvT=rand(28,40); fest=null; nextFestT=seasonFest()?rand(3,6):rand(120,160); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
@@ -41,7 +41,7 @@ function resetRun(){
 }
 function startGame(){
   Snd.init(); Snd.musicLevel(0.3);
-  resetRun(); state='intro'; introT=0; P.rotY=Math.PI; monkeyGap=14; packMix=dogPlace()?1:0;
+  resetRun(); state='intro'; introT=0; P.rotY=Math.PI; monkeyGap=14;
   hideScreens(); ui.hud.classList.remove('hidden'); ui.hudBtns.classList.remove('hidden'); ui.skip.classList.remove('hidden');
 }
 function skipIntro(){if(state!=='intro')return;introT=99;}
@@ -89,7 +89,7 @@ function die(reason,o){
     return;
   }
   state='dying'; dieT=0; deathReason=reason; shake(0.5); flash(); hitStop(0.1); buzz([100,50,160]); endStarPower(true);
-  Snd.crash(); chaserCry(); Snd.musicLevel(0.1); quip(packMix>0.5?'caughtDog':'caught',2);
+  Snd.crash(); chaserCry(); Snd.musicLevel(0.1); quip(panicMix>0.5?'caughtDog':'caught',2);
   if(reason==='crash'){P.vy=4;P.grounded=false;}
   hint(null);
 }
@@ -98,7 +98,7 @@ function showGameOver(){
   const fs=Math.floor(score), isBest=mode==='endless'&&fs>SAVE.best;   // levels keep their own bests
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
-  const dogs=packMix>0.5, why={caught:'Two stumbles in five seconds: the '+chaserWord()+' grabbed the plate.',dog:dogs?'A street dog tripped you up and the pack pounced.':'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
+  const dogs=panicMix>0.5, why={caught:'Two stumbles in five seconds: the '+chaserWord()+' grabbed the plate.',dog:dogs?'A street dog tripped you up and the pack pounced.':'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the '+chaserWord()+'!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest place',stageInfo(maxStage).name]];
@@ -474,30 +474,34 @@ function poseRunner(dt,t){
   if(pup.g.visible){const side=P.lane===2?-1:1;const tx=P.x+side*0.8;pup.g.position.x+=(tx-pup.g.position.x)*damp(6,dt);
     const run=running&&!cheer;pup.ph+=dt*(run?16:4);pup.g.position.y=run?Math.abs(Math.sin(pup.ph))*0.08:0;pup.g.position.z=sel?0.4:0.5;
     pup.g.rotation.y=sel?Math.PI*0.75:0;pup.legs.forEach((l,i)=>l.rotation.x=run?Math.sin(pup.ph+(i%2?Math.PI:0)+(i>1?1:0))*0.8:0);pup.tail.rotation.y=Math.sin(t*14)*0.5;}
-  // street-dog pack: the chasers in dog places (see updateMonkeys), and the dog-chase event's pack everywhere
+  // street-dog pack: joins the monkeys on your last heart (see updateMonkeys), and is the dog-chase event's pack
   const dogOn=state==='play'&&ev&&ev.type==='dog', caught=(state==='over'||state==='dying')&&!levelWon;
   chaseDogZ+=((dogOn?1.9:10)-chaseDogZ)*damp(dogOn?2:1.5,dt);
   chaseDogs.forEach((d,i)=>{   // the event's pack rests out of sight at 10 m; as chasers, dogs (low) run a metre closer than the monkeys to stay in view
-    const z=Math.min(chaseDogZ<9.4?chaseDogZ:99,Math.max(1.1,monkeyGap-0.9)+(1-packMix)*16)+d.oz*(caught?0.3:0.7);d.g.visible=z<15;if(!d.g.visible)return;
+    const z=Math.min(chaseDogZ<9.4?chaseDogZ:99,Math.max(1.1,monkeyGap-1.3)+(1-panicMix)*16)+d.oz*(caught?0.3:0.7);d.g.visible=z<15;if(!d.g.visible)return;
     const moving=state!=='over'&&state!=='paused'; d.ph+=dt*(moving?18:9);
     if(state==='over'&&!levelWon){d.g.position.set(P.x+(i-1)*0.75,Math.abs(Math.sin(t*7+i*2))*0.07,0.75+d.oz*0.3);d.legs.forEach(l=>l.rotation.x=0);d.tail.rotation.y=Math.sin(t*14+i)*0.6;return;}   // the pack has you: they stand round you barking
-    d.g.position.set(P.x*0.9+d.ox,moving?Math.abs(Math.sin(d.ph))*0.1:0,z);d.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(d.ph+(j%2?Math.PI:0))*0.9:0);d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
+    d.g.position.set(P.x*0.9+d.ox+(DOG_GAPS[i]-d.ox)*panicMix,moving?Math.abs(Math.sin(d.ph))*0.1:0,z);d.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(d.ph+(j%2?Math.PI:0))*0.9:0);d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
 }
-/* Who chases you depends on the place (owner's realism decision, 14 Dec 2026): the temple monkeys at Swayambhu and
-   Pashupati, a pack of street dogs everywhere else. Where the places meet, one pack drops back and the other runs up. */
-const MONKEY_PLACES=new Set(['swayambhu','pashupati']);
-let packMix=1;   // 0: monkeys chase, 1: street dogs chase
-function dogPlace(){return !MONKEY_PLACES.has(ZONES[zoneAt(dist)].key);}
-function chaserWord(){return packMix>0.5?'street dogs':'monkeys';}
-function chaserCry(){if(packMix>0.5)Snd.bark();else Snd.screech();}
+/* The monkeys chase you everywhere. Panic (owner's call, 14 Dec 2026): once you have held PANIC_PEAK or more spare
+   hearts and lost them all, the street dogs join the monkeys until you win a heart back. */
+const PANIC_PEAK=2, DOG_GAPS=[-0.4,0.65,-1.6];   // in a panic the dogs run in the gaps between the monkeys, so both packs show
+let panicMix=0, peakLives=0, panicOn=false, panicQuipT=0;   // panicMix 0: monkeys only, 1: monkeys and dogs
+function chaserWord(){return panicMix>0.5?'monkeys and the street dogs':'monkeys';}
+function chaserCry(){Snd.screech();if(panicMix>0.5)Snd.bark();}
 function updateMonkeys(dt,t){
   let target=PW.dalbhat>0&&state==='play'?5.5:lerp(3.3,1.5,chaseClose);
   if(state==='dying'||state==='over') target=levelWon?20:0.55;   // beaten monkeys sulk off at the finish
   if(state==='intro') target=introT<0.9?14:3.3;
   if(state==='select'||(state==='title'&&screen==='select')) target=20;
   monkeyGap+=(target-monkeyGap)*damp(state==='dying'?5:state==='intro'?3:2.5,dt);
-  if(state!=='over'&&state!=='dying') packMix+=((dogPlace()?1:0)-packMix)*damp(0.9,dt);   // the handover takes a couple of seconds
-  const mGap=monkeyGap+packMix*16;
+  if(lives>peakLives) peakLives=lives;
+  if(state==='play'){const on=!tutorial&&lives===0&&peakLives>=PANIC_PEAK;   // last heart after holding several
+    if(on&&!panicOn) panicQuipT=1;   // let the lost-life moment play first
+    panicOn=on;}
+  if(panicQuipT>0&&(panicQuipT-=dt)<=0&&panicOn&&state==='play'){quip('panic',2);Snd.bark();buzz([40,30,40]);}
+  if(state!=='over'&&state!=='dying') panicMix+=((panicOn?1:0)-panicMix)*damp(1.6,dt);   // the pack runs up in about a second
+  const mGap=monkeyGap;
   monkeys.forEach((m,i)=>{
     const moving=state!=='over'&&state!=='paused';
     m.g.visible=mGap<15;
@@ -505,8 +509,8 @@ function updateMonkeys(dt,t){
     m.limbs[0].rotation.x=s*0.9; m.limbs[1].rotation.x=Math.sin(m.ph+0.5)*0.9; m.limbs[2].rotation.x=-s*0.9; m.limbs[3].rotation.x=-Math.sin(m.ph+0.5)*0.9;
     m.body.rotation.x=Math.sin(m.ph)*0.12; m.tail.rotation.x=Math.sin(m.ph*0.5)*0.3;
     let y=moving?Math.abs(Math.sin(m.ph))*0.28:0;
-    if(state==='over'&&!levelWon&&packMix<0.5){y=0.9+Math.abs(Math.sin(t*6+i))*0.25;m.limbs[0].rotation.x=-2.4;m.limbs[1].rotation.x=-2.4;}
-    const gx=state==='over'&&!levelWon&&packMix<0.5?P.x+(i-1)*0.45:P.x*0.75+m.ox;
+    if(state==='over'&&!levelWon){y=0.9+Math.abs(Math.sin(t*6+i))*0.25;m.limbs[0].rotation.x=-2.4;m.limbs[1].rotation.x=-2.4;}
+    const gx=state==='over'&&!levelWon?P.x+(i-1)*0.45:P.x*0.75+m.ox;
     m.g.position.x+=(gx-m.g.position.x)*damp(4,dt);
     m.g.position.y=y; m.g.position.z=mGap+m.oz*(state==='over'?0.3:1);
     if(m.sync&&m.g.visible) m.sync();
