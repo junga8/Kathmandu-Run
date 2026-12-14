@@ -253,7 +253,9 @@ function refreshSelect(){
     save();rebuildRunner();refreshSelect();});
 }
 function cycleRunner(dir){tryOn=null;const i=(RUN_KEYS.indexOf(SAVE.runner)+dir+RUN_KEYS.length)%RUN_KEYS.length;SAVE.runner=RUN_KEYS[i];save();rebuildRunner(dir);refreshSelect();Snd.whoosh();
-  if($('rName').animate&&!reducedMotion()) $('rName').animate([{opacity:0,transform:`translateX(${dir*16}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}
+  // the slide-in runs on a fresh element each time: animating #rName itself left it stuck invisible once the screen had been closed and opened again (Chrome keeps its old style)
+  if($('rName').animate&&!reducedMotion()){const n=document.createElement('span'); n.style.display='inline-block'; n.textContent=RUNNERS[SAVE.runner].name; $('rName').textContent=''; $('rName').appendChild(n);
+    n.animate([{opacity:0,transform:`translateX(${dir*16}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}}
 $('rPrev').onclick=()=>cycleRunner(-1); $('rNext').onclick=()=>cycleRunner(1);
 
 // --- settings ---
