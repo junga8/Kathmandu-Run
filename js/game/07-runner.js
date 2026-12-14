@@ -7,7 +7,7 @@ const RUNNERS={
   raju:{name:'Raju',tag:'Daura-suruwal, black istakot & a real Dhaka topi'},
   hero:{name:'Hero Dai',tag:'Old-school film hero: leather jacket, dark glasses, never out of dialogue'},
   biralo:{name:'Biralo Didi',tag:'Cat-ear mask, black catsuit & a whip: the night cat of the old city',model:'biralo'},
-  shila:{name:'Shila',tag:'A purple saree, a bindi and quick feet: the bazaar is hers',model:'shila'},
+  shila:{name:'Shila',tag:'Yellow kurta, loose suruwal, canvas shoes: the quickest feet in the bazaar',model:'shila'},
   boksi:{name:'Zombie',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
 };
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha and Dorje Lama were removed at the owner's request; old saves become Raju.) */
@@ -35,7 +35,7 @@ const RUN_STYLE={
   raju:  {cad:1.2, hip:0.7, knee:1.25,arm:0.95,fwd:0.15,elbow:1.0, out:0.12,lean:-0.12,bob:0.11,twist:0.26,float:0},   // a boy late for school: quick short steps, leaning in, bouncing, elbows flapping
   hero:  {cad:1.06,hip:1.0, knee:1.75,arm:1.15,fwd:0.1, elbow:1.5, out:0.04,lean:0.07, bob:0.08,twist:0.17,float:0},   // film hero: chest up, high knees, fists pumping
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
-  shila: {cad:1.0, hip:0.6, knee:0.7, arm:0.7, fwd:0.2, elbow:0.9, out:0.1, lean:-0.08,bob:0.06,twist:0.18,float:0},   // quick short steps: the saree keeps her stride small, arms busy
+  shila: {cad:1.12,hip:0.95,knee:1.5, arm:0.95,fwd:0.2, elbow:1.35,out:0.08,lean:-0.06,bob:0.1, twist:0.2, float:0},   // light and springy: free legs, high heels behind, elbows tucked
   boksi: {cad:0.7, hip:0.22,knee:0.3, arm:0.12,fwd:0.55,elbow:0.15,out:0.1, lean:-0.04,bob:0,   twist:0.03,float:0.14},  // a ghost glides, feet under the gown
 };
 // every runner's outfits come from one table, the wardrobe (js/core/wardrobe.js); aarav and maya above are the hand-built stand-in
@@ -283,6 +283,7 @@ const RAJU_AT={Hips:[0,0.924,0],Head:[0,1.508,0],Spine2:[0,1.272,0.023]};   // w
  *  bandana (model origins), moustache, tika, the ring-road mask, and the scarf round the neck with its tail. */
 const FACE_FIT={
   raju:{shades:[0,1.556,-0.1],bandana:[0,1.41,-0.05],mous:[0,1.538,-0.131],mousSide:-0.122,tika:[0,1.63,-0.142],mask:[0,1.535,-0.135],scarf:[0,1.43,-0.01],tail:[0.04,1.3,-0.11]},
+  shila:{shades:[0,1.35,-0.1],bandana:[0,1.2,-0.05],mous:[0,1.31,-0.13],mousSide:-0.12,tika:[0,1.4,-0.125],mask:[0,1.3,-0.125],scarf:[0,1.2,0.0],tail:[0.04,1.1,-0.09]},
   man: {shades:[0,1.566,-0.074],bandana:[0,1.41,-0.034],mous:[0,1.528,-0.121],mousSide:-0.112,tika:[0,1.645,-0.11],mask:[0,1.535,-0.128],scarf:[0,1.465,0.0],tail:[0.04,1.34,-0.105]},
 };
 function buildRaju(outfit,id='raju'){

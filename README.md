@@ -96,7 +96,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
 | [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Raju and Hero Dai on the runner screen |
 | [Female Leather Jacket - Free Model](https://sketchfab.com/3d-models/female-leather-jacket-free-model-1dc7708fd7bd4ea1b035f4c48dbd7868) | CG StudioX | Biralo Didi's leather jacket |
-| [Saree Women 3D Model](https://sketchfab.com/3d-models/saree-women-3d-model-03ca2733451d49a1baef7cd520212eac) | dk8026854 | Shila (new painted face) |
+| [Majd the Girl](https://sketchfab.com/3d-models/majd-the-girl-839a873262a544c9906f3f5799ca4648) | saadajaj35 | Shila (warmer skin, softer brows, a small smile) |
 | [State Bank Of Pakistan, Low Poly Pakistan Bank](https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c) | 00amza | The bank on Putalisadak (its name and flag painted out) |
 | [Horse Stable Animal](https://sketchfab.com/3d-models/horse-stable-animal-bfb8a392534b412b9be2743529b93288) | 00amza | The stable by the brick kilns |
 | [Wood Gate Lowpoly](https://sketchfab.com/3d-models/wood-gate-lowpoly-06689f3bd8d342c79c0bd9bdb595edc8) | 00amza | The stable's yard gate |

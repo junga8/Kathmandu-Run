@@ -20,7 +20,7 @@ const MODEL_CREDITS=[
   {id:'topi',  title:'Nepali Dhaka Topi 3D Model', author:'Zarus.m', url:'https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9'},
   {id:'monkey',title:'Monkey', author:'charles.tizon250', url:'https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6'},
   {id:'biralo_jacket',title:'Female Leather Jacket - Free Model', author:'CG StudioX', url:'https://sketchfab.com/3d-models/female-leather-jacket-free-model-1dc7708fd7bd4ea1b035f4c48dbd7868'},
-  {id:'shila', title:'Saree Women 3D Model', author:'dk8026854', url:'https://sketchfab.com/3d-models/saree-women-3d-model-03ca2733451d49a1baef7cd520212eac'},
+  {id:'shila', title:'Majd the Girl', author:'saadajaj35', url:'https://sketchfab.com/3d-models/majd-the-girl-839a873262a544c9906f3f5799ca4648'},
   {id:'bank',  title:'State Bank Of Pakistan, Low Poly Pakistan Bank', author:'00amza', url:'https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c'},
   {id:'stable',title:'Horse Stable Animal', author:'00amza', url:'https://sketchfab.com/3d-models/horse-stable-animal-bfb8a392534b412b9be2743529b93288'},
   {id:'gate',  title:'Wood Gate Lowpoly', author:'00amza', url:'https://sketchfab.com/3d-models/wood-gate-lowpoly-06689f3bd8d342c79c0bd9bdb595edc8'},
