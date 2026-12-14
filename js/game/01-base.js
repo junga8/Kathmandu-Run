@@ -89,7 +89,7 @@ const TOUR=[
   {id:'patan',zone:'patan',lv:'patan',len:800,tod:0.4},
   {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46},
   {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:900,tod:0.54,foot:{zone:'newroad',len:300}},   // the busy road at the foot of the hill, then the stairs
-  {id:'raniban',zone:'raniban',len:1000,tod:0.57,foot:{zone:'ring',len:220},top:{zone:'nagarjun',len:240}},   // Dhungedhara Chowk on the Ring Road, the climb, then Tin Dhara and the forest edge
+  {id:'raniban',zone:'raniban',lv:'raniban',len:1000,tod:0.57,foot:{zone:'ring',len:220},top:{zone:'nagarjun',len:240}},   // Dhungedhara Chowk on the Ring Road, the climb, then Tin Dhara and the forest edge
   {id:'pashupati',zone:'pashupati',len:600,tod:0.6},
   {id:'dharahara',zone:'newroad',lv:'dharahara',len:800,tod:0.64},
   {id:'samakhusi',zone:'thamel',lv:'samakhusi',len:750,tod:0.7},

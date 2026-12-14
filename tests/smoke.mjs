@@ -131,6 +131,8 @@ try {
     ['Thamel at night: blackouts', `__kd.stage(TOUR.findIndex(s=>s.id==='thamel')); ${wait(7)}; __kd.state`, 'tour-thamel'],
     ['Kalanki jam', `__kd.stage(6); ${wait(1)}; __kd.piece(); ${wait(3)}; __kd.state`, 'tour-kalanki'],
     ['Swayambhu thieves', `__kd.stage(7); ${wait(1)}; __kd.thief(); __kd.piece(); ${wait(3)}; __kd.state`, 'tour-swayambhu'],
+    ['Raniban: jam at Dhungedhara, pieces on the climb, Tin Dhara and forest monkeys', `__kd.stage(TOUR.findIndex(s=>s.id==='raniban')); ${wait(1)}; __kd.piece(); ${wait(2.2)};
+      __kd.at(0.45); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.at(0.8); ${wait(1)}; __kd.thief(); __kd.piece(); ${wait(2.2)}; if(__kd.stageName!=='Raniban') throw new Error('not in Raniban: '+__kd.stageName); __kd.state`, 'tour-raniban'],
     ['Asan porters', `__kd.stage(1); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-asan'],
     ['Putalisadak shutters', `__kd.stage(2); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-putali'],
     ['Patan rooftops', `__kd.stage(5); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.state`, 'tour-patan'],

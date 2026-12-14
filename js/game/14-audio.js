@@ -199,6 +199,7 @@ const LEVEL_MUSIC={
   dharahara:{bpm:116,beat:'jhyaure',raga:'desh',root:293.66,seed:67,busy:0.4},
   samakhusi:{bpm:128,beat:'jhyaure',raga:'bhupali',root:329.63,seed:71,busy:0.5},
   swayambhu:{bpm:96,beat:'slow',raga:'malkauns',root:277.18,seed:89,busy:0.2,bell:true},
+  raniban:{bpm:112,beat:'jhyaure',raga:'yaman',root:246.94,seed:97,busy:0.35},   // jhyaure, the hill folk rhythm, for the climb
 };
 for(const id in LEVEL_MUSIC){const L=LEVEL_MUSIC[id],mel=genMel(L.seed,L.raga,L.root,L.busy);
   TRACKS[id]={bpm:L.bpm,low:BEATS[L.beat].low,slap:BEATS[L.beat].slap,mel:()=>mel,tickEvery:2,drone:L.root,bell:!!L.bell};}

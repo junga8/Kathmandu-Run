@@ -21,6 +21,8 @@ const LEVELS=[
    desc:'Washing lines across the lanes, water tanks on stands, and street dogs that chase.',tip:'Slide under the washing lines. Ramps lead up onto the water tanks.',x:184,y:64},
   {id:'swayambhu',n:8,name:'Swayambhu Stairs',np:'स्वयम्भू',zone:'swayambhu',len:1500,tod:0.54,speed:15,playable:true,mech:'swayambhu',
    desc:'From the jammed road at the foot of the hill, a sunset climb past thieving monkeys, prayer-flag springs and prayer wheels.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
+  {id:'raniban',n:10,name:'Raniban',np:'रानीबन',zone:'raniban',len:1000,tod:0.57,speed:16,playable:true,mech:'raniban',
+   desc:'Up the hill road from Dhungedhara: past the gumba and the school gates to the stone spouts at Tin Dhara, with forest monkeys at the top.',tip:'Uphill all the way. Prayer wheels speed you up; run through a stone spout for a life back.',x:104,y:72},
   {id:'bandh',n:9,name:'Maitighar to Baneshwor',np:'माइतीघर–बानेश्वर',zone:'newroad',len:1600,tod:0.31,speed:16,playable:true,mech:'bandh',
    desc:'A bandh day: every shutter down, no traffic, kids playing cricket in the road, burning tyres and a protest.',tip:'Bandh! Find the gap in the crowd. Tear gas slows you, so keep running.',x:262,y:160},
 ];
@@ -30,7 +32,6 @@ const PLACES={
   start:{name:'Thamel',np:'ठमेल',desc:'Morning in the backpacker lanes. Find your feet before the monkeys catch up.',x:170,y:124},
   basantapur:{name:'Basantapur Durbar Square',np:'बसन्तपुर',desc:'Pagodas, pigeons and Kala Bhairav, with Kasthamandap at the end of the square.',x:222,y:160},
   pashupati:{name:'Pashupatinath',np:'पशुपतिनाथ',desc:'Evening aarti on the ghats of the Bagmati.',x:282,y:132},
-  raniban:{name:'Raniban',np:'रानीबन',desc:'Up from the Ring Road at Dhungedhara, past gas shops, a gumba and the school gates, to the three stone spouts at Tin Dhara and the forest.',x:106,y:76},
   boudha:{name:'Boudhanath',np:'बौद्धनाथ',desc:'Butter lamps and prayer wheels around the great stupa.',x:308,y:102},
 };
 // Where each place sits on the Places map (roughly where it is in the valley), its short label, and which side the label goes.
@@ -80,6 +81,13 @@ function levelGenRow(d){
   else if(L.mech==='swayambhu'&&atFoot(d)){   // the foot of the hill: buses and microbuses jammed at the stop, conductors shouting
     if(pieceN++>0||d>s0+S.foot.len-70) return false;
     plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('swayjam',1.8);Snd.conductor();nextPieceD=s0+S.foot.len+40;}
+  else if(L.mech==='raniban'&&atFoot(d)){   // Dhungedhara Chowk: buses and microbuses jammed at the Ring Road stop
+    if(pieceN++>0||d>s0+S.foot.len-70) return false;
+    plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('dhungedhara',1.8);Snd.conductor();nextPieceD=s0+S.foot.len+40;}
+  else if(L.mech==='raniban'){   // up the hill: prayer wheels and flag springs by the gumba, stone spouts; then Tin Dhara, the last spout, at the forest edge
+    const topD=s0+S.len-S.top.len;
+    if(d>=topD){if(pieceN<0) return false; pieceN=-1; plan=KDCore.planLevelPiece('dhara',{d0:d,runSpeed},RNG); quip('tindhara',1.8); nextPieceD=Infinity;}
+    else{if(pieceN<=1) quip('ukalo',1.8); plan=KDCore.planLevelPiece(['springwall','wheels','dhara'][pieceN++%3],{d0:d,runSpeed},RNG); nextPieceD=Math.min(d+rand(140,190),topD+30);}}
   else if(L.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
   else if(LEVEL_PIECES[L.mech]){
     const LP=LEVEL_PIECES[L.mech]; let kind=LP.kinds[pieceN++%LP.kinds.length];
@@ -128,6 +136,7 @@ function updateLevel(dt,t){
   }
   if(L&&L.mech==='bandh'){chantT-=dt;if(chantT<=0){chantT=rand(2.6,4);if(dist<s0+S.len-60)Snd.chant();}}   // slogans echo down the empty road
   if(L&&L.mech==='swayambhu'&&!atFoot(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(5.5,9);if(dist<s0+S.len-120)spawnThief();}}
+  if(L&&L.mech==='raniban'&&atTop(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(4,6);if(dist<s0+S.len-70)spawnThief();}}   // monkeys come down from the Nagarjun forest
   updateThieves(dt,t);
   const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);
   if(wantClimb&&!climbing){banner('DHARAHARA','Up the tower!',2.4);Snd.bell();}
