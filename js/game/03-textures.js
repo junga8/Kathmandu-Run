@@ -136,13 +136,15 @@ function signMatPlain(txt,bg,fg,w=256,h=64){
     while(g.measureText(txt).width>W-12&&fs>12){fs-=2;g.font=font(fs);} g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.fillText(txt,W/2,H/2+2);});
   return new THREE.MeshLambertMaterial({map:tx,transparent:true,alphaTest:0.3});
 }
-function signMat(txt,bg,fg,w=256,h=72){
-  const tx=canvasTex(w,h,(g,W,H)=>{
+/** A painted board: background, a frame of studs, and the name in bold. Drawn at (0,0) size W×H. */
+function drawSign(g,txt,bg,fg,W,H){
     g.fillStyle=bg; g.fillRect(0,0,W,H); g.strokeStyle=fg; g.lineWidth=4; g.strokeRect(5,5,W-10,H-10);
     g.fillStyle=fg; for(let x=14;x<W-10;x+=18){g.beginPath();g.arc(x,10,2.5,0,7);g.fill();g.beginPath();g.arc(x,H-10,2.5,0,7);g.fill();}
     let fs=Math.round(H*0.47); const font=s=>`800 ${s}px "Baloo 2","Kohinoor Devanagari",sans-serif`; g.font=font(fs);
     while(g.measureText(txt).width>W-30&&fs>12){fs-=2;g.font=font(fs);}
-    g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='rgba(0,0,0,.3)'; g.fillText(txt,W/2+2,H/2+4); g.fillStyle=fg; g.fillText(txt,W/2,H/2+2);});
+    g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='rgba(0,0,0,.3)'; g.fillText(txt,W/2+2,H/2+4); g.fillStyle=fg; g.fillText(txt,W/2,H/2+2);}
+function signMat(txt,bg,fg,w=256,h=72){
+  const tx=canvasTex(w,h,(g,W,H)=>drawSign(g,txt,bg,fg,W,H));
   tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;
   return new THREE.MeshLambertMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:0});
 }
@@ -158,11 +160,24 @@ const SIGN_SETS={
     ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400'],['DJ NIGHT','#0a0618','#7cff4a']],
 };
 const NEON_SIGN_MATS=[], NEON_COL=new Map(), SIGN_OFF=new Map();   // night signs glow brighter than day ones, and go dark in a power cut
-const signMats=[]; const SIGN_MATS={};
-for(const k in SIGN_SETS) SIGN_MATS[k]=SIGN_SETS[k].map(s=>{const m=k==='ring'?signMat(s[0],s[1],s[2],384,128):signMat(s[0],s[1],s[2]);
-  if(k==='thamelNight'){NEON_SIGN_MATS.push(m);NEON_COL.set(m,new THREE.Color(s[2]).getHex());} else signMats.push(m); return m;});
+/* Shop signs are all painted into one texture (an atlas) and drawn as instances, three draw calls for every sign on
+   the street (see SIGN_INST in 06-track.js). SIGN_MATS[set][i] is a key that stands for one sign: SIGN_RECT says where
+   it is in the atlas, SIGN_CLASS how it is lit ('day', 'neon' at night in Thamel, 'off' for a shut shop). */
+const signMats=[]; const SIGN_MATS={}, SIGN_RECT=new Map(), SIGN_CLASS=new Map();
+const SIGN_ATLAS=(()=>{
+  const W=1024, PAD=6, cells=[]; let x=0,y=0,rowH=0;
+  for(const k in SIGN_SETS) for(const s of SIGN_SETS[k]){const w=k==='ring'?384:256, h=k==='ring'?128:72;
+    if(x+w+PAD*2>W){x=0;y+=rowH;rowH=0;} cells.push({k,s,x:x+PAD,y:y+PAD,w,h}); x+=w+PAD*2; rowH=Math.max(rowH,h+PAD*2);}
+  const H=THREE.MathUtils.ceilPowerOfTwo(y+rowH);
+  const tex=canvasTex(W,H,(g)=>{for(const c of cells){g.fillStyle=c.s[1]; g.fillRect(c.x-PAD,c.y-PAD,c.w+PAD*2,c.h+PAD*2);   // padding in the board colour, so far-off mipmaps don't bleed
+    g.save(); g.translate(c.x,c.y); g.beginPath(); g.rect(0,0,c.w,c.h); g.clip(); drawSign(g,c.s[0],c.s[1],c.s[2],c.w,c.h); g.restore();}});
+  tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
+  for(const c of cells){const m=new THREE.MeshLambertMaterial(); (SIGN_MATS[c.k]||(SIGN_MATS[c.k]=[])).push(m);
+    SIGN_RECT.set(m,[c.x/W,1-(c.y+c.h)/H,c.w/W,c.h/H]); SIGN_CLASS.set(m,c.k==='thamelNight'?'neon':'day');
+    if(c.k==='thamelNight') NEON_COL.set(m,new THREE.Color(c.s[2]).getHex());}
+  return tex;})();
 // unlit copies of the day signs, for shops shut for the night (Thamel) or for a bandh (New Road)
-for(const m of SIGN_MATS.thamel.concat(SIGN_MATS.newroad)){const off=m.clone(); off.emissiveIntensity=0; off.color.setScalar(0.55); SIGN_OFF.set(m,off);}
+for(const m of SIGN_MATS.thamel.concat(SIGN_MATS.newroad)){const off=new THREE.MeshLambertMaterial(); SIGN_RECT.set(off,SIGN_RECT.get(m)); SIGN_CLASS.set(off,'off'); SIGN_OFF.set(m,off);}
 function texMountains(layer){return canvasTex(1024,256,(g,w,h)=>{
   const peaks=layer===0?[[90,60,1.1],[230,34,1.3],[380,70,0.9],[520,12,2.4],[556,30,1.9],[700,46,1.2],[850,26,1.3],[980,60,1.0]]
     :[[60,128,.75],[250,108,.8],[430,136,.6],[640,100,.75],[850,118,.7],[1010,130,.7]];

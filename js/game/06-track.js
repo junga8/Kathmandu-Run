@@ -40,7 +40,7 @@ const MAT={
 const SIGN_GEO=new THREE.PlaneGeometry(3,0.84), SIGN_GEO_BIG=new THREE.PlaneGeometry(5,1.66);
 function miniMonkey(k,x,y,z,o){k.sph(0.18,0x7d6248,x,y+0.2,z,8,1,1.2,1);k.sph(0.12,0x7d6248,x+o*0.03,y+0.46,z,8);k.sph(0.08,0xd9a07a,x+o*0.1,y+0.44,z,6,0.6,1,1);k.box(0.04,0.5,0.04,0x5e4834,x-o*0.12,y+0.15,z-0.2,0.6,0,0);}
 function tree(k,x,y,z,s=1){k.cyl(0.15*s,1.4*s,0x5d4030,x,y+0.7*s,z,6);k.sph(1.0*s,0x2f6b2a,x,y+1.9*s,z,7,1,1.1,1);k.sph(0.7*s,0x3c7f33,x+0.4*s,y+2.5*s,z+0.2*s,6);}
-function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SIGN_GEO,pick(SIGN_MATS[set]));s.position.set(x,y,z);s.rotation.y=o>0?Math.PI/2:-Math.PI/2;grp.add(s);grp.userData.sign=s;grp.userData.signSet=set;}
+function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SIGN_GEO,pick(SIGN_MATS[set]));s.position.set(x,y,z);s.rotation.y=o>0?Math.PI/2:-Math.PI/2;s.visible=false;s.updateMatrix();grp.add(s);grp.userData.sign=s;grp.userData.signSet=set;}   // drawn by SIGN_INST
 
 // Zone decor for one roadside slot (built once per slot & zone, toggled on recycle)
 // Face masks are common in Kathmandu, most of all on the dusty main roads
@@ -178,6 +178,30 @@ function clubKit(){
     clubs.push({ball,ds,slot:null,ph:rand(0,6)});}
   return true;
 }
+/* Every shop sign on the street, as instances of one unit quad in three lighting classes, each instance pointing at
+   its sign's patch of SIGN_ATLAS (iUv = u0, v0, du, dv). The Mesh made by addSign() stays as the sign's place and
+   choice (its material is the key into SIGN_RECT / SIGN_CLASS); it is never drawn itself. */
+function atlasMat(opts){const m=new THREE.MeshLambertMaterial(Object.assign({map:SIGN_ATLAS},opts));
+  m.onBeforeCompile=sh=>{sh.vertexShader='attribute vec4 iUv;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_UV\n  vUv = iUv.xy + uv * iUv.zw;\n#endif');}; return m;}
+const SIGN_INST={}, SIGN_MAX=SLOTS_PER_SIDE*2;
+for(const cls of ['day','neon','off']){
+  const mat=cls==='off'?atlasMat({color:new THREE.Color().setScalar(0.55)}):atlasMat({emissive:0xffffff,emissiveMap:SIGN_ATLAS,emissiveIntensity:0});
+  if(cls==='day') signMats.push(mat); else if(cls==='neon') NEON_SIGN_MATS.push(mat);
+  const geo=new THREE.PlaneGeometry(1,1), iUv=new THREE.InstancedBufferAttribute(new Float32Array(SIGN_MAX*4),4); iUv.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('iUv',iUv);
+  const im=new THREE.InstancedMesh(geo,mat,SIGN_MAX); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled=false; im.count=0; world.add(im);
+  SIGN_INST[cls]={im,iUv,n:0};
+}
+const _signM=new THREE.Matrix4(), _signS=new THREE.Matrix4();
+/** Writes every visible slot's sign into its class's instances. Called each frame after the slots have moved. */
+function updateSignInstances(){
+  for(const c in SIGN_INST) SIGN_INST[c].n=0;
+  for(const s of slots){const grp=s.zg[s.zone]; if(!grp||!grp.visible) continue; const sg=grp.userData.sign; if(!sg) continue;
+    const I=SIGN_INST[SIGN_CLASS.get(sg.material)], r=SIGN_RECT.get(sg.material); if(!I||!r||I.n>=SIGN_MAX) continue;
+    const p=sg.geometry.parameters; s.g.updateMatrix(); grp.updateMatrix();
+    _signM.multiplyMatrices(s.g.matrix,grp.matrix).multiply(sg.matrix).multiply(_signS.makeScale(p.width,p.height,1));
+    I.im.setMatrixAt(I.n,_signM); I.iUv.array.set(r,I.n*4); I.n++;}
+  for(const c in SIGN_INST){const I=SIGN_INST[c]; I.im.count=I.n; I.im.visible=I.n>0; if(I.n){I.im.instanceMatrix.needsUpdate=true; I.iUv.needsUpdate=true;}}
+}
 const slots=[]; const nextSlotD=[0,0];
 function makeSlot(side,index){
   const g=new THREE.Group(); world.add(g);
@@ -310,5 +334,6 @@ function updateTrack(t){
     if(s.club){const c=s.club, near=(s.d-dist)<40; c.ball.rotation.y=t*1.3;   // dancers (15k triangles each) only when you are close enough to see them
       for(let j=0;j<c.ds.length;j++){const p=c.ds[j]; p.visible=near; if(near) p.userData.play(t/2.37+c.ph+j*0.37);}}
   }
+  updateSignInstances();
   for(const o of overheads){if(o.d<dist-10){placeOverhead(o,nextOverD);nextOverD+=rand(16,26);}o.g.position.z=-(o.d-dist);o.fl.rotation.x=Math.sin(t*1.7+o.phase)*0.14;}
 }
