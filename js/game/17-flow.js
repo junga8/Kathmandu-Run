@@ -506,6 +506,7 @@ function updateObstacles(dt){
     if(!o.active){activeObs.splice(i,1);continue;}
     if(moving&&o.vel) o.d-=o.vel*dt;
     if(o.d+o.len/2<dist-12){releaseObs(o);activeObs.splice(i,1);continue;}
+    updateVehicleDetail(o);
     o.mesh.position.z=-(o.d-dist);
     if(o.type==='bike') o.mesh.position.y=Math.abs(Math.sin(o.d*2))*0.03;
     else if(o.def.drives&&o.vel) o.mesh.position.y=Math.abs(Math.sin(o.d*9))*0.012;   // engine running, road bumps

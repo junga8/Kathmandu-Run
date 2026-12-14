@@ -384,6 +384,16 @@ function spawnObs(type,lane,dCenter,xOverride){
   o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
 }
+/** Vehicle detail LOD: past 32 m a vehicle's small printed parts (plates, route boards, painted names) can't be read, and
+ *  in daylight its lamps can't be seen, so they're hidden there: each is a draw call of its own, and a jam has dozens. */
+const DETAIL_FAR=32;
+function vehicleDetails(o){const m=o.mesh, u=m.userData; if(u.details) return u.details;
+  const prints=[], lamps=[]; m.traverse(c=>{if(!c.isMesh||c===m) return; const mt=c.material, n=c.geometry.attributes.position.count;
+    if(mt.map&&n<=24) prints.push(c); else if(mt.type==='MeshBasicMaterial'&&mt.vertexColors) lamps.push(c);});
+  return u.details={prints,lamps,far:null,dark:null};}
+function updateVehicleDetail(o){if(!o.def.drives) return; const D=vehicleDetails(o), far=o.d-dist>DETAIL_FAR, dark=darkness>0.3;
+  if(D.far===far&&D.dark===dark) return; D.far=far; D.dark=dark;
+  for(const c of D.prints) c.visible=!far; for(const c of D.lamps) c.visible=!far||dark;}
 function releaseObs(o){o.active=false;o.mesh.visible=false;
   if(o.stale){world.remove(o.mesh);const p=pools[o.type],i=p.indexOf(o);if(i>=0)p.splice(i,1);}}   // built before its model arrived: rebuild next time
 function clearObstacles(){for(const o of activeObs)releaseObs(o);activeObs.length=0;}
