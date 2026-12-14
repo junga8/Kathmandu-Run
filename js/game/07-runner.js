@@ -216,11 +216,12 @@ function addHeroSuit(back,chest,w,len){
 const SKIN_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,skinning:true,side:THREE.DoubleSide});   // both sides: thin sleeves and lips simplified for phones would otherwise show holes
 const SKIN_OUTLINE=new THREE.MeshBasicMaterial({color:0xffd23a,side:THREE.BackSide,transparent:true,opacity:0.9,depthWrite:false,skinning:true});
 SKIN_OUTLINE.onBeforeCompile=OUTLINE_MAT.onBeforeCompile;
-const RUNNER_MATS=[RUNNER_MAT,RUNNER_MAT_DS,SKIN_MAT];
+const HAIR_MAT=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true,side:THREE.DoubleSide});   // hair (region 7): matte, so dark hair stays dark under the sun instead of shining grey
+const RUNNER_MATS=[RUNNER_MAT,RUNNER_MAT_DS,SKIN_MAT,HAIR_MAT];
 /** Vertex colours for an outfit: clothing regions are repainted but keep the texture's folds and shading. */
 function rajuColours(m,L){
   const src=m.geo.attributes.color.array, reg=m.geo.userData.region, n=reg.length, out=new Float32Array(src.length), c=new THREE.Color();
-  const P=m.geo.attributes.position, tint=[null,L.top,L.vest||L.top,L.legs,L.shoes,L.legs,L.top], sum=[0,0,0,0,0,0,0], cnt=[0,0,0,0,0,0,0];   // 5, 6: the new man's bare shins and forearms, painted as trousers and long sleeves
+  const P=m.geo.attributes.position, tint=[null,L.top,L.vest||L.top,L.legs,L.shoes,L.legs,L.top,null], sum=[0,0,0,0,0,0,0,0], cnt=[0,0,0,0,0,0,0,0];   // 5, 6: the new man's bare shins and forearms, painted as trousers and long sleeves
   const lum=i=>0.3*src[i*3]+0.59*src[i*3+1]+0.11*src[i*3+2];
   for(let i=0;i<n;i++){sum[reg[i]]+=lum(i);cnt[reg[i]]++;}
   for(let i=0;i<n;i++){
@@ -238,10 +239,20 @@ function rajuColours(m,L){
     holder(bone) gives a group on that bone whose children are placed in the model's own space (as at rest);
     drive(chains) returns a sync() that turns pose-control groups into bone rotations: each chain is
     [boneName, [groups…], extraQuat|null], meaning bone rotation (in model space) = groups' rotations × extra. */
+function hairSplit(M){   // the model's triangles reordered so the hair (region 7) comes last; null if it has none
+  if(M.hairSplit!==undefined) return M.hairSplit;
+  const reg=M.geo.userData.region, I=M.geo.index.array, a=[], b=[];
+  for(let t=0;t<I.length;t+=3){const h=reg&&reg[I[t]]===7&&reg[I[t+1]]===7&&reg[I[t+2]]===7; (h?b:a).push(I[t],I[t+1],I[t+2]);}
+  if(!b.length) return M.hairSplit=null;
+  const arr=new I.constructor(a.length+b.length); arr.set(a); arr.set(b,a.length);
+  return M.hairSplit={index:new THREE.BufferAttribute(arr,1),at:a.length};
+}
 function skinnedRig(id,colours,mat,outlineMat){
   const M=MODELS[id], src=M.geo, body=new THREE.Group(), geo=new THREE.BufferGeometry();
   for(const k of ['position','normal','skinIndex','skinWeight']) geo.setAttribute(k,src.attributes[k]);
   geo.setIndex(src.index); geo.setAttribute('color',colours?new THREE.BufferAttribute(colours,3):src.attributes.color);
+  const hair=mat===SKIN_MAT&&hairSplit(M);   // a model with hair triangles draws them with the matte hair material (one more draw call)
+  if(hair){geo.setIndex(hair.index); geo.addGroup(0,hair.at,0); geo.addGroup(hair.at,hair.index.count-hair.at,1); mat=[mat,HAIR_MAT];}
   const bones=M.bones.map(b=>{const o=new THREE.Bone();o.name=b.n;o.position.fromArray(b.t);o.quaternion.fromArray(b.q);return o;});
   M.bones.forEach((b,i)=>{if(b.p>=0)bones[b.p].add(bones[i]);}); body.add(bones[0]);
   body.updateMatrixWorld(true);
