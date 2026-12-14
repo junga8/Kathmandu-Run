@@ -482,14 +482,17 @@ for(let i=0;i<9;i++){const g=new THREE.Group();world.add(g);const fg=pick(FLAG_G
 // Prayer flags belong to the Buddhist and backpacker places: Thamel (morning and night), Swayambhu and Boudha. Everywhere
 // else the street is strung with bare electric and phone wires, as Kathmandu's streets are.
 const FLAG_PLACES=new Set(['start','thamel','swayambhu','boudha','raniban']);   // Raniban: the gumbas' flags, strung between houses and trees
+// No wires strung over the ghats, the Durbar squares, New Road's wide avenue, Boudha's kora or the forest edge (owner's
+// realism decision, 14 Dec 2026): the cables there run along the buildings, not across the way.
+const NO_WIRES=new Set(['pashupati','basantapur','patan','newroad','boudha','nagarjun']);
 function flagPlace(d){return FLAG_PLACES.has(TOUR[stageAt(d)].id);}
 function placeOverhead(o,d){
   o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar', fp=flagPlace(d);
   o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo; o.fl.material=tihar?FLAG_MAT:LUNGTA_MAT;   // marigold garlands are plain vertex colour
   const flagP=key==='thamel'?0.75:key==='raniban'?0.4:key==='nagarjun'?0.5:key==='ring'?0.1:1, wireP=key==='thamel'?0.85:key==='raniban'||key==='ring'?0.8:key==='nagarjun'?0:0.3;
   o.fl.visible=tihar||(fp&&(fest&&fest.type==='losar'||Math.random()<flagP));   // at Losar every string of flags is up; Tihar marigold garlands go up everywhere
-  o.wires.visible=!fp||Math.random()<wireP;   // no electric wires strung across the forest edge
-  if(!o.fl.visible&&!o.wires.visible&&key!=='nagarjun') o.wires.visible=true;
+  o.wires.visible=!NO_WIRES.has(key)&&(!fp||Math.random()<wireP);
+  if(!o.fl.visible&&!o.wires.visible&&!NO_WIRES.has(key)) o.wires.visible=true;
   o.g.position.y=rand(5.6,6.9); o.g.rotation.y=rand(-0.12,0.12);
 }
 function resetTrack(){
