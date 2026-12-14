@@ -443,6 +443,7 @@ function poseRunner(dt,t){
   if(P.tumbleT>0) r.body.rotation.y+=Math.PI*4*(1-P.tumbleT/0.55);   // losing a life: a dizzy double spin, then back to running
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
+  if(r.face) faceExpr(r.face,dt,P.stumbleT>0||P.tumbleT>0||down);   // eyes blink; hit or caught, they go wide
   if(r.sync) r.sync();   // skinned runner: copy the pose onto the bones
   if(r.rig&&r.who==='hero'&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Hero Dai does his filmy disco dance on the runner screen and at a finish (the dance fits his skeleton only)
   // Dal Bhat Power: flicker between small and big for 0.6 s (mushroom-style), then stay big; shrink smoothly after

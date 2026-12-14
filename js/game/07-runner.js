@@ -287,6 +287,9 @@ const RAJU_AT={Hips:[0,0.924,0],Head:[0,1.508,0],Spine2:[0,1.272,0.023]};   // w
 const FACE_FIT={
   raju:{shades:[0,1.556,-0.1],bandana:[0,1.41,-0.05],mous:[0,1.538,-0.131],mousSide:-0.122,tika:[0,1.63,-0.142],mask:[0,1.535,-0.135],scarf:[0,1.43,-0.01],tail:[0.04,1.3,-0.11]},
   shila:{shades:[0,1.35,-0.1],bandana:[0,1.2,-0.05],mous:[0,1.31,-0.13],mousSide:-0.12,tika:[0,1.4,-0.125],mask:[0,1.3,-0.125],scarf:[0,1.2,0.0],tail:[0.04,1.1,-0.09]},
+  // Lama Dai: eyes and brows (his file's own eyeballs are left out: the export puts them above his head; the iris is the amber of its eye texture)
+  lama:{shades:[0,1.645,-0.1],bandana:[0,1.5,-0.05],mous:[0,1.585,-0.125],mousSide:-0.115,tika:[0,1.69,-0.105],mask:[0,1.58,-0.13],scarf:[0,1.5,0.0],tail:[0.04,1.38,-0.1],
+    eyes:{y:1.643,x:0.036,z:-0.0915,r:0.0135,brow:[1.665,-0.1055]}},
   majid:{shades:[0,1.41,-0.11],bandana:[0,1.25,-0.05],mous:[0,1.36,-0.14],mousSide:-0.13,tika:[0,1.46,-0.13],mask:[0,1.34,-0.137],scarf:[0,1.25,0.0],tail:[0.04,1.13,-0.1]},
 };
 function buildRaju(outfit,id){
@@ -327,6 +330,7 @@ function buildRaju(outfit,id){
   let hat=null;
   if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
   const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(...FF.mask); mask.visible=false; faceH.add(mask);
+  const face=FF.eyes?buildFace(faceH,FF.eyes):null;
   const cape=addHeroSuit(holder('Spine2'),chestH,0.3,0.74); cape.position.set(0,1.42,0.11); cape.userData.emblem.position.set(0,1.27,-0.135);
   let selfie=null;
   if(SAVE.selfie&&L.selfie){const hb=bones[ix('RightHand')];   // only the tourist look carries the stick
@@ -340,7 +344,29 @@ function buildRaju(outfit,id){
   const chains=[['Head',[head]]];
   LR.forEach((p,s)=>{const l=legs[s],a=arms[s];chains.push([p+'UpLeg',[l.hip]],[p+'Leg',[l.hip,l.knee]],[p+'Foot',[l.hip,l.knee,l.ankle]],[p+'Arm',[a.sh],align[s]],[p+'ForeArm',[a.sh,a.el],align[s]]);});
   const sync=rig.drive(chains);
-  return {root,body,legs,arms,head,braid:null,shawlTail:null,hat,mask,plate:null,selfie,girl:false,hulls,cape,sync,skinned:rig.mesh,rig,rigId:mid};
+  return {root,body,legs,arms,head,braid:null,shawlTail:null,hat,mask,plate:null,selfie,girl:false,hulls,cape,sync,skinned:rig.mesh,rig,rigId:mid,face};
+}
+/** Eyes and brows on a face (FACE_FIT.<model>.eyes): white eyes with an amber iris, a dark pupil and a glint, under brows
+ *  drawn down in a fierce frown. Two meshes, so the eyes can blink and the brows can jump up in surprise (see faceExpr). */
+function buildFace(h,E){
+  const ke=new Kit(), kb=new Kit();
+  for(const s of [-1,1]){const x=s*E.x, f=E.z-E.r*0.55;   // f: the front of the eye (set deep in its socket)
+    ke.sph(E.r,0xf2ede4,x,0,E.z,12,1.25,0.66,0.55);                        // the white, narrowed
+    ke.sph(E.r*0.55,0xbe9148,x+s*0.002,-0.0008,f+0.0012,12,1,1,0.3);       // amber iris, looking a touch inward: focused
+    ke.sph(E.r*0.27,0x120c08,x+s*0.002,-0.0008,f-0.0004,10,1,1,0.3);       // pupil
+    ke.sph(E.r*0.12,0xffffff,x+s*0.002-0.0022,0.0018,f-0.0011,6,1,1,0.4);  // glint
+    ke.box(0.036,0.0065,0.01,0x6e3420,x,E.r*0.5,f+0.002,0,0,s*0.2);}       // a heavy upper lid, low at the inner corner
+  for(const s of [-1,1]){const x=s*E.x;
+    kb.box(0.036,0.0085,0.011,0x24160e,x,0,0,0,0,s*0.34);}                  // a brow, inner end low: a warrior's frown
+  const eyes=ke.build(RUNNER_MAT), brows=kb.build(RUNNER_MAT);
+  eyes.position.y=E.y; brows.position.set(0,E.brow[0],E.brow[1]); eyes.userData.keep=brows.userData.keep=true; h.add(eyes); h.add(brows);
+  return {eyes,brows,by:E.brow[0],blinkT:rand(2,4),shut:0,wow:0};
+}
+/** Blinks now and then; the eyes go wide and the brows shoot up when he is hit or caught. */
+function faceExpr(F,dt,shock){
+  F.blinkT-=dt; if(F.blinkT<=0){F.shut=0.13; F.blinkT=rand(2.2,5);} F.shut=Math.max(0,F.shut-dt);
+  F.wow+=((shock?1:0)-F.wow)*Math.min(1,dt*12);
+  F.eyes.scale.set(1+F.wow*0.12,F.shut>0&&!shock?0.12:1+F.wow*0.45,1); F.brows.position.y=F.by+F.wow*0.012; F.brows.scale.y=1-F.wow*0.2;
 }
 /** On the runner screen you can try on an outfit you don't own yet: {runner, outfit}. Cleared when you leave the screen. */
 let tryOn=null;
