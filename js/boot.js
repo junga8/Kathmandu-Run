@@ -35,7 +35,7 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'boksi', 'himal', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'fedora', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank'];
+  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'boksi', 'himal', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'fedora', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'stable', 'gate'];
   var MODEL_TEX = { bank: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1 };
   window.KD_MODEL_DATA = {};
   function loadModel(id) {

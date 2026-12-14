@@ -149,6 +149,8 @@ function buildDecor(zi,grp,side,idx){
       for(const pz of [-1.8,1.8]) k.box(0.15,4.6,0.15,0x5a5a5a,fx+o*1.2,2.3,pz);
       addSign(grp,'ring',fx+o*1.25,4.6,0,o,true);
     } else if(idx%8===1) tyreStall(k,fx,o,SW);
+    else if(idx%8===5&&MODELS.stable&&MODELS.gate){   // by the brick kilns: a wooden stable for the kiln's pack ponies, behind a wooden gate (the owner's request)
+      k.model('stable',{len:5.4,ry:STABLE_RY+(o>0?0:Math.PI)},-side*1.0,0,0); k.model('gate',{len:2.8,ry:Math.PI/2},fx+o*0.25,SW,1.4); grp.userData.open=true;}
     else if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))){ // bamboo scaffolding & brick stacks
       for(let zz=-2.4;zz<=2.41;zz+=1.2) k.cyl(0.05,5,0xc8a060,fx+o*0.5,2.5,zz,5);
       for(let yy=1;yy<5;yy+=1.2) k.cyl(0.04,5.2,0xb89050,fx+o*0.5,yy,0,5,Math.PI/2,0,0);
@@ -253,6 +255,7 @@ function bankModel(){
   const k=new Kit(); k.box(BANK.depth+1.2,0.25,BANK.w+1.5,0xcfc6b6,0,0.125,0);   // its paved forecourt, level with the pavement
   BANK.g=new THREE.Group(); BANK.g.add(m,k.build(VC)); BANK.g.visible=false; world.add(BANK.g); return BANK.g;
 }
+const STABLE_RY=0;   // the stable model's open side faces the road
 function configureSlot(s,d){
   s.d=d; s.len=rand(5.6,8); const z=zoneAt(d+s.len/2),key=ZONES[z].key; s.zone=z;
   ensureDecor(s,z);
@@ -278,7 +281,7 @@ function configureSlot(s,d){
   else if(key==='newroad'){h=3.2*randi(3,6);mat=pick(MAT.newroad);}
   else if(key==='basantapur'||key==='patan'){h=3.2*randi(2,3);showB=!ud.temple;}
   else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);showB=s.side<0;}   // the right side of the kora is open to the stupa (13-lighting.js)
-  else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
+  else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=!ud.open&&Math.random()<0.65;}   // open: the stable stands where a building would
   else showB=false;
   const bs=key==='newroad'&&s.side===BANK.side&&bankSpan(s.d+s.len/2), atBank=bs&&s.d<bs[1]&&s.d+s.len>bs[0]&&bankModel();
   if(atBank){BANK.d=bs[0]; showB=false; s.zg[z].visible=false; nk='shut';}   // cleared for the bank: no building, no shop
