@@ -23,9 +23,32 @@ for(let i=0;i<N_TILES;i++){
   const g=new THREE.Group(); world.add(g);
   const road=new THREE.Mesh(ROAD_GEO,roadMats[0]); road.rotation.x=-Math.PI/2; g.add(road);
   const sw=new THREE.Mesh(TILE_SW_GEO,swMats[0]), curbs=new THREE.Mesh(TILE_CURB_GEO,curbMat);   // both pavements in one mesh, both kerbs in another
-  g.add(sw,curbs); tiles.push({g,road,sw,d:0});
+  const dec=new THREE.Mesh(new THREE.BufferGeometry(),null); dec.visible=false; g.add(dec);   // Raniban's potholes and leaf litter
+  g.add(sw,curbs); tiles.push({g,road,sw,dec,d:0});
 }
-function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];t.sw.material=swMats[z];}
+/* Road decals on the Raniban hill road, from the same scan as its asphalt (assets/textures/raniban-decals.png): a pothole
+   near the kerb now and then, and at the forest edge the fallen leaves and grit along both kerbs. Flat on the road, only
+   at the edges (never in the middle of a lane, so they don't read as something to jump), one draw call per road tile. */
+let decalTex=null;
+const DECAL_MATS={};
+{const im=new Image(); im.onload=()=>{decalTex=new THREE.Texture(im); if(LINEAR) decalTex.encoding=THREE.sRGBEncoding; decalTex.anisotropy=MAX_ANISO; decalTex.needsUpdate=true;
+  DECAL_MATS.raniban=new THREE.MeshPhongMaterial({map:decalTex,color:0x8a857c,shininess:6,specular:0x111111,transparent:true,depthWrite:false});
+  DECAL_MATS.nagarjun=new THREE.MeshPhongMaterial({map:decalTex,color:0xb8ae9c,shininess:4,specular:0x0a0a0a,transparent:true,depthWrite:false});}; im.src='assets/textures/raniban-decals.png';}
+function decalGeo(key){
+  const P=[],U=[],I=[];
+  const quad=(x0,x1,z0,z1,u0,u1,v0,v1)=>{const b=P.length/3; P.push(x0,0.012,z0, x1,0.012,z0, x1,0.012,z1, x0,0.012,z1); U.push(u0,v0, u1,v0, u1,v1, u0,v1); I.push(b,b+1,b+2, b,b+2,b+3);};   // facing up (z0 > z1, x0 < x1)
+  const pothole=(side,z)=>{const w=0.78, l=1.4, xc=side*3.08, u0=70/256, u1=249/256, v0=1, v1=1-319/512;   // the scan's verge side towards the kerb
+    side>0?quad(xc-w/2,xc+w/2,z+l/2,z-l/2,u0,u1,v1,v0):quad(xc-w/2,xc+w/2,z+l/2,z-l/2,u1,u0,v1,v0);};
+  if(Math.random()<(key==='nagarjun'?0.35:0.55)) pothole(Math.random()<0.5?-1:1,rand(-9,9));
+  if(key==='nagarjun') for(const side of [-1,1]) for(let z=-10.8;z<10.6;z+=rand(3.6,4.4)){const w=rand(0.38,0.5), x1=side*3.54, x0=side*(3.54-w), l=Math.min(4.3,10.8-z);
+    side>0?quad(x0,x1,z+l,z,0,63/256,1-l/4.3,1):quad(x1,x0,z+l,z,63/256,0,1-l/4.3,1);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3)); g.setIndex(I); g.computeBoundingSphere(); return g;
+}
+function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];t.sw.material=swMats[z];
+  const key=ZONES[z].key, m=DECAL_MATS[key]; t.dec.visible=!!m;
+  if(m){t.dec.geometry.dispose(); t.dec.geometry=decalGeo(key); t.dec.material=m;}
+}
 
 const BMATS=[];
 function bmat(map,glow,color){const m=new THREE.MeshPhongMaterial({map,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:0,color,shininess:4,specular:0x111111});BMATS.push(m);return m;}

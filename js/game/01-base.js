@@ -73,7 +73,7 @@ const ZONES=[
   {key:'swayambhu',name:'Swayambhu Stairs',sub:'365 steps to the top',len:650,tint:0xdcffd4,road:4,roadTint:0xffffff,sw:0xc8c4b8,uphill:true},
   {key:'ring',name:'Ring Road Bonus Stage',sub:'Dusty! Grab a mask, grab the momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
   // Raniban (owner's guide, 14 Dec 2026): the hill road from the Ring Road up to the Nagarjun forest. uphill: how steep the road looks (0-1).
-  {key:'raniban',name:'Raniban',sub:'The hill road to the Queen\'s Forest',len:540,tint:0xf4fff0,road:0,roadTint:0xd8d2c8,sw:0xc8bca6,uphill:0.6},
+  {key:'raniban',name:'Raniban',sub:'The hill road to the Queen\'s Forest',len:540,tint:0xf4fff0,road:7,roadTint:0xd8d2c8,sw:0xc8bca6,uphill:0.6},
   {key:'nagarjun',name:'Tin Dhara',sub:'Stone spouts at the forest edge',len:240,tint:0xdcf4d8,road:6,roadTint:0xe0d6c0,sw:0x8f7f60,uphill:1},
 ];
 const Z={}; ZONES.forEach((z,i)=>{Z[z.key]=i;});

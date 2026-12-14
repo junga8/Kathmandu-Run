@@ -101,4 +101,5 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Tree Animate](https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2) | RandyGF | The broadleaf trees among them |
 | [garden 3D FBX](https://sketchfab.com/3d-models/garden-3d-fbx-092fc3acf8b14bdab630b205e9ffec10) | Solcito Kawaii 3D (solcito3D) | The flower beds outside Raniban's plant nurseries |
 | [Los Hitos visigothic hut](https://sketchfab.com/3d-models/los-hitos-visigothic-hut-a3904fa3a0fa430c9b0b787973bc61c9) | PabloGdeL | The dry-stone retaining walls along Raniban and the Nagarjun forest edge (its stone wall, baked to a texture) |
+| [Pothole, Vale of Glamorgan](https://sketchfab.com/3d-models/pothole-vale-of-glamorgan-ad68f9a144134deca969e6561c630a17) | Nick Russill | Raniban's asphalt, its potholes and the leaf litter along the kerbs at the forest edge (baked to textures) |
 | [WARRIOR MONK [Stylized] IDLE animation](https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4) | nottodayrender | Lama Dai, with his own colours, spear, beads and belt |

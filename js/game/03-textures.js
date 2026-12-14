@@ -77,6 +77,18 @@ const roadTex=[
     g.fillStyle='rgba(50,44,36,.22)'; for(const x of [40,70,120,150,200,226]) g.fillRect(x,0,10,h);
     for(let i=0;i<4;i++){g.fillStyle='rgba(60,50,40,.4)';g.beginPath();g.ellipse(rand(20,236),rand(20,236),rand(8,18),rand(5,10),0,0,7);g.fill();}
     laneLines(g,0.12);},1,3),
+  // Raniban: real asphalt grain from a road scan (Nick Russill's "Pothole, Vale of Glamorgan", CC BY, made seamless in
+  // assets/textures/raniban-road.jpg), darkened to Kathmandu's dusty grey, with patch repairs, cracks, oil stains and
+  // faded lane marks over it. The plain asphalt stands in until the photo arrives.
+  (()=>{let img=null;
+    const draw=(g,w,h)=>{g.setTransform(1,0,0,1,0,0);
+      if(img){g.drawImage(img,0,0,w,h); g.fillStyle='rgba(22,18,12,.4)'; g.fillRect(0,0,w,h);} else {g.fillStyle='#5e5a54'; g.fillRect(0,0,w,h); speckle(g,w,h,5000,['#4f4b46','#6c6862','#57534d','#77726a'],1,3);}
+      for(let i=0;i<3;i++){const pw=rand(40,110), ph=rand(30,80), px=rand(0,w-pw), py=rand(0,h-ph); g.fillStyle=`rgba(30,27,22,${rand(.1,.18)})`; g.fillRect(px,py,pw,ph); g.strokeStyle='rgba(20,18,15,.18)'; g.lineWidth=1.5; g.strokeRect(px,py,pw,ph);}   // squares of newer tar where it was patched
+      g.strokeStyle='rgba(25,22,18,.32)'; g.lineWidth=1.4; for(let i=0;i<6;i++){g.beginPath();let x=rand(0,w),y=rand(0,h);g.moveTo(x,y);for(let j=0;j<8;j++){x+=rand(-16,16);y+=rand(-16,16);g.lineTo(x,y);}g.stroke();}
+      for(let i=0;i<4;i++){g.fillStyle='rgba(30,26,22,.16)';g.beginPath();g.ellipse(rand(30,w-30),rand(30,h-30),rand(14,40),rand(8,20),rand(0,3),0,7);g.fill();}   // oil
+      g.scale(w/256,h/256); laneLines(g,0.18); g.setTransform(1,0,0,1,0,0);};
+    const t=canvasTex(512,512,draw,1,3), im=new Image();
+    im.onload=()=>{img=im; draw(t.image.getContext('2d'),512,512); t.needsUpdate=true;}; im.src='assets/textures/raniban-road.jpg'; return t;})(),
 ];
 // Prayer flags (lungta): one woodblock print, tinted per flag by vertex colour. A border, the wind horse carrying the
 // jewel in the middle, a guardian roundel in each corner, and the mantra Om Mani Padme Hum (ༀ་མ་ཎི་པདྨེ་ཧཱུྃ) printed in

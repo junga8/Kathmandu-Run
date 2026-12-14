@@ -26,6 +26,7 @@ const MODEL_CREDITS=[
   {id:'broadleaf1', title:'Tree Animate', author:'RandyGF', url:'https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2'},
   {id:'garden', title:'garden 3D FBX', author:'Solcito Kawaii 3D (solcito3D)', url:'https://sketchfab.com/3d-models/garden-3d-fbx-092fc3acf8b14bdab630b205e9ffec10'},
   {id:'stonewall', title:'Los Hitos visigothic hut', author:'PabloGdeL', url:'https://sketchfab.com/3d-models/los-hitos-visigothic-hut-a3904fa3a0fa430c9b0b787973bc61c9'},
+  {id:'tex-pothole', title:'Pothole, Vale of Glamorgan', author:'Nick Russill', url:'https://sketchfab.com/3d-models/pothole-vale-of-glamorgan-ad68f9a144134deca969e6561c630a17'},
   {id:'lama', title:'WARRIOR MONK [Stylized] IDLE animation', author:'nottodayrender', url:'https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4'},
   {id:'majid', title:'Majd the Boy', author:'saadajaj35', url:'https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917'},
   {id:'shrine',title:'Shrine (Temple) Low Poly Photogrammetry', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d'},
