@@ -233,6 +233,26 @@ function setFacadeUV(s,len,h){
   for(let f=0;f<6;f++){let ru=1,rv=1;if(f<2){ru=len/3;rv=h/3.2;}else if(f>=4){ru=2;rv=h/3.2;}for(let v=0;v<4;v++){const i=(f*4+v)*2;a[i]=b[i]*ru;a[i+1]=b[i+1]*rv;}}
   uv.needsUpdate=true;
 }
+/* A bank on Putalisadak (the owner's request, 14 Dec 2026): a CC BY model of a stone-columned bank, its own name and
+   flag painted out and a plain "बैंक · BANK" board drawn in with the game's sign font. It stands set back on the left
+   side, once per lap, and the shop slots in front of it are cleared. */
+const BANK={g:null,d:-1e9,side:-1,w:24,at:240};
+function bankSpan(d){if(TOUR[stageAt(d)].id!=='putali')return null; const d0=stageStartD(d)+BANK.at; return [d0,d0+BANK.w];}
+function bankModel(){
+  if(BANK.g||!MODELS.bank||!MODELS.bank.mat.map) return BANK.g;
+  const img=MODELS.bank.mat.map.image, tex=canvasTex(img.width,img.height,(g,W,H)=>{g.drawImage(img,0,0,W,H);
+    // the board sits at 20–82 % across, 76–82 % down; the model shows this part of the picture upside down
+    const x0=W*0.2,x1=W*0.824,y0=W*0.758,y1=W*0.82; g.save(); g.translate(0,y0+y1); g.scale(1,-1);
+    let fs=Math.round((y1-y0)*0.86); const font=s=>`800 ${s}px "Baloo 2","Kohinoor Devanagari",sans-serif`; g.font=font(fs);
+    while(g.measureText('बैंक · BANK').width>(x1-x0)*0.9&&fs>8){fs-=1;g.font=font(fs);}
+    g.fillStyle='#f3ead2'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('बैंक · BANK',(x0+x1)/2,(y0+y1)/2+fs*0.08); g.restore();});
+  tex.flipY=false; if(LINEAR) tex.encoding=THREE.sRGBEncoding;
+  const geo=modelGeo('bank',{ry:-BANK.side*Math.PI/2,len:BANK.w}); geo.computeBoundingBox();
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex}));
+  BANK.depth=geo.boundingBox.max.x-geo.boundingBox.min.x;
+  const k=new Kit(); k.box(BANK.depth+1.2,0.25,BANK.w+1.5,0xcfc6b6,0,0.125,0);   // its paved forecourt, level with the pavement
+  BANK.g=new THREE.Group(); BANK.g.add(m,k.build(VC)); BANK.g.visible=false; world.add(BANK.g); return BANK.g;
+}
 function configureSlot(s,d){
   s.d=d; s.len=rand(5.6,8); const z=zoneAt(d+s.len/2),key=ZONES[z].key; s.zone=z;
   ensureDecor(s,z);
@@ -260,11 +280,13 @@ function configureSlot(s,d){
   else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);showB=s.side<0;}   // the right side of the kora is open to the stupa (13-lighting.js)
   else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
   else showB=false;
+  const bs=key==='newroad'&&s.side===BANK.side&&bankSpan(s.d+s.len/2), atBank=bs&&s.d<bs[1]&&s.d+s.len>bs[0]&&bankModel();
+  if(atBank){BANK.d=bs[0]; showB=false; s.zg[z].visible=false; nk='shut';}   // cleared for the bank: no building, no shop
   s.bld.visible=showB;
-  const k=new Kit(), vd=bandh&&ud.vendor; for(let i=0;i<ud.kit.length;i++) if(!vd||i<vd[0]||i>=vd[1]) k.parts.push(ud.kit[i]);
-  if(ud.glow) ud.glow.visible=!bandh;
+  const k=new Kit(), vd=bandh&&ud.vendor; if(!atBank) for(let i=0;i<ud.kit.length;i++) if(!vd||i<vd[0]||i>=vd[1]) k.parts.push(ud.kit[i]);
+  if(ud.glow) ud.glow.visible=!bandh&&!atBank;
   const gk=new Kit();
-  if(ud.shop) shopGoods(k,nk||(ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material)),ud.shop,nk?gk:null,neon);
+  if(ud.shop&&!atBank) shopGoods(k,nk||(ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material)),ud.shop,nk?gk:null,neon);
   if(showB){
     s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
     const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring');
@@ -273,7 +295,7 @@ function configureSlot(s,d){
   }
   s.vc.geometry.dispose(); s.vc.geometry=k.parts.length?mergeParts(k.parts):new THREE.BufferGeometry(); s.vc.visible=k.parts.length>0;
   s.glow.geometry.dispose(); s.glow.geometry=gk.parts.length?mergeParts(gk.parts):new THREE.BufferGeometry(); s.glow.visible=gk.parts.length>0;
-  s.emit=bandh?null:ud.emit||null; s.dust=!!ud.dust;
+  s.emit=bandh||atBank?null:ud.emit||null; s.dust=!!ud.dust&&!atBank;
   if(nk==='grill'){const sh=ud.shop; s.emit=s.grillAt.set(sh.fx+sh.o*0.75,sh.SW+1.2,0.6);}   // charcoal smoke off the sekuwa
   if(s.club){const c=s.club; s.g.remove(c.ball); for(const p of c.ds) s.g.remove(p); c.slot=null; s.club=null;}
   if(nk==='club'){const c=clubs.find(x=>!x.slot), sh=ud.shop, X=v=>sh.fx+sh.o*v;
@@ -338,6 +360,7 @@ function resetTrack(){
 }
 function updateTrack(t){
   for(const tl of tiles){if(tl.d+TILE_LEN<dist-12)placeTile(tl,tl.d+N_TILES*TILE_LEN);tl.g.position.z=-(tl.d+TILE_LEN/2-dist);}
+  if(BANK.g){const z=BANK.d+BANK.w/2-dist; BANK.g.visible=z>-30&&z<230; if(BANK.g.visible) BANK.g.position.set(BANK.side*(6.6+BANK.depth/2),0,-z);}
   for(const s of slots){
     if(s.d+s.len<dist-14){const si=s.side<0?0:1;configureSlot(s,nextSlotD[si]);nextSlotD[si]+=s.len;}
     s.g.position.set(s.side*9,0,-(s.d+s.len/2-dist));
