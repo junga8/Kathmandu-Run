@@ -50,7 +50,7 @@
   var FIRST = ['topi', 'monkey', 'dog', 'puppy', 'people', 'topip', 'himal'];
   try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
     var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
-    var RIG = { raju: 'man', hero: 'man', biralo: 'biralo', boksi: 'boksi', shila: 'shila' };   // runners built from a skinned model
+    var RIG = { raju: 'man', hero: 'raju', biralo: 'biralo', boksi: 'boksi', shila: 'shila' };   // runners built from a skinned model
     FIRST.push(RIG[saved.runner] || 'man');   // new players (and removed runners) start as Raju
     if (saved.runner === 'biralo') FIRST.push('biralo_jacket');   // her leather jacket, so it doesn't pop on late
   } catch (e) { FIRST.push('man'); }

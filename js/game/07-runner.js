@@ -11,7 +11,8 @@ const RUNNERS={
   boksi:{name:'Zombie',tag:'The ghost of the old tales: long black hair and a pale gown',model:'boksi'},
 };
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha and Dorje Lama were removed at the owner's request; old saves become Raju.) */
-const RIG_OF=id=>id==='raju'||id==='hero'?(MODELS.man||!MODELS.raju?'man':'raju'):(RUNNERS[id]&&RUNNERS[id].model)||null;   // Raju and Hero Dai share the new man's body (owner, 14 Dec 2026); the street people keep the old Raju model
+// Raju wears the new man's body; Hero Dai keeps his old face and body, the old Raju model (owner, 14 Dec 2026)
+const RIG_OF=id=>id==='raju'?(MODELS.man||!MODELS.raju?'man':'raju'):id==='hero'?(MODELS.raju||!MODELS.man?'raju':'man'):(RUNNERS[id]&&RUNNERS[id].model)||null;
 const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
