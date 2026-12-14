@@ -167,10 +167,10 @@ test('every runner has a wardrobe: a free classic and priced outfits', () => {
 });
 
 test('outfits bought before wardrobes stay bought, for Raju and for Hero Dai', () => {
-  const s = migrate({ runner: 'hero', outfit: 'school', owned: ['classic', 'dashain', 'school', 'pet'] });
-  for (const k of ['raju:dashain', 'raju:school', 'hero:disco', 'hero:denim']) assert.ok(s.owned.includes(k), k);
-  assert.ok(!s.owned.includes('hero:inspector'));
-  assert.equal(outfitOf(s, 'raju'), 'school'); assert.equal(outfitOf(s, 'hero'), 'denim');
+  const s = migrate({ runner: 'hero', outfit: 'dashain', owned: ['classic', 'dashain', 'school', 'pet'] });
+  for (const k of ['raju:dashain', 'raju:school', 'hero:disco']) assert.ok(s.owned.includes(k), k);
+  assert.ok(!s.owned.some(k => k === 'hero:denim' || k === 'hero:inspector'));
+  assert.equal(outfitOf(s, 'raju'), 'dashain'); assert.equal(outfitOf(s, 'hero'), 'disco');
   assert.equal(outfitOf(s, 'biralo'), 'classic');
   const again = migrate(JSON.parse(JSON.stringify(s)));   // a new save keeps its own choices
   assert.deepEqual(again.outfits, s.outfits); assert.deepEqual(again.owned, s.owned);
@@ -405,6 +405,14 @@ test('the withdrawn Biralo Didi and Zombie add-ons are refunded', () => {
   assert.deepEqual(s.owned.filter(k => k.includes(':')), ['raju:dashain']);
   assert.equal(outfitOf(s, 'biralo'), 'classic'); assert.equal(outfitOf(s, 'boksi'), 'classic');
   assert.equal(migrate(JSON.parse(JSON.stringify(s))).bank, s.bank, 'refunded once only');
+});
+
+test('Hero Dai has three outfits; the withdrawn Denim Jacket and Film Inspector are refunded', () => {
+  assert.deepEqual(Object.keys(WARDROBE.hero).sort(), ['classic', 'disco', 'fedora']);
+  const s = migrate({ bank: 0, owned: ['classic', 'hero:denim', 'hero:inspector', 'hero:fedora'], outfits: { hero: 'inspector' } });
+  assert.equal(s.bank, 800); assert.deepEqual(s.owned, ['classic', 'hero:fedora']);
+  assert.equal(outfitOf(s, 'hero'), 'classic');
+  assert.equal(migrate(JSON.parse(JSON.stringify(s))).bank, 800, 'refunded once only');
 });
 
 test('the festival calendar names the festival in season, and windows never overlap', () => {

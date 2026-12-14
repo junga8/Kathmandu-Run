@@ -16,11 +16,9 @@ export const WARDROBE = {
     trekker: { name: 'Everest Trekker', price: 500, look: { top: 0xff7a00, vest: 0x37474f, legs: 0x2b2d42, shoes: 0x6b4220, hat: 'beanie', beanie: 0xd32f2f, pack: 0x37474f, selfie: true } },
     dusty: { name: 'Dusty Road Bandana', price: 400, look: { top: 0x8d6e63, vest: 0xf2e6c9, legs: 0x3e4a5c, shoes: 0x2b2b2b, hat: 'topi', bandana: true } },
   },
-  hero: {   // Raju's model as an old-school film hero: jacket sleeves (top), the shirt under it (vest), trousers
+  hero: {   // three looks only, the owner's call (14 Dec 2026). Raju's model as an old-school film hero: jacket sleeves (top), the shirt under it (vest), trousers
     classic: { name: 'Leather Jacket', price: 0, look: { top: 0x2a1d16, vest: 0xf2efe8, legs: 0x1c2230, shoes: 0x111111, shades: true, mous: true, scarf: 0xc8102e } },
     disco: { name: 'White Disco Suit', price: 150, look: { top: 0xf4f1ea, vest: 0xf4f1ea, legs: 0xf4f1ea, shoes: 0xf4f1ea, shades: true, mous: true, scarf: 0xd4a72c } },
-    denim: { name: 'Denim Jacket', price: 300, look: { top: 0x3c5a86, vest: 0xf2efe8, legs: 0x2a3550, shoes: 0x3a2a20, shades: true, mous: true } },
-    inspector: { name: 'Film Inspector', price: 500, look: { top: 0x24314f, vest: 0x2c3c60, legs: 0x24314f, shoes: 0x111111, shades: true, mous: true, hat: 'cap', cap: 0x24314f } },
     fedora: { name: 'Fedora Don', price: 400, look: { top: 0x3e2a20, vest: 0x1f1f1f, legs: 0x2b211b, shoes: 0x111111, shades: true, mous: true, hat: 'fedora' } },
   },
   biralo: {
@@ -43,11 +41,14 @@ export function outfitOf(s, runner) {
 
 // Before every runner had a wardrobe, the four outfits were shared. A player who bought one keeps it for Raju and
 // gets Hero Dai's outfit at the same price.
-const HERO_FROM_SHARED = { dashain: 'disco', school: 'denim', trekker: 'inspector' };
+const SHARED = ['dashain', 'school', 'trekker'];
+const HERO_FROM_SHARED = { dashain: 'disco' };   // school and trekker also gave Hero Dai's Denim Jacket and Film Inspector, now withdrawn
 
 /** Fills s.outfits from `raw` (a save as read), or converts the shared outfits of an older save. */
 // Add-ons sold for a few hours on 13 Dec 2026, then withdrawn: whoever bought one gets the momos back.
-const RETIRED = { 'biralo:scarf': 150, 'biralo:chain': 250, 'boksi:hasuli': 150, 'boksi:garland': 250 };
+// Hero Dai's Denim Jacket and Film Inspector were withdrawn on 14 Dec 2026 (he keeps the leather jacket, Fedora Don and the
+// white disco suit): whoever had one gets its price back.
+const RETIRED = { 'biralo:scarf': 150, 'biralo:chain': 250, 'boksi:hasuli': 150, 'boksi:garland': 250, 'hero:denim': 300, 'hero:inspector': 500 };
 function refundRetired(s) {
   for (const k of Object.keys(RETIRED)) { const i = s.owned.indexOf(k); if (i >= 0) { s.owned.splice(i, 1); s.bank = (s.bank || 0) + RETIRED[k]; } }
   return s;
@@ -59,10 +60,10 @@ export function migrateWardrobe(s, raw) {
     for (const r of Object.keys(raw.outfits)) if (typeof raw.outfits[r] === 'string') s.outfits[r] = raw.outfits[r];
     return s;
   }
-  for (const k of Object.keys(HERO_FROM_SHARED)) {
+  for (const k of SHARED) {
     if (!s.owned.includes(k)) continue;
-    for (const key of [outfitKey('raju', k), outfitKey('hero', HERO_FROM_SHARED[k])]) if (!s.owned.includes(key)) s.owned.push(key);
+    for (const key of [outfitKey('raju', k), HERO_FROM_SHARED[k] && outfitKey('hero', HERO_FROM_SHARED[k])]) if (key && !s.owned.includes(key)) s.owned.push(key);
   }
-  if (HERO_FROM_SHARED[s.outfit]) { s.outfits.raju = s.outfit; s.outfits.hero = HERO_FROM_SHARED[s.outfit]; }
+  if (SHARED.includes(s.outfit)) { s.outfits.raju = s.outfit; if (HERO_FROM_SHARED[s.outfit]) s.outfits.hero = HERO_FROM_SHARED[s.outfit]; }
   return s;
 }
