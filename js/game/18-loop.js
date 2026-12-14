@@ -89,13 +89,15 @@ function recoverFromError(e){
 }
 
 // ----- debug overlay (?debug): frame rate, worst frame, draw calls -----
-const dbg=DEBUG?document.createElement('div'):null; let dbgT=0,dbgFrames=0,dbgWorst=0;
+const dbg=DEBUG?document.createElement('div'):null; let dbgT=0,dbgFrames=0,dbgWorst=0,dbgResMin=99;
 if(dbg){dbg.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9;font:12px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.65);color:#7CFC00;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre';document.body.appendChild(dbg);}
 function updateDebug(rawDt){
   dbgFrames++;dbgT+=rawDt;dbgWorst=Math.max(dbgWorst,rawDt);
   if(dbgT>=0.5){const i=renderer.info.render;
-    dbg.textContent=`${(dbgFrames/dbgT).toFixed(0)} fps · worst ${(dbgWorst*1000).toFixed(0)} ms\n${i.calls} draw calls · ${(i.triangles/1000).toFixed(0)}k tris`;
-    window.__kdStats={fps:dbgFrames/dbgT,worstMs:dbgWorst*1000,calls:i.calls,tris:i.triangles};dbgT=0;dbgFrames=0;dbgWorst=0;}
+    // sharpness: the resolution drawn (and the lowest it has fallen to) against the screen's own, and whether edges are smoothed
+    const pr=renderer.getPixelRatio(), cv=renderer.domElement, aa=!!renderer.getContext().getContextAttributes().antialias; dbgResMin=Math.min(dbgResMin,pr);
+    dbg.textContent=`${(dbgFrames/dbgT).toFixed(0)} fps · worst ${(dbgWorst*1000).toFixed(0)} ms\n${i.calls} draw calls · ${(i.triangles/1000).toFixed(0)}k tris\nres ${+pr.toFixed(2)}× · low ${+dbgResMin.toFixed(2)}× · screen ${+(window.devicePixelRatio||1).toFixed(2)}×\n${cv.width}×${cv.height} px · smoothing ${aa?'on':'off'}${SAVE.set.saver?' · battery saver':''}`;
+    window.__kdStats={fps:dbgFrames/dbgT,worstMs:dbgWorst*1000,calls:i.calls,tris:i.triangles,res:pr,resMin:dbgResMin,dpr:window.devicePixelRatio||1,aa};dbgT=0;dbgFrames=0;dbgWorst=0;}
 }
 if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get lives(){return lives;},get uiScreen(){return screen;},
   P,PW,SAVE,activeObs,start:startGame,activatePower,chit:k=>openChit(k||pickPowerType()),startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
