@@ -98,7 +98,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [State Bank Of Pakistan, Low Poly Pakistan Bank](https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c) | 00amza | The bank on Putalisadak (its name and flag painted out) |
 | [Majd the Boy](https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917) | saadajaj35 | Majid (warmer skin, deeper colours, a small smile) |
 | [Pine Trees Pack \| PS1 Low Poly](https://sketchfab.com/3d-models/pine-trees-pack-ps1-low-poly-347d7f6122af4bf684f752df2dd0eb5a) | Vova Truestory (FlowOff) | The chir pines of the Nagarjun forest at Raniban |
-| [Tree Animate](https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2) | RandyGF | The broadleaf trees among them |
+| [Tree Animate](https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2) | Node_λrt (RandyGF when downloaded) | The broadleaf trees among them |
 | [garden 3D FBX](https://sketchfab.com/3d-models/garden-3d-fbx-092fc3acf8b14bdab630b205e9ffec10) | Solcito Kawaii 3D (solcito3D) | The flower beds outside Raniban's plant nurseries |
 | [Los Hitos visigothic hut](https://sketchfab.com/3d-models/los-hitos-visigothic-hut-a3904fa3a0fa430c9b0b787973bc61c9) | PabloGdeL | The dry-stone retaining walls along Raniban and the Nagarjun forest edge (its stone wall, baked to a texture) |
 | [Pothole, Vale of Glamorgan](https://sketchfab.com/3d-models/pothole-vale-of-glamorgan-ad68f9a144134deca969e6561c630a17) | Nick Russill | Raniban's asphalt, its potholes and the leaf litter along the kerbs at the forest edge (baked to textures) |
