@@ -45,11 +45,22 @@ function miniMonkey(k,x,y,z,o){k.sph(0.18,0x7d6248,x,y+0.2,z,8,1,1.2,1);k.sph(0.
 function tree(k,x,y,z,s=1){k.cyl(0.15*s,1.4*s,0x5d4030,x,y+0.7*s,z,6);k.sph(1.0*s,0x2f6b2a,x,y+1.9*s,z,7,1,1.1,1);k.sph(0.7*s,0x3c7f33,x+0.4*s,y+2.5*s,z+0.2*s,6);}
 /** Chir pine, the pine of the Nagarjun forest: a long bare trunk and an open, light-green crown. */
 function pine(k,x,y,z,s=1){k.cyl(0.11*s,3.0*s,0x5a4030,x,y+1.5*s,z,5); k.cone(0.95*s,1.7*s,0x4e7a3a,x,y+3.4*s,z,7); k.cone(0.7*s,1.4*s,0x5a8a42,x,y+4.3*s,z,7); k.sph(0.55*s,0x4a7436,x+0.3*s,y+3.0*s,z,5,1,0.6,1);}
+/** Trees from Sketchfab models (see-through needles and leaves, 04b-models.js), placed while one slot is built and added as
+ *  one mesh per model at the end of buildDecor; the hand-built pine() and tree() stand in until the models arrive. */
+let slotTrees=null, slotPine='pine1', slotBroad='broadleaf1';   // one pine and one broadleaf kind per slot: at most two draw calls
+function pineAt(k,x,y,z,s=1){if(slotTrees&&MODELS.pine1){slotTrees.push([slotPine,x,y,z,rand(0,6.28),s]); return;} pine(k,x,y,z,s);}
+function broadleafAt(k,x,y,z,s=1){if(slotTrees&&MODELS.broadleaf1){slotTrees.push([slotBroad,x,y,z,rand(0,6.28),s]); return;} tree(k,x,y,z,s);}
+const TREE_FIT={pine1:{h:6.2},pine2:{h:7.4},pine3:{h:5.4},broadleaf1:{h:5.6},broadleaf2:{h:6.4},broadleaf3:{h:5.0}};
+function addSlotTrees(grp){
+  if(!slotTrees||!slotTrees.length) return; const by={};
+  for(const [id,x,y,z,ry,s] of slotTrees) (by[id]=by[id]||[]).push([x,y,z,ry,s]);
+  for(const id in by){const m=modelCopies(id,TREE_FIT[id],by[id]); if(m) grp.add(m);}
+}
 /** The green hillside where Raniban road has no house: a stone retaining wall, the slope rising away, pines and a broadleaf tree. */
 function hillside(k,side,fx,o,n){
   k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); k.box(4.2,2.4,7.8,0x5f7436,side*0.9,1.2,0);
-  for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pine(k,side*px,px>-1.1?2.4:1.0,rand(-3.3,3.3),rand(0.85,1.35));}
-  tree(k,side*rand(-1,2),1.0,rand(-3,3),rand(0.9,1.2));
+  for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pineAt(k,side*px,px>-1.1?2.4:1.0,rand(-3.3,3.3),rand(0.85,1.35));}
+  broadleafAt(k,side*rand(-1,2),1.0,rand(-3,3),rand(0.9,1.2));
 }
 /** A stone water spout (dhunge dhara) on the pavement: sunken basin, carved spout, people filling jerry cans and water pots. */
 function dhungeDhara(k,fx,o,SW,spouts){
@@ -67,7 +78,7 @@ function addSign(grp,set,x,y,z,o,big){const s=new THREE.Mesh(big?SIGN_GEO_BIG:SI
 // Face masks are common in Kathmandu, most of all on the dusty main roads
 const MASK_P={newroad:0.4,ring:0.5,asan:0.25,thamel:0.2,patan:0.15,basantapur:0.15};
 function buildDecor(zi,grp,side,idx){
-  const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={};
+  const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={}; slotTrees=[]; slotPine='pine'+randi(1,3); slotBroad='broadleaf'+randi(1,3);
   personMaskP=MASK_P[key]||0.1;
   // a photo-scanned model standing in the slot (own material, so not merged into the kit); false if it has not loaded
   const put=(id,fit,x,y,z,ry=0)=>{const m=MODELS[id]&&modelMesh(id,fit); if(!m) return false; m.position.set(x,y,z); m.rotation.y=ry; grp.add(m); return m;};
@@ -212,7 +223,7 @@ function buildDecor(zi,grp,side,idx){
   } else if(key==='nagarjun'){   // Tin Dhara and the edge of the Nagarjun forest: no more houses, pines and broadleaf trees above a dry-stone wall
     grp.userData.open=true; const v=idx%8;
     if(v===4&&side>0){   // Tin Dhara: three stone spouts in the wall, people queuing with jerry cans and water pots
-      k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); for(let j=0;j<3;j++) pine(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
+      k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); for(let j=0;j<3;j++) pineAt(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
       dhungeDhara(k,fx,o,SW,3); visitor(k,fx+o*2.2,SW,-2.4,0,'child'); person(k,fx+o*2.25,SW,-0.6,pick(CLOTH),{woman:true});
     } else if(v===2&&side<0){   // a chautari: a stone resting platform round a big pipal tree, people sitting in its shade
       k.box(0.5,1.1,7.8,0x8a8174,fx-o*0.25,0.55,0); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0);
@@ -238,6 +249,7 @@ function buildDecor(zi,grp,side,idx){
   }
   grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
   if(gk.parts.length) grp.add(grp.userData.glow=gk.build(VC_GLOW));
+  addSlotTrees(grp); slotTrees=null;
   personMaskP=0.12;
 }
 

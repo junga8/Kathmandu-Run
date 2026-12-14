@@ -22,6 +22,8 @@ const MODEL_CREDITS=[
   {id:'biralo_jacket',title:'Female Leather Jacket - Free Model', author:'CG StudioX', url:'https://sketchfab.com/3d-models/female-leather-jacket-free-model-1dc7708fd7bd4ea1b035f4c48dbd7868'},
   {id:'shila', title:'Majd the Girl', author:'saadajaj35', url:'https://sketchfab.com/3d-models/majd-the-girl-839a873262a544c9906f3f5799ca4648'},
   {id:'bank',  title:'State Bank Of Pakistan, Low Poly Pakistan Bank', author:'00amza', url:'https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c'},
+  {id:'pine1', title:'Pine Trees Pack | PS1 Low Poly', author:'Vova Truestory (FlowOff)', url:'https://sketchfab.com/3d-models/pine-trees-pack-ps1-low-poly-347d7f6122af4bf684f752df2dd0eb5a'},
+  {id:'broadleaf1', title:'Tree Animate', author:'RandyGF', url:'https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2'},
   {id:'lama', title:'WARRIOR MONK [Stylized] IDLE animation', author:'nottodayrender', url:'https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4'},
   {id:'majid', title:'Majd the Boy', author:'saadajaj35', url:'https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917'},
   {id:'shrine',title:'Shrine (Temple) Low Poly Photogrammetry', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/shrine-temple-low-poly-photogrammetry-1f5bf7002a1341d4aa7d417f54178b8d'},
@@ -121,14 +123,14 @@ function modelMesh(id,fit){
 }
 // a fitted geometry (shared, do not modify), e.g. for Kit.model()
 function modelGeo(id,fit){const m=MODELS[id]; if(!m) return null; const key=id+JSON.stringify(fit); return _modelGeo[key]||(_modelGeo[key]=fitModel(m.geo,fit));}
-// several copies of one model merged into a single mesh (keeps uv, so it works for textured models): at = [[x,y,z,ry],...]
+// several copies of one model merged into a single mesh (keeps uv, so it works for textured models): at = [[x,y,z,ry,scale],...]
 function modelCopies(id,fit,at){
   const src=modelGeo(id,fit); if(!src) return null;
   const A=src.attributes, n=A.position.count, I=src.index, ni=I.count, N=at.length, out={};
   for(const k of ['position','normal','color','uv']) if(A[k]) out[k]=new Float32Array(n*N*A[k].itemSize);
   const idx=n*N>65535?new Uint32Array(ni*N):new Uint16Array(ni*N), v=new THREE.Vector3(), m=new THREE.Matrix4(), nm=new THREE.Matrix3();
-  at.forEach(([x,y,z,ry=0],c)=>{
-    _e.set(0,ry,0); _q.setFromEuler(_e); m.compose(_v.set(x,y,z),_q,_s.set(1,1,1)); nm.getNormalMatrix(m); const o=c*n;
+  at.forEach(([x,y,z,ry=0,sc=1],c)=>{
+    _e.set(0,ry,0); _q.setFromEuler(_e); m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc)); nm.getNormalMatrix(m); const o=c*n;
     for(let i=0;i<n;i++){
       v.fromBufferAttribute(A.position,i).applyMatrix4(m); out.position.set([v.x,v.y,v.z],(o+i)*3);
       v.fromBufferAttribute(A.normal,i).applyMatrix3(nm).normalize(); out.normal.set([v.x,v.y,v.z],(o+i)*3);
@@ -143,12 +145,17 @@ function modelCopies(id,fit,at){
 const BRIGHT_UP={shrine:1.8,bhairav:1.15,stupa:1.05,yetkha:1.15,chorten:1.05};
 // photo-scans whose colour is baked into the vertices: the gilt Nandi is warmed to gold, the painted mask lifted out of the shade
 const TINT={nandi:{c:[1.5,1.2,0.62],e:0x140c00},bmask:{c:[1.9,1.8,1.8]}};
+const TEX_MAT={};
+const LEAF_TINT={pine1:[0.78,0.88,0.74],pine2:[0.78,0.88,0.74],pine3:[0.78,0.88,0.74]};   // the PS1 pines' yellow needle tips, calmed to the chir pine's grey-green
 function registerModels(data){
   for(const id in data){
     try{
       const d=data[id], r=decodeKDM(d.buf); if(!r) continue;
       let mat=VC;
-      if(d.img){const tex=new THREE.Texture(d.img); tex.flipY=false; if(LINEAR) tex.encoding=THREE.sRGBEncoding; tex.needsUpdate=true; mat=new THREE.MeshLambertMaterial({vertexColors:true,map:tex});}
+      if(d.img){const cut=/\.png$/.test(d.img.src), key=d.img.src;   // PNG: leaves and needles with see-through edges, cut out; models sharing a texture share one material
+        mat=TEX_MAT[key]||(TEX_MAT[key]=(()=>{const tex=new THREE.Texture(d.img); tex.flipY=false; if(LINEAR) tex.encoding=THREE.sRGBEncoding; tex.needsUpdate=true;
+          return new THREE.MeshLambertMaterial(cut?{vertexColors:true,map:tex,alphaTest:0.45,side:THREE.DoubleSide}:{vertexColors:true,map:tex});})());}
+      if(LEAF_TINT[id]&&mat.map) mat.color.setRGB(...LEAF_TINT[id]);   // shared material: the same tint for every model on that texture
       if(BRIGHT_UP[id]){if(mat===VC) mat=new THREE.MeshLambertMaterial({vertexColors:true}); mat.color.setScalar(BRIGHT_UP[id]);}   // dark photo-scanned stone reads better a little lifted (own material: VC is shared)
       if(TINT[id]){const t=TINT[id]; mat=new THREE.MeshLambertMaterial({vertexColors:true,color:new THREE.Color(...t.c),emissive:t.e||0});}
       MODELS[id]={geo:r.g,mat,bones:r.h.sk||null};

@@ -35,13 +35,14 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'himal', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama'];
-  var MODEL_TEX = { bank: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1 };
+  var MODEL_IDS = ['bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puppy', 'people', 'topip', 'biralo', 'himal', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3'];
+  var MODEL_TEX = { bank: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
+    pine1: 'pine.png', pine2: 'pine.png', pine3: 'pine.png', broadleaf1: 'broadleaf.png', broadleaf2: 'broadleaf.png', broadleaf3: 'broadleaf.png' };   // a name: a shared texture (PNG: see-through leaves)
   window.KD_MODEL_DATA = {};
   function loadModel(id) {
     var buf = fetch('assets/models/' + id + '.kdm').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
     var img = !MODEL_TEX[id] ? Promise.resolve(null) : new Promise(function (ok, no) {
-      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = 'assets/models/' + id + '.jpg';
+      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = 'assets/models/' + (typeof MODEL_TEX[id] === 'string' ? MODEL_TEX[id] : id + '.jpg');
     });
     return Promise.all([buf, img]).then(function (r) { window.KD_MODEL_DATA[id] = { buf: r[0], img: r[1] }; }).catch(function () {});
   }
