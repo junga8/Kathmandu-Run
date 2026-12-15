@@ -17,7 +17,7 @@ A phone is several times slower, so read the shares, not the milliseconds.
 | Buildings: 34 groups, 68 draw calls | ~20% of GPU time | high (the street) | Merge each zone's static buildings into fewer meshes; fewer draw calls helps phones most. |
 | Momos: 1,040 triangles each, ~35 visible = 36k triangles (≈19% of all triangles) | small on this Mac | high close up, none far away | A 250-triangle far version beyond ~30 m would look the same. |
 | Sky dome: 18,432 triangles for a colour gradient | small | the same with ~1,000 | Easy win on old phones. |
-| Download: 3.3 MB of models, 0.6 MB Three.js | first visit only (cached after) | all models are used | Fine. `assets/models/momopick.kdm` is unused and not downloaded; delete when the owner agrees. |
+| Download: 3.3 MB of models, 0.6 MB Three.js | first visit only (cached after) | all models are used | Fine. The unused `momopick.kdm` was deleted on 15 Dec 2026 with five other models the game no longer loaded (owner's call). |
 
 Nothing in the update loop is wasted work: the game already caps drawing at 60 fps (30 in menus, 5 when paused),
 lowers resolution when a phone struggles, and writes the HUD only 10 times a second.

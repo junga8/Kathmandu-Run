@@ -87,7 +87,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Australian Bus Pack! Volgren Optimus Buses LHD](https://sketchfab.com/3d-models/australian-bus-pack-volgren-optimus-buses-lhd-54e75346887f41feb7545eac2eac04f8) | JoTrain The Aussie & MochaRacc | The city bus waiting at Raniban's micro stand (repainted) |
 | [Free Pack - Lowpoly People](https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548) | PolyOne Studio (polyone) | The shopkeepers and passers-by, dressed in kurta suruwal, saris, daura suruwal and dhaka topis |
 | [Catwoman](https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc) | DshGames | The runner Biralo Didi |
-| [Mount Everest, Himalayan Mountains](https://sketchfab.com/3d-models/mount-everest-himalayan-mountains-d7ff695074b847b9b71744ebf20b82ea) | Nate Loper (ArizonaGuide) | Not used since 14 Dec 2026 (the far skyline is now painted); the file stays in the repo |
 | [Animated Disco Ball - Low Poly](https://sketchfab.com/3d-models/animated-disco-ball-low-poly-714f0b588bf64c0daf83ea48588ca082) | GrafilArtwork | The mirror ball in Thamel's clubs at night |
 | [Animated Dance Floor neon lights](https://sketchfab.com/3d-models/animated-dance-floor-neon-lights-440e71d520d94dccbb397a8a7df9bb47) | WwWuengy | The lit dance floor in front of Thamel's clubs |
 | [Rucksack](https://sketchfab.com/3d-models/rucksack-ba8cd12090ce40ca8a649cf6d8cf8096) | sudreyskr | A rucksack for outfits (none wears it now) |
