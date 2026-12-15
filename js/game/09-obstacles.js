@@ -400,13 +400,13 @@ function clearObstacles(){for(const o of activeObs)releaseObs(o);activeObs.lengt
 
 // The pet puppy and the chasing street dogs (built in 07-runner.js before the models' helpers existed) switch to the
 // dog model here, keeping the same controls (g, legs, tail).
-const PUP_RY=Math.PI;   // the puppy model faces +z, so it is turned to run ahead
+const PUP_RY=Math.PI;   // Puffy's model faces +z, so it is turned to run ahead
 (function(){
   if(!MODELS.dog) return;
   const swap=(d,tint,sc)=>{const w=streetDog(tint); if(!w) return; scene.remove(d.g);   // the model faces -z: running ahead with the runner
     const g=new THREE.Group(); g.add(w); g.scale.setScalar(sc); g.visible=false; scene.add(g); d.g=g; d.legs=w.userData.walk.legs; d.tail=new THREE.Group();};
-  const dogM=MODELS.puppy&&walkingModel('puppy',{h:0.6},0.42);
-  if(dogM){scene.remove(pup.g); const g=new THREE.Group(); dogM.rotation.y=PUP_RY; g.add(dogM);   // just the puppy as it is: no mala or tika (the owner's call)
+  const dogM=MODELS.puffy&&walkingModel('puffy',{h:0.72},0.3);   // Puffy, the black-and-white pup (owner's pick, 15 Dec 2026)
+  if(dogM){scene.remove(pup.g); const g=new THREE.Group(); dogM.rotation.y=PUP_RY; g.add(dogM);   // just Puffy as he is: no mala or tika (the owner's call)
     g.visible=false; scene.add(g); pup.g=g; pup.legs=dogM.userData.walk.legs; pup.tail=new THREE.Group();}
   else swap(pup,0xffffff,1.0); chaseDogs.forEach((d,i)=>swap(d,DOG_TINTS[1+i%3],[1.2,1.1,1.0][i]));
 })();

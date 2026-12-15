@@ -50,7 +50,7 @@ const MODEL_CREDITS=[
   {id:'bmask', title:'Nepalese tribal mask', author:'Rigsters', url:'https://sketchfab.com/3d-models/nepalese-tribal-mask-916f5ac8df4849ed910d8b3f5ec455ef'},
   {id:'yetkha', title:'YETKHA BAHAL', author:'Airlift Technology (airliftnepal)', url:'https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1'},
   {id:'chorten', title:'Himalayan Stupa', author:'niraju (Niraju Tamang)', url:'https://sketchfab.com/3d-models/himalayan-stupa-558fac1fa00c43a49f131327ea7f0245'},
-  {id:'puppy', title:'Baby Dog', author:'noahmostafa664', url:'https://sketchfab.com/3d-models/baby-dog-b81a69e333304d30ad9455261fe86aab'},
+  {id:'puffy', title:'cartoon dog', author:'berti_buchsbaum', url:'https://sketchfab.com/3d-models/cartoon-dog-31af844f2b794926bda6336487e81951'},   // Puffy, your pet (since 15 Dec 2026; the Baby Dog puppy before)
   {id:'move-drunk',title:'Drunk Walk (motion only)', author:'nico.chevalier', url:'https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296'},
   {id:'move-rumba',title:'Rumba Dancing (motion only)', author:'kiritouJert', url:'https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f'},
   {id:'shield',title:'Police Shield / RiotShield', author:'StVoronckov', url:'https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1'},

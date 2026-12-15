@@ -25,6 +25,7 @@ const Store={
 };
 // Save data: defaults and v2 → v3 migration live in js/core/save.js (tested in tests/core.test.mjs).
 const LOAD_INFO={}, SAVE=KDCore.loadSave(Store,LOAD_INFO);
+if(!SAVE.owned.includes('pet')){SAVE.owned.push('pet'); SAVE.pet=true;}   // Puffy follows everyone, free (owner's call, 15 Dec 2026); switch him off on the runner screen
 let saveWarned=false;
 /** Saves, and tells the player once if the browser refuses (storage full, private mode limits). */
 const save=()=>{const ok=KDCore.writeSave(Store,SAVE); if(!ok&&!saveWarned&&typeof toast==='function'){saveWarned=true;toast('Your phone storage is full, so progress may not be saved.');} return ok;};

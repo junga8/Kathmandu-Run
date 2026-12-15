@@ -13,7 +13,7 @@ const RUNNERS={
 const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Zombie and Raju were removed at the owner's request; old saves become Majid. Dorje Lama, removed on 13 Dec, came back as Lama Dai on 14 Dec 2026.) */
 const RIG_OF=id=>(RUNNERS[id]&&RUNNERS[id].model)||null;
-const EXTRAS={pet:{name:'Pet Puppy',icon:'',price:400},selfie:{name:'Selfie Stick',icon:'',price:250}};
+const EXTRAS={pet:{name:'Puffy',icon:'',price:0},selfie:{name:'Selfie Stick',icon:'',price:250}};
 const LOOKS={
   aarav:{
     classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x3a2a20,sash:0xe8202a,hat:'topi'},
