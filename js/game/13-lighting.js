@@ -36,7 +36,7 @@ function updateLighting(dt,t){
   scene.fog.near=Math.max(4,45-20*darkness-32*fogF-15*rainF-38*dustF-22*smogF); scene.fog.far=Math.max(scene.fog.near+12,140-35*darkness-55*fogF-30*rainF-70*dustF-38*smogF);
   sunLight.color.copy(a.sun).lerp(b.sun,f).lerp(DUSK,duskF*0.4); if(LINEAR) sunLight.color.multiply(WARM_SUN); sunLight.intensity=lerp(a.si,b.si,f)*(1-0.9*lsF)*(1-0.4*rainF);
   hemi.intensity=lerp(a.hi,b.hi,f)*(1-0.75*lsF)*(LINEAR?1.3:1);   // real colour darkens the shade side: more fill light hemi.color.copy(WHITE).lerp(_c1,0.3); if(LINEAR) hemi.color.multiply(WARM_FILL);
-  headlamp.intensity=darkness*1.9;
+  headlamp.intensity=darkness*1.9; DOG_EYE_MAT.opacity=clamp((darkness-0.3)/0.4,0,1)*0.95;   // dogs' eye-shine (08b-street.js)
   const glow=Math.max(nightF,duskF*0.6)*(1-lsF);
   for(const m of BMATS) m.emissiveIntensity=glow*(LINEAR?0.5:0.9);   // lit windows: filmic needs less to glow
   for(const m of signMats) m.emissiveIntensity=glow*0.55;

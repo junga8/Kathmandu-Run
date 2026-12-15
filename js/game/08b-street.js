@@ -165,9 +165,24 @@ let _dogFrames=null;
 function buildDogPair(){
   _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,[[-0.38,0.25,DOG_RY+0.08,1,0],[0.32,-0.3,DOG_RY-0.06,0.92,2.2]],6,0.6); if(!_dogFrames) return null;
   const g=new THREE.Group(), a=new THREE.Mesh(_dogFrames[0],tintMat('dog',pick(DOG_TINTS))); g.add(a);
-  g.userData.dog=a; g.userData.anim=animDogPair; return g;
+  const e=new THREE.Mesh(dogEyesGeo(),DOG_EYE_MAT); e.visible=false; a.add(e);
+  g.userData.dog=a; g.userData.eyes=e; g.userData.anim=animDogPair; return g;
 }
-function animDogPair(o,t){const a=o.mesh.userData.dog, f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*_dogFrames.length); if(a.geometry!==_dogFrames[f]) a.geometry=_dogFrames[f]; a.position.x=Math.sin(t*0.8+o.ph*6)*0.12;}
+/* Eye-shine: at night a street dog's eyes catch your headlamp and glow green-gold, as they really do. Four small soft
+   quads (two dogs, two eyes each) facing the runner, one shared additive material; drawn only after dark. */
+const DOG_EYE_MAT=new THREE.MeshBasicMaterial({map:puffTex,color:0xc4f25a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+let _dogEyes=null;
+function dogEyesGeo(){   // built by hand: mergeParts keeps no UVs, and the glow needs its soft round texture
+  if(_dogEyes) return _dogEyes; const pos=[], uv=[], idx=[], v=new THREE.Vector3(), up=new THREE.Vector3(0,1,0), r=0.046;
+  for(const [x,z,ry,sc] of [[-0.38,0.25,DOG_RY+0.08,1],[0.32,-0.3,DOG_RY-0.06,0.92]]) for(const ex of [-0.036,0.036]){
+    v.set(ex,0.54,-0.31).applyAxisAngle(up,ry).multiplyScalar(sc); v.x+=x; v.z+=z;   // just in front of the eyes (the model faces -z before turning)
+    const n=pos.length/3; for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){pos.push(v.x+dx*r,v.y+dy*r,v.z); uv.push((dx+1)/2,(dy+1)/2);}
+    idx.push(n,n+1,n+2,n,n+2,n+3);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeBoundingSphere();
+  return _dogEyes=g;
+}
+function animDogPair(o,t){const u=o.mesh.userData, a=u.dog, f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*_dogFrames.length); if(a.geometry!==_dogFrames[f]) a.geometry=_dogFrames[f]; a.position.x=Math.sin(t*0.8+o.ph*6)*0.12;
+  if(u.eyes) u.eyes.visible=DOG_EYE_MAT.opacity>0.02;}
 /** Street dogs asleep in the road, as they are all over the valley: two or three stretched out on their sides in the
  *  sun, taking no notice of the traffic. Jump them. One mesh (one draw call); n = 1 for a single dog on the pavement. */
 const _napGeos={};
