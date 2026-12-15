@@ -4,7 +4,7 @@
    7. RUNNERS — the runners, their wardrobes, extras
    ===================================================================== */
 const RUNNERS={
-  majid:{name:'Majid',model:'majid'},
+  majid:{name:'Pablo',model:'majid'},   // shown as Pablo since 15 Dec 2026 (owner's call); the id stays 'majid' so saves keep working
   hero:{name:'Rajesh Dai',model:'raju'},   // the old Raju model, which also dresses the street people
   biralo:{name:'Biralo Didi',model:'biralo'},
   shila:{name:'Shila',model:'shila'},

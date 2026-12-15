@@ -18,7 +18,7 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
 - **Street life:** street dogs trotting down the road towards you or asleep in it, chickens and dogs walking or napping on the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
 - **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Rajesh Dai dancing on the runner screen.
-- **Runners:** **Majid** (a boy in glasses, a green T-shirt and a chequered scarf), **Rajesh Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit) and **Shila** (a girl in a yellow kurta). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
+- **Runners:** **Pablo** (a boy in glasses, a green T-shirt and a chequered scarf), **Rajesh Dai** (an old-school Nepali film hero in a leather jacket and dark glasses), **Biralo Didi** (a night cat in a catsuit) and **Shila** (a girl in a yellow kurta). **Pet Puppy:** your own puppy, wearing a Kukur Tihar garland and tika.
 - **Bandh:** a protest closes the road: chanting crowds with placards and Nepal flags, burning tyres, then a riot-police line with tear gas drifting through the one gap.
 
 ## Files
@@ -96,7 +96,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Female Leather Jacket - Free Model](https://sketchfab.com/3d-models/female-leather-jacket-free-model-1dc7708fd7bd4ea1b035f4c48dbd7868) | CG StudioX | Biralo Didi's leather jacket |
 | [Majd the Girl](https://sketchfab.com/3d-models/majd-the-girl-839a873262a544c9906f3f5799ca4648) | saadajaj35 | Shila (warmer skin, softer brows, a small smile) |
 | [State Bank Of Pakistan, Low Poly Pakistan Bank](https://sketchfab.com/3d-models/state-bank-of-pakistan-low-poly-pakistan-bank-b04be1f2e7ca47ecb77d9a2b0db6686c) | 00amza | The bank on Putalisadak (its name and flag painted out) |
-| [Majd the Boy](https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917) | saadajaj35 | Majid (warmer skin, deeper colours, a small smile) |
+| [Majd the Boy](https://sketchfab.com/3d-models/majd-the-boy-3ee158cbf94a49789c4a3c3e9df78917) | saadajaj35 | Pablo (warmer skin, deeper colours, a small smile) |
 | [Pine Trees Pack \| PS1 Low Poly](https://sketchfab.com/3d-models/pine-trees-pack-ps1-low-poly-347d7f6122af4bf684f752df2dd0eb5a) | Vova Truestory (FlowOff) | The chir pines of the Nagarjun forest at Raniban |
 | [Tree Animate](https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2) | Node_λrt (RandyGF when downloaded) | The broadleaf trees among them |
 | [garden 3D FBX](https://sketchfab.com/3d-models/garden-3d-fbx-092fc3acf8b14bdab630b205e9ffec10) | Solcito Kawaii 3D (solcito3D) | The flower beds outside Raniban's plant nurseries |

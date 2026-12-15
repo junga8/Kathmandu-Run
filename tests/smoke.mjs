@@ -93,7 +93,7 @@ try {
       const rs=Math.random; try{ for(const r of [0.1,0.5,0.9]){ Math.random=()=>r; buildTempo(); buildSajha(); buildStall(); buildWheels(); buildGate(); buildChaitya(); for(const z of Object.values(Z)) for(let i=0;i<8;i++) buildDecor(z,new THREE.Group(),i%2?1:-1,i); } } finally { Math.random=rs; }
       if(!monkeys.every(m=>m.sync)) throw new Error('monkeys are not the skinned model');
       const keep=[SAVE.runner,SAVE.owned.slice(),{...SAVE.outfits}]; try{ for(const r of Object.keys(RUNNERS)) for(const o of Object.keys(WARDROBE[r])){ SAVE.runner=r; SAVE.owned.push(KDCore.outfitKey(r,o)); SAVE.outfits[r]=o; rebuildRunner(); poseRunner(0.1,1); } } finally { [SAVE.runner,SAVE.owned,SAVE.outfits]=keep; rebuildRunner(); }
-      if(!RUNNERS.majid||!R) throw new Error('Majid missing');
+      if(!RUNNERS.majid||!R) throw new Error('Pablo (majid) missing');
       show('select'); for(const id of RUN_KEYS){ cycleRunner(1); const n=document.getElementById('rName').textContent; if(n!==RUNNERS[SAVE.runner].name||R.who!==SAVE.runner) throw new Error('runner screen: '+SAVE.runner+' shows '+n+' / '+R.who); } show('title');
       show('credits'); if(document.querySelectorAll('#credList .cred').length!==MODEL_CREDITS.length) throw new Error('credits list incomplete'); show('title'); n+' models'`, null],
     ['names after playing', `const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const keep=SAVE.runner;
@@ -101,7 +101,7 @@ try {
         await Promise.race([Promise.all(e.getAnimations({subtree:true}).map(a=>a.finished)),wait(3000)]); await wait(50);   // let the slide-in finish (slow machines draw few frames); a name stuck hidden still fails
         const t=e.firstElementChild||e, c=getComputedStyle(t); if(e.textContent!==RUNNERS[SAVE.runner].name||c.visibility!=='visible'||+c.opacity<0.9) throw new Error('visit '+visit+': the name '+e.textContent+' is '+c.visibility+', opacity '+c.opacity); }
         show('title'); await wait(500); __kd.skipTut(); document.getElementById('btnPlay').click(); for(let i=0;i<200&&state!=='play';i++) await wait(100); await wait(1500); togglePause(); await wait(500); document.getElementById('btnMenu1').click(); await wait(1500); } SAVE.runner=keep; rebuildRunner(); __kd.state`, null],
-    ['start a run as Majid', `SAVE.runner='majid'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
+    ['start a run as Pablo', `SAVE.runner='majid'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
     ['Lucky Chit', `__kd.PW.kite=0; __kd.chit('kite'); for(let i=0;i<100&&!(__kd.PW.kite>0);i++) await new Promise(r=>setTimeout(r,100)); if(!(__kd.PW.kite>0)) throw new Error('the chit did not pay out'); __kd.chit(); ${wait(0.3)}; __kd.chit(); ${wait(2.6)}; __kd.state`, 'chit'],
     ['every power-up', `for(const t of ['shield','chiya','magnet','topi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
