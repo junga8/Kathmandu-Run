@@ -353,10 +353,12 @@ function buildRaju(outfit,id){
  *  rideScooter moves the whole scooter. The legs, arms and head here are pose controls nobody reads, so poseRunner's run
  *  cycle can run over him unchanged. Fitted 1.6 m tall to the top of his helmet camera, turned to face up the road. */
 const RIDE_FIT={ry:Math.PI,h:1.6};
+// the drawing's own flat colours, exactly as painted (no shading, no filmic tone); rideScooter dims them at night. Both sides: Quill strokes have no inside
+const RIDER_MAT=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false});
 function buildRider(id){
   const root=new THREE.Group(), body=new THREE.Group(), ride=new THREE.Group(), g=modelGeo(RIG_OF(id),RIDE_FIT); root.add(body); body.add(ride);
-  const m=new THREE.Mesh(g,RUNNER_MAT), hull=new THREE.Mesh(g,OUTLINE_MAT); hull.visible=false; m.userData.keep=hull.userData.keep=true; ride.add(m,hull);
-  const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.2,0.1,0.04); mask.position.set(-0.02,1.08,-0.42); mask.visible=false; ride.add(mask);   // over his beard
+  const m=new THREE.Mesh(g,RIDER_MAT), hull=new THREE.Mesh(g,OUTLINE_MAT); hull.visible=false; m.userData.keep=hull.userData.keep=true; ride.add(m,hull);
+  const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.24,0.17,0.04); mask.position.set(-0.02,1.035,-0.43); mask.visible=false; ride.add(mask);   // over his nose and smile
   const G=()=>new THREE.Group(), legs=[0,1].map(()=>({hip:G(),knee:G(),ankle:G()})), arms=[0,1].map(()=>({sh:G(),el:G()}));
   return {root,body,legs,arms,head:G(),braid:null,shawlTail:null,hat:null,mask,plate:null,selfie:null,girl:false,hulls:[hull],cape:null,sync:null,skinned:null,rig:null,rigId:RIG_OF(id),face:null,
     ride,duck:0,tip:0,pitch:0,lean:0,exT:0};
@@ -368,6 +370,7 @@ function rideScooter(r,dt,t,going,air,slide,down){
   r.duck+=((slide?1:0)-r.duck)*damp(18,dt); r.tip+=((down?1:0)-r.tip)*damp(5,dt);
   r.pitch+=((air?clamp(P.vy*0.022,-0.25,0.32):0)-r.pitch)*damp(12,dt);
   r.body.rotation.x=r.pitch;
+  const lit=1-0.5*darkness, gold=RUNNER_MAT.emissive; RIDER_MAT.color.setRGB(lit*(1+gold.r*2.4),lit*(1+gold.g*2),lit);   // darker at night; a warm glow with Dal Bhat Power
   r.lean+=(-(LANES[P.lane]-P.x)*0.7-r.lean)*damp(10,dt);   // a lane change is over in a sixth of a second: the lean lingers a little longer
   r.body.rotation.z=r.lean*(1-r.tip)+r.tip*1.3+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   r.ride.scale.set(1+r.duck*0.18,1-r.duck*0.48,1+r.duck*0.18);
