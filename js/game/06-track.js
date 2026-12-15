@@ -92,18 +92,23 @@ function hillside(k,side,fx,o,n,L=7.8){   // L: the slot's length (longer for th
   for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pineAt(k,side*px,px>-1.1?2.4:1.0,rand(-L/2+0.6,L/2-0.6),rand(0.85,1.35));}
   broadleafAt(k,side*rand(-1,2),1.0,rand(-L/2+0.9,L/2-0.9),rand(0.9,1.2));
 }
-/* Raniban's micro stand has a bay just behind it (owner's pick, 15 Dec 2026): a city bus waits there, nose up to the stand.
+/* Raniban's micro stand has a bay just past it (owner's pick, 15 Dec 2026): a city bus at the head of the queue.
    It is JoTrain & MochaRacc's Volgren Optimus, repainted in a plain cream, crimson and blue livery with no operator's name,
    and mirrored: it was built for driving on the right, and in Nepal the doors are on the kerb side. The bay's slot is made
    BUS_BAY long (configureSlot) so the 12 m bus stays out of the next slots. */
 const BUS_BAY=13.6;
-const busBaySlot=(side,idx)=>side<0&&idx+1<SLOTS_PER_SIDE&&(idx+1)%8===6;   // the slot before a micro stand (see buildDecor)
-function busBay(put,fx,o,SW){const b=put('cbus',{len:12.08},fx+o*1.38,SW,0.3,Math.PI); if(b) b.scale.x=-1; return b;}   // 1.4 m out from the wall: clear of the outer lane
+const busBaySlot=(side,idx)=>side<0&&(idx===5||idx===13);   // the slot just past a micro stand (see buildDecor)
+function busBay(put,fx,o,SW){const b=put('cbus',{len:12.08},fx+o*1.38,SW,-0.5,Math.PI); if(b) b.scale.x=-1; return b;}   // 1.4 m out from the wall: clear of the outer lane
 /** A stone water spout (dhunge dhara) on the pavement: sunken basin, carved spout, people filling jerry cans and water pots. */
-function busStop(grp,k,fx,o,SW){
+/* The micro stations' shelter (owner's pick, 15 Dec 2026): Beograd Studio's concrete bus shelter (CC BY 4.0), open side to
+   the road, sized for a 2.4 m pavement (squeezed front to back, so the round windows in its ends read as ovals). */
+const STOP_FIT={h:2.6,len:3.6,w:1.4,ry:Math.PI/2,stretch:true};
+const shelter=(put,x,SW,z,o)=>put('stop3',STOP_FIT,x,SW,z,o>0?0:Math.PI);
+function busStop(grp,k,fx,o,SW,put){
   const X=d=>fx+o*d, zc=2.15, POST=0x2e5a4a, ry=o>0?-Math.PI/2:Math.PI/2;
-  for(const pz of [0.6,3.7]){k.box(0.08,2.25,0.08,POST,X(1.0),SW+1.12,pz); k.box(0.08,2.45,0.08,POST,X(0.08),SW+1.22,pz);}
-  k.box(1.3,0.05,3.35,0x9aa3a8,X(0.55),SW+2.35,zc,0,0,-0.16*o); k.box(0.04,0.14,3.35,POST,X(1.18),SW+2.22,zc);   // tin roof, sloping to the road
+  if(!(put&&shelter(put,X(0.7),SW,zc,o))){   // else the tin-roofed one
+    for(const pz of [0.6,3.7]){k.box(0.08,2.25,0.08,POST,X(1.0),SW+1.12,pz); k.box(0.08,2.45,0.08,POST,X(0.08),SW+1.22,pz);}
+    k.box(1.3,0.05,3.35,0x9aa3a8,X(0.55),SW+2.35,zc,0,0,-0.16*o); k.box(0.04,0.14,3.35,POST,X(1.18),SW+2.22,zc);}   // tin roof, sloping to the road
   k.box(0.42,0.06,2.6,0x2e6b8a,X(0.32),SW+0.46,zc); k.box(0.06,0.34,2.6,0x2e6b8a,X(0.1),SW+0.72,zc);   // a steel bench and its back rail
   for(const pz of [1.0,3.3]) k.box(0.36,0.44,0.05,0x3a3a3a,X(0.32),SW+0.22,pz);
   // the stand's name on a board on two tall posts at its near end, turned to face the oncoming runner
@@ -116,6 +121,17 @@ function busStop(grp,k,fx,o,SW){
   if(MODELS.hiace){const vz=-1.55, stripe=pick([0x1f6fb2,0x1f8a4c,0xc8102e]);   // a microbus pulled in, its conductor calling the route at the door
     k.model('hiace',{len:4.6,w:1.75,h:2.0,stretch:true},X(1.62),SW,vz,Math.PI);   // facing the way the traffic on this side goes for(const dx of [-0.885,0.885]) k.box(0.02,0.12,3.6,stripe,X(1.62)+dx,SW+0.86,vz+0.2);
     person(k,X(0.55),SW,vz+0.6,pick(CLOTH),{ry:-ry});}
+}
+/** A micro station on the Ring Road (owner's pick, 15 Dec 2026): the concrete shelter on the pavement, people waiting,
+ *  one sitting, a sack of vegetables, and the stand's board along the shelter's roof edge, facing the road. */
+function ringStop(grp,k,fx,o,SW,put){
+  const X=d=>fx+o*d, ry=o>0?-Math.PI/2:Math.PI/2;
+  if(!shelter(put,X(0.7),SW,0.4,o)) return false;
+  k.box(0.05,1.06,3.1,0xf4f4f4,X(1.4),SW+3.15,0.4); addSign(grp,'micro',X(1.44),SW+3.15,0.4,o); grp.userData.sign.scale.y=1.19; grp.userData.sign.updateMatrix();   // the board's 3:1, like Raniban's
+  person(k,X(0.45),SW+0.3,rand(-0.4,1.2),pick(CLOTH),{h:1.25,ry});   // sitting in the shelter
+  for(let j=randi(2,4);j>0;j--) person(k,X(rand(1.3,2.0)),SW,rand(-1.6,2.4),pick(CLOTH),{ry:pick([ry,0,Math.PI]),pack:Math.random()<0.4?pick(PACKS):undefined});
+  k.box(0.45,0.5,0.4,0xc8b48a,X(1.6),SW+0.25,-1.2);   // a sack of cauliflowers for the bazaar
+  return true;
 }
 /** Nursery Chowk: an open nursery yard where a house would stand. A raised brick bed of flowers in bloom (Sketchfab's
  *  garden set), stepped shelves of potted plants under a green shade net, saplings in black bags, marigolds along the
@@ -279,15 +295,15 @@ function buildDecor(zi,grp,side,idx){
       for(let j=randi(3,5);j>0;j--) person(k,fx+o*rand(0.5,1.2),SW,rand(0.2,3.2),pick(tops),{h:rand(1.0,1.35),bottom:pick([0x23305e,0x4a4a52]),pack:pick(PACKS),mask:false,ry:pick([0,Math.PI,o*Math.PI/2])});
       const vx=fx+o*1.6, vz=-2.0, Y=0xf2c200; k.box(1.55,1.35,3.6,Y,vx,SW+0.92,vz); k.box(1.57,0.42,3.0,0x2a3a4a,vx,SW+1.3,vz-0.05); k.box(1.57,0.1,3.62,0x1c1c1c,vx,SW+0.62,vz);
       k.box(1.5,0.5,0.05,0x2a3a4a,vx,SW+1.25,vz-1.81); for(const dz of [-1.2,1.2]) for(const dx of [-0.7,0.7]) k.cyl(0.3,0.2,0x1c1c1c,vx+dx,SW+0.3,vz+dz,10,0,0,Math.PI/2);
-    } else if(v===5&&busBaySlot(side,idx)&&MODELS.cbus){   // the bay behind the micro stand: a city bus waiting its turn
+    } else if(v===5&&busBaySlot(side,idx)&&MODELS.cbus){   // the bay just past the micro stand: a city bus at the head of the queue
       grp.userData.open=true; hillside(k,side,fx,o,randi(4,6),BUS_BAY); busBay(put,fx,o,SW);
-    } else if((v===5&&side<0)||(v===7&&side>0)){   // a gap between the houses: the green hillside
+    } else if(v===4&&side<0&&idx<16){   // the micro stand, just past the Radha Krishna temple (owner's guide, 15 Dec 2026): a shelter cut into the hillside, a bench, people waiting, a microbus pulled in at the kerb
+      grp.userData.open=true; hillside(k,side,fx,o,randi(2,3)); busStop(grp,k,fx,o,SW,put);
+    } else if((v===5&&side<0)||(v===6&&side<0)||(v===7&&side>0)){   // a gap between the houses: the green hillside
       grp.userData.open=true; hillside(k,side,fx,o,randi(3,5));
       if(Math.random()<0.4&&MODELS.dog) k.model('dog',{len:0.85},fx+o*1.6,SW,rand(-2,2),rand(0,6));   // a street dog asleep on the warm pavement
     } else if(v===2&&side>0){   // Nursery Chowk: a nursery yard in the gap between the houses
       grp.userData.open=true; nurseryYard(grp,k,fx,o,SW);
-    } else if(v===6&&side<0){   // a microbus stop cut into the hillside: a tin-roofed shelter against the stone wall, a bench, people waiting, a microbus pulled in at the kerb
-      grp.userData.open=true; hillside(k,side,fx,o,randi(2,3)); busStop(grp,k,fx,o,SW);
     } else if(v===7){   // a dhunge dhara below a house: the water spouts the chowk is named after
       dhungeDhara(k,fx,o,SW,1);
     } else if(v===1){   // a family house behind its gate: a painted metal gate, pots of flowers on the wall, a scooter
@@ -316,7 +332,9 @@ function buildDecor(zi,grp,side,idx){
     }
     for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx-o*0.25,1.0,rand(-3.2,3.2),o);   // the forest's rhesus monkeys sit along the wall
   } else if(key==='ring'){
-    if(idx%2===0){ // billboard on poles
+    const stop=((idx===5||idx===13)&&side<0||idx===21&&side>0)&&ringStop(grp,k,fx,o,SW,put);   // a micro station now and then, mostly on the left (the way the traffic goes)
+    if(stop){}
+    else if(idx%2===0){ // billboard on poles
       for(const pz of [-1.8,1.8]) k.box(0.15,4.6,0.15,0x5a5a5a,fx+o*1.2,2.3,pz);
       addSign(grp,'ring',fx+o*1.25,4.6,0,o,true);
     } else if(idx%8===1) tyreStall(k,fx,o,SW);
@@ -324,7 +342,7 @@ function buildDecor(zi,grp,side,idx){
       for(let zz=-2.4;zz<=2.41;zz+=1.2) k.cyl(0.05,5,0xc8a060,fx+o*0.5,2.5,zz,5);
       for(let yy=1;yy<5;yy+=1.2) k.cyl(0.04,5.2,0xb89050,fx+o*0.5,yy,0,5,Math.PI/2,0,0);
     }
-    for(let i=0;i<3;i++) k.box(0.6,0.3,0.4,0xa0452c,fx+o*rand(1.2,2.2),SW+0.15+i*0.3,rand(-2.5,-1.5));
+    if(!stop) for(let i=0;i<3;i++) k.box(0.6,0.3,0.4,0xa0452c,fx+o*rand(1.2,2.2),SW+0.15+i*0.3,rand(-2.5,-1.5));
     grp.userData.dust=true;
   }
   grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)

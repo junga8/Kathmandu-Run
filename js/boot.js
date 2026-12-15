@@ -35,8 +35,8 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puffy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall'];
-  var MODEL_TEX = { bank: 1, puffy: 1, cbus: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
+  var MODEL_IDS = ['stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puffy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall'];
+  var MODEL_TEX = { bank: 1, puffy: 1, cbus: 1, stop3: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
     pine1: 'pine.png', pine2: 'pine.png', pine3: 'pine.png', broadleaf1: 'broadleaf.png', broadleaf2: 'broadleaf.png', broadleaf3: 'broadleaf.png', stonewall: 1 };   // a name: a shared texture (PNG: see-through leaves)
   window.KD_MODEL_DATA = {};
   function loadModel(id) {

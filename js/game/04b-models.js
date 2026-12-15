@@ -50,6 +50,7 @@ const MODEL_CREDITS=[
   {id:'bmask', title:'Nepalese tribal mask', author:'Rigsters', url:'https://sketchfab.com/3d-models/nepalese-tribal-mask-916f5ac8df4849ed910d8b3f5ec455ef'},
   {id:'yetkha', title:'YETKHA BAHAL', author:'Airlift Technology (airliftnepal)', url:'https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1'},
   {id:'chorten', title:'Himalayan Stupa', author:'niraju (Niraju Tamang)', url:'https://sketchfab.com/3d-models/himalayan-stupa-558fac1fa00c43a49f131327ea7f0245'},
+  {id:'stop3', title:'Soviet Bus Stop 3', author:'Beograd Studio', url:'https://sketchfab.com/3d-models/soviet-bus-stop-3-ebcbdaab6b0f4f5596f70807832b0381'},   // the micro stations' shelter (15 Dec 2026)
   {id:'cbus', title:'Australian Bus Pack! Volgren Optimus Buses LHD', author:'JoTrain The Aussie & MochaRacc', url:'https://sketchfab.com/3d-models/australian-bus-pack-volgren-optimus-buses-lhd-54e75346887f41feb7545eac2eac04f8'},   // the bus at Raniban's micro stand, repainted (15 Dec 2026)
   {id:'dogjr', ids:['dogjr','dogbh','dogbt','dogmal'], title:'low poly dog pack', author:'compost the second', lic:'CC BY-SA 4.0', url:'https://sketchfab.com/3d-models/low-poly-dog-pack-b27eaa571da14c3b93bf664fe7d950c8'},   // five breeds among the street dogs (15 Dec 2026)
   {id:'puffy', title:'cartoon dog', author:'berti_buchsbaum', url:'https://sketchfab.com/3d-models/cartoon-dog-31af844f2b794926bda6336487e81951'},   // Puffy, your pet (since 15 Dec 2026; the Baby Dog puppy before)

@@ -1,6 +1,6 @@
 // Momo Run service worker: caches the game so it loads instantly and works offline.
 // Updates arrive automatically (network first); bump CACHE when files are added or removed so old copies are cleared.
-const CACHE = 'momo-run-v95';
+const CACHE = 'momo-run-v96';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js', 'js/boot.js', 'js/core/collide.js', 'js/core/festivals.js',
   'js/core/index.js', 'js/core/physics.js', 'js/core/powerups.js', 'js/core/rng.js', 'js/core/save.js',
@@ -16,7 +16,7 @@ const SHELL = [
   'assets/models/chiya.kdm', 'assets/models/cart.kdm', 'assets/models/bell.kdm', 'assets/models/raju.kdm', 'assets/models/topi.kdm', 'assets/models/topi.jpg',
   'assets/models/monkey.kdm', 'assets/models/shrine.kdm', 'assets/models/shrine.jpg',
   'assets/models/stupa.kdm', 'assets/models/stupa.jpg', 'assets/models/bhairav.kdm', 'assets/models/bhairav.jpg', 'assets/models/kastha.kdm',
-  'assets/models/dog.kdm', 'assets/models/cbus.kdm', 'assets/models/cbus.jpg', 'assets/models/dogjr.kdm', 'assets/models/dogbh.kdm', 'assets/models/dogbt.kdm', 'assets/models/dogmal.kdm', 'assets/models/hen.kdm', 'assets/models/hiace.kdm', 'assets/models/tanker.kdm',
+  'assets/models/dog.kdm', 'assets/models/stop3.kdm', 'assets/models/stop3.jpg', 'assets/models/cbus.kdm', 'assets/models/cbus.jpg', 'assets/models/dogjr.kdm', 'assets/models/dogbh.kdm', 'assets/models/dogbt.kdm', 'assets/models/dogmal.kdm', 'assets/models/hen.kdm', 'assets/models/hiace.kdm', 'assets/models/tanker.kdm',
   'assets/models/scooter.kdm', 'assets/models/shield.kdm', 'assets/models/maruti.kdm', 'assets/models/rucksack.kdm', 'assets/models/bandana.kdm', 'assets/models/biralo_jacket.kdm', 'assets/models/shila.kdm', 'assets/models/lama.kdm', 'assets/models/pine1.kdm', 'assets/models/pine2.kdm', 'assets/models/pine3.kdm', 'assets/models/pine.png', 'assets/models/broadleaf1.kdm', 'assets/models/broadleaf2.kdm', 'assets/models/broadleaf3.kdm', 'assets/models/broadleaf.png', 'assets/models/garden.kdm', 'assets/models/stonewall.kdm', 'assets/models/stonewall.jpg', 'assets/models/bank.kdm', 'assets/models/bank.jpg', 'assets/models/majid.kdm', 'assets/models/shades.kdm', 'assets/models/nandi.kdm', 'assets/models/bmask.kdm', 'assets/models/yetkha.kdm', 'assets/models/chorten.kdm', 'assets/models/puffy.kdm', 'assets/models/puffy.jpg', 'assets/models/people.kdm', 'assets/models/topip.kdm', 'assets/models/biralo.kdm', 'assets/models/discoball.kdm', 'assets/models/dancefloor.kdm',
   'assets/fonts/baloo2-latin.woff2', 'assets/fonts/baloo2-devanagari.woff2', 'assets/textures/lungta-mantra.png', 'assets/textures/raniban-road.jpg', 'assets/textures/raniban-decals.png'
 ];
