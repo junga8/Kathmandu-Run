@@ -50,6 +50,7 @@ const MODEL_CREDITS=[
   {id:'bmask', title:'Nepalese tribal mask', author:'Rigsters', url:'https://sketchfab.com/3d-models/nepalese-tribal-mask-916f5ac8df4849ed910d8b3f5ec455ef'},
   {id:'yetkha', title:'YETKHA BAHAL', author:'Airlift Technology (airliftnepal)', url:'https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1'},
   {id:'chorten', title:'Himalayan Stupa', author:'niraju (Niraju Tamang)', url:'https://sketchfab.com/3d-models/himalayan-stupa-558fac1fa00c43a49f131327ea7f0245'},
+  {id:'baloon', title:'Balen', author:'riteshregmi06', url:'https://sketchfab.com/3d-models/balen-30ea3e80aace4a238d2a9f1b6310c163'},   // Baloon, the runner in namaste (15 Dec 2026)
   {id:'guddu', title:'Fast Boy in Quill', author:'Allen.Michael', url:'https://sketchfab.com/3d-models/fast-boy-in-quill-d2850f50920e44889ada8053eef90b09'},   // Guddu, the runner on a scooter (15 Dec 2026)
   {id:'dhara', title:'daharaha', author:'riteshregmi06', url:'https://sketchfab.com/3d-models/daharaha-682ab5758f48427f9e46c6d194924627'},   // the rebuilt Dharahara on the New Road skyline (15 Dec 2026)
   {id:'stop3', title:'Soviet Bus Stop 3', author:'Beograd Studio', url:'https://sketchfab.com/3d-models/soviet-bus-stop-3-ebcbdaab6b0f4f5596f70807832b0381'},   // the micro stations' shelter (15 Dec 2026)

@@ -9,7 +9,8 @@ const RUNNERS={
   biralo:{name:'Biralo Didi',model:'biralo'},
   shila:{name:'Shila',model:'shila'},
   lama:{name:'Lama Dai',model:'lama'},   // the warrior monk, back on the owner's request (14 Dec 2026), exactly as its maker dressed him
-  guddu:{name:'Guddu',model:'guddu',ride:true},   // the momo-delivery boy on his scooter (owner's pick, 15 Dec 2026): he rides, he doesn't run (see buildRider)
+  guddu:{name:'Guddu',model:'guddu',ride:true},
+  baloon:{name:'Baloon',model:'baloon'},   // riteshregmi06's scan "Balen", in as Baloon on the owner's explicit call (15 Dec 2026): he runs with his hands held in namaste   // the momo-delivery boy on his scooter (owner's pick, 15 Dec 2026): he rides, he doesn't run (see buildRider)
 };
 const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Zombie and Raju were removed at the owner's request; old saves become Majid. Dorje Lama, removed on 13 Dec, came back as Lama Dai on 14 Dec 2026.) */
@@ -39,6 +40,7 @@ const RUN_STYLE={
   lama:  {cad:1.14,hip:1.08,knee:1.85,arm:0.9, fwd:0.25,elbow:1.75,out:0,   lean:-0.22,bob:0.05,twist:0.06,float:0},   // a kung-fu sprint: low, fists tight at the chest
   shila: {cad:1.12,hip:0.95,knee:1.5, arm:0.95,fwd:0.2, elbow:1.35,out:0.08,lean:-0.06,bob:0.1, twist:0.2, float:0},   // light and springy: free legs, high heels behind, elbows tucked
   guddu: {cad:1.5, hip:0,   knee:0,   arm:0,   fwd:0,   elbow:0,   out:0,   lean:0,    bob:0.014,twist:0,  float:0},   // on his scooter: no legs to swing, the bob is the road's bumps
+  baloon:{cad:1.0, hip:0.9, knee:1.3, arm:0,   fwd:0,   elbow:0,   out:0,   lean:-0.04,bob:0.08, twist:0.1, float:0},   // a steady jog; his arms stay in namaste (the scan's hands are one piece), so the arm values move nothing
 };
 // every runner's outfits come from one table, the wardrobe (js/core/wardrobe.js); aarav and maya above are the hand-built stand-in
 const WARDROBE=KDCore.WARDROBE;
@@ -284,6 +286,9 @@ function skinnedRig(id,colours,mat,outlineMat){
   return {body,mesh,hull,bones,ix,restW,restP,holder,armDown,drive};
 }
 const RAJU_AT={Hips:[0,0.924,0],Head:[0,1.508,0],Spine2:[0,1.272,0.023]};   // where Raju's bones are: hats, masks and capes are placed for him
+/** Where the Dal Bhat hero suit sits (Raju's numbers, shifted onto each body by its Spine2): the cape's top bar on the back,
+ *  the thali badge on the chest, and the cape's width. Baloon is deeper in the chest and back than Raju, so his own. */
+const SUIT_FIT={raju:{w:0.3,cape:[0,1.42,0.11],emblem:[0,1.27,-0.135]}, baloon:{w:0.36,cape:[0,1.574,0.193],emblem:[0,1.424,-0.123]}};
 /** Where things sit on a face and neck, measured on each body (model space, the face looks down −z): glasses and
  *  bandana (model origins), moustache, tika, the ring-road mask, and the scarf round the neck with its tail. */
 const FACE_FIT={
@@ -292,6 +297,7 @@ const FACE_FIT={
   // Lama Dai: eyes and brows (his file's own eyeballs are left out: the export puts them above his head; the iris is the amber of its eye texture)
   lama:{shades:[0,1.645,-0.1],bandana:[0,1.5,-0.05],mous:[0,1.585,-0.125],mousSide:-0.115,tika:[0,1.69,-0.105],mask:[0,1.58,-0.13],scarf:[0,1.5,0.0],tail:[0.04,1.38,-0.1],
     eyes:{y:1.643,x:0.036,z:-0.0915,r:0.0135,brow:[1.665,-0.1055]}},
+  baloon:{shades:[0,1.608,-0.085],bandana:[0,1.47,-0.05],mous:[0,1.57,-0.095],mousSide:-0.088,tika:[0,1.66,-0.09],mask:[0,1.55,-0.1],scarf:[0,1.42,0.03],tail:[0.04,1.3,-0.08]},   // the mask sits between his face and his namaste hands
   majid:{shades:[0,1.41,-0.11],bandana:[0,1.25,-0.05],mous:[0,1.36,-0.14],mousSide:-0.13,tika:[0,1.46,-0.13],mask:[0,1.34,-0.137],scarf:[0,1.25,0.0],tail:[0.04,1.13,-0.1]},
 };
 function buildRaju(outfit,id){
@@ -333,7 +339,7 @@ function buildRaju(outfit,id){
   if(L.hat==='topi'){hat=modelMesh('topi',{len:0.255}); if(hat){hat.userData.keep=true; hat.position.set(0,1.585,-0.045); hat.rotation.x=0.12; headH.add(hat);}}
   const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.12,0.065,0.03); mask.position.set(...FF.mask); mask.visible=false; faceH.add(mask);
   const face=FF.eyes?buildFace(faceH,FF.eyes):null;
-  const cape=addHeroSuit(holder('Spine2'),chestH,0.3,0.74); cape.position.set(0,1.42,0.11); cape.userData.emblem.position.set(0,1.27,-0.135);
+  const SF=SUIT_FIT[mid]||SUIT_FIT.raju, cape=addHeroSuit(holder('Spine2'),chestH,SF.w,0.74); cape.position.set(...SF.cape); cape.userData.emblem.position.set(...SF.emblem);
   let selfie=null;
   if(SAVE.selfie&&L.selfie){const hb=bones[ix('RightHand')];   // only the tourist look carries the stick
     selfie=new THREE.Group();hb.add(selfie);

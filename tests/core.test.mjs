@@ -160,7 +160,7 @@ test('a v2 save migrates to v3 without losing progress', () => {
 });
 
 test('every runner has a wardrobe: a free classic and priced outfits', () => {
-  for (const r of ['majid', 'hero', 'biralo', 'shila', 'lama', 'guddu']) {
+  for (const r of ['majid', 'hero', 'biralo', 'shila', 'lama', 'guddu', 'baloon']) {
     const W = WARDROBE[r]; assert.ok(W && W.classic, r); assert.equal(W.classic.price, 0);
     for (const id of Object.keys(W)) { assert.equal(typeof W[id].name, 'string'); assert.ok(W[id].price >= 0); assert.equal(typeof W[id].look, 'object'); }
   }

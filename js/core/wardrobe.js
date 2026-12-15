@@ -30,6 +30,9 @@ export const WARDROBE = {
   guddu: {   // the momo-delivery boy on his scooter (owner, 15 Dec 2026): his maker's own look, nothing changed
     classic: { name: 'Delivery Rider', price: 0, look: { orig: true } },
   },
+  baloon: {   // Baloon (owner, 15 Dec 2026): the scan's own clothes, a pink dhaka vest over a white T-shirt and denim shorts
+    classic: { name: 'Dhaka Vest', price: 0, look: { orig: true } },
+  },
 };
 
 /** What an outfit is called in `save.owned`. Classic is everyone's and needs no key of its own. */
