@@ -56,11 +56,19 @@ function harmika(s,y){const em=new THREE.MeshLambertMaterial({map:eyesTex,fog:fa
 const landmarks=[];
 /** zone: the zone index it rises in, or a list of them. */
 function addLandmark(zone,group,x,z){group.position.set(x,-90,z);group.visible=false;scene.add(group);const zs=Array.isArray(zone)?zone:null;landmarks.push({zone:zs?zs[0]:zone,zones:zs,group,pres:0,baseX:x,baseZ:z});}
-addLandmark(Z.newroad,(()=>{const g=new THREE.Group(),k=new Kit(); // Dharahara tower & Ratna Park trees
-  k.box(16,3,16,0xd8d2c4,0,1.5,0); k.cyl(4.2,46,0xf4f2ec,0,26,0,12,0,0,0,1.25); k.cyl(5.2,1.2,0xdedbd2,0,36,0,12); k.cyl(3.4,8,0xf4f2ec,0,53,0,12,0,0,0,1.2);
-  k.cyl(4.2,1,0xdedbd2,0,57.5,0,12); k.cone(3.2,7,0xe9e6dd,0,61.5,0,12); k.cone(0.4,4,0xd4a72c,0,66,0,6);
+addLandmark(Z.newroad,(()=>{const g=new THREE.Group(),k=new Kit(),t=new Kit(); // Dharahara tower & Ratna Park trees
+  t.box(16,3,16,0xd8d2c4,0,1.5,0); t.cyl(4.2,46,0xf4f2ec,0,26,0,12,0,0,0,1.25); t.cyl(5.2,1.2,0xdedbd2,0,36,0,12); t.cyl(3.4,8,0xf4f2ec,0,53,0,12,0,0,0,1.2);
+  t.cyl(4.2,1,0xdedbd2,0,57.5,0,12); t.cone(3.2,7,0xe9e6dd,0,61.5,0,12); t.cone(0.4,4,0xd4a72c,0,66,0,6);
   for(let i=0;i<14;i++) k.sph(rand(3,5),pick([0x2f6b2a,0x3c7f33]),rand(-40,-12),rand(1,4),rand(-10,10),6);
-  g.add(k.build(VC_FAR));return g;})(),38,-230);
+  const tw=t.build(VC_FAR); g.add(k.build(VC_FAR),tw); g.userData.tower=tw; return g;})(),38,-230);
+/** The rebuilt Dharahara (owner's pick, 15 Dec 2026): riteshregmi06's model, cut down to the tower on a corner of its
+ *  plaza and baked to vertex colours like the other skyline landmarks, takes the hand-built tower's place once the late
+ *  models are in. It shows wherever the New Road skyline does: Putalisadak, Maitighar, the road below Swayambhu and
+ *  Sundhara (the Dharahara stage, where the climb circles it). */
+function upgradeDharahara(){
+  const L=landmarks.find(l=>l.zone===Z.newroad), u=L&&L.group.userData; if(!u||!u.tower||u.model||!MODELS.dhara) return;
+  const m=new THREE.Mesh(modelGeo('dhara',{h:70}),VC_FAR); L.group.add(m); u.tower.visible=false; u.model=m;
+}
 addLandmark(Z.basantapur,(()=>{const g=new THREE.Group(),k=new Kit();
   for(let i=0;i<6;i++){const w=34-i*3;k.box(w,2,w,i%2?0x9a9283:0x8d8476,0,i*2+1,0);}
   pagodaParts(k,4,0,0,12); pagodaParts(k,2.2,-34,8,0); pagodaParts(k,2.4,36,4,0); g.add(k.build(VC_FAR));return g;})(),0,-200);

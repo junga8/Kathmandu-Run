@@ -213,6 +213,7 @@ const reserved=(l,d)=>d<bikeBlock[l];
  *  fallbacks so they are rebuilt with the real models. What is on screen now stays until it is recycled. */
 function refreshAfterModels(){
   if(R.who!==SAVE.runner) rebuildRunner();   // picked while the model was still on its way (someone else stood in), or try once more if it never came
+  upgradeDharahara();   // the skyline's hand-built tower gives way to the model
   for(const t in pools){const p=pools[t]; for(let i=p.length-1;i>=0;i--){const o=p[i]; if(o.active){o.stale=true;continue;} world.remove(o.mesh); p.splice(i,1);}}
   for(const s of slots) for(let zi=0;zi<s.zg.length;zi++) if(s.zg[zi]){if(zi!==s.zone){s.g.remove(s.zg[zi]);s.zg[zi]=null;} else s.zg[zi].userData.stale=true;}   // the place on screen is rebuilt as each slot comes round again
   decorZ=0; decorI=0;   // the background builder makes the other places' decor again
