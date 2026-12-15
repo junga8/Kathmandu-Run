@@ -93,9 +93,9 @@ function walkingModel(id,fit,legFrac,matOverride){
     }
     const geos=lists.map(l=>{const g=new THREE.BufferGeometry();for(const k in src.attributes)g.setAttribute(k,src.attributes[k]);
       g.setIndex(new THREE.BufferAttribute(P_.count>65535?new Uint32Array(l):new Uint16Array(l),1));g.computeBoundingSphere();return g;});
-    sp=_walkSplit[id]={geos,top,piv:[0,1,2,3].map(q=>n[q]?[sx[q]/n[q],sz[q]/n[q]]:[0,0])};
-    if(n.some(c=>c===0)) return null;
+    sp=_walkSplit[id]={geos,top,piv:[0,1,2,3].map(q=>n[q]?[sx[q]/n[q],sz[q]/n[q]]:[0,0]),bad:n.some(c=>c===0)};
   }
+  if(sp.bad) return null;   // a leg quarter came out empty: no walking version (it used to return one with a leg missing on later calls)
   const mat=matOverride||MODELS[id].mat, g=new THREE.Group(), body=new THREE.Group(); g.add(body); body.add(new THREE.Mesh(sp.geos[4],mat));
   const legs=[0,1,2,3].map(q=>{const p=new THREE.Group(),m=new THREE.Mesh(sp.geos[q],mat),[x,z]=sp.piv[q];
     p.position.set(x,sp.top,z); m.position.set(-x,-sp.top,-z); p.add(m); body.add(p); return p;});

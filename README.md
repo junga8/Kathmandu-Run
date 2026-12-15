@@ -79,6 +79,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Police Shield / RiotShield](https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1) | StVoronckov | Riot-police shields in a bandh |
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
 | [cartoon dog](https://sketchfab.com/3d-models/cartoon-dog-31af844f2b794926bda6336487e81951) | berti_buchsbaum | Puffy, the pup who runs with you |
+| [low poly dog pack](https://sketchfab.com/3d-models/low-poly-dog-pack-b27eaa571da14c3b93bf664fe7d950c8) (CC BY-SA 4.0) | compost the second | The Jack Russell, basset hound, bull terrier and malamute among the street dogs |
 | [Free Pack - Lowpoly People](https://sketchfab.com/3d-models/free-pack-lowpoly-people-6c13a4d1d04943e487313f377b4f3548) | PolyOne Studio (polyone) | The shopkeepers and passers-by, dressed in kurta suruwal, saris, daura suruwal and dhaka topis |
 | [Catwoman](https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc) | DshGames | The runner Biralo Didi |
 | [Mount Everest, Himalayan Mountains](https://sketchfab.com/3d-models/mount-everest-himalayan-mountains-d7ff695074b847b9b71744ebf20b82ea) | Nate Loper (ArizonaGuide) | Not used since 14 Dec 2026 (the far skyline is now painted); the file stays in the repo |

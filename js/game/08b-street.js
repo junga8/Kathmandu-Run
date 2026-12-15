@@ -162,11 +162,23 @@ function buildNewYear(){
 }
 /** Two street dogs trotting down the road towards you, side by side. One mesh: baked gait frames. */
 let _dogFrames=null;
+/* More dogs (owner's pick, 15 Dec 2026): besides the street dog, four breeds from compost the second's low poly dog pack
+   (CC BY-SA 4.0): a Jack Russell, a basset hound, a bull terrier and a malamute, each in its own colours. (The pack's
+   bullmastiff is left out: its hind legs stand together, so they can't be split and swung.) [model id, fitted height (m),
+   leg fraction, stride]. Sized near the street dog's 0.6 m so a pair reads as the same thing to jump. They face -z, like it. */
+const BREEDS=[['dogjr',{h:0.5},0.3,0.6],['dogbh',{h:0.5},0.12,0.3],['dogbt',{h:0.55},0.3,0.6],['dogmal',{h:0.62},0.35,0.6]];   // + stride (rad): the basset shuffles
+const _breedPairs={}, _breedOnes={};
+const PAIR_AT=[[-0.38,0.25,DOG_RY+0.08,1,0],[0.32,-0.3,DOG_RY-0.06,0.92,2.2]];
+/** A breed that has loaded, or null (about half the time, or before the pack arrives: then it's the street dog). */
+function pickBreed(){const ok=BREEDS.filter(b=>MODELS[b[0]]); return ok.length&&Math.random()<0.45?pick(ok):null;}
 function buildDogPair(){
-  _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,[[-0.38,0.25,DOG_RY+0.08,1,0],[0.32,-0.3,DOG_RY-0.06,0.92,2.2]],6,0.6); if(!_dogFrames) return null;
+  const br=pickBreed();
+  if(br){const [id,fit,lf,st]=br, fr=_breedPairs[id]||(_breedPairs[id]=gaitFrames(id,fit,lf,PAIR_AT,6,st));
+    if(fr){const g=new THREE.Group(), a=new THREE.Mesh(fr[0],MODELS[id].mat); g.add(a); g.userData.dog=a; g.userData.frames=fr; g.userData.anim=animDogPair; return g;}}
+  _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,PAIR_AT,6,0.6); if(!_dogFrames) return null;
   const g=new THREE.Group(), a=new THREE.Mesh(_dogFrames[0],tintMat('dog',pick(DOG_TINTS))); g.add(a);
   const e=new THREE.Mesh(dogEyesGeo(),DOG_EYE_MAT); e.visible=false; a.add(e);
-  g.userData.dog=a; g.userData.eyes=e; g.userData.anim=animDogPair; return g;
+  g.userData.dog=a; g.userData.frames=_dogFrames; g.userData.eyes=e; g.userData.anim=animDogPair; return g;
 }
 /* Eye-shine: at night a street dog's eyes catch your headlamp and glow green-gold, as they really do. Four small soft
    quads (two dogs, two eyes each) facing the runner, one shared additive material; drawn only after dark. */
@@ -181,7 +193,7 @@ function dogEyesGeo(){   // built by hand: mergeParts keeps no UVs, and the glow
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeBoundingSphere();
   return _dogEyes=g;
 }
-function animDogPair(o,t){const u=o.mesh.userData, a=u.dog, f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*_dogFrames.length); if(a.geometry!==_dogFrames[f]) a.geometry=_dogFrames[f]; a.position.x=Math.sin(t*0.8+o.ph*6)*0.12;
+function animDogPair(o,t){const u=o.mesh.userData, a=u.dog, F=u.frames, f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*F.length); if(a.geometry!==F[f]) a.geometry=F[f]; a.position.x=Math.sin(t*0.8+o.ph*6)*0.12;
   if(u.eyes) u.eyes.visible=DOG_EYE_MAT.opacity>0.02;}
 /** Street dogs asleep in the road, as they are all over the valley: two or three stretched out on their sides in the
  *  sun, taking no notice of the traffic. Jump them. One mesh (one draw call); n = 1 for a single dog on the pavement. */
@@ -213,7 +225,9 @@ function buildHens(){const g=new THREE.Group(); for(let i=0;i<randi(1,2);i++){co
 let _paveDog=null;
 function walker(frames,tint,id){const g=new THREE.Group(), m=new THREE.Mesh(frames[0],tintMat(id,tint)); g.add(m);
   g.userData.anim=(o)=>{const f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*frames.length); if(m.geometry!==frames[f]) m.geometry=frames[f];}; return g;}
-function buildPaveDog(){_paveDog=_paveDog||gaitFrames('dog',DOG_FIT,0.34,[[0,0,DOG_RY,1.15,0]],6,0.6); return _paveDog?walker(_paveDog,pick(DOG_TINTS),'dog'):buildScooters();}
+function buildPaveDog(){const br=pickBreed();
+  if(br){const [id,fit,lf,st]=br, fr=_breedOnes[id]||(_breedOnes[id]=gaitFrames(id,fit,lf,[[0,0,DOG_RY,1.15,0]],6,st)); if(fr) return walker(fr,0xffffff,id);}
+  _paveDog=_paveDog||gaitFrames('dog',DOG_FIT,0.34,[[0,0,DOG_RY,1.15,0]],6,0.6); return _paveDog?walker(_paveDog,pick(DOG_TINTS),'dog'):buildScooters();}
 
 /* ---- People moving to real motion capture (MOVES, 08a-moves.js) on the Raju rig: one skinned mesh each, keyframes blended live ---- */
 const _moveQ={}, _lookCols={};
