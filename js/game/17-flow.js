@@ -461,6 +461,7 @@ function poseRunner(dt,t){
   r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?-0.12+St.lean:0);
   if(P.tumbleT>0) r.body.rotation.y+=Math.PI*4*(1-P.tumbleT/0.55);   // losing a life: a dizzy double spin, then back to running
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
+  if(r.ride) rideScooter(r,dt,t,running&&!cheer,air,slide,down);   // Guddu rides: the whole scooter moves instead (07-runner.js)
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
   if(r.face) faceExpr(r.face,dt,P.stumbleT>0||P.tumbleT>0||down);   // eyes blink; hit or caught, they go wide
   if(r.sync) r.sync();   // skinned runner: copy the pose onto the bones

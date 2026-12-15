@@ -80,6 +80,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
 | [cartoon dog](https://sketchfab.com/3d-models/cartoon-dog-31af844f2b794926bda6336487e81951) | berti_buchsbaum | Puffy, the pup who runs with you |
 | [low poly dog pack](https://sketchfab.com/3d-models/low-poly-dog-pack-b27eaa571da14c3b93bf664fe7d950c8) (CC BY-SA 4.0) | compost the second | The Jack Russell, basset hound, bull terrier and malamute among the street dogs |
+| [Fast Boy in Quill](https://sketchfab.com/3d-models/fast-boy-in-quill-d2850f50920e44889ada8053eef90b09) | Allen.Michael | Guddu, the runner on a scooter |
 | [daharaha](https://sketchfab.com/3d-models/daharaha-682ab5758f48427f9e46c6d194924627) | riteshregmi06 | The rebuilt Dharahara on the New Road skyline |
 | [Soviet Bus Stop 3](https://sketchfab.com/3d-models/soviet-bus-stop-3-ebcbdaab6b0f4f5596f70807832b0381) | Beograd Studio | The micro stations' shelters on the Ring Road and in Raniban |
 | [Australian Bus Pack! Volgren Optimus Buses LHD](https://sketchfab.com/3d-models/australian-bus-pack-volgren-optimus-buses-lhd-54e75346887f41feb7545eac2eac04f8) | JoTrain The Aussie & MochaRacc | The city bus waiting at Raniban's micro stand (repainted) |

@@ -35,7 +35,7 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['dhara', 'stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puffy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall'];
+  var MODEL_IDS = ['dhara', 'stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puffy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'guddu', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall'];
   var MODEL_TEX = { bank: 1, puffy: 1, cbus: 1, stop3: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
     pine1: 'pine.png', pine2: 'pine.png', pine3: 'pine.png', broadleaf1: 'broadleaf.png', broadleaf2: 'broadleaf.png', broadleaf3: 'broadleaf.png', stonewall: 1 };   // a name: a shared texture (PNG: see-through leaves)
   window.KD_MODEL_DATA = {};
@@ -51,7 +51,7 @@
   var FIRST = ['topi', 'monkey', 'dog', 'puffy', 'people', 'topip'];
   try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
     var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
-    var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', lama: 'lama' };   // runners built from a skinned model
+    var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', lama: 'lama', guddu: 'guddu' };   // runners built from a model (Guddu's has no skeleton: he rides)
     FIRST.push(RIG[saved.runner] || 'majid');   // new players (and removed runners) start as Majid
     if (saved.runner === 'biralo') FIRST.push('biralo_jacket');   // her leather jacket, so it doesn't pop on late
   } catch (e) { FIRST.push('majid'); }

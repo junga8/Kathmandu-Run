@@ -9,6 +9,7 @@ const RUNNERS={
   biralo:{name:'Biralo Didi',model:'biralo'},
   shila:{name:'Shila',model:'shila'},
   lama:{name:'Lama Dai',model:'lama'},   // the warrior monk, back on the owner's request (14 Dec 2026), exactly as its maker dressed him
+  guddu:{name:'Guddu',model:'guddu',ride:true},   // the momo-delivery boy on his scooter (owner's pick, 15 Dec 2026): he rides, he doesn't run (see buildRider)
 };
 const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Zombie and Raju were removed at the owner's request; old saves become Majid. Dorje Lama, removed on 13 Dec, came back as Lama Dai on 14 Dec 2026.) */
@@ -37,12 +38,13 @@ const RUN_STYLE={
   biralo:{cad:0.82,hip:1.2, knee:1.15,arm:0.5, fwd:-0.1,elbow:0.55,out:0.16,lean:-0.16,bob:0.035,twist:0.22,float:0},  // a cat's prowl: long low strides, loose arms
   lama:  {cad:1.14,hip:1.08,knee:1.85,arm:0.9, fwd:0.25,elbow:1.75,out:0,   lean:-0.22,bob:0.05,twist:0.06,float:0},   // a kung-fu sprint: low, fists tight at the chest
   shila: {cad:1.12,hip:0.95,knee:1.5, arm:0.95,fwd:0.2, elbow:1.35,out:0.08,lean:-0.06,bob:0.1, twist:0.2, float:0},   // light and springy: free legs, high heels behind, elbows tucked
+  guddu: {cad:1.5, hip:0,   knee:0,   arm:0,   fwd:0,   elbow:0,   out:0,   lean:0,    bob:0.014,twist:0,  float:0},   // on his scooter: no legs to swing, the bob is the road's bumps
 };
 // every runner's outfits come from one table, the wardrobe (js/core/wardrobe.js); aarav and maya above are the hand-built stand-in
 const WARDROBE=KDCore.WARDROBE;
 for(const id in WARDROBE){LOOKS[id]={}; for(const o in WARDROBE[id]) LOOKS[id][o]=WARDROBE[id][o].look;}
 if(!RUNNERS[SAVE.runner]) SAVE.runner=FIRST_RUNNER;
-const rigReady=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&MODELS[m].bones);};
+const rigReady=id=>{const m=RIG_OF(id);return !!(m&&MODELS[m]&&(MODELS[m].bones||RUNNERS[id].ride));};   // a rider's model has no skeleton
 const rigLater=m=>(window.KD_LATE_IDS||[]).includes(m)&&!lateModelsDone;   // arriving with the second wave
 const rigFetching={};
 /** A runner whose model failed to load (or was too slow) stays on the runner screen under their own name; picking them tries again. */
@@ -346,6 +348,33 @@ function buildRaju(outfit,id){
   const sync=rig.drive(chains);
   return {root,body,legs,arms,head,braid:null,shawlTail:null,hat,mask,plate:null,selfie,girl:false,hulls,cape,sync,skinned:rig.mesh,rig,rigId:mid,face};
 }
+/** Guddu (owner's pick, 15 Dec 2026): a momo-delivery boy who rides his scooter instead of running. Allen.Michael drew him
+ *  in Quill as a frame-by-frame cartoon with no skeleton; one frame (the exhaust puffs cut off) is his single mesh, so
+ *  rideScooter moves the whole scooter. The legs, arms and head here are pose controls nobody reads, so poseRunner's run
+ *  cycle can run over him unchanged. Fitted 1.6 m tall to the top of his helmet camera, turned to face up the road. */
+const RIDE_FIT={ry:Math.PI,h:1.6};
+function buildRider(id){
+  const root=new THREE.Group(), body=new THREE.Group(), ride=new THREE.Group(), g=modelGeo(RIG_OF(id),RIDE_FIT); root.add(body); body.add(ride);
+  const m=new THREE.Mesh(g,RUNNER_MAT), hull=new THREE.Mesh(g,OUTLINE_MAT); hull.visible=false; m.userData.keep=hull.userData.keep=true; ride.add(m,hull);
+  const mask=new THREE.Mesh(G_BOX,std(0xf4f4f4,0.9)); mask.scale.set(0.2,0.1,0.04); mask.position.set(-0.02,1.08,-0.42); mask.visible=false; ride.add(mask);   // over his beard
+  const G=()=>new THREE.Group(), legs=[0,1].map(()=>({hip:G(),knee:G(),ankle:G()})), arms=[0,1].map(()=>({sh:G(),el:G()}));
+  return {root,body,legs,arms,head:G(),braid:null,shawlTail:null,hat:null,mask,plate:null,selfie:null,girl:false,hulls:[hull],cape:null,sync:null,skinned:null,rig:null,rigId:RIG_OF(id),face:null,
+    ride,duck:0,tip:0,pitch:0,lean:0,exT:0};
+}
+/** The scooter's own moves (poseRunner calls this for a rider, after the run cycle): it leans hard into lane changes,
+ *  noses up as it jumps and down as it falls, squashes flat to duck under things (a cartoon duck, like the drawing),
+ *  tips onto its side when he's caught, hums while it goes and puffs exhaust out behind. */
+function rideScooter(r,dt,t,going,air,slide,down){
+  r.duck+=((slide?1:0)-r.duck)*damp(18,dt); r.tip+=((down?1:0)-r.tip)*damp(5,dt);
+  r.pitch+=((air?clamp(P.vy*0.022,-0.25,0.32):0)-r.pitch)*damp(12,dt);
+  r.body.rotation.x=r.pitch;
+  r.lean+=(-(LANES[P.lane]-P.x)*0.7-r.lean)*damp(10,dt);   // a lane change is over in a sixth of a second: the lean lingers a little longer
+  r.body.rotation.z=r.lean*(1-r.tip)+r.tip*1.3+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
+  r.ride.scale.set(1+r.duck*0.18,1-r.duck*0.48,1+r.duck*0.18);
+  r.ride.position.y=going&&!air?Math.sin(t*47)*0.006:0;   // the engine's hum
+  if(going&&!air&&!down&&state==='play'&&(r.exT-=dt)<0){r.exT=rand(0.06,0.1); const s=r.root.scale.y;
+    puffRaw(P.x+0.17*s,0.3*s,dist-0.72*s,0xcfcfcf,rand(0.45,0.7),rand(-0.2,0.2),rand(0.2,0.5),rand(-0.6,0.2),0.1,rand(0.35,0.5),0.3);}
+}
 /** Eyes and brows on a face (FACE_FIT.<model>.eyes): white eyes with an amber iris, a dark pupil and a glint, under brows
  *  drawn down in a fierce frown. Two meshes, so the eyes can blink and the brows can jump up in surprise (see faceExpr). */
 function buildFace(h,E){
@@ -384,7 +413,7 @@ function rebuildRunner(slide){
   fetchRig(SAVE.runner);
   const id=rigReady(SAVE.runner)?SAVE.runner:Object.keys(RUNNERS).find(rigReady)||null;
   const fit=id&&tryOn&&tryOn.runner===id?tryOn.outfit:id&&KDCore.outfitOf(SAVE,id);
-  R=id?buildRaju(fit,id):buildRunner('aarav','classic'); R.who=id; R.root.rotation.y=ry; player.add(R.root);   // facing the way the last one did, so nobody spins round
+  R=id?(RUNNERS[id].ride?buildRider(id):buildRaju(fit,id)):buildRunner('aarav','classic'); R.who=id; R.root.rotation.y=ry; player.add(R.root);   // facing the way the last one did, so nobody spins round
 }
 // power-up effects carried by the player
 const shieldFx=new THREE.Group(); shieldFx.position.y=0.9; player.add(shieldFx);

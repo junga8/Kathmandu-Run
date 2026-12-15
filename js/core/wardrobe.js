@@ -27,6 +27,9 @@ export const WARDROBE = {
   shila: {   // the owner's runner (14 Dec 2026): a girl in a kurta who replaced the first Shila, a saree model
     classic: { name: 'Yellow Kurta', price: 0, look: { orig: true } },
   },
+  guddu: {   // the momo-delivery boy on his scooter (owner, 15 Dec 2026): his maker's own look, nothing changed
+    classic: { name: 'Delivery Rider', price: 0, look: { orig: true } },
+  },
 };
 
 /** What an outfit is called in `save.owned`. Classic is everyone's and needs no key of its own. */
