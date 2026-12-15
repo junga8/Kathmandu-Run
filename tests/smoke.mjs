@@ -16,7 +16,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOG = (m) => process.stdout.write(m + '\n');
 // watchdog: never hang, whatever happens to the browser
-const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 600 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 600000);
+const watchdog = setTimeout(() => { LOG('✗ smoke test timed out after 900 s'); try { chrome.kill('SIGKILL'); } catch {} process.exit(2); }, 900000);
 
 // --- tiny static server
 const server = http.createServer(async (req, res) => {
@@ -74,7 +74,7 @@ try {
   const tut = await ev(`(async()=>{
     __kd.SAVE.tut=false; __kd.start(); await new Promise(r=>setTimeout(r,3200));
     const keys=[null,'ArrowUp','ArrowDown']; let acted=-1, t0=performance.now();
-    while(__kd.tut.on && performance.now()-t0<60000){
+    while(__kd.tut.on && performance.now()-t0<240000){   // up to 4 min: frames are capped at 0.05 s, so at a few fps the lessons run in slow motion
       const t=__kd.tut;
       const at=[16,5.5,8][t.step]||16;   // when to act: change lanes early, jump and slide close to the obstacle
       if(t.rel<at && t.rel>1 && acted!==t.step*100+t.tries){
