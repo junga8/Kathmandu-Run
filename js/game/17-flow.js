@@ -514,7 +514,7 @@ function updateMonkeys(dt,t){
   let target=PW.dalbhat>0&&state==='play'?5.5:lerp(3.3,1.5,chaseClose);
   if(state==='dying'||state==='over') target=levelWon?20:0.55;   // beaten monkeys sulk off at the finish
   if(state==='intro') target=introT<0.9?14:3.3;
-  if(state==='select'||(state==='title'&&screen==='select')) target=20;
+  if(state==='title'&&screen==='select') target=20;
   monkeyGap+=(target-monkeyGap)*damp(state==='dying'?5:state==='intro'?3:2.5,dt);
   if(lives>peakLives) peakLives=lives;
   if(state==='play'){const on=!tutorial&&lives===0&&peakLives>=PANIC_PEAK;   // last heart after holding several

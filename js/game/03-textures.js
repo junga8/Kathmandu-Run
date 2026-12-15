@@ -174,7 +174,6 @@ const SIGN_SETS={
     ['मोमो पसल','#ff7a00','#fff'],['थकाली भान्छा','#c2185b','#fff'],['दूध दही पसल','#f4f4f4','#1e4fd8'],['CYBER CAFE','#00a0b0','#fff'],
     ['औषधि पसल · PHARMACY','#ffffff','#2e7d32'],['चिया नास्ता','#ffd400','#e8202a']],
   school:[['विद्यालय · SCHOOL','#1e4fd8','#ffffff']],
-  busstop:[['बस बिसौनी · BUS STOP','#1e4fd8','#ffffff']],
   // Raniban's two landmarks (owner's guide): the microbus stand and Nursery Chowk, on boards that face the runner
   micro:[['माइक्रोबस बिसौनी · MICRO STATION','#1e4fd8','#ffffff']],
   nchowk:[['नर्सरी चोक · NURSERY CHOWK','#2e7d32','#ffffff']],
