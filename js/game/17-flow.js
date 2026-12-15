@@ -321,7 +321,7 @@ const comboEl=document.getElementById('combo');
 function showCombo(m){
   if(!comboEl) return;
   if(m<2){comboEl.className='';return;}
-  comboEl.querySelector('b').textContent='x'+m; comboEl.className='';void comboEl.offsetWidth;comboEl.className='show';
+  comboEl.querySelector('b').textContent='x'+m; comboEl.querySelector('span').textContent='SMASH COMBO'; comboEl.className='';void comboEl.offsetWidth;comboEl.className='show';
 }
 
 // ----- collisions & hazards -----
@@ -349,7 +349,7 @@ function spare(o){
   if(o.type!=='chaitya'&&o.type!=='chariot'){o.aside=o.x>P.x?1:o.x<P.x?-1:(Math.random()<0.5?-1:1); o.asideT=0;}
 }
 function hitObstacle(o){
-  const def=o.def;
+  const def=o.def; o.touched=true;
   if(PW.dalbhat>0){if(SPARE.has(o.type)){spare(o);return;}if(def.stumble){o.ignore=true;return;}hulkSmash(o);return;}
   if(def.stumble){if(!invincible()){burst(o.x,0.3,o.d,0x6b5a40,10);Snd.splash();}stumble(o,false);return;}
   const kind=KDCore.classifyHit(o.prevX,o.prevD,P.x-LANES[P.lane]);
@@ -360,12 +360,30 @@ function hitObstacle(o){
     die('crash',o);
   } else stumble(o,kind==='side');
 }
+/* Close calls: a wall or a vehicle that was in your lane under ~0.35 s before it reached you, and that you slipped past
+   without touching, gives a whoosh and a small bonus. Not in the tutorial, under Dal Bhat Power or while blinking after a hit. */
+const NEAR_WINDOW=0.35, NEAR_PTS=50; let nearCool=0;
+function nearCheck(o,half){
+  if(KDCore.PASS[o.type]!=='block') return;
+  const ahead=o.d-half-dist;
+  if(ahead>0&&ahead<9&&P.y<0.5&&KDCore.overlapX(o.x,P.x,o.def.hw)) o.nearT=tSec;
+  if(o.nearDone||dist<=o.d+half+0.5) return;
+  o.nearDone=true;
+  if(!o.nearT||tSec-o.nearT>NEAR_WINDOW||o.touched||o.ignore||tutorial||PW.dalbhat>0||invincible()||tSec<nearCool) return;
+  nearCool=tSec+0.6; nearMiss(o);
+}
+function nearMiss(o){
+  score+=NEAR_PTS*mult(); Snd.whoosh(); buzz(12); shake(0.06);
+  if(!comboEl) return; comboEl.querySelector('b').textContent='+'+NEAR_PTS*mult(); comboEl.querySelector('span').textContent='CLOSE ONE!';
+  comboEl.className=''; void comboEl.offsetWidth; comboEl.className='show'; comboT=0.9;
+}
 function checkCollisions(){
   const ph=P.sliding>0?SLIDE_H:STAND_H; let ground=0;
   for(const o of activeObs){
     if(!o.active) continue;
     const def=o.def,half=o.len/2;
     if(!o.passed&&dist>o.d){o.passed=true;if(o.type==='dog'&&!o.ignore&&Math.abs(o.x-P.x)<1.2&&P.y>0.3)mission('dogs10');}
+    if(!def.decor&&state==='play') nearCheck(o,half);
     if(def.decor||Math.abs(o.d-dist)>half+3){o.prevX=o.prevD=false;continue;}
     const d0=o.d-half,d1=o.d+half,xo=KDCore.overlapX(o.x,P.x,def.hw),dov=KDCore.overlapD(o.d,o.len,dist);
     if(def.ramp){if(xo&&dist>=d0&&dist<=d1)ground=Math.max(ground,KDCore.rampHeight(dist,d0,o.len,def.top));}
