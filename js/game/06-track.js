@@ -77,9 +77,9 @@ function broadleafAt(k,x,y,z,s=1){if(slotModels&&MODELS.broadleaf1){slotModels.p
 const SLOT_FIT={stonewall:{len:7.8,h:1.0,w:0.9,stretch:true},pine1:{h:6.2},pine2:{h:7.4},pine3:{h:5.4},broadleaf1:{h:5.6},broadleaf2:{h:6.4},broadleaf3:{h:5.0}};
 /** The dry-stone retaining wall below a hillside, its face on the building line: a real dry-stone wall (the Los Hitos scan,
  *  baked to a light relief and a photo texture), else a plain grey one. */
-function stoneWall(k,fx,o){
-  if(slotModels&&MODELS.stonewall){slotModels.push(['stonewall',fx-o*0.24,0,0,o>0?0:Math.PI,1]); return;}   // the face just proud of the bank
-  k.box(0.5,1.0,7.8,0x8a8174,fx-o*0.25,0.5,0);
+function stoneWall(k,fx,o,z=0){
+  if(slotModels&&MODELS.stonewall){slotModels.push(['stonewall',fx-o*0.24,0,z,o>0?0:Math.PI,1]); return;}   // the face just proud of the bank
+  k.box(0.5,1.0,7.8,0x8a8174,fx-o*0.25,0.5,z);
 }
 function addSlotModels(grp){
   if(!slotModels||!slotModels.length) return; const by={};
@@ -87,11 +87,18 @@ function addSlotModels(grp){
   for(const id in by){const m=modelCopies(id,SLOT_FIT[id],by[id]); if(m) grp.add(m);}
 }
 /** The green hillside where Raniban road has no house: a stone retaining wall, the slope rising away, pines and a broadleaf tree. */
-function hillside(k,side,fx,o,n){
-  stoneWall(k,fx,o); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); k.box(4.2,2.4,7.8,0x5f7436,side*0.9,1.2,0);
-  for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pineAt(k,side*px,px>-1.1?2.4:1.0,rand(-3.3,3.3),rand(0.85,1.35));}
-  broadleafAt(k,side*rand(-1,2),1.0,rand(-3,3),rand(0.9,1.2));
+function hillside(k,side,fx,o,n,L=7.8){   // L: the slot's length (longer for the bus bay)
+  for(const z of L>7.8?[-(L-7.8)/2,(L-7.8)/2]:[0]) stoneWall(k,fx,o,z); k.box(6,1.0,L,0x6b7a3a,0,0.5,0); k.box(4.2,2.4,L,0x5f7436,side*0.9,1.2,0);
+  for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pineAt(k,side*px,px>-1.1?2.4:1.0,rand(-L/2+0.6,L/2-0.6),rand(0.85,1.35));}
+  broadleafAt(k,side*rand(-1,2),1.0,rand(-L/2+0.9,L/2-0.9),rand(0.9,1.2));
 }
+/* Raniban's micro stand has a bay just behind it (owner's pick, 15 Dec 2026): a city bus waits there, nose up to the stand.
+   It is JoTrain & MochaRacc's Volgren Optimus, repainted in a plain cream, crimson and blue livery with no operator's name,
+   and mirrored: it was built for driving on the right, and in Nepal the doors are on the kerb side. The bay's slot is made
+   BUS_BAY long (configureSlot) so the 12 m bus stays out of the next slots. */
+const BUS_BAY=13.6;
+const busBaySlot=(side,idx)=>side<0&&idx+1<SLOTS_PER_SIDE&&(idx+1)%8===6;   // the slot before a micro stand (see buildDecor)
+function busBay(put,fx,o,SW){const b=put('cbus',{len:12.08},fx+o*1.38,SW,0.3,Math.PI); if(b) b.scale.x=-1; return b;}   // 1.4 m out from the wall: clear of the outer lane
 /** A stone water spout (dhunge dhara) on the pavement: sunken basin, carved spout, people filling jerry cans and water pots. */
 function busStop(grp,k,fx,o,SW){
   const X=d=>fx+o*d, zc=2.15, POST=0x2e5a4a, ry=o>0?-Math.PI/2:Math.PI/2;
@@ -272,6 +279,8 @@ function buildDecor(zi,grp,side,idx){
       for(let j=randi(3,5);j>0;j--) person(k,fx+o*rand(0.5,1.2),SW,rand(0.2,3.2),pick(tops),{h:rand(1.0,1.35),bottom:pick([0x23305e,0x4a4a52]),pack:pick(PACKS),mask:false,ry:pick([0,Math.PI,o*Math.PI/2])});
       const vx=fx+o*1.6, vz=-2.0, Y=0xf2c200; k.box(1.55,1.35,3.6,Y,vx,SW+0.92,vz); k.box(1.57,0.42,3.0,0x2a3a4a,vx,SW+1.3,vz-0.05); k.box(1.57,0.1,3.62,0x1c1c1c,vx,SW+0.62,vz);
       k.box(1.5,0.5,0.05,0x2a3a4a,vx,SW+1.25,vz-1.81); for(const dz of [-1.2,1.2]) for(const dx of [-0.7,0.7]) k.cyl(0.3,0.2,0x1c1c1c,vx+dx,SW+0.3,vz+dz,10,0,0,Math.PI/2);
+    } else if(v===5&&busBaySlot(side,idx)&&MODELS.cbus){   // the bay behind the micro stand: a city bus waiting its turn
+      grp.userData.open=true; hillside(k,side,fx,o,randi(4,6),BUS_BAY); busBay(put,fx,o,SW);
     } else if((v===5&&side<0)||(v===7&&side>0)){   // a gap between the houses: the green hillside
       grp.userData.open=true; hillside(k,side,fx,o,randi(3,5));
       if(Math.random()<0.4&&MODELS.dog) k.model('dog',{len:0.85},fx+o*1.6,SW,rand(-2,2),rand(0,6));   // a street dog asleep on the warm pavement
@@ -417,7 +426,9 @@ function bankModel(){
   BANK.g=new THREE.Group(); BANK.g.add(m,k.build(VC)); BANK.g.visible=false; world.add(BANK.g); return BANK.g;
 }
 function configureSlot(s,d){
-  s.d=d; s.len=rand(5.6,8); const z=zoneAt(d+s.len/2),key=ZONES[z].key; s.zone=z;
+  s.d=d; s.len=rand(5.6,8); let z=zoneAt(d+s.len/2);
+  if(ZONES[z].key==='raniban'&&busBaySlot(s.side,s.index)&&MODELS.cbus){s.len=BUS_BAY; z=zoneAt(d+s.len/2);}   // room for the bus at the micro stand
+  const key=ZONES[z].key; s.zone=z;
   ensureDecor(s,z);
   for(let i=0;i<s.zg.length;i++) if(s.zg[i]) s.zg[i].visible=i===z;
   const ud=s.zg[z].userData;
