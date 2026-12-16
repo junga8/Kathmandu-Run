@@ -21,7 +21,10 @@ export async function serve() {
       if (!file.startsWith(ROOT)) throw new Error('outside root');
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(body);
-    } catch { res.writeHead(404); res.end(); }
+    } catch {
+      const none = req.url.startsWith('/local/runners.json');   // git-ignored, so absent from a fresh clone: no local runners
+      res.writeHead(none ? 200 : 404, none ? { 'content-type': 'application/json' } : {}); res.end(none ? '{}' : '');
+    }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   return { server, port: server.address().port };
