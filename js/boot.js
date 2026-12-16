@@ -39,32 +39,41 @@
   var MODEL_TEX = { bank: 1, puffy: 1, cbus: 1, stop3: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
     pine1: 'pine.png', pine2: 'pine.png', pine3: 'pine.png', broadleaf1: 'broadleaf.png', broadleaf2: 'broadleaf.png', broadleaf3: 'broadleaf.png', stonewall: 1 };   // a name: a shared texture (PNG: see-through leaves)
   window.KD_MODEL_DATA = {};
+  // Extra runners kept only on this computer: local/runners.json (git-ignored, so never published). Read only when the
+  // game is opened from localhost; the public site never asks for it. Used in js/game/07-runner.js.
+  var LOCAL = window.KD_LOCAL = {};
+  var localRunners = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? Promise.resolve() :
+    fetch('local/runners.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { for (var k in j) LOCAL[k] = j[k]; }).catch(function () {});
   function loadModel(id) {
-    var buf = fetch('assets/models/' + id + '.kdm').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    var buf = fetch((LOCAL[id] ? 'local/' : 'assets/models/') + id + '.kdm').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
     var img = !MODEL_TEX[id] ? Promise.resolve(null) : new Promise(function (ok, no) {
       var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = 'assets/models/' + (typeof MODEL_TEX[id] === 'string' ? MODEL_TEX[id] : id + '.jpg');
     });
     return Promise.all([buf, img]).then(function (r) { window.KD_MODEL_DATA[id] = { buf: r[0], img: r[1] }; }).catch(function () {});
   }
-  // First wave: models the game reads while starting up (runners, chasing monkeys and dogs, the pet).
-  // Everything else (temples, vehicles, animals) loads after the title is up: see loadLateModels() in 04b-models.js.
-  var FIRST = ['topi', 'monkey', 'dog', 'puffy', 'people', 'topip'];
-  try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
-    var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
-    var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', lama: 'lama', guddu: 'guddu', baloon: 'baloon' };   // runners built from a model (Guddu's has no skeleton: he rides)
-    FIRST.push(RIG[saved.runner] || 'majid');   // new players (and removed runners) start as Majid
-    if (saved.runner === 'biralo') FIRST.push('biralo_jacket');   // her leather jacket, so it doesn't pop on late
-  } catch (e) { FIRST.push('majid'); }
-  window.KD_LATE_IDS = MODEL_IDS.filter(function (id) { return FIRST.indexOf(id) < 0; });
-  window.KD_LOAD_MODEL = loadModel;
-  var models = Promise.race([
-    Promise.all(FIRST.map(loadModel)),
-    new Promise(function (ok) { setTimeout(ok, 8000); })
-  ]);
+  var models = localRunners.then(function () {
+    MODEL_IDS = MODEL_IDS.concat(Object.keys(LOCAL));
+    // First wave: models the game reads while starting up (runners, chasing monkeys and dogs, the pet).
+    // Everything else (temples, vehicles, animals) loads after the title is up: see loadLateModels() in 04b-models.js.
+    var FIRST = ['topi', 'monkey', 'dog', 'puffy', 'people', 'topip'];
+    try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
+      var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
+      var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', lama: 'lama', guddu: 'guddu', baloon: 'baloon' };   // runners built from a model (Guddu's has no skeleton: he rides)
+      FIRST.push(RIG[saved.runner] || (LOCAL[saved.runner] ? saved.runner : 'majid'));   // new players (and removed runners) start as Majid
+      if (saved.runner === 'biralo') FIRST.push('biralo_jacket');   // her leather jacket, so it doesn't pop on late
+    } catch (e) { FIRST.push('majid'); }
+    window.KD_LATE_IDS = MODEL_IDS.filter(function (id) { return FIRST.indexOf(id) < 0; });
+    window.KD_LOAD_MODEL = loadModel;
+    return Promise.race([
+      Promise.all(FIRST.map(loadModel)),
+      new Promise(function (ok) { setTimeout(ok, 8000); })
+    ]);
+  });
 
   Promise.all([import('./core/index.js'), models]).then(function (res) {
     var core = res[0];
     window.KDCore = core;
+    for (var id in LOCAL) core.WARDROBE[id] = { classic: { name: LOCAL[id].outfit, price: 0, look: { orig: true } } };
     var loaded = 0;
     GAME.forEach(function (name) {
       var s = document.createElement('script');

@@ -1,3 +1,5 @@
 .DS_Store
 docs/lookbook/*/*.jpg
 docs/lookbook/*.jpg
+# runners and files for this computer only, never published
+/local/

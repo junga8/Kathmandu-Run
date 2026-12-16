@@ -12,6 +12,8 @@ const RUNNERS={
   guddu:{name:'Guddu',model:'guddu',ride:true},
   baloon:{name:'Baloon',model:'baloon'},   // riteshregmi06's scan "Balen", in as Baloon on the owner's explicit call (15 Dec 2026): he runs with his hands held in namaste   // the momo-delivery boy on his scooter (owner's pick, 15 Dec 2026): he rides, he doesn't run (see buildRider)
 };
+const LOCAL_RUNNERS=window.KD_LOCAL||{};   // runners that exist only on this computer (see js/boot.js); empty on the public site
+for(const id in LOCAL_RUNNERS) RUNNERS[id]={name:LOCAL_RUNNERS[id].name,model:id};
 const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Zombie and Raju were removed at the owner's request; old saves become Majid. Dorje Lama, removed on 13 Dec, came back as Lama Dai on 14 Dec 2026.) */
 const RIG_OF=id=>(RUNNERS[id]&&RUNNERS[id].model)||null;
@@ -300,6 +302,7 @@ const FACE_FIT={
   baloon:{shades:[0,1.608,-0.085],bandana:[0,1.47,-0.05],mous:[0,1.57,-0.095],mousSide:-0.088,tika:[0,1.66,-0.09],mask:[0,1.55,-0.1],scarf:[0,1.42,0.03],tail:[0.04,1.3,-0.08]},   // the mask sits between his face and his namaste hands
   majid:{shades:[0,1.41,-0.11],bandana:[0,1.25,-0.05],mous:[0,1.36,-0.14],mousSide:-0.13,tika:[0,1.46,-0.13],mask:[0,1.34,-0.137],scarf:[0,1.25,0.0],tail:[0.04,1.13,-0.1]},
 };
+for(const id in LOCAL_RUNNERS){const l=LOCAL_RUNNERS[id]; RUN_STYLE[id]=l.style; FACE_FIT[id]=l.face; SUIT_FIT[id]=l.suit;}
 function buildRaju(outfit,id){
   const mid=RIG_OF(id), L=LOOKS[id][outfit]||LOOKS[id].classic, M=MODELS[mid];
   const root=new THREE.Group(), rig=skinnedRig(mid,rajuColours(M,L),SKIN_MAT,SKIN_OUTLINE), body=rig.body; root.add(body);
