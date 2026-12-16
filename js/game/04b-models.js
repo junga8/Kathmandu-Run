@@ -16,7 +16,7 @@ const MODEL_CREDITS=[
   {id:'chiya', title:'Tea_stall', author:'ProfoundTray1711', url:'https://sketchfab.com/3d-models/tea-stall-35bf0cfdd2e542ac9bfcfffba57194af'},
   {id:'cart',  title:'Low Poly Street Food Cart', author:'chongdashu', url:'https://sketchfab.com/3d-models/low-poly-street-food-cart-a74ed86472c945328f3f2cf98fb26977'},
   {id:'bell',  title:'Hindu Temple Bell', author:'Rush At Games', url:'https://sketchfab.com/3d-models/hindu-temple-bell-fd30810e3fa84866b1b4f767c083ea6d'},
-  {id:'raju',  title:'Raju Sitting Talking', author:'faizalramlan', url:'https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2'},
+  {id:'raju',  ids:['raju','rajulo'], title:'Raju Sitting Talking', author:'faizalramlan', url:'https://sketchfab.com/3d-models/raju-sitting-talking-83b49c7900904966b18769a3c0f792b2'},
   {id:'topi',  title:'Nepali Dhaka Topi 3D Model', author:'Zarus.m', url:'https://sketchfab.com/3d-models/nepali-dhaka-topi-3d-model-eeeb2cda11f948ada5750906aa4aadd9'},
   {id:'monkey',title:'Monkey', author:'charles.tizon250', url:'https://sketchfab.com/3d-models/monkey-2c3a8f2cf7f94f8aac2e1785679233c6'},
   {id:'biralo_jacket',title:'Female Leather Jacket - Free Model', author:'CG StudioX', url:'https://sketchfab.com/3d-models/female-leather-jacket-free-model-1dc7708fd7bd4ea1b035f4c48dbd7868'},
@@ -57,6 +57,25 @@ const MODEL_CREDITS=[
   {id:'cbus', title:'Australian Bus Pack! Volgren Optimus Buses LHD', author:'JoTrain The Aussie & MochaRacc', url:'https://sketchfab.com/3d-models/australian-bus-pack-volgren-optimus-buses-lhd-54e75346887f41feb7545eac2eac04f8'},   // the bus at Raniban's micro stand, repainted (15 Dec 2026)
   {id:'dogjr', ids:['dogjr','dogbh','dogbt','dogmal'], title:'low poly dog pack', author:'compost the second', lic:'CC BY-SA 4.0', url:'https://sketchfab.com/3d-models/low-poly-dog-pack-b27eaa571da14c3b93bf664fe7d950c8'},   // five breeds among the street dogs (15 Dec 2026)
   {id:'puffy', title:'cartoon dog', author:'berti_buchsbaum', url:'https://sketchfab.com/3d-models/cartoon-dog-31af844f2b794926bda6336487e81951'},   // Puffy, your pet (since 15 Dec 2026; the Baby Dog puppy before)
+  {id:'singha', title:'Low Poly Portuguese Palace', author:'AlexFerrart3D', url:'https://sketchfab.com/3d-models/low-poly-portuguese-palace-1351169f217b4fd4afb948d6fee42208'},   // Singha Durbar (15 Dec 2026)
+  {id:'dzong', title:'Bhutan Building 3', author:'Klasy', url:'https://sketchfab.com/3d-models/bhutan-building-3-57ae6d0656da472d901c6ee85969221d'},   // Seto Gumba and the second monastery at Boudha (15 Dec 2026)
+  {id:'shikhar', title:'Hindu temple', author:'Amagi_Arts', url:'https://sketchfab.com/3d-models/hindu-temple-1b1d870fe82047578ebb5e0267974414'},   // The Narasimha temple in Patan (15 Dec 2026)
+  {id:'horse', title:'Equestrian Monument Ernst II. (Coburg)', author:'DigitalSouls', url:'https://sketchfab.com/3d-models/equestrian-monument-ernst-ii-coburg-b5391bc961de4a4c8e04ef6e9509030d'},   // The bronze rider at Tundikhel (15 Dec 2026)
+  {id:'masjid', title:'Mosque Low Poly', author:'endomirebus', url:'https://sketchfab.com/3d-models/mosque-low-poly-152d26c4b6a24fe8888639405b4bb948'},   // The Jame Masjid (15 Dec 2026)
+  {id:'pinge', title:'Ferris wheel', author:'n0stardust', url:'https://sketchfab.com/3d-models/ferris-wheel-09cc7c3403f9487ca0af0978f4e1274e'},   // The big wheel at Bhrikuti Mandap (15 Dec 2026)
+  {id:'gbuddha', title:'Buddha PBR', author:'dievitacola', url:'https://sketchfab.com/3d-models/buddha-pbr-9e95d92cd35547a6828ffbcaf7a3d1f2'},   // The three golden figures of Buddha Park (15 Dec 2026)
+  {id:'pavilion', title:'French Neoclassical Pavilion', author:'fowen', url:'https://sketchfab.com/3d-models/french-neoclassical-pavilion-f206cdf57ecb4017855b79f4df56c9fe'},   // The pavilion in the Garden of Dreams (15 Dec 2026)
+  {id:'lion', title:'Guardian Lion', author:'CaptainObvious', url:'https://sketchfab.com/3d-models/guardian-lion-e16e5d2caa7c4d82bc0dcc50e6f592da'},   // Stone lions at temple and palace gates (15 Dec 2026)
+  {id:'chaitya2', title:'Buddha Chaitya (Shrine) Photogrammetry', author:'Semantic Creation', url:'https://sketchfab.com/3d-models/buddha-chaitya-shrine-photogrammetry-69d45b35d4c146dfad42d9bda6a7b5b8'},   // Small votive stupas in courtyards (15 Dec 2026)
+  {id:'ganesh', title:'Ganesha Statue', author:'Arodin', url:'https://sketchfab.com/3d-models/ganesha-statue-4b19fcb66db049a89bf8d1dd3b0c733c'},   // Ashok Binayak and the Ganesh shrines of the toles (15 Dec 2026)
+  {id:'kothi', title:'Old Style Nepali House || RPSMABT', author:'RPSMABT', url:'https://sketchfab.com/3d-models/old-style-nepali-house-rpsmabt-cd6ca82d2692475dbe9696f5dd187886'},   // The old mud house in Raniban (15 Dec 2026)
+  {id:'cycle', title:'Rickshaw', author:'Sahjad Gaming Studio', url:'https://sketchfab.com/3d-models/rickshaw-cf0ed3955bea45119ccacde916a6d54a'},   // Cycle rickshaws (15 Dec 2026)
+  {id:'gai', title:'Low poly Realistic cow 3d modle free', author:'iRahulRajput', url:'https://sketchfab.com/3d-models/low-poly-realistic-cow-3d-modle-free-b47bf894ce6641fd9c033aaa260ca902'},   // Cows in the street (15 Dec 2026)
+  {id:'bike', title:'Pulsar 135 Ls 2', author:'e-restrepo1114', url:'https://sketchfab.com/3d-models/pulsar-135-ls-2-accbf2048c9344718791588b70d2ebf8'},   // Parked motorbikes (15 Dec 2026)
+  {id:'fruit', title:'Low Poly African Market Cart–Fruit Vendor Stall', author:'KidBi-Gaming', url:'https://sketchfab.com/3d-models/low-poly-african-market-cartfruit-vendor-stall-36fd56fd2be5498faf90ee72e52fbe8f'},   // Fruit carts (15 Dec 2026)
+  {id:'pigeon', title:'Low-poly pigeon', author:'TenderMeatPopsicle', url:'https://sketchfab.com/3d-models/low-poly-pigeon-1707cf074a7e45fbbf621a886b4fb74e'},   // Pigeons in the squares (15 Dec 2026)
+  {id:'crow', title:'Low Poly Crow', author:'Tsar Games', url:'https://sketchfab.com/3d-models/low-poly-crow-ae4159d55561493ab5481450c094847c'},   // Crows at Ranibari (15 Dec 2026)
+  {id:'atr', title:'Atr_72_-_600 Domestic Airlines', author:'Ahmed Mahdi', url:'https://sketchfab.com/3d-models/atr-72---600-domestic-airlines-7d5fc744e3fd49eb8cd3cafdab1733e5'},   // The plane coming in to land (15 Dec 2026)
   {id:'move-drunk',title:'Drunk Walk (motion only)', author:'nico.chevalier', url:'https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296'},
   {id:'move-rumba',title:'Rumba Dancing (motion only)', author:'kiritouJert', url:'https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f'},
   {id:'shield',title:'Police Shield / RiotShield', author:'StVoronckov', url:'https://sketchfab.com/3d-models/police-shield-riotshield-b1f1546f799943e5ac303f445a677ce1'},
@@ -131,6 +150,10 @@ function modelMesh(id,fit){
 }
 // a fitted geometry (shared, do not modify), e.g. for Kit.model()
 function modelGeo(id,fit){const m=MODELS[id]; if(!m) return null; const key=id+JSON.stringify(fit); return _modelGeo[key]||(_modelGeo[key]=fitModel(m.geo,fit));}
+/** A model in other colours: fn gets each corner's [r,g,b] and returns the new one. Made once for each key, then shared. */
+function modelPaint(id,fit,key,fn){const k=id+JSON.stringify(fit)+key; if(_modelGeo[k]) return _modelGeo[k]; const src=modelGeo(id,fit); if(!src) return null; const g=src.clone(), C=g.attributes.color.array; for(let i=0;i<C.length;i+=3){const q=fn([C[i],C[i+1],C[i+2]]); if(q){C[i]=q[0];C[i+1]=q[1];C[i+2]=q[2];}} return _modelGeo[k]=g;}
+/** For modelPaint: gives everything painted in a strong red the colour hex instead, keeping its light and shade. */
+const reds=hex=>{const c=new THREE.Color(hex); return ([r,g,b])=>{if(r<.06||g>r*.5||b>r*.5) return null; const s=r*2.2; return [c.r*s,c.g*s,c.b*s].map(q=>Math.min(1,q));};};
 // several copies of one model merged into a single mesh (keeps uv, so it works for textured models): at = [[x,y,z,ry,scale],...]
 function modelCopies(id,fit,at){
   const src=modelGeo(id,fit); if(!src) return null;
@@ -154,7 +177,7 @@ const BRIGHT_UP={shrine:1.8,bhairav:1.15,stupa:1.05,yetkha:1.15,chorten:1.05};
 // photo-scans whose colour is baked into the vertices: the gilt Nandi is warmed to gold, the painted mask lifted out of the shade
 const TINT={nandi:{c:[1.5,1.2,0.62],e:0x140c00},bmask:{c:[1.9,1.8,1.8]}};
 const TEX_MAT={};
-const LEAF_TINT={pine1:[0.78,0.88,0.74],pine2:[0.78,0.88,0.74],pine3:[0.78,0.88,0.74]};   // the PS1 pines' yellow needle tips, calmed to the chir pine's grey-green
+const LEAF_TINT={pine1:[0.86,1.06,0.8],pine2:[0.86,1.06,0.8],pine3:[0.86,1.06,0.8]};   // the PS1 pines' yellow needle tips, calmed to the chir pine's grey-green
 function registerModels(data){
   for(const id in data){
     try{
@@ -162,7 +185,7 @@ function registerModels(data){
       let mat=VC;
       if(d.img){const cut=/\.png$/.test(d.img.src), key=d.img.src;   // PNG: leaves and needles with see-through edges, cut out; models sharing a texture share one material
         mat=TEX_MAT[key]||(TEX_MAT[key]=(()=>{const tex=new THREE.Texture(d.img); tex.flipY=false; if(LINEAR) tex.encoding=THREE.sRGBEncoding; tex.needsUpdate=true;
-          return new THREE.MeshLambertMaterial(cut?{vertexColors:true,map:tex,alphaTest:0.45,side:THREE.DoubleSide}:{vertexColors:true,map:tex});})());}
+          return new THREE.MeshLambertMaterial(cut?{vertexColors:true,map:tex,alphaTest:0.45,side:THREE.DoubleSide,emissive:new THREE.Color(0x2f3b22)}   /* no leaf is black in its own shade */:{vertexColors:true,map:tex});})());}
       if(LEAF_TINT[id]&&mat.map) mat.color.setRGB(...LEAF_TINT[id]);   // shared material: the same tint for every model on that texture
       if(BRIGHT_UP[id]){if(mat===VC) mat=new THREE.MeshLambertMaterial({vertexColors:true}); mat.color.setScalar(BRIGHT_UP[id]);}   // dark photo-scanned stone reads better a little lifted (own material: VC is shared)
       if(TINT[id]){const t=TINT[id]; mat=new THREE.MeshLambertMaterial({vertexColors:true,color:new THREE.Color(...t.c),emissive:t.e||0});}

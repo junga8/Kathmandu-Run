@@ -24,6 +24,7 @@ const DEFAULTS = {
   pet: false, selfie: false, tut: false,
   missions: { prog: {}, done: [] },
   levels: {},                                  // per-level best: { stars, score, time }
+  sights: [],                                  // the city's landmarks you have run past (ids, js/game/06c-landmarks.js)
   set: {
     music: true, sfx: true, dev: false, saver: false, haptics: true,
     volMaster: 0.9, volMusic: 0.7, volSfx: 0.9,

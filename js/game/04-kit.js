@@ -41,6 +41,8 @@ class Kit{
   tor(r,t,c,x,y,z,rx,ry,rz){return this.add(gTor(r,t),c,x,y,z,1,1,1,rx,ry,rz);}
   // a Sketchfab model (see 04b-models.js) merged in with its own colours; false when it is not available
   model(id,fit,x,y,z,ry=0,sc=1){const g=modelGeo(id,fit);if(!g)return false;const m=new THREE.Matrix4();_e.set(0,ry,0);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc));this.parts.push({g,c:null,m});return true;}
+  // the same for a geometry of your own (a model in other colours: modelPaint)
+  copy(g,x,y,z,ry=0,sc=1){if(!g)return false;const m=new THREE.Matrix4();_e.set(0,ry,0);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc));this.parts.push({g,c:null,m});return true;}
   build(mat){return new THREE.Mesh(mergeParts(this.parts),mat||VC);}
 }
 const VC=new THREE.MeshLambertMaterial({vertexColors:true});

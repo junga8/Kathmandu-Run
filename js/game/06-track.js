@@ -18,6 +18,9 @@ function boxesGeo(src,places){
   out.setIndex(idx); out.computeBoundingSphere(); return out;
 }
 const TILE_SW_GEO=boxesGeo(G_BOX,[[-4.8,0.125,0,2.4,0.25,TILE_LEN],[4.8,0.125,0,2.4,0.25,TILE_LEN]]);
+/** The durbar squares have no pavement: their paving runs from the kerb right out to the old houses, 32 m either side. */
+const PLAZA_GEO=(()=>{const P=[],U=[],I=[]; for(const s of [-1,1]){const b=P.length/3, l=s<0?-32.4:3.6, r=s<0?-3.6:32.4; P.push(l,.25,TILE_LEN/2, r,.25,TILE_LEN/2, r,.25,-TILE_LEN/2, l,.25,-TILE_LEN/2); U.push(0,0,4,0,4,1,0,1); I.push(b,b+1,b+2,b,b+2,b+3);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeBoundingSphere(); return g;})();
 const TILE_CURB_GEO=boxesGeo(G_BOX,[[-3.62,0.15,0,0.16,0.3,TILE_LEN],[3.62,0.15,0,0.16,0.3,TILE_LEN]]);
 for(let i=0;i<N_TILES;i++){
   const g=new THREE.Group(); world.add(g);
@@ -45,27 +48,19 @@ function decalGeo(key){
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
   g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3)); g.setIndex(I); g.computeBoundingSphere(); return g;
 }
-function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];t.sw.material=swMats[z];
-  const key=ZONES[z].key, m=DECAL_MATS[key]; t.dec.visible=!!m;
+function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];
+  const key=ZONES[z].key, m=DECAL_MATS[key], open=key==='basantapur'||key==='patan'; t.sw.geometry=open?PLAZA_GEO:TILE_SW_GEO; t.sw.material=open?roadMats[z]:swMats[z]; t.dec.visible=!!m;
   if(m){t.dec.geometry.dispose(); t.dec.geometry=decalGeo(key); t.dec.material=m;}
 }
 
-const BMATS=[];
-function bmat(map,glow,color){const m=new THREE.MeshPhongMaterial({map,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:0,color,shininess:4,specular:0x111111});BMATS.push(m);return m;}
-const MAT_NEWARI=bmat(T.newari,T.newariG,0xffffff);
-const MAT={
-  thamel:[bmat(T.plaster,T.plasterG,0xe8c6b6),bmat(T.plaster,T.plasterG,0xe6cf9a),bmat(T.plaster,T.plasterG,0xbfd3c5),bmat(T.plaster,T.plasterG,0xd9c8a6),bmat(T.plaster,T.plasterG,0xc9c4ba),MAT_NEWARI,bmat(T.plaster,T.plasterG,0xe2b892)],
-  asan:[MAT_NEWARI,MAT_NEWARI,bmat(T.plaster,T.plasterG,0xf0c27a),bmat(T.newari,T.newariG,0xd8b8a8)],
-  newroad:[bmat(T.plaster,T.plasterG,0xe2e0da),bmat(T.plaster,T.plasterG,0xc6d0d4),bmat(T.plaster,T.plasterG,0xeadcc2),bmat(T.plaster,T.plasterG,0xcfcdc8),bmat(T.plaster,T.plasterG,0xe4cfc4)],
-  boudha:[bmat(T.boudha,T.boudhaG,0xffffff),bmat(T.boudha,T.boudhaG,0xfff0d0)],
-  ring:[bmat(T.plaster,T.plasterG,0xc8b8a0),bmat(T.plaster,T.plasterG,0xb0a898),bmat(T.newari,T.newariG,0xc0a090)],
-  // Raniban: concrete family houses, some painted, some still bare grey
-  raniban:[bmat(T.plaster,T.plasterG,0xe8d6c8),bmat(T.plaster,T.plasterG,0xd8dcd0),bmat(T.plaster,T.plasterG,0xb9b6ae),bmat(T.plaster,T.plasterG,0xf0e2b8),
-    bmat(T.plaster,T.plasterG,0xc8d8e0),bmat(T.plaster,T.plasterG,0xe6c2a8),bmat(T.plaster,T.plasterG,0xaaa69e)],
-};
 const SIGN_GEO=new THREE.PlaneGeometry(3,0.84), SIGN_GEO_BIG=new THREE.PlaneGeometry(5,1.66);
 function miniMonkey(k,x,y,z,o){k.sph(0.18,0x7d6248,x,y+0.2,z,8,1,1.2,1);k.sph(0.12,0x7d6248,x+o*0.03,y+0.46,z,8);k.sph(0.08,0xd9a07a,x+o*0.1,y+0.44,z,6,0.6,1,1);k.box(0.04,0.5,0.04,0x5e4834,x-o*0.12,y+0.15,z-0.2,0.6,0,0);}
-function tree(k,x,y,z,s=1){k.cyl(0.15*s,1.4*s,0x5d4030,x,y+0.7*s,z,6);k.sph(1.0*s,0x2f6b2a,x,y+1.9*s,z,7,1,1.1,1);k.sph(0.7*s,0x3c7f33,x+0.4*s,y+2.5*s,z+0.2*s,6);}
+const LEAF=[0x3d5c2c,0x4a6b34,0x55773b,0x36522a,0x5f8043];   // dusty city green
+/** A street tree: a leaning trunk that forks, and a loose crown of leaf clumps, lighter where the sun reaches. */
+function tree(k,x,y,z,s=1){
+  const a=rand(0,6.28), lx=Math.cos(a)*0.18*s, lz=Math.sin(a)*0.18*s; k.cyl(0.1*s,1.5*s,0x6a5544,x+lx*0.4,y+0.75*s,z+lz*0.4,6,lz*0.2,0,-lx*0.2,1.45); for(const d of [-1,1]) k.cyl(0.05*s,0.9*s,0x6a5544,x+lx+d*0.2*s,y+1.75*s,z+lz,5,0,0,-d*0.5);
+  for(let i=0;i<7;i++){const b=a+i*2.4, r=i?rand(0.45,0.72)*s:0, h=i===0?2.95:rand(1.95,2.75), c=h>2.5?LEAF[randi(2,4)]:LEAF[randi(0,2)]; k.sph(rand(0.46,0.62)*s,c,x+lx+Math.cos(b)*r,y+h*s,z+lz+Math.sin(b)*r,6,1.08,0.8,1.08);}
+}
 /** Chir pine, the pine of the Nagarjun forest: a long bare trunk and an open, light-green crown. */
 function pine(k,x,y,z,s=1){k.cyl(0.11*s,3.0*s,0x5a4030,x,y+1.5*s,z,5); k.cone(0.95*s,1.7*s,0x4e7a3a,x,y+3.4*s,z,7); k.cone(0.7*s,1.4*s,0x5a8a42,x,y+4.3*s,z,7); k.sph(0.55*s,0x4a7436,x+0.3*s,y+3.0*s,z,5,1,0.6,1);}
 /** Textured models (the Sketchfab trees with see-through needles and leaves, the scanned stone wall), placed while one slot
@@ -119,7 +114,8 @@ function busStop(grp,k,fx,o,SW,put){
   person(k,X(0.34),SW+0.28,rand(1.2,1.9),pick(CLOTH),{h:1.25,ry});   // sitting on the bench
   for(let j=randi(3,5);j>0;j--) person(k,X(rand(0.6,1.4)),SW,rand(0.8,3.4),pick(CLOTH),{ry:pick([ry,0,Math.PI]),pack:Math.random()<0.4?pick(PACKS):undefined});   // a queue for the next micro
   if(MODELS.hiace){const vz=-1.55, stripe=pick([0x1f6fb2,0x1f8a4c,0xc8102e]);   // a microbus pulled in, its conductor calling the route at the door
-    k.model('hiace',{len:4.6,w:1.75,h:2.0,stretch:true},X(1.62),SW,vz,Math.PI);   // facing the way the traffic on this side goes for(const dx of [-0.885,0.885]) k.box(0.02,0.12,3.6,stripe,X(1.62)+dx,SW+0.86,vz+0.2);
+    k.model('hiace',{len:4.6,w:1.75,h:2.0,stretch:true},X(1.62),SW,vz,Math.PI);   // facing the way the traffic on this side goes
+    for(const dx of [-0.885,0.885]) k.box(0.02,0.12,3.6,stripe,X(1.62)+dx,SW+0.86,vz+0.2);
     person(k,X(0.55),SW,vz+0.6,pick(CLOTH),{ry:-ry});}
 }
 /** A micro station on the Ring Road (owner's pick, 15 Dec 2026): the concrete shelter on the pavement, people waiting,
@@ -181,7 +177,7 @@ function buildDecor(zi,grp,side,idx){
     grp.userData.shop={fx,o,SW};   // the goods follow the sign, so they are added in configureSlot (06b-shops.js)
     addSign(grp,'thamel',fx+o*0.07,SW+3.05,0,o);
     if(idx%3===1) masks(fx+o*0.1,2.35,2);   // a curio shop's Bhairav masks beside the door
-    if(idx%8===5){k.box(2.2,0.2,2.2,0x8a8174,fx+o*1.35,SW+0.1,-2.6); put('yetkha',{h:2.6},fx+o*1.35,SW+0.2,-2.6,o*Math.PI/2);}   // a stupa in a little square, as at Thahiti
+    if(idx%22===5) chaitya(k,fx+o*1.45,SW,-2.7,1.05); else if(idx%22===16) toleGanesh(k,fx+o*1.45,SW,-2.7,o);   // a small chaitya or a Ganesh at the kerb, as in many a tole
   } else if(key==='asan'){
     k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0);
     if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))) grp.userData.shop={fx,o,SW,kinds:ASAN_KINDS};   // goods picked as the slot is placed (06b-shops.js)
@@ -189,7 +185,7 @@ function buildDecor(zi,grp,side,idx){
     k.box(1.8,0.05,3.4,pick([0xe8202a,0x1e4fd8,0xffd400,0x19c37d]),fx+o*1.1,SW+2.4,0,0,0,-0.12*o);
     if(idx%8!==6) for(const pz of [-1.6,1.6]) k.box(0.06,2.4,0.06,0x5a3a1a,fx+o*1.9,SW+1.2,pz);   // no awning posts where the stupa stands
     for(let j=0;j<2;j++) person(k,fx+o*rand(1.9,2.3),SW,rand(0.5,2.3),pick(CLOTH));
-    if(idx%8===6){k.box(2.2,0.2,2.2,0x8a8174,fx+o*1.35,SW+0.1,-2.7); put('yetkha',{h:2.5},fx+o*1.35,SW+0.2,-2.7,o*Math.PI/2);}   // the old city's stupas, like Yetkha Bahal's
+    if(idx%8===6) chaitya(k,fx+o*1.4,SW,-2.7,1.2,idx%16===6?0xb0a898:0xe6e0d2);   // the old city's votive stupas
   } else if(key==='newroad'){
     k.box(0.1,2.3,3.8,0x8fb8d0,fx+o*0.05,SW+1.15,0); k.box(0.12,0.12,3.9,0xc0c0c0,fx+o*0.07,SW+2.3,0);
     grp.userData.shop={fx,o,SW};   // goods follow the sign (06b-shops.js)
@@ -204,8 +200,7 @@ function buildDecor(zi,grp,side,idx){
     for(let j=0;j<2;j++) person(k,fx+o*rand(1.2,1.9),SW,rand(-2.4,0.6),pick(CLOTH));
     addSign(grp,'newroad',fx+o*0.07,SW+3.1,0,o);
   } else if(key==='basantapur'){
-    if(idx%2===0){ if(!(idx%4===0&&k.model('temple',{w:5.0,h:8.2,ry:o*Math.PI/2},-side*0.9,0,0))&&!(idx%8===2&&k.model('kastha',{w:6.2,h:8.6,ry:o*Math.PI/2},-side*0.9,0,0))) pagodaParts(k,1.1,-side*0.9,0,0);
-      grp.userData.temple=true; grp.userData.emit=new THREE.Vector3(fx+o*0.2,1.4,0); }
+    if(idx%2===0){ if(idx%8===4&&k.model('temple',{w:5.0,h:8.2,ry:o*Math.PI/2},fx-o*8.6,SW,0)) grp.userData.emit=new THREE.Vector3(fx-o*5,1.4,0); }   // the temples themselves are in 06c-landmarks.js
     else if(idx%8===3&&MODELS.bhairav){ // Kala Bhairav, as at Hanuman Dhoka, on a stone plinth with offerings
       k.box(1.5,0.45,1.0,0x8a8174,fx+o*0.75,SW+0.22,0); const m=modelMesh('bhairav',{h:3.1,ry:o*Math.PI/2}); m.position.set(fx+o*0.55,SW+0.45,0); grp.add(m);
       for(let i=0;i<6;i++) k.sph(0.07,i%2?0xff9800:0xd81b1b,fx+o*(1.2+rand(0,.2)),SW+0.5,rand(-.4,.4),5); grp.userData.emit=new THREE.Vector3(fx+o*1.2,1.2,0); }
@@ -222,25 +217,23 @@ function buildDecor(zi,grp,side,idx){
         k.box(0.1,0.1,0.95,0x3b2314,fx+o*1.5,SW+1.9,-1.2); k.model('bell',{h:0.4},fx+o*1.5,SW+1.45,-1.2); }
       for(let i=0;i<5;i++) k.sph(0.07,0xff9800,fx+o*(0.5+i*0.12),SW+1.15,rand(-.3,.3),5); grp.userData.emit=new THREE.Vector3(fx+o*0.8,1.6,0); }
   } else if(key==='patan'){
-    if(idx%2===0){ const m=idx%4===2&&modelMesh('shrine',{h:6.0,ry:o*Math.PI/2}); if(m){m.position.set(-side*0.9,0,0);grp.add(m);} else shikharaParts(k,1.0,-side*0.9,0); grp.userData.temple=true; }
-    else{ // sunken stone water spout (hiti)
+    if(side>0&&idx%8===2) put('shrine',{h:6.0},fx-o*9.5,SW,0,o*Math.PI/2);   // the palace stands all along the left (06d-street.js)
+    else if(side>0&&idx%4===1){ // sunken stone water spout (hiti)
       k.box(1.6,0.3,2.4,0x8f8571,fx+o*1.1,SW+0.05,0); k.box(1.2,0.08,2.0,0x3d6b6a,fx+o*1.1,SW+0.12,0); k.box(0.3,0.8,0.5,0x9a8f7c,fx+o*0.3,SW+0.4,0);
       k.cone(0.12,0.45,0xa8a088,fx+o*0.55,SW+0.6,0,6,0,0,o*Math.PI/2); person(k,fx+o*1.6,SW,1.6,pick(CLOTH)); }
   } else if(key==='pashupati'){
-    for(let i=0;i<4;i++) k.box(1.6,2,7.8,i%2?0x9a8f7c:0xa89c88,fx-o*(0.8+i*1.6),(0.25-i*0.45)-1,0);
-    k.box(4,0.1,7.8,0x3d6b6a,fx-o*(0.8+4*1.6+1.2),-1.7,0);
-    for(const sz of [-2,1.6]){const sx=fx-o*0.9;k.box(0.8,0.7,0.8,0xf0ece2,sx,SW+0.35,sz);k.add(gHemi,0xf5f2ea,sx,SW+0.7,sz,0.38,0.32,0.38);k.cone(0.08,0.35,0xd4a72c,sx,SW+1.15,sz,6);}
     const lx=fx+o*0.6; k.cyl(0.05,1.6,0xd4a72c,lx,SW+0.8,0,6);
     for(let t=0;t<3;t++){const ty=SW+0.7+t*0.42,r=0.34-t*0.08;k.cyl(r,0.05,0xd4a72c,lx,ty,0,10);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;gk.sph(0.05,0xffb020,lx+Math.cos(a)*r*0.8,ty+0.07,Math.sin(a)*r*0.8,5,1,1.7,1);}}
     grp.userData.emit=new THREE.Vector3(lx,2.0,0);
     if(idx%6===3&&MODELS.nandi){k.box(1.2,0.5,2.0,0x7a7060,fx+o*1.4,SW+0.25,-1.2); put('nandi',{h:1.25},fx+o*1.4,SW+0.47,-1.2,0);}   // the golden Nandi, as at the temple's west gate
     const shiv=seasonFest()==='shivaratri';   // Maha Shivaratri: devotees queue for the temple and sadhus fill the ghats
     if(shiv) for(let j=randi(3,5);j>0;j--) visitor(k,fx+o*rand(1.3,2.3),SW,rand(-3.2,3.2),pick([0,Math.PI]),pick(['devotee','devotee','local','child']));
-    if(Math.random()<(shiv?0.9:0.4)){ const sx=fx-o*1.9,sy=0.25-0.45-0.0,sz=rand(-2,2); // sitting sadhu with trishul
+    if(Math.random()<(shiv?0.9:0.4)){ const sx=fx+o*1.5,sy=SW,sz=rand(0.6,2.4); // sitting sadhu with trishul
       k.cone(0.4,0.75,0xff7a1a,sx,sy+0.36,sz,8); k.sph(0.15,0x9a6640,sx,sy+0.88,sz,8); k.sph(0.11,0xf0f0f0,sx+o*0.08,sy+0.78,sz,6); k.sph(0.12,0x3a2a1a,sx,sy+1.03,sz,6);
       k.box(0.02,0.04,0.12,0xffd400,sx+o*0.15,sy+0.92,sz); k.cyl(0.02,1.6,0x777777,sx+o*0.4,sy+0.8,sz+0.3,4); for(const dz of [-0.08,0,0.08]) k.cone(0.03,0.16,0x999999,sx+o*0.4,sy+1.65,sz+0.3+dz,4); }
   } else if(key==='boudha'){
-    if(side>0) k.box(44,0.2,8.4,0xe6e0d2,fx-o*22,SW-0.1,0);   // the open, stone-paved side of the kora between the wall and the stupa
+    if(side>0){k.box(44,0.2,8.4,0xb9b0a0,fx-o*22,SW-0.1,0); for(let i=0;i<9;i++) k.box(.07,.02,8.4,0x9c9384,fx-o*(1.2+i*2.4),SW+.005,0); for(const z of [-2.8,0,2.8]) k.box(21,.02,.07,0x9c9384,fx-o*10.5,SW+.005,z);   // the open, stone-paved side of the kora between the wall and the stupa
+      if(idx%3===0) for(let i=0;i<9;i++) k.model('pigeon',{len:.38},fx-o*rand(2,5.5),SW,rand(-3,3),rand(0,6.28)); else if(idx%3===1){const cx=fx-o*rand(3.5,5); k.model('chaitya2',{h:2.3},cx,SW,0)||chaitya(k,cx,SW,0,1.1); for(let i=0;i<6;i++) gk.sph(.05,0xffb020,cx+(i-2.5)*.22,SW+.07,1.1,4);} else for(let i=0;i<3;i++) visitor(k,fx-o*rand(2,6),SW,rand(-3,3),pick([0,Math.PI]),pick(['monk','devotee','tourist','child']));}
     k.box(0.25,1.0,4.4,0x7a1f1f,fx+o*0.12,SW+1.2,0);
     for(let i=0;i<7;i++){k.cyl(0.15,0.4,0xd4a72c,fx+o*0.38,SW+1.2,-1.8+i*0.6,10);k.cyl(0.03,0.62,0x3b2314,fx+o*0.38,SW+1.2,-1.8+i*0.6,4);}
     k.box(0.5,0.6,2.6,0x8a7a6a,fx+o*1.4,SW+0.3,0);
@@ -252,19 +245,15 @@ function buildDecor(zi,grp,side,idx){
       for(const s of [-1,1]) k.box(0.5,0.6,1.2,0x8a7a6a,fx+o*1.4,SW+0.3,s*1.95);   // the lamp ledge runs on
       for(let i=0;i<8;i++){const pz=-1.1+i*0.31;k.cyl(0.05,0.07,0xd4a72c,fx+o*1.4,SW+0.64,pz+(pz<0?-1.3:1.3),6);gk.sph(0.045,0xffb020,fx+o*1.4,SW+0.74,pz+(pz<0?-1.3:1.3),6,1,1.7,1);}}
   } else if(key==='swayambhu'){
-    k.box(6,3.2,7.8,0x557a3a,0,1.6,0); k.box(0.35,1.2,7.8,0x8f897c,fx+o*0.17,SW+0.6,0);
     for(let zz=-3;zz<=3.01;zz+=1.5) k.box(0.08,1.0,0.08,0x6d6a60,fx+o*2.1,SW+0.5,zz);
     k.box(0.1,0.1,7.8,0x77736a,fx+o*2.1,SW+1.0,0);
     // Swayambhu is the Monkey Temple: monkeys on the railing, on the wall and on the steps
     const nm=randi(1,3); for(let j=0;j<nm;j++) miniMonkey(k,fx+o*2.1,SW+1.05,rand(-2.6,2.6),o);
-    for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx+o*0.17,SW+1.2,rand(-3,3),o);
+    for(let j=randi(0,2);j>0;j--) miniMonkey(k,fx-o*0.25,SW+1.2,rand(-3,3),o);
     if(Math.random()<0.5) miniMonkey(k,fx+o*rand(1.4,1.8),SW,rand(-3,3),o);
     for(let j=randi(1,3);j>0;j--) visitor(k,fx+o*rand(1.55,1.85),SW,rand(-3,3),pick([0,Math.PI,o*Math.PI/2]));
     if(seasonFest()==='losar'&&Math.random()<0.7){const fz=rand(-2.5,2.5),fr=pick([0,Math.PI]); visitor(k,fx+o*1.2,SW,fz,fr,'bakhu'); visitor(k,fx+o*1.2,SW,fz+0.55,fr,pick(['chuba','child']));}   // Losar families   // pilgrims, monks, tourists and children on the steps
-    for(let j=0;j<2;j++) tree(k,side*rand(-0.5,1.8),3.2,rand(-2.6,2.6));
-    if(Math.random()<0.3&&MODELS.stupa){const m=modelMesh('stupa',{h:1.7,ry:o*Math.PI/2});m.position.set(fx+o*1.0,SW,rand(-2,2));grp.add(m);}
-    else if(Math.random()<0.5&&put('chorten',{h:1.6},fx+o*0.95,SW,rand(-2,2),rand(0,6)));   // the little votive stupas lining the stairs
-    else if(Math.random()<0.5){const cx=fx+o*0.9,cz=rand(-2,2);k.box(0.7,0.5,0.7,0xe8e4da,cx,SW+0.25,cz);k.add(gHemi,0xf5f3ec,cx,SW+0.5,cz,0.33,0.3,0.33);
+    if(Math.random()<0.5){const cx=fx+o*0.9,cz=rand(-2,2);k.box(0.7,0.5,0.7,0xe8e4da,cx,SW+0.25,cz);k.add(gHemi,0xf5f3ec,cx,SW+0.5,cz,0.33,0.3,0.33);
       k.box(0.22,0.2,0.22,0xd4a72c,cx,SW+0.9,cz);k.cone(0.12,0.45,0xd4a72c,cx,SW+1.2,cz,6);gk.sph(0.05,0xffb020,cx+o*0.38,SW+0.15,cz,5);}
   } else if(key==='raniban'){   // the hill road from Dhungedhara to Tin Dhara (owner's guide, 14 Dec 2026)
     const v=idx%8;
@@ -274,7 +263,7 @@ function buildDecor(zi,grp,side,idx){
       k.box(0.1,0.1,0.95,0x3b2314,fx+o*0.9,SW+1.9,-1.9); if(!k.model('bell',{h:0.4},fx+o*0.9,SW+1.45,-1.9)) k.sph(0.18,0xc8951c,fx+o*0.9,SW+1.6,-1.9,8);
       k.box(0.6,0.7,1.0,0x6b4220,fx+o*1.6,SW+0.35,1.8); for(let i=0;i<6;i++) k.sph(0.08,i%2?0xff8c00:0xffc107,fx+o*1.6+rand(-.2,.2),SW+0.78,1.8+rand(-.4,.4),5);
       visitor(k,fx+o*1.4,SW,0.6,o>0?-Math.PI/2:Math.PI/2,'devotee'); if(Math.random()<0.6) visitor(k,fx+o*2.0,SW,-0.6,pick([0,Math.PI]),'local');
-      grp.userData.temple=true; grp.userData.emit=new THREE.Vector3(fx+o*0.9,1.3,0);
+      grp.userData.emit=new THREE.Vector3(fx+o*0.9,1.3,0);
     } else if(v===3){   // a red gumba behind its compound wall: prayer wheels set in the wall, a gilded gate, a monk
       grp.userData.open=true; const RED=0x9b2226;
       k.box(0.4,2.3,7.6,RED,fx-o*0.2,1.15,0); k.box(0.44,0.22,7.6,0xf4f1e8,fx-o*0.2,2.4,0); k.box(0.46,0.12,7.6,0x3a2a6a,fx-o*0.2,2.55,0);
@@ -342,7 +331,7 @@ function buildDecor(zi,grp,side,idx){
       for(let zz=-2.4;zz<=2.41;zz+=1.2) k.cyl(0.05,5,0xc8a060,fx+o*0.5,2.5,zz,5);
       for(let yy=1;yy<5;yy+=1.2) k.cyl(0.04,5.2,0xb89050,fx+o*0.5,yy,0,5,Math.PI/2,0,0);
     }
-    if(!stop) for(let i=0;i<3;i++) k.box(0.6,0.3,0.4,0xa0452c,fx+o*rand(1.2,2.2),SW+0.15+i*0.3,rand(-2.5,-1.5));
+    if(!stop&&idx%3!==1){const bx=fx+o*1.75, bz=-2.2, n=randi(2,4); for(let r=0;r<n;r++) for(let c=0;c<3;c++) k.box(r%2?.9:.28,.2,r%2?.28:.9,[0xa85238,0x9a4630,0xb35c40][(r+c)%3],bx+(r%2?0:(c-1)*.3),SW+.1+r*.205,bz+(r%2?(c-1)*.3:0)); if(idx%2) k.cone(.75,.5,0xb5a78c,bx-o*.1,SW+.25,bz+1.5,9);}   // bricks and sand for the floor that will be built one day
     grp.userData.dust=true;
   }
   grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
@@ -363,7 +352,7 @@ const NEON=new THREE.MeshBasicMaterial({vertexColors:true});   // neon tubes and
 // Thamel's clubs share a few mirror balls and dancing couples, lent to a club slot as it is placed (like the wavers)
 const DISCO=new THREE.MeshBasicMaterial({vertexColors:true}), clubs=[];
 function clubKit(){
-  if(clubs.length||!MODELS.discoball||!MODELS.raju||!MODELS.raju.bones) return clubs.length>0;
+  if(clubs.length||!MODELS.discoball||!MODELS[crowdId()]||!MODELS[crowdId()].bones) return clubs.length>0;
   for(let i=0;i<2;i++){const ball=new THREE.Mesh(fitModel(MODELS.discoball.geo,{w:0.44}),DISCO), ds=[];
     const p=movingPerson(PARTY_LOOKS[i*2%PARTY_LOOKS.length],'rumba'); if(p) ds.push(p);   // one dancer to motion capture (15k triangles); the partner is a low-poly figure
     clubs.push({ball,ds,slot:null,ph:rand(0,6)});}
@@ -374,7 +363,7 @@ function clubKit(){
    choice (its material is the key into SIGN_RECT / SIGN_CLASS); it is never drawn itself. */
 function atlasMat(opts){const m=new THREE.MeshLambertMaterial(Object.assign({map:SIGN_ATLAS},opts));
   m.onBeforeCompile=sh=>{sh.vertexShader='attribute vec4 iUv;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_UV\n  vUv = iUv.xy + uv * iUv.zw;\n#endif');}; return m;}
-const SIGN_INST={}, SIGN_MAX=SLOTS_PER_SIDE*2;
+const SIGN_INST={}, SIGN_MAX=SLOTS_PER_SIDE*2*7;
 for(const cls of ['day','neon','off']){
   const mat=cls==='off'?atlasMat({color:new THREE.Color().setScalar(0.55)}):atlasMat({emissive:0xffffff,emissiveMap:SIGN_ATLAS,emissiveIntensity:0});
   if(cls==='day') signMats.push(mat); else if(cls==='neon') NEON_SIGN_MATS.push(mat);
@@ -382,16 +371,15 @@ for(const cls of ['day','neon','off']){
   const im=new THREE.InstancedMesh(geo,mat,SIGN_MAX); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled=false; im.count=0; world.add(im);
   SIGN_INST[cls]={im,iUv,n:0};
 }
-const _signM=new THREE.Matrix4(), _signS=new THREE.Matrix4();
-/** Writes every visible slot's sign into its class's instances. Called each frame after the slots have moved. */
+/** Writes every board on the street into its class's instances. Called each frame after the slots have moved. */
 function updateSignInstances(){
   for(const c in SIGN_INST) SIGN_INST[c].n=0;
-  for(const s of slots){const grp=s.zg[s.zone]; if(!grp||!grp.visible) continue; const sg=grp.userData.sign; if(!sg) continue;
-    const I=SIGN_INST[SIGN_CLASS.get(sg.material)], r=SIGN_RECT.get(sg.material); if(!I||!r||I.n>=SIGN_MAX) continue;
-    const p=sg.geometry.parameters; s.g.updateMatrix(); grp.updateMatrix();
-    _signM.multiplyMatrices(s.g.matrix,grp.matrix).multiply(sg.matrix).multiply(_signS.makeScale(p.width,p.height,1));
-    I.im.setMatrixAt(I.n,_signM); I.iUv.array.set(r,I.n*4); I.n++;}
-  for(const c in SIGN_INST){const I=SIGN_INST[c]; I.im.count=I.n; I.im.visible=I.n>0; if(I.n){I.im.instanceMatrix.needsUpdate=true; I.iUv.needsUpdate=true;}}
+  for(const s of slots){const gx=s.g.position.x, gz=s.g.position.z; if(gz>12) continue;
+    for(const q of s.signs){const I=SIGN_INST[SIGN_CLASS.get(q.m)], r=SIGN_RECT.get(q.m); if(!I||!r||I.n>=SIGN_MAX) continue;
+      const M=I.im.instanceMatrix.array, m=I.n*16, c=Math.cos(q.ry), n=Math.sin(q.ry);   // a turn about y, scaled to the board's size
+      M[m]=c*q.w;M[m+1]=0;M[m+2]=-n*q.w;M[m+3]=0; M[m+4]=0;M[m+5]=q.h;M[m+6]=0;M[m+7]=0; M[m+8]=n;M[m+9]=0;M[m+10]=c;M[m+11]=0; M[m+12]=q.x+gx;M[m+13]=q.y;M[m+14]=q.z+gz;M[m+15]=1;
+      I.iUv.array.set(r,I.n*4); I.n++;}}
+  for(const c in SIGN_INST){const I=SIGN_INST[c]; I.im.count=I.n; I.im.visible=I.n>0; if(I.n){const M=I.im.instanceMatrix; M.updateRange.count=I.n*16; M.needsUpdate=true; I.iUv.updateRange.count=I.n*4; I.iUv.needsUpdate=true;}}
 }
 /* Butter lamps on the shop counters after dark: every lamp on the street is one instance of a wax stub and one of a
    flame (two draw calls in all, was two per shop). 13-lighting.js decides which slots have them lit (candle.on). */
@@ -407,22 +395,15 @@ function updateCandles(){let n=0;
 const slots=[]; const nextSlotD=[0,0];
 function makeSlot(side,index){
   const g=new THREE.Group(); world.add(g);
-  const geoB=new THREE.BoxGeometry(1,1,1),baseUV=geoB.attributes.uv.array.slice();
-  const bld=new THREE.Mesh(geoB,MAT_NEWARI); g.add(bld);
-  const vc=new THREE.Mesh(new THREE.BufferGeometry(),VC); g.add(vc);   // roof + water tank + this place's shop decor, one draw call
+  const vc=new THREE.Mesh(new THREE.BufferGeometry(),HOUSE_MAT); g.add(vc);   // the houses, the shop and its goods, the people, the tank: one draw call (05b-houses.js)
   const glow=new THREE.Mesh(new THREE.BufferGeometry(),NEON); glow.visible=false; g.add(glow);   // night Thamel's neon, only when there is some
   const fx=-side*3,o=-side;
   const candle={on:false,x:fx+o*0.3,z:[rand(-1.8,1.8),rand(-1.8,1.8)]};   // two butter lamps on the counter, drawn by CANDLES
   const zg=ZONES.map(()=>null);   // zone decor is built on demand, see ensureDecor()
-  return {g,side,index,bld,vc,glow,candle,zg,baseUV,d:0,len:6,zone:0,emit:null,waver:null,grillAt:new THREE.Vector3()};
+  return {g,side,index,vc,glow,candle,zg,signs:[],d:0,len:6,c:3,plots:null,zone:0,emit:null,waver:null,grillAt:new THREE.Vector3()};   // c: from the slot's near end to the middle of its shop
 }
 /** Builds (once) the decor a slot shows in zone zi. */
 function ensureDecor(s,zi){if(s.zg[zi]&&!s.zg[zi].userData.stale)return s.zg[zi]; if(s.zg[zi]) s.g.remove(s.zg[zi]); /* stale: built before the models arrived */const grp=new THREE.Group();buildDecor(zi,grp,s.side,s.index);grp.visible=false;s.g.add(grp);s.zg[zi]=grp;return grp;}
-function setFacadeUV(s,len,h){
-  const uv=s.bld.geometry.attributes.uv,a=uv.array,b=s.baseUV;
-  for(let f=0;f<6;f++){let ru=1,rv=1;if(f<2){ru=len/3;rv=h/3.2;}else if(f>=4){ru=2;rv=h/3.2;}for(let v=0;v<4;v++){const i=(f*4+v)*2;a[i]=b[i]*ru;a[i+1]=b[i+1]*rv;}}
-  uv.needsUpdate=true;
-}
 /* A bank on Putalisadak (the owner's request, 14 Dec 2026): a CC BY model of a stone-columned bank, its own name and
    flag painted out and a plain "बैंक · BANK" board drawn in with the game's sign font. It stands set back on the left
    side, once per lap, and the shop slots in front of it are cleared. */
@@ -444,12 +425,13 @@ function bankModel(){
   BANK.g=new THREE.Group(); BANK.g.add(m,k.build(VC)); BANK.g.visible=false; world.add(BANK.g); return BANK.g;
 }
 function configureSlot(s,d){
-  s.d=d; s.len=rand(5.6,8); let z=zoneAt(d+s.len/2);
-  if(ZONES[z].key==='raniban'&&busBaySlot(s.side,s.index)&&MODELS.cbus){s.len=BUS_BAY; z=zoneAt(d+s.len/2);}   // room for the bus at the micro stand
+  s.d=d; planSlot(s,d); let z=zoneAt(d+s.len/2);
+  if(ZONES[z].key==='raniban'&&busBaySlot(s.side,s.index)&&MODELS.cbus){s.len=BUS_BAY; s.c=BUS_BAY/2; z=zoneAt(d+s.len/2);}   // room for the bus at the micro stand
   const key=ZONES[z].key; s.zone=z;
-  ensureDecor(s,z);
-  for(let i=0;i<s.zg.length;i++) if(s.zg[i]) s.zg[i].visible=i===z;
-  const ud=s.zg[z].userData;
+  const empty=!!s.lm||s.tight;   // a landmark's own stretch of the street, or a sliver of a slot: no shop, no people
+  if(!empty) ensureDecor(s,z);
+  for(let i=0;i<s.zg.length;i++) if(s.zg[i]) s.zg[i].visible=i===z&&!empty;
+  const ud=empty?{kit:[]}:s.zg[z].userData;
   if(ud.sign) ud.sign.material=pick(SIGN_MATS[ud.signSet]);
   // Thamel at night (the tour's last stage): many shops are shuttered, the rest are bars, dohori, sekuwa and momo
   let nk=null, neon=0;
@@ -464,31 +446,21 @@ function configureSlot(s,d){
   if(bandh&&ud.shop&&ud.sign){nk='shut'; ud.sign.material=SIGN_OFF.get(ud.sign.material);}   // a bandh: every shutter down
   else if(nk==='shut') ud.sign.material=SIGN_OFF.get(pick(SIGN_MATS.thamel.filter(x=>SIGN_KIND.get(x)!=='food'&&SIGN_KIND.get(x)!=='grill')));   // a day shop, closed, its sign unlit
   s.nk=nk;
-  let showB=true,h=3.2*randi(2,4),mat=MAT_NEWARI;
-  if(key==='thamel'){h=3.2*randi(2,5);mat=pick(MAT.thamel);}
-  else if(key==='asan') mat=pick(MAT.asan);
-  else if(key==='newroad'){h=3.2*randi(3,6);mat=pick(MAT.newroad);}
-  else if(key==='basantapur'||key==='patan'){h=3.2*randi(2,3);showB=!ud.temple;}
-  else if(key==='boudha'){h=3.2*randi(2,3);mat=pick(MAT.boudha);showB=s.side<0;}   // the right side of the kora is open to the stupa (13-lighting.js)
-  else if(key==='ring'){h=3.2*randi(1,2);mat=pick(MAT.ring);showB=Math.random()<0.65;}
-  else if(key==='raniban'){h=3.2*randi(2,4);mat=pick(MAT.raniban);showB=!ud.open;}
-  else showB=false;
+  const sid=streetOf(d+s.len/2);
+  let showB=s.lm?false:key==='boudha'?s.side<0:key==='ring'?Math.random()<0.8:key==='raniban'?!ud.open:!!STREET[sid]||!!SQUARES[sid];   // the right side of the kora is open to the stupa (13-lighting.js)
   const bs=key==='newroad'&&s.side===BANK.side&&bankSpan(s.d+s.len/2), atBank=bs&&s.d<bs[1]&&s.d+s.len>bs[0]&&bankModel();
-  if(atBank){BANK.d=bs[0]; showB=false; s.zg[z].visible=false; nk='shut';}   // cleared for the bank: no building, no shop
-  s.bld.visible=showB;
-  const k=new Kit(), vd=bandh&&ud.vendor; if(!atBank) for(let i=0;i<ud.kit.length;i++) if(!vd||i<vd[0]||i>=vd[1]) k.parts.push(ud.kit[i]);
+  if(atBank){BANK.d=bs[0]; showB=false; if(s.zg[z]) s.zg[z].visible=false; nk='shut';}   // cleared for the bank: no building, no shop
+  const k=new Kit(), done=atBank||empty?[]:[bandh&&ud.vendor?ud.quiet||(ud.quiet=mergeParts(ud.kit.filter((p,i)=>i<ud.vendor[0]||i>=ud.vendor[1]))):ud.whole||(ud.whole=mergeParts(ud.kit))];   // the place's own things never change, so they are joined up once
   if(ud.glow) ud.glow.visible=!bandh&&!atBank;
   const gk=new Kit();
   if(ud.shop&&!atBank) shopGoods(k,nk||(ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material)),ud.shop,nk?gk:null,neon);
-  if(showB){
-    s.bld.material=mat; s.bld.scale.set(6,h,s.len*0.98); s.bld.position.set(0,h/2,0); setFacadeUV(s,s.len,h);
-    const flat=mat!==MAT_NEWARI&&(key==='thamel'||key==='newroad'||key==='ring'||key==='raniban');
-    k.box(6.9,0.3,s.len+0.3,flat?0xcfc6b6:(key==='boudha'?0x7a1f1f:0x3b2314),-s.side*0.45,h+0.15,0);   // roof
-    if((key==='thamel'||key==='asan'||key==='newroad'||key==='ring'||key==='raniban')&&Math.random()<(key==='raniban'?0.7:0.5)) k.cyl(0.7,1.1,0x1c1c1c,s.side*rand(0.5,2),h+0.7,rand(-1.5,1.5),10);   // black water tank
-    if(key==='raniban'&&Math.random()<0.35) for(const [cx,cz] of [[-2.6,-s.len/2+0.4],[-2.6,s.len/2-0.4],[2.6,-s.len/2+0.4],[2.6,s.len/2-0.4]]) k.cyl(0.03,rand(0.6,1.0),0x5a3a2a,cx,h+0.7,cz,4);   // rebar left sticking up for the next floor
-  }
-  s.vc.geometry.dispose(); s.vc.geometry=k.parts.length?mergeParts(k.parts):new THREE.BufferGeometry(); s.vc.visible=k.parts.length>0;
+  s.signs=buildHouses(s,k,showB?sid:'',!!ud.shop&&!atBank);
+  if(showB&&!empty) streetLife(s,k,sid);
+  if(!atBank) streetCables(s,k,sid,!!s.lm);
+  if(ud.sign&&!atBank){const q=ud.sign, p=q.geometry.parameters; s.signs.push({m:q.material,w:p.width,h:p.height,x:q.position.x,y:q.position.y,z:q.position.z,ry:q.rotation.y});}
+  s.vc.geometry.dispose(); s.vc.geometry=slotGeometry(done.filter(g=>g.index&&g.index.count),k.parts); s.vc.visible=s.vc.geometry.index.count>0;
   s.glow.geometry.dispose(); s.glow.geometry=gk.parts.length?mergeParts(gk.parts):new THREE.BufferGeometry(); s.glow.visible=gk.parts.length>0;
+  if(empty||atBank) s.nk='shut';   // nothing here to stand a butter lamp on
   s.emit=bandh||atBank?null:ud.emit||null; s.dust=!!ud.dust&&!atBank;
   if(nk==='grill'){const sh=ud.shop; s.emit=s.grillAt.set(sh.fx+sh.o*0.75,sh.SW+1.2,0.6);}   // charcoal smoke off the sekuwa
   if(s.club){const c=s.club; s.g.remove(c.ball); for(const p of c.ds) s.g.remove(p); c.slot=null; s.club=null;}
@@ -497,7 +469,7 @@ function configureSlot(s,d){
     c.ds.forEach(p=>{p.position.set(X(0.95),sh.SW,-0.35); p.rotation.y=-sh.o*Math.PI/2+0.6*sh.o; s.g.add(p);});}
   // waving shopkeeper
   if(s.waver){s.waver.g.visible=false;s.waver.slot=null;s.g.remove(s.waver.g);s.waver=null;}
-  if((key==='thamel'||key==='asan'||key==='newroad')&&nk!=='shut'&&nk!=='bar'&&nk!=='dohori'&&Math.random()<0.35){
+  if((key==='thamel'||key==='asan'||key==='newroad')&&nk!=='shut'&&nk!=='bar'&&nk!=='dohori'&&!empty&&!atBank&&Math.random()<0.35){
     const w=wavers.find(x=>!x.slot);
     if(w){w.slot=s;s.waver=w;s.g.add(w.g);w.g.visible=true;const o=-s.side;w.g.position.set(-s.side*3+o*0.45,0.25,rand(-1.2,1.2));w.g.rotation.y=-o*Math.PI/2;}
   }
@@ -530,7 +502,7 @@ function prayerFlagGeo(p0,p1,n,sag,size){
 const LUNGTA_MAT=new THREE.MeshLambertMaterial({map:flagTex,vertexColors:true,side:THREE.DoubleSide,alphaTest:0.5,emissive:0x2a2a2a,emissiveMap:flagTex});   // thin cotton: lit from behind, it glows
 const FLAG_GEOS=[0,1,2].map(()=>prayerFlagGeo(new THREE.Vector3(-6.1,0,0),new THREE.Vector3(6.1,rand(-.4,.4),rand(-2.5,2.5)),17,rand(0.8,1.3),0.42));
 const MARI_GEOS=[0,1].map(()=>{const k=new Kit();for(let j=0;j<2;j++)flagStringParts(k,new THREE.Vector3(-6.1,j*0.4,0),new THREE.Vector3(6.1,j*0.4,rand(-1.5,1.5)),34,rand(0.9,1.4),0.2,true,[0xff8c00,0xffc107,0xff6f00],true);return mergeParts(k.parts);});
-const WIRE_GEOS=[0,1,2].map(()=>{const k=new Kit();const n=randi(4,6);for(let i=0;i<n;i++)cableParts(k,new THREE.Vector3(-6.1,rand(-.6,.6),rand(-2,2)),new THREE.Vector3(6.1,rand(-.6,.6),rand(-2,2)),rand(0.4,1.4),0.03,0x151515);return mergeParts(k.parts);});
+const WIRE_GEOS=[0,1,2].map(()=>{const k=new Kit();const n=randi(3,4);for(let i=0;i<n;i++)cableParts(k,new THREE.Vector3(-6.1,rand(-.6,.6),rand(-2,2)),new THREE.Vector3(6.1,rand(-.6,.6),rand(-2,2)),rand(0.4,1.4),0.019,0x1d1d20);return mergeParts(k.parts);});
 const overheads=[]; let nextOverD=0;
 for(let i=0;i<9;i++){const g=new THREE.Group();world.add(g);const fg=pick(FLAG_GEOS);
   const fl=new THREE.Mesh(fg,LUNGTA_MAT),wires=new THREE.Mesh(pick(WIRE_GEOS),VC);g.add(fl,wires);overheads.push({g,fl,wires,flagGeo:fg,d:0,phase:rand(0,6)});}
@@ -544,13 +516,13 @@ function flagPlace(d){return FLAG_PLACES.has(TOUR[stageAt(d)].id);}
 function placeOverhead(o,d){
   o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar', fp=flagPlace(d);
   o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo; o.fl.material=tihar?FLAG_MAT:LUNGTA_MAT;   // marigold garlands are plain vertex colour
-  const flagP=key==='thamel'?0.75:key==='raniban'?0.4:key==='nagarjun'?0.5:key==='ring'?0.1:1, wireP=key==='thamel'?0.85:key==='raniban'||key==='ring'?0.8:key==='nagarjun'?0:0.3;
+  const flagP=key==='thamel'?0.75:key==='raniban'?0.4:key==='nagarjun'?0.5:key==='ring'?0.1:1, wireP=key==='thamel'||key==='raniban'||key==='ring'?0.45:key==='nagarjun'?0:0.3;   // most of the tangle runs along the kerb (streetCables)
   o.fl.visible=tihar||(fp&&(fest&&fest.type==='losar'||Math.random()<flagP));   // at Losar every string of flags is up; Tihar marigold garlands go up everywhere
-  o.wires.visible=!NO_WIRES.has(key)&&(!fp||Math.random()<wireP);
-  if(!o.fl.visible&&!o.wires.visible&&!NO_WIRES.has(key)) o.wires.visible=true;
+  o.wires.visible=!NO_WIRES.has(key)&&Math.random()<(fp?wireP:.6);
   o.g.position.y=rand(5.6,6.9); o.g.rotation.y=rand(-0.12,0.12);
 }
 function resetTrack(){
+  BANK.d=-1e9;
   tiles.forEach((t,i)=>placeTile(t,dist-TILE_LEN+i*TILE_LEN));
   nextSlotD[0]=nextSlotD[1]=dist-14;
   for(const s of slots){const si=s.side<0?0:1;configureSlot(s,nextSlotD[si]);nextSlotD[si]+=s.len;}
@@ -561,11 +533,11 @@ function updateTrack(t){
   if(BANK.g){const z=BANK.d+BANK.w/2-dist; BANK.g.visible=z>-30&&z<230; if(BANK.g.visible) BANK.g.position.set(BANK.side*(6.6+BANK.depth/2),0,-z);}
   for(const s of slots){
     if(s.d+s.len<dist-14){const si=s.side<0?0:1;configureSlot(s,nextSlotD[si]);nextSlotD[si]+=s.len;}
-    s.g.position.set(s.side*9,0,-(s.d+s.len/2-dist));
-    if(s.waver){const w=s.waver,near=(s.d+s.len/2-dist)<26;w.arm.rotation.z=near?2.5+Math.sin(t*9+w.ph)*0.4:0.1;}
+    s.g.position.set(s.side*9,0,-(s.d+s.c-dist));
+    if(s.waver){const w=s.waver,near=(s.d+s.c-dist)<26;w.arm.rotation.z=near?2.5+Math.sin(t*9+w.ph)*0.4:0.1;}
     if(s.club){const c=s.club, near=(s.d-dist)<40; c.ball.rotation.y=t*1.3;   // dancers (15k triangles each) only when you are close enough to see them
       for(let j=0;j<c.ds.length;j++){const p=c.ds[j]; p.visible=near; if(near) p.userData.play(t/2.37+c.ph+j*0.37);}}
   }
-  updateSignInstances(); updateCandles();
+  updateSights(); updateSignInstances(); updateCandles();
   for(const o of overheads){if(o.d<dist-10){placeOverhead(o,nextOverD);nextOverD+=rand(16,26);}o.g.position.z=-(o.d-dist);o.fl.rotation.x=Math.sin(t*1.7+o.phase)*0.14;}
 }

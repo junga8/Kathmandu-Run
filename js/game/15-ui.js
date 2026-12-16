@@ -11,12 +11,23 @@ let screen='title';
 /** Leaving the runner screen takes off any outfit you were only trying on. */
 function endTryOn(){if(tryOn){tryOn=null;rebuildRunner();}}
 function show(name){if(name!=='select')endTryOn();screen=name;for(const k in SCREENS)SCREENS[k].classList.toggle('on',k===name);
-  if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings(); if(name==='map')refreshMap(); if(name==='credits')refreshCredits();}
+  const s=SCREENS[name], b=s&&s.querySelector('.body'); if(b) b.scrollTop=0;
+  if(s&&state==='title'&&name!=='title'){const k=s.querySelector('.back'); if(k) k.focus({preventScroll:true});}   // keyboard and screen-reader users land on the new screen
+  if(name==='pause')refreshPause(); if(name==='title')refreshTitle(); if(name==='select')refreshSelect(); if(name==='missions')refreshMissions(); if(name==='settings')refreshSettings(); if(name==='map')refreshMap(); if(name==='credits')refreshCredits();}
 const escHtml=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function refreshCredits(){$('credList').innerHTML=MODEL_CREDITS.map(c=>`<div class="row cred"><span>“<a href="${escHtml(c.url)}" target="_blank" rel="noopener">${escHtml(c.title)}</a>” by ${escHtml(c.author)}${c.lic?` (${escHtml(c.lic)})`:''}</span></div>`).join('');}
 function hideScreens(){endTryOn();screen=null;for(const k in SCREENS)SCREENS[k].classList.remove('on');}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{Snd.init();show(b.dataset.go);}));
-function refreshTitle(){$('tBest').textContent=fmt(SAVE.best);$('tBank').textContent=fmt(SAVE.bank);}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go]'); if(b){Snd.init();show(b.dataset.go);}});
+/** One screen back: what Escape and the phone's own back button expect. */
+function goBack(){const b=screen&&SCREENS[screen].querySelector('.back'); if(b) show(b.dataset.go);}
+function refreshPurse(){document.querySelectorAll('.purse b').forEach(b=>b.textContent=fmt(SAVE.bank));}
+function refreshTitle(){
+  settleMissions();
+  $('tBest').textContent=fmt(SAVE.best);$('tBank').textContent=fmt(SAVE.bank);$('tSights').textContent=`${fmt(SIGHTS.filter(L=>SAVE.sights.includes(L.id)).length)} of ${fmt(SIGHTS.length)}`;
+  // the mission you are closest to finishing, as a reason to press Play
+  const g=$('tGoal'), m=SAVE.tut&&activeMissions().sort((a,b)=>misValue(b)/b.goal-misValue(a)/a.goal)[0]; g.hidden=!m;
+  if(m) g.innerHTML=`<div class="top"><span>${m.text}</span><span class="rw">${fmt(m.reward)}${MOMO_I}</span></div><div class="prog"><i style="width:${misPct(m)}%"></i></div>`;
+}
 
 // --- banners, quips, toasts ---
 /* One line of text in the sky at a time: a place banner clears any quip, and a quip that comes while a banner is up waits
@@ -70,6 +81,8 @@ function quip(key,dur=2.0){const q=QUIPS[key];if(!q)return;
   ui.quip.querySelector('.np').textContent=q[0];ui.quip.querySelector('.rom').textContent='';
   ui.quip.querySelector('.en').textContent=q[1];ui.quip.className='show';quipT=dur;}
 function toast(msg){if(toastQ[toastQ.length-1]===msg||(toastT>0&&ui.toast.textContent===msg))return;toastQ.push(msg);}
+/** The name of the sight you are passing, small, under the place bar. */
+function sightChip(name){const e=$('sight'); if(!e) return; e.querySelector('b').textContent=name; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');}
 function hint(msg){if(msg){ui.hint.textContent=msg;ui.hint.className='show';}else ui.hint.className='';}
 
 // --- HUD ---
@@ -163,7 +176,7 @@ function updateHUD(dt){
   setText(ui.dist,'dist',fmt(dist-runStart)); setText(ui.momo,'momo',fmt(momos)); setText(ui.score,'score',fmt(score));
   ui.mult.classList.toggle('on',mult()>1);
   setText(ui.lives,'lives','♥'.repeat(lives));
-  if(streakMsgT>0){streakMsgT-=dt;setText(ui.streakV,'streak','Sasto ra mitho! +100');} else setText(ui.streakV,'streak',fmt(streak));
+  if(streakMsgT>0){streakMsgT-=dt;setText(ui.streakV,'streak','Streak bonus +100');} else setText(ui.streakV,'streak','Streak '+fmt(streak));
   ui.streak.classList.toggle('on',streak>=5||streakMsgT>0);
   ui.danger.classList.toggle('on',state==='play'&&(chaseClose>0.05||(ev&&ev.type==='dog')));
   for(const k in PW){const e=pwEls[k],on=PW[k]>0&&state==='play';if(e.on!==on){e.on=on;e.el.classList.toggle('hidden',!on);}
@@ -178,62 +191,115 @@ function updateOverlays(dt){
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)ui.banner.className='';}
   else if(quipQ.length&&quipT<=0){const e=quipQ.shift(); if(uiClock-e.t<QUIP_STALE) quip(e.key,e.dur);}
   if(quipT>0){quipT-=dt;if(quipT<=0)ui.quip.className='';}
-  if(toastT>0){toastT-=dt;if(toastT<=0)ui.toast.className='';}
-  else if(toastQ.length&&ui.hint.className!=='show'){ui.toast.textContent=toastQ.shift();ui.toast.className='show';toastT=2.6;}
+  if(toastT>0){toastT-=dt;if(toastT<=0)ui.toast.classList.remove('show');}
+  else if(toastQ.length&&ui.hint.className!=='show'){ui.toast.textContent=toastQ.shift();ui.toast.className=state==='title'||state==='over'||state==='paused'?'top':''; void ui.toast.offsetWidth; ui.toast.classList.add('show');toastT=2.6;}
 }
 
 // --- missions ---
 const MISSIONS=[
-  {id:'run500',text:'Run 500 m in one run',goal:500,reward:40,scope:'best'},
+  {id:'run500',text:'Run 500 m in one run',goal:500,reward:40,scope:'best'},   // scope: best = the most in any run, run = within one run, total = added up over all runs
   {id:'dogs10',text:'Jump over 10 street dogs',goal:10,reward:80,scope:'total'},
   {id:'asan50',text:'Collect 50 momos in Asan Bazaar',goal:50,reward:60,scope:'run'},
-  {id:'cut',text:'Survive a power cut without stumbling',goal:1,reward:60,scope:'total'},
-  {id:'gold3',text:'Find 3 golden momos',goal:3,reward:100,scope:'total'},
-  {id:'bus5',text:'Run across 5 microbus roofs',goal:5,reward:90,scope:'total'},
-  {id:'kite2',text:'Fly a kite twice in one run',goal:2,reward:80,scope:'run'},
-  {id:'police',text:'Get past the traffic police without stumbling',goal:1,reward:80,scope:'total'},
-  {id:'dalbhat2',text:'Eat dal bhat twice (Dal Bhat Power!)',goal:2,reward:80,scope:'total'},
+  {id:'cut',text:'Survive a power cut without stumbling',goal:1,reward:60,scope:'total',tip:'The lights go out now and then, most of all in Thamel at night.'},
+  {id:'gold3',text:'Find 3 golden momos',goal:3,reward:100,scope:'total',tip:'One in a while hides in an ordinary line of momos.'},
+  {id:'bus5',text:'Run across 5 microbus roofs',goal:5,reward:90,scope:'total',tip:'In a traffic jam, take the ramp up.'},
+  {id:'kite2',text:'Fly a kite twice in one run',goal:2,reward:80,scope:'run',tip:'Kites come out of Lucky Chits.'},
+  {id:'police',text:'Get past the traffic police without stumbling',goal:1,reward:80,scope:'total',tip:'He stands on the big roads, Thamel first. Take the lane he waves you into.'},
+  {id:'dalbhat2',text:'Eat dal bhat twice',goal:2,reward:80,scope:'total',tip:'Look for the steaming plate. It makes you strong enough to run through anything.'},
   {id:'cmomo15',text:'Eat 15 spicy C-momos',goal:15,reward:70,scope:'total'},
   {id:'streak40',text:'Make a 40-momo streak',goal:40,reward:90,scope:'best'},
-  {id:'marigold20',text:'Collect 20 Tihar marigolds',goal:20,reward:100,scope:'total'},
+  {id:'marigold20',text:'Collect 20 Tihar marigolds',goal:20,reward:100,scope:'total',tip:'Orange garlands float over the road while the Tihar lights are on.'},
   {id:'boudha',text:'Reach Boudhanath',goal:1,reward:120,scope:'total'},
-  {id:'run2k',text:'Run 2,000 m in one run',goal:2000,reward:150,scope:'best'},
+  {id:'run2k',on:'run500',text:'Run 2,000 m in one run',goal:2000,reward:150,scope:'best'},
   {id:'ring',text:'Reach the Kalanki jam',goal:1,reward:200,scope:'total'},
+  {id:'sights12',on:'sights',text:'See 12 sights of the city',goal:12,reward:120,scope:'best',now:()=>sightsSeen(),tip:'Temples, squares and stupas count when you run past them. The Places screen remembers them.'},
+  {id:'far4',on:'far',text:'Run from Thamel to Basantapur',goal:4,reward:140,scope:'best',unit:'places'},
+  {id:'near10',on:'near',text:'Have 10 close calls',goal:10,reward:90,scope:'total',tip:'Change lanes at the last moment, without touching.'},
+  {id:'momo150',on:'momo',text:'Eat 150 momos in one run',goal:150,reward:120,scope:'run'},
+  {id:'thief5',on:'thief',text:'Catch 5 momo thieves',goal:5,reward:110,scope:'total',tip:'The monkeys on the Swayambhu stairs. Run into them.'},
+  {id:'far7',on:'far',text:'Run from Thamel to Swayambhu',goal:7,reward:200,scope:'best',unit:'places'},
+  {id:'smash20',on:'smash',text:'Smash 20 things on dal bhat power',goal:20,reward:110,scope:'total'},
+  {id:'dhara4',on:'dhara',text:'Drink from 4 stone spouts',goal:4,reward:120,scope:'total',tip:'At Tin Dhara above Raniban and at Sundhara, by Dharahara.'},
+  {id:'sights30',on:'sights',text:'See 30 sights of the city',goal:30,reward:250,scope:'best',now:()=>sightsSeen()},
+  {id:'far12',on:'far',text:'Run from Thamel to Boudha',goal:12,reward:400,scope:'best',unit:'places'},
+  {id:'sightsall',on:'sights',text:'See every sight of the city',goal:SIGHTS.length,reward:500,scope:'best',now:()=>sightsSeen()},
 ];
+const sightsSeen=()=>SIGHTS.filter(L=>SAVE.sights.includes(L.id)).length;
+/** When the list is done the goals go on, a step harder each time round. */
+const MORE=[n=>({on:'run500',text:`Run ${fmt(3000+500*n)} m in one run`,goal:3000+500*n,scope:'best'}), n=>({on:'momo',text:`Eat ${fmt(200+50*n)} momos in one run`,goal:200+50*n,scope:'run'}),
+  n=>({on:'streak40',text:`Make a ${fmt(60+15*n)}-momo streak`,goal:60+15*n,scope:'best'}), n=>({on:'smash',text:`Smash ${fmt(25+5*n)} things on dal bhat power`,goal:25+5*n,scope:'total'}),
+  n=>({on:'near',text:`Have ${fmt(15+5*n)} close calls`,goal:15+5*n,scope:'total'}), n=>({on:'gold3',text:`Find ${fmt(4+n)} golden momos`,goal:4+n,scope:'total'})];
+function moreMission(i){const n=Math.floor(i/MORE.length); return Object.assign({id:'more'+i,reward:120+20*n},MORE[i%MORE.length](n));}
 let runMis={}, runMisDone=[];
 const misDone=id=>SAVE.missions.done.includes(id);
-const activeMissions=()=>MISSIONS.filter(m=>!misDone(m.id)).slice(0,3);
-function misValue(m){return m.scope==='run'?(runMis[m.id]||0):(SAVE.missions.prog[m.id]||0);}
+function activeMissions(){
+  const a=MISSIONS.filter(m=>!misDone(m.id)).slice(0,3);
+  for(let i=0;a.length<3;i++) if(!misDone('more'+i)) a.push(moreMission(i));
+  return a;
+}
+/** True while one of the three missions is waiting for this event: the run then brings the traffic police or Tihar round sooner, as both are rare. */
+const misWants=id=>activeMissions().some(m=>m.id===id);
+function misValue(m){return m.now?m.now():m.scope==='run'?(runMis[m.id]||0):(SAVE.missions.prog[m.id]||0);}
+const misPct=m=>Math.round(100*Math.min(1,misValue(m)/m.goal));
+function misRow(m,won,tip){
+  const v=Math.min(m.goal,misValue(m));
+  return `<div class="mis${won?' won':''}"><div class="top"><span>${m.text}</span><span class="rw">${won?'+':''}${fmt(m.reward)}${MOMO_I}</span></div>
+    ${won?'':`<div class="pr"><div class="prog"><i style="width:${misPct(m)}%"></i></div><span class="ct">${fmt(v)} of ${fmt(m.goal)}${m.unit?' '+m.unit:''}</span></div>`}${tip&&m.tip?`<div class="sub">${m.tip}</div>`:''}</div>`;
+}
 function mission(id,amount=1,absolute=false){
   if(state!=='play'&&state!=='dying') return;
-  const m=activeMissions().find(x=>x.id===id); if(!m) return;
-  const P_=SAVE.missions.prog;
-  if(m.scope==='run') runMis[id]=absolute?Math.max(runMis[id]||0,amount):(runMis[id]||0)+amount;
-  else if(m.scope==='best') P_[id]=Math.max(P_[id]||0,amount);
-  else P_[id]=(P_[id]||0)+amount;
-  if(misValue(m)>=m.goal){SAVE.missions.done.push(id);SAVE.bank+=m.reward;runMisDone.push(m);save();toast(`Mission complete: ${m.text} · +${m.reward} momos`);Snd.cheer();buzz(40);}
+  for(const m of activeMissions()){
+    if((m.on||m.id)!==id) continue;
+    const P_=SAVE.missions.prog;
+    if(m.scope==='run') runMis[m.id]=absolute?Math.max(runMis[m.id]||0,amount):(runMis[m.id]||0)+amount;
+    else if(m.scope==='best') P_[m.id]=Math.max(P_[m.id]||0,amount);
+    else P_[m.id]=(P_[m.id]||0)+amount;
+  }
+  settleMissions();
 }
+/** Pays out every mission that has reached its goal. The one that takes its place may already be there too (sights add up whether or not a mission is counting them). */
+function settleMissions(){
+  for(let m;(m=activeMissions().find(x=>misValue(x)>=x.goal));){SAVE.missions.done.push(m.id);SAVE.bank+=m.reward;runMisDone.push(m);save();toast(state==='title'?`Mission complete! +${m.reward} momos`:`Mission complete! ${m.text}. +${m.reward} momos`);Snd.cheer();buzz(40);}
+}
+const TICK=svgI('<path d="m5 13 4.5 4.5L19 7"/>');
 function refreshMissions(){
-  $('misCount').textContent=`${SAVE.missions.done.length} of ${MISSIONS.length} complete`;
-  const act=activeMissions();
-  $('misList').innerHTML=act.length?act.map(m=>{const v=Math.min(m.goal,misValue(m));return `<div class="mis"><div class="top"><span>${m.text}</span><span class="rw">+${m.reward} ${MOMO_I}</span></div>
-    <div class="prog"><i style="width:${(100*v/m.goal).toFixed(0)}%"></i></div><div class="sub">${fmt(v)} / ${fmt(m.goal)}${m.scope==='run'?' · in a single run':''}</div></div>`;}).join('')
-    :'<div class="mis">All missions complete. You are a true Kathmandu dasher.</div>';
+  refreshPurse();
+  $('misList').innerHTML=activeMissions().map(m=>misRow(m,false,true)).join('');
+  const old=MISSIONS.filter(m=>misDone(m.id)), more=SAVE.missions.done.filter(id=>/^more\d+$/.test(id)).map(id=>moreMission(+id.slice(4))), all=old.concat(more);
+  $('misDone').hidden=!all.length; $('misCount').textContent=`${fmt(all.length)} finished`;
+  $('misOld').innerHTML=all.map(m=>`<div class="dn">${TICK}<span>${m.text}</span></div>`).join('');
+}
+/** The pause screen says where you are, how far the next place is, and what you were working on. */
+function refreshPause(){
+  const i=stageAt(dist), h=stageInfo(i), nx=stageInfo((i+1)%TOUR.length), left=Math.max(0,Math.round((stageStartD(dist)+TOUR[i].len-dist)/10)*10);
+  $('pauseInfo').innerHTML=`<div class="pic" style="background-image:url(assets/places/${h.id}.webp)"><div class="figcap">${escHtml(h.name)}</div></div>
+    <div class="txt"><div class="md">${escHtml(nx.name)} is ${fmt(left)} m away. You have run ${fmt(dist-runStart)} m and eaten ${fmt(momos)} momos.</div>
+    <div class="h3">Missions</div>${runMisDone.map(m=>misRow(m,true)).join('')}${activeMissions().map(m=>misRow(m)).join('')}</div>`;
 }
 
 // --- runner select & wardrobe ---
 const RUN_KEYS=Object.keys(RUNNERS);
 let fitsFor='';
 const outfitChip=(who,k,cls)=>{const o=WARDROBE[who][k],own=KDCore.ownsOutfit(SAVE,who,k);
-  return `<button class="chip ${own?'':'lock'} ${cls}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` · ${o.price}${MOMO_I}`}</button>`;};
+  return `<button class="chip ${own?'':'lock'} ${cls}" data-of="${k}">${own?'':LOCK_I}${o.name}${own?'':` ${o.price}${MOMO_I}`}</button>`;};
 /** Every runner gets the room the biggest wardrobe needs, so the card (and the camera that frames the runner above it) never jumps. */
 function steadyCard(){
   const key=innerWidth+'|'+innerHeight+'|'+SAVE.owned.join(); if(fitsFor===key||!$('outfits').offsetWidth) return; fitsFor=key; const el=$('outfits'); let h=0; el.style.minHeight='';
   for(const r of RUN_KEYS){el.innerHTML=Object.keys(WARDROBE[r]).map(k=>outfitChip(r,k,'')).join(''); h=Math.max(h,el.offsetHeight);}
   el.style.minHeight=h+'px';
 }
+/** The row of faces: tap one to run as them. Pictures come from tools/photos.mjs; a runner without one shows their first letter. */
+function refreshFaces(){
+  const box=$('faces');
+  if(!box.children.length){
+    box.innerHTML=RUN_KEYS.map(id=>`<button class="face" data-run="${id}" aria-label="${escHtml(RUNNERS[id].name)}"><span>${escHtml(RUNNERS[id].name[0])}</span><img src="${LOCAL_RUNNERS[id]?'local':'assets/faces'}/${id}.webp" alt="" width="60" height="60"></button>`).join('');
+    box.querySelectorAll('img').forEach(m=>m.onerror=()=>m.remove());
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=RUN_KEYS.indexOf(b.dataset.run)-RUN_KEYS.indexOf(SAVE.runner); if(i) cycleRunner(i);});
+  }
+  for(const b of box.children){const on=b.dataset.run===SAVE.runner; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); if(on) box.scrollLeft=b.offsetLeft-(box.clientWidth-b.offsetWidth)/2;}
+}
 function refreshSelect(){
-  steadyCard();
+  refreshFaces(); refreshPurse(); steadyCard();
   const r=RUNNERS[SAVE.runner]; $('rName').textContent=r.name;
   // this runner's own wardrobe (js/core/wardrobe.js)
   const W=WARDROBE[SAVE.runner]||{}, wearing=KDCore.outfitOf(SAVE,SAVE.runner);
@@ -242,12 +308,12 @@ function refreshSelect(){
   // trying on a locked outfit: buy it here, or see how many more momos it needs
   const tw=trying&&W[trying], short=tw?tw.price-SAVE.bank:0;
   $('tryBar').hidden=!tw; $('bankLine').hidden=!!tw;
-  if(tw){$('tryTxt').innerHTML=`You have <b>${fmt(SAVE.bank)}</b>${MOMO_I}`+(short>0?` · <b>${fmt(short)}</b> more to buy this: run to earn them`:'');
-    $('btnBuy').hidden=short>0; $('btnBuy').innerHTML=`Buy · ${tw.price}${MOMO_I}`;
+  if(tw){$('tryTxt').innerHTML=short>0?`Trying it on. <b>${fmt(short)}</b>${MOMO_I} more to buy it: run to earn them.`:'Trying it on.';
+    $('btnBuy').hidden=short>0; $('btnBuy').innerHTML=`Buy for ${tw.price}${MOMO_I}`;
     $('btnBuy').onclick=()=>{if(SAVE.bank<tw.price)return; SAVE.bank-=tw.price; SAVE.owned.push(KDCore.outfitKey(SAVE.runner,trying)); SAVE.outfits[SAVE.runner]=trying; tryOn=null; save(); Snd.cheer(); rebuildRunner(); refreshSelect();};}
   const look=W[wearing]&&W[wearing].look||{};   // the Selfie Stick goes with a tourist look only (selfie:true in the wardrobe)
   $('extras').innerHTML=Object.keys(EXTRAS).filter(k=>k!=='selfie'||look.selfie).map(k=>{const e=EXTRAS[k],own=SAVE.owned.includes(k),on=SAVE[k];
-    return `<button class="chip ${on?'on':''} ${own?'':'lock'}" data-ex="${k}">${own?'':LOCK_I}${e.name}${own?(on?' · on':' · off'):` · ${e.price}${MOMO_I}`}</button>`;}).join('');
+    return `<button class="chip ${on?'on':''} ${own?'':'lock'}" data-ex="${k}" aria-pressed="${!!(own&&on)}">${own?'':LOCK_I}${e.name}${own?'':` ${e.price}${MOMO_I}`}</button>`;}).join('');
   $('bankLine').innerHTML=`You have <b>${fmt(SAVE.bank)}</b>${MOMO_I} to spend`;
   $('outfits').querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const k=b.dataset.of,key=KDCore.outfitKey(SAVE.runner,k);
     if(!SAVE.owned.includes(key)){tryOn={runner:SAVE.runner,outfit:k};Snd.whoosh();rebuildRunner();refreshSelect();return;}   // locked: try it on first
@@ -257,28 +323,28 @@ function refreshSelect(){
     else SAVE[k]=!SAVE[k];
     save();rebuildRunner();refreshSelect();});
 }
-function cycleRunner(dir){tryOn=null;const i=(RUN_KEYS.indexOf(SAVE.runner)+dir+RUN_KEYS.length)%RUN_KEYS.length;SAVE.runner=RUN_KEYS[i];save();rebuildRunner(dir);refreshSelect();Snd.whoosh();
+function cycleRunner(dir){tryOn=null;const i=(RUN_KEYS.indexOf(SAVE.runner)+dir+RUN_KEYS.length*2)%RUN_KEYS.length;SAVE.runner=RUN_KEYS[i];save();rebuildRunner(Math.sign(dir));refreshSelect();Snd.whoosh();
   // the slide-in runs on a fresh element each time: animating #rName itself left it stuck invisible once the screen had been closed and opened again (Chrome keeps its old style)
   if($('rName').animate&&!reducedMotion()){const n=document.createElement('span'); n.style.display='inline-block'; n.textContent=RUNNERS[SAVE.runner].name; $('rName').textContent=''; $('rName').appendChild(n);
-    n.animate([{opacity:0,transform:`translateX(${dir*16}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}}
+    n.animate([{opacity:0,transform:`translateX(${Math.sign(dir)*16}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}}
 $('rPrev').onclick=()=>cycleRunner(-1); $('rNext').onclick=()=>cycleRunner(1);
 
 // --- settings ---
+const VOLUMES=[['volMusic','Music','music'],['volSfx','Sounds','sfx'],['volMaster','Overall volume']];   // slider, label, and the on/off switch it shares a row with
 const SETTINGS=[
-  ['music','Music','Madal & bansuri loop'],['sfx','Sound effects','Horns, dogs, monkeys, momos'],
-  ['dev','Devanagari numerals','Show numbers as ०१२३ (off by default)'],['saver','Battery saver','Caps at 30 fps and lowers resolution'],
-  ['haptics','Vibration','Buzz on bumps and power-ups (Android phones)'],
-  ['shake','Screen shake','Subtle camera shake on crashes and smashes'],
-  ['reducedMotion','Reduced motion','No flicker, flashing colours or paint splats'],
+  ['Playing',[['haptics','Vibration','Buzz on bumps and power-ups (Android phones)'],['shake','Screen shake','The camera shakes when you crash or smash']]],
+  ['Display',[['reducedMotion','Reduced motion','No flicker, flashing colours or paint splats'],['saver','Battery saver','Draws 30 frames a second, less sharply'],['dev','Nepali numbers','Show numbers as ०१२३']]],
 ];
-const VOLUMES=[['volMaster','Master volume'],['volMusic','Music volume'],['volSfx','Effects volume']];
+const toggleBtn=(k,l)=>`<button class="toggle ${SAVE.set[k]?'on':''}" data-set="${k}" role="switch" aria-checked="${!!SAVE.set[k]}" aria-label="${l}"></button>`;
 function refreshSettings(){
-  $('setList').innerHTML=VOLUMES.map(([k,l])=>`<div class="row vol"><label for="r_${k}"><b>${l}</b></label><input type="range" id="r_${k}" data-vol="${k}" min="0" max="100" step="5" value="${Math.round(SAVE.set[k]*100)}" aria-valuetext="${Math.round(SAVE.set[k]*100)}%"><span class="pct">${Math.round(SAVE.set[k]*100)}%</span></div>`).join('')
-    +SETTINGS.map(([k,l,d])=>`<div class="row"><div><div><b>${l}</b></div><div class="sub">${d}</div></div><button class="toggle ${SAVE.set[k]?'on':''}" data-set="${k}" role="switch" aria-checked="${!!SAVE.set[k]}" aria-label="${l}">${SAVE.set[k]?'ON':'OFF'}</button></div>`).join('')
-    +`<div class="row"><div><div><b>Tutorial</b></div><div class="sub">Show the how-to-play hints again</div></div><button class="toggle txt" id="tutReset">${SAVE.tut?'Replay':'Queued'}</button></div>`;
+  const pct=k=>Math.round(SAVE.set[k]*100);
+  $('setList').innerHTML='<div class="h3">Sound</div>'+VOLUMES.map(([k,l,sw])=>`<div class="vol${sw&&!SAVE.set[sw]?' off':''}"><label for="r_${k}">${l}</label>${sw?toggleBtn(sw,l):'<span></span>'}<div class="sld"><input type="range" id="r_${k}" data-vol="${k}" min="0" max="100" step="5" value="${pct(k)}" aria-valuetext="${pct(k)}%"><span class="pct">${pct(k)}%</span></div></div>`).join('')
+    +SETTINGS.map(([h,list])=>`<div class="h3">${h}</div>`+list.map(([k,l,d])=>`<div class="row"><div><b>${l}</b><div class="sub">${d}</div></div>${toggleBtn(k,l)}</div>`).join('')).join('')
+    +`<div class="h3">About</div><div class="row"><div><b>How to play</b><div class="sub">${SAVE.tut?'See the hints again on your next run':'The hints will show on your next run from Thamel'}</div></div><button class="pill" id="tutReset"${SAVE.tut?'':' disabled'}>${SAVE.tut?'Show hints':'Ready'}</button></div>
+    <div class="row"><div><b>Credits</b><div class="sub">The people whose 3D models are in the game</div></div><button class="pill" data-go="credits">Open</button></div>`;
   $('setList').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;SAVE.set[k]=!SAVE.set[k];save();Snd.init();Snd.apply();
     if(k==='saver')renderer.setPixelRatio(SAVE.set.saver?1:DPR); if(k==='dev'){for(const x in hudCache)delete hudCache[x];refreshTitle();}
-    if(k==='haptics'&&SAVE.set.haptics)buzz(30); refreshSettings(); refreshMuteBtn();});
+    if(k==='haptics'&&SAVE.set.haptics)buzz(30); b.classList.toggle('on',SAVE.set[k]); b.setAttribute('aria-checked',!!SAVE.set[k]); const v=b.closest('.vol'); if(v) v.classList.toggle('off',!SAVE.set[k]); refreshMuteBtn();});
   $('tutReset').onclick=()=>{SAVE.tut=false;save();refreshSettings();};
   $('setList').querySelectorAll('[data-vol]').forEach(r=>{
     r.oninput=()=>{const k=r.dataset.vol,v=r.value/100;SAVE.set[k]=v;r.setAttribute('aria-valuetext',r.value+'%');r.nextElementSibling.textContent=r.value+'%';Snd.init();Snd.apply();};
@@ -288,7 +354,7 @@ function refreshMuteBtn(){$('btnMute').innerHTML=(SAVE.set.music||SAVE.set.sfx)?
 $('btnMute').addEventListener('click',e=>{e.stopPropagation();Snd.init();const on=!(SAVE.set.music||SAVE.set.sfx);SAVE.set.music=SAVE.set.sfx=on;save();Snd.apply();refreshMuteBtn();});
 $('btnPause').addEventListener('click',e=>{e.stopPropagation();togglePause();});
 $('btnPlay').onclick=()=>startEndless(0); $('btnRunAs').onclick=()=>startEndless(0); $('btnAgain').onclick=()=>startGame();
-$('mRunner').onclick=()=>{Snd.init();show('select');}; $('mMissions').onclick=()=>{Snd.init();show('missions');}; $('mSettings').onclick=()=>{Snd.init();show('settings');};
+$('mRunner').onclick=()=>{Snd.init();show('select');}; $('mMissions').onclick=()=>{Snd.init();show('missions');}; $('mSettings').onclick=()=>{Snd.init();show('settings');}; $('tGoal').onclick=()=>{Snd.init();show('missions');};
 $('btnResume').onclick=()=>togglePause(); $('btnRestart').onclick=()=>startGame();
 $('btnMenu1').onclick=()=>{const lv=mode==='level';toTitle();if(lv)show('map');}; $('btnMenu2').onclick=()=>{const lv=mode==='level';toTitle();if(lv)show('map');};
 // easter egg: tap the logo 5 times (or type "resham") for the folk tune

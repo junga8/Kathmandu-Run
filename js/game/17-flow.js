@@ -20,6 +20,10 @@ const expired=[];   // reused list of power-ups that ran out this frame
 const mult=()=>1;   // points multiplier: the Topi Multiplier is gone (the topi is an extra life now); every score line still goes through here
 const invincible=()=>PW.chiya>0||PW.kite>0||grace>0;
 
+/** Every point goes through here, so the bill can say where the score came from. */
+let tally={};
+function earn(src,pts){score+=pts; const e=tally[src]||(tally[src]={n:0,pts:0}); e.n++; e.pts+=pts;}
+
 function resetRun(){
   clearObstacles(); clearMomos(); clearPickups();
   for(const f of flocks){f.active=false;f.m.visible=false;}
@@ -30,10 +34,10 @@ function resetRun(){
   runStart=dist; zoneOrigin=dist-TSTART[startStage]-1; curZone=zoneAt(dist); resetTrack();
   nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
-  streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[];
+  streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[]; runSights=[]; tally={};
   closeChit(); lives=0; peakLives=0; panicOn=false; panicMix=0; panicQuipT=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
   lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
-  ev=null; nextEvT=rand(28,40); fest=null; nextFestT=seasonFest()?rand(3,6):rand(120,160); chaseDogZ=9;
+  ev=null; nextEvT=misWants('police')?rand(14,20):rand(28,40); fest=null; nextFestT=seasonFest()?rand(3,6):misWants('marigold20')?rand(30,45):rand(120,160); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
   tutorial=!SAVE.tut&&startStage===0; tutDid={};
   if(tutorial) setupTutorial();
@@ -51,7 +55,7 @@ function beginRun(){
   if(SAVE.runner==='hero') setTimeout(()=>{if(state==='play')quip('hero',2.4);},2600);
 }
 function toTitle(){
-  state='title'; mode='endless'; curLevel=null; levelZone=-1; Snd.base='main'; climbF=0; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
+  state='title'; mode='endless'; curLevel=null; runMis={}; levelZone=-1; Snd.base='main'; climbF=0; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
   clearObstacles(); clearMomos(); clearPickups(); closeChit(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
   Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0}); endStarPower(true); zoneOrigin=dist; resetTrack();
@@ -101,12 +105,18 @@ function showGameOver(){
   const dogs=panicMix>0.5, why={caught:'Two stumbles in five seconds: the '+chaserWord()+' grabbed the plate.',dog:dogs?'A street dog tripped you up and the pack pounced.':'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the '+chaserWord()+'!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
-  const lines=[['Distance run',fmt(dist-runStart)+' m'],['Momos eaten',fmt(momos)],['Golden momos',fmt(goldens)],['Best streak',fmt(bestStreak)],['Furthest place',stageInfo(maxStage).name]];
-  if(marigolds) lines.push(['Tihar marigolds',fmt(marigolds)]);
-  for(const m of runMisDone) lines.push([m.text,'+'+m.reward]);
-  $('billLines').innerHTML=lines.map(([a,b])=>`<div class="ln"><span>${a}</span><span>${b}</span></div>`).join('');
-  $('billTotal').textContent=fmt(fs); $('billBest').textContent=fmt(SAVE.best); $('billBank').textContent=fmt(SAVE.bank)+' momos';
+  // the bill: what you did, how much of it, and what it was worth (distance takes the rounding, so the column adds up)
+  const T=k=>tally[k]||{n:0,pts:0}, rows=[['Momos',fmt(momos),'momo'],['Momo streaks',fmt(T('streak').n),'streak'],['Close calls',fmt(T('near').n),'near'],['Things smashed',fmt(T('smash').n),'smash'],['Thieves caught',fmt(T('thief').n),'thief'],['Tihar marigolds',fmt(marigolds),'marigold'],['Spouts and achar',fmt(T('extra').n),'extra']]
+    .filter(r=>T(r[2]).n||r[2]==='momo').map(r=>[r[0],r[1],Math.round(T(r[2]).pts)]);
+  rows.unshift(['Distance',fmt(dist-runStart)+' m',fs-rows.reduce((a,r)=>a+r[2],0)]);
+  $('billLines').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmt(r[2])}</td></tr>`).join('');
+  $('billTotal').textContent=fmt(fs); $('billBest').textContent=fmt(SAVE.best); $('billBank').textContent=fmt(SAVE.bank);
   $('stamp').classList.toggle('hidden',!isBest);
+  // what is worth another run: the next place, new sights, missions
+  const si=stageAt(dist), nx=stageInfo((si+1)%TOUR.length), left=Math.max(10,Math.round((stageStartD(dist)+TOUR[si].len-dist)/10)*10);
+  $('resNext').innerHTML=`<div class="md">You got to ${escHtml(stageInfo(si).name)}. ${escHtml(nx.name)} was ${left<=200?'only ':''}${fmt(left)} m further.</div>`
+    +(runSights.length?`<div class="h3">New sights</div><div class="sub">${runSights.map(L=>escHtml(L.name)).join(', ')}. Read about them under Places.</div>`:'')
+    +`<div class="h3">Missions</div>${runMisDone.map(m=>misRow(m,true)).join('')}${activeMissions().map(m=>misRow(m)).join('')}`;
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
   for(const k in pwEls) pwEls[k].el.classList.add('hidden');
   $('lvlbar').classList.add('hidden');
@@ -171,7 +181,7 @@ const HOLI_COLS=[0xff2d8a,0xffc928,0x19c37d,0x1e4fd8,0xff7a00,0x8e24aa];
 function updateEvents(dt){
   if(tutorial) return;
   if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)&&!levelAt(dist+110)){
-    const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,jam:1.4}; if(timeAlive<45){w.police=0;w.jam=0;}
+    const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,jam:1.4}; const want=misWants('police'); if(timeAlive<45){w.jam=0; if(!want) w.police=0;} if(want) w.police=12;
     const tr=trafficAt(dist+60); if(tr!=='main') w.jam=0; if(tr==='old'||tr==='quiet') w.rush=0; if(tr==='quiet') w.police=0;   // no microbus jams in the lanes, no rush hour at the shrines
     startEvent(weighted(w));   // protests have their own place (the Maitighar bandh) and small sit-ins at Ratna Park
   }
@@ -186,7 +196,7 @@ function updateEvents(dt){
   // festivals: the one in season by the real Nepali calendar fills the whole run; otherwise one now and then
   const season=seasonFest();
   if(!fest&&timeAlive>nextFestT&&(season||!ZONES[zoneAt(dist)].bonus&&!levelAt(dist))){
-    const type=season||pick(FEST_KINDS); fest={type,t:0,dur:season?Infinity:26,season:!!season}; quip(type,2.6); Snd.bell();
+    const type=season||(misWants('marigold20')?'tihar':pick(FEST_KINDS)); fest={type,t:0,dur:season?Infinity:26,season:!!season}; quip(type,2.6); Snd.bell();
     if(type==='tihar') for(const o of overheads) if(o.d>dist+60) placeOverhead(o,o.d);
   }
   if(fest){
@@ -232,7 +242,8 @@ function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
   c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d); c.bandh=!!rowLevel&&rowLevel.mech==='bandh';
-  c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'&&(!fest.season||Math.random()<0.35));   // a whole Indra Jatra run: the chariot comes now and then c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar'); c.rope=!!(fest&&fest.type==='shivaratri');
+  c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'&&(!fest.season||Math.random()<0.35));   // a whole Indra Jatra run: the chariot comes now and then
+  c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar'); c.rope=!!(fest&&fest.type==='shivaratri');
   c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD; c.traffic=trafficAt(d);
   const plan=KDCore.planRow(c,RNG);
   buildPlan(plan.items,true);
@@ -322,14 +333,14 @@ const comboEl=document.getElementById('combo');
 function showCombo(m){
   if(!comboEl) return;
   if(m<2){comboEl.className='';return;}
-  comboEl.querySelector('b').textContent='x'+m; comboEl.querySelector('span').textContent='SMASH COMBO'; comboEl.className='';void comboEl.offsetWidth;comboEl.className='show';
+  comboEl.querySelector('b').textContent='x'+m; comboEl.querySelector('span').textContent='Smash combo'; comboEl.className='';void comboEl.offsetWidth;comboEl.className='show';
 }
 
 // ----- collisions & hazards -----
 /** Dal Bhat smash: pop, particles, a short hit-stop and a climbing combo multiplier. */
 function hulkSmash(o){const m=KDCore.comboHit(combo);comboT=2;showCombo(m);
   burst(o.x,1.2,o.d,0xffd23a,10);burst(o.x,0.8,o.d,0xc8b898,14);Snd.smash(m);hitStop(0.06);shake(0.25);buzz(40);
-  score+=50*m*mult();releaseObs(o);}
+  earn('smash',50*m*mult());mission('smash');releaseObs(o);}
 function smash(o){burst(o.x,1,o.d,0xc8b898,12);Snd.thud();shake(0.15);releaseObs(o);}
 function consumeShield(){lvlHits++;PW.shield=0;shieldMusic(false);grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
 function stumble(o,bounce){
@@ -374,8 +385,8 @@ function nearCheck(o,half){
   nearCool=tSec+0.6; nearMiss(o);
 }
 function nearMiss(o){
-  score+=NEAR_PTS*mult(); Snd.whoosh(); buzz(12); shake(0.06);
-  if(!comboEl) return; comboEl.querySelector('b').textContent='+'+NEAR_PTS*mult(); comboEl.querySelector('span').textContent='CLOSE ONE!';
+  earn('near',NEAR_PTS*mult()); mission('near'); Snd.whoosh(); buzz(12); shake(0.06);
+  if(!comboEl) return; comboEl.querySelector('b').textContent='+'+NEAR_PTS*mult(); comboEl.querySelector('span').textContent='Close one!';
   comboEl.className=''; void comboEl.offsetWidth; comboEl.className='show'; comboT=0.9;
 }
 function checkCollisions(){
@@ -566,10 +577,10 @@ function updateObstacles(dt){
 function collectMomo(i){
   const ty=MM.type[i],info=MOMO_TYPES[ty];
   MM.act[i]=0; momoMesh.setMatrixAt(i,ZERO_M);
-  momos+=info.cnt; score+=info.pts*mult(); if(mode==='level') lvlMomoGot++;
+  momos+=info.cnt; earn('momo',info.pts*mult()); mission('momo',info.cnt); if(mode==='level') lvlMomoGot++;
   const prevStreak=timeAlive-lastMomoT<1.6?streak:0;
   streak=KDCore.nextStreak(streak,timeAlive-lastMomoT,ty); lastMomoT=timeAlive; bestStreak=Math.max(bestStreak,streak);
-  if(streak>=25&&KDCore.crossedMultiple(prevStreak,streak)){score+=100*mult();streakMsgT=1.8;Snd.cheer();}
+  if(streak>=25&&KDCore.crossedMultiple(prevStreak,streak)){earn('streak',100*mult());streakMsgT=1.8;Snd.cheer();}
   Snd.pop(ty);
   puffRaw(MM.x[i],MM.y[i],MM.d[i],ty===3?0xffe066:0xfff2a0,.35,0,1.5,0,.3,ty===3?1.8:1.1,.8);
   if(ty===3){goldens++;burst(MM.x[i],MM.y[i],MM.d[i],0xffd23a,10);mission('gold3');}
@@ -578,7 +589,7 @@ function collectMomo(i){
   mission('streak40',streak,true);
 }
 function updateMomos(dt,t){
-  const mag=PW.magnet>0,py=P.y+0.8; let n=0,recol=false;
+  const mag=PW.magnet>0,py=P.y+0.8; let n=0,recol=false,nf=0,recolF=false;
   for(let i=0;i<MAX_MOMOS;i++){
     if(!MM.act[i]) continue;
     let dd=MM.d[i]-dist;
@@ -589,18 +600,20 @@ function updateMomos(dt,t){
     }
     const ty=MM.type[i],sc=MOMO_TYPES[ty].scale;
     dummy.position.set(MM.x[i],MM.y[i]+Math.sin(t*4+i)*0.08,-dd); dummy.rotation.set(0,t*(ty===3?4:2.2)+i,0); dummy.scale.setScalar(sc); dummy.updateMatrix();
+    if(dd>MOMO_NEAR){momoFar.setMatrixAt(nf,dummy.matrix); if(farType[nf]!==ty){farType[nf]=ty; momoFar.setColorAt(nf,_col.set(MOMO_TYPES[ty].col)); recolF=true;} nf++; continue;}
     momoMesh.setMatrixAt(n,dummy.matrix);
     if(slotType[n]!==ty){slotType[n]=ty; momoMesh.setColorAt(n,_col.set(MOMO_TYPES[ty].col)); recol=true;}
     n++;
   }
   momoMesh.count=n; momoMesh.instanceMatrix.needsUpdate=true; if(recol) momoMesh.instanceColor.needsUpdate=true;   // only live momos are drawn
+  momoFar.count=nf; momoFar.instanceMatrix.needsUpdate=true; if(recolF) momoFar.instanceColor.needsUpdate=true;
 }
 function activatePower(type){
-  if(type==='marigold'){marigolds++;score+=25*mult();Snd.pop(1);mission('marigold20');return;}
+  if(type==='marigold'){marigolds++;earn('marigold',25*mult());Snd.pop(1);mission('marigold20');return;}
   if(type==='dalbhat'){startStarPower();return;}
   if(type==='juju'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Juju dhau! +1 life');return;}
   if(type==='topi'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhaka topi! +1 life');return;}
-  if(type==='achar'){score+=150*mult();streak+=5;Snd.cheer();toast('Achar! +150');return;}
+  if(type==='achar'){earn('extra',150*mult());streak+=5;Snd.cheer();toast('Achar! +150');return;}
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
   if(type==='shield') shieldMusic(true);
   if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}
@@ -630,7 +643,7 @@ function updatePlay(dt,t){
   // physics in fixed substeps of at most 1/120 s, so nothing is skipped at high speed or low frame rates
   const nSub=Math.max(1,Math.ceil(dt*120)), h=dt/nSub;
   for(let i=0;i<nSub&&state==='play';i++){dist+=speed*h;updatePlayer(h);}
-  if(Math.floor((dist-runStart)/50)!==Math.floor((dist-runStart-step)/50)){mission('run500',dist-runStart,true);mission('run2k',dist-runStart,true);}
+  if(Math.floor((dist-runStart)/50)!==Math.floor((dist-runStart-step)/50)){mission('run500',dist-runStart,true);}
   for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='kite'){grace=Math.max(grace,1.6);P.vy=0;P.grounded=false;}if(k==='chiya')grace=Math.max(grace,1.0);if(k==='dalbhat')endStarPower();if(k==='shield')shieldMusic(false);}
   if(comboT>0){comboT-=dt;if(comboT<=0)showCombo(0);}
   updateStarPower(dt,t);

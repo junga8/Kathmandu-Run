@@ -49,12 +49,14 @@ function gait(w,p,a){const s=Math.sin(p);w.legs[0].rotation.x=w.legs[3].rotation
 
 /* ---------- people: Raju's model posed and baked ---------- */
 const _baked={};
+/** Street people use Raju's model cut down to a fifth of its triangles (tools/slim.mjs); the runner keeps the full one. */
+const crowdId=()=>MODELS.rajulo&&MODELS.rajulo.bones?'rajulo':'raju';
 /** Bakes the Raju model in a pose into a plain geometry (vertex colours from look). pose(c) sets rotations on
  *  c.arms[s].sh / .el, c.legs[s].hip / .knee, c.head (s: 0 = left, 1 = right). Faces -z like the runner. */
 function bakePerson(key,look,pose){
   if(_baked[key]) return _baked[key];
-  const M=MODELS.raju; if(!M||!M.bones) return null;
-  const rig=skinnedRig('raju',look.cols||rajuColours(M,look),SKIN_MAT,null);
+  const M=MODELS[crowdId()]; if(!M||!M.bones) return null;
+  const rig=skinnedRig(crowdId(),look.cols||rajuColours(M,look),SKIN_MAT,null);
   const G=()=>new THREE.Group(), legs=[0,1].map(()=>({hip:G(),knee:G(),ankle:G()})), arms=[0,1].map(()=>({sh:G(),el:G()})), head=G();
   const LR=['Left','Right'], align=LR.map(rig.armDown), chains=[['Head',[head]]];
   LR.forEach((p,s)=>{const l=legs[s],a=arms[s];chains.push([p+'UpLeg',[l.hip]],[p+'Leg',[l.hip,l.knee]],[p+'Foot',[l.hip,l.knee,l.ankle]],[p+'Arm',[a.sh],align[s]],[p+'ForeArm',[a.sh,a.el],align[s]]);});
@@ -76,7 +78,7 @@ const PROTEST_LOOKS=[   // T-shirts, shirts and jackets over jeans or trousers; 
   {top:0x40613f,vest:0x40613f,legs:0x2b2b2e,shoes:0x2a2420},{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x2a2420,daura:true}];
 /** Nepal Police riot gear: blue camouflage (a blotchy mix of three blues), black boots. */
 function policeColours(){
-  const M=MODELS.raju, base=rajuColours(M,{top:0x3d5a8a,vest:0x3d5a8a,legs:0x3d5a8a,shoes:0x161616}), reg=M.geo.userData.region, P=M.geo.attributes.position;
+  const M=MODELS[crowdId()], base=rajuColours(M,{top:0x3d5a8a,vest:0x3d5a8a,legs:0x3d5a8a,shoes:0x161616}), reg=M.geo.userData.region, P=M.geo.attributes.position;
   const blues=[new THREE.Color(0x2c4672),new THREE.Color(0x5b7fb5),new THREE.Color(0x1c2c48)], h=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s);};
   for(let i=0;i<reg.length;i++){const r=reg[i]; if(r<1||r>3) continue;
     const q=h(Math.floor(P.getX(i)*9),Math.floor(P.getY(i)*7),Math.floor(P.getZ(i)*9)), c=blues[q<0.45?0:q<0.8?1:2], k=base[i*3]/0.24+0.2;
@@ -101,7 +103,7 @@ const PLACARD_GEO2=new THREE.PlaneGeometry(0.95,0.42);
 /** Three protesters shoulder to shoulder, chanting with fists, a placard and a Nepal flag. Two baked frames
  *  (fists up / down) swap on the beat of the chant. Faces +z (towards the runner). */
 function buildProtest(){
-  if(!MODELS.raju||!MODELS.raju.bones) return null;
+  if(!MODELS[crowdId()]||!MODELS[crowdId()].bones) return null;
   const looks=[0,1,2].map(()=>randi(0,PROTEST_LOOKS.length-1)), roles=['fist','placard','flag'].sort(()=>Math.random()-0.5);
   const xs=[-0.62,0,0.62], frames=[0,1].map(up=>{const k=new Kit();
     roles.forEach((r,i)=>{const g=bakePerson(r+up+looks[i],PROTEST_LOOKS[looks[i]],POSE[r](up)); if(g) k.geo(g,xs[i]+rand(-.04,.04),0,(i===1?-0.18:0),Math.PI+rand(-.15,.15));});
@@ -124,7 +126,7 @@ function animProtest(o,t){
 }
 /** A riot-police line: three officers in blue camouflage, helmets down, shields up, stamping in step. Faces +z. */
 function buildRiot(){
-  if(!MODELS.raju||!MODELS.raju.bones) return null;
+  if(!MODELS[crowdId()]||!MODELS[crowdId()].bones) return null;
   const look={cols:null}; if(!_baked.riot0) look.cols=policeColours();
   const xs=[-0.66,0,0.66], frames=[0,1].map(st=>{const k=new Kit(), body=bakePerson('riot'+st,look,POSE.shield(st));
     if(!body) return null;
@@ -237,9 +239,9 @@ function moveTrack(key){
 }
 /** A person (Raju's model in the given colours) playing a captured motion. Faces +z, towards the runner. */
 function movingPerson(look,key){
-  const M=MODELS.raju; if(!M||!M.bones||typeof MOVES==='undefined') return null;
+  const M=MODELS[crowdId()]; if(!M||!M.bones||typeof MOVES==='undefined') return null;
   const ck=JSON.stringify(look), cols=_lookCols[ck]||(_lookCols[ck]=rajuColours(M,look));
-  const rig=skinnedRig('raju',cols,SKIN_MAT,null), g=new THREE.Group(); g.add(rig.body);   // the captured motions already face +z
+  const rig=skinnedRig(crowdId(),cols,SKIN_MAT,null), g=new THREE.Group(); g.add(rig.body);   // the captured motions already face +z
   g.userData.play=rigPlayer(rig,key,false); g.userData.play(0); return g;
 }
 /** Returns play(p) that poses a Raju-model rig at phase p (in cycles) of a captured motion, blending between keyframes.

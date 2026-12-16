@@ -60,7 +60,7 @@ addLandmark(Z.newroad,(()=>{const g=new THREE.Group(),k=new Kit(),t=new Kit(); /
   t.box(16,3,16,0xd8d2c4,0,1.5,0); t.cyl(4.2,46,0xf4f2ec,0,26,0,12,0,0,0,1.25); t.cyl(5.2,1.2,0xdedbd2,0,36,0,12); t.cyl(3.4,8,0xf4f2ec,0,53,0,12,0,0,0,1.2);
   t.cyl(4.2,1,0xdedbd2,0,57.5,0,12); t.cone(3.2,7,0xe9e6dd,0,61.5,0,12); t.cone(0.4,4,0xd4a72c,0,66,0,6);
   for(let i=0;i<14;i++) k.sph(rand(3,5),pick([0x2f6b2a,0x3c7f33]),rand(-40,-12),rand(1,4),rand(-10,10),6);
-  const tw=t.build(VC_FAR); g.add(k.build(VC_FAR),tw); g.userData.tower=tw; return g;})(),38,-230);
+  const tw=t.build(VC_FAR); g.add(k.build(VC_FAR),tw); g.userData.tower=tw; return g;})(),11,-230);   // close to the line of the road: further out, the street's tall houses hide it
 /** The rebuilt Dharahara (owner's pick, 15 Dec 2026): riteshregmi06's model, cut down to the tower on a corner of its
  *  plaza and baked to vertex colours like the other skyline landmarks, takes the hand-built tower's place once the late
  *  models are in. It shows wherever the New Road skyline does: Putalisadak, Maitighar, the road below Swayambhu and

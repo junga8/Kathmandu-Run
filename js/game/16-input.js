@@ -20,13 +20,20 @@ function keyAction(k){const b=SAVE.set.keys;for(const a in b) if(b[a].indexOf(k)
 const ACTION_DIR={left:'left',right:'right',jump:'up',slide:'down'};
 addEventListener('keydown',e=>{
   Snd.init(); const k=e.key, act=keyAction(k), dir=ACTION_DIR[act];
-  if(dir||k===' ') e.preventDefault();
+  const onControl=state!=='play'&&state!=='intro'&&e.target.closest&&e.target.closest('button,a,input,summary');   // a focused button, link or slider gets its own keys
+  if(state==='play'||state==='intro'){if(dir||k===' ') e.preventDefault();}
   if(state==='title'&&k.length===1){typed=(typed+k.toLowerCase()).slice(-6);if(typed==='resham')folkEgg();}
   if(act==='pause'&&(state==='play'||state==='paused')){togglePause();return;}
   if(state==='intro'){skipIntro();return;}
-  if(state==='title'){if(k==='Enter'&&(screen==='title'||screen==='select'))startEndless();if(screen==='select'&&(dir==='left'||dir==='right'))cycleRunner(dir==='left'?-1:1);return;}
-  if(state==='over'){if(k==='Enter'&&overT>0.8)startGame();return;}
-  if(state==='paused'){if(k==='Enter'&&resumeT<=0)togglePause();return;}
+  if(state==='title'){
+    if(k==='Escape'){goBack();return;}
+    if(onControl&&(k==='Enter'||k===' '||e.target.type==='range')) return;
+    if(k==='Enter'){if(screen==='title'||screen==='select')startEndless(); else if(screen==='map'&&stageOpen(mapSel))startEndless(mapSel);}
+    const step=dir==='left'?-1:dir==='right'?1:0;
+    if(step&&screen==='select')cycleRunner(step); if(step&&screen==='map')pickPlace((mapSel+step+TOUR.length)%TOUR.length);
+    return;}
+  if(state==='over'){if(onControl)return; if(k==='Enter'&&overT>0.8)startGame(); if(k==='Escape')toTitle(); return;}
+  if(state==='paused'){if(k==='Enter'&&!onControl&&resumeT<=0)togglePause();return;}
   if(e.repeat) return;
   if(dir) handleAction(dir);
 });

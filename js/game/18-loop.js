@@ -8,16 +8,18 @@ function updateCamera(dt,t){
   const lead=(LANES[P.lane]-P.x)*0.5;   // look ahead into the lane you're moving to
   let tx=P.x*0.6+lead*0.5,ty=4.0+P.y*0.55,tz=7.8,lx=P.x*0.45+lead,ly=1.0+P.y*0.6,lz=-6,kk=6;
   const sel=state==='title'&&screen==='select';
-  if(state==='title'&&!sel){tx=Math.sin(t*0.2)*0.8;ty=3.0;tz=8.2;lx=0;ly=5;lz=-30;kk=1.5;}
-  if(sel){tx=-0.1;ty=1.25;tz=4.4;lx=0;ly=0.45;lz=0;kk=3; const top=SCREENS.select.querySelector('.card').getBoundingClientRect().top; if(camera.aspect<0.85||top>150){   // frame the runner in the space above the card, however tall the card is (a phone held sideways has none)
-    const f=clamp(top/innerHeight,0.2,0.9), th=Math.tan(camera.fov*Math.PI/360);
-    const D=1.1*1.2/(f*th), a=Math.atan((1-f)*th);   // 1.1 m: half the runner with an arm raised; a: look down so they sit in the top band
-    tx=0;ty=1.0;tz=D;lx=0;ly=1.0-D*Math.tan(a);lz=0;}}
+  if(state==='title'&&!sel){tx=Math.sin(t*0.2)*0.8;ty=3.0;tz=8.2;lx=0;ly=innerHeight<560?4:-1.5;lz=-30;kk=1.5;}   // look down a little, so the runner stands clear of the buttons
+  if(sel){   // frame the runner in the part of the street the sheet leaves free: above it on a phone held upright, beside it anywhere wide
+    kk=3; const b=SCREENS.select.querySelector('.card').getBoundingClientRect(), side=b.left>innerWidth*0.3, th=Math.tan(camera.fov*Math.PI/360);
+    if(side){const D=1.12/(0.8*th); tx=lx=-((b.left/innerWidth)-1)*D*th*camera.aspect; ty=1.15; tz=D; ly=0.9; lz=0;}
+    else{const f=clamp(b.top/innerHeight,0.2,0.9), D=1.1*1.2/(f*th), a=Math.atan((1-f)*th);   // 1.1 m: half the runner with an arm raised; a: look down so they sit in the top band
+      tx=0;ty=1.0;tz=D;lx=0;ly=1.0-D*Math.tan(a);lz=0;}}
   if(state==='intro'){if(introT<1.3){tx=0.3;ty=1.7;tz=3.4;lx=0;ly=1.0;lz=0;kk=4;}else kk=3;}
   if(state==='dying'||state==='over'){ty=3.4;tz=6.2;ly=0.8;lz=-2;}
   if(levelWon){tx=0.2;ty=1.6;tz=4.2;lx=0;ly=1.0;lz=0;kk=3;}   // celebrate at the finish arch
   if(levelWon&&curLevel&&curLevel.mech==='dharahara'){tx=0;ty=3.3;tz=5;lx=0;ly=8;lz=-60;kk=1.2;}   // ...or take in the valley from the tower
   if(PW.kite>0) ty+=1.0;
+  if(underBridge&&state==='play') ty=Math.min(ty,4.7);   // duck under Kalanki's footbridge and the New Road gate
   if(PW.dalbhat>0&&state==='play'){ty+=0.7;tz+=0.6;}
   ly+=upF*1.2;
   const k=damp(kk,dt);
@@ -72,7 +74,7 @@ function frame(now){
     else if(state==='dying'){dieT+=dt;speed*=Math.max(0,1-dt*4);dist+=speed*dt;P.vy-=GRAVITY*dt;P.y=Math.max(0,P.y+P.vy*dt);if(dieT>1.5)showGameOver();}
     else if(state==='over') overT+=dt;
     updateTrack(tSec); updateObstacles(dt); updateMomos(dt,tSec); updatePickups(dt,tSec);
-    updateEmitters(dt); updateParticles(dt); updateFlocks(dt,tSec); updateSkyKites(tSec); updateTihar(tSec); updateBirds(dt,tSec); updateWalkers(dt,tSec); updateRain(dt);
+    updateEmitters(dt); updateParticles(dt); updateFlocks(dt,tSec); updateSkyKites(tSec); updatePlane(dt); updateTihar(tSec); updateBirds(dt,tSec); updateWalkers(dt,tSec); updateRain(dt);
     poseRunner(dt,tSec); updateMonkeys(dt,tSec); updateShadows(); updateLighting(dt,tSec); updateLandmarks(dt); updateCamera(dt,tSec);
     if(state==='play'){hudAcc+=dt;if(hudAcc>=0.1){updateHUD(hudAcc);hudAcc=0;}}   // DOM updates 10× a second
     updateOverlays(dt);

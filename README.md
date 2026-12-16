@@ -14,7 +14,7 @@ Controls: arrow keys or A/D to change lanes, Up/W/Space to jump (hold to jump hi
 ## Two ways to play
 
 - **One continuous run:** Play takes you through twelve places in a row, from Thamel in the morning to Thamel at night, and the day moves on as you go. Score, lives and momos carry on throughout. Most places have their own challenge and music: porters in Asan, shop shutters in Putalisadak, rooftops in Patan, the Kalanki jam, thieving monkeys at Swayambhu, the Dharahara climb, washing lines in Samakhusi and blackouts in Thamel at night. After the last place the tour starts again at dawn, faster.
-- **Places:** start a run from any place you have reached before.
+- **Places:** start a run from any place you have reached before. The city's sights stand along the way, 65 of them; run past one and the Places screen tells you about it.
 - **Roofs and ramps:** run up a ramp onto a bus, or jump at a tempo or microbus to vault onto its roof and run across.
 - **Street life:** street dogs trotting down the road towards you or asleep in it, chickens and dogs walking or napping on the pavement beside parked scooters, Hiace microbuses with their route boards, water tankers, white Maruti 800 taxis, and green-striped Safa tempos with route boards, marigold garlands and Nepali flags.
 - **Motion-captured people:** an uncle weaving home down the road after a night out (go round him), wedding guests dancing on the pavement, and Rajesh Dai dancing on the runner screen.
@@ -34,6 +34,8 @@ No build step: the browser loads the files as they are.
 | `tests/core.test.mjs` | Unit tests for `js/core` (physics, collisions, fairness on 10,000 seeded rows, timers, save migration) |
 | `tests/smoke.mjs` | Plays the game in headless Chrome through every zone, event and power-up, and fails on any console error |
 | `js/game/04b-models.js`, `assets/models/` | Sketchfab models (CC BY 4.0, see Credits) as compact `.kdm` meshes. Each one has a hand-built fallback |
+| `js/game/05b-houses.js`, `06c-landmarks.js`, `06d-street.js`, `06e-landmarks.js` | The houses, the named sights of each place and the street around them |
+| `assets/places/`, `assets/faces/` | Photos for the Places and Runner screens, taken in the game by `node tools/photos.mjs` (run it again when a place or a runner changes) |
 | `vendor/three.min.js` | Three.js r128 (MIT licence), bundled so the game works offline |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Installable web app and offline cache |
 
@@ -48,7 +50,7 @@ Open the game with `?debug` (for example `http://localhost:8000/?debug`) to see 
 
 ## Updating
 
-The game is hosted on GitHub Pages from the `main` branch, so every push goes live within a minute or two. After changing any game file, bump `CACHE` in `sw.js` (for example `momo-run-v4`) so installed copies pick up the new version; new files also need adding to its `SHELL` list.
+The game is hosted on GitHub Pages from the `main` branch, so every push goes live within a minute or two. After changing any game file, bump `CACHE` in `sw.js` and the same number in `js/boot.js?v=` in `index.html` (a unit test checks that they match) (for example `momo-run-v4`) so installed copies pick up the new version; new files also need adding to its `SHELL` list.
 
 ## Credits
 
@@ -94,7 +96,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Sunglasses](https://sketchfab.com/3d-models/sunglasses-2e4a9f9bc3fe4e8ab622907dae33f0f1) | Pacheco2099 | Rajesh Dai's sunglasses |
 | [150th model - Golden Ox w/3 LOD - Nepal Heritage](https://sketchfab.com/3d-models/150th-model-golden-ox-w3-lod-nepal-heritage-7d84c5a0e4d04eba904d49a4c55a978f) | Dystopia | The golden Nandi at Pashupatinath |
 | [Nepalese tribal mask](https://sketchfab.com/3d-models/nepalese-tribal-mask-916f5ac8df4849ed910d8b3f5ec455ef) | Rigsters | The Bhairav masks in Thamel's and Basantapur's curio shops |
-| [YETKHA BAHAL](https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1) | Airlift Technology (airliftnepal) | The street stupas of Thamel and Asan |
+| [YETKHA BAHAL](https://sketchfab.com/3d-models/yetkha-bahal-dedca951739f4362b51b777d3ea826e1) | Airlift Technology (airliftnepal) | The courtyard stupa of Yetkha Bahal in Asan |
 | [Himalayan Stupa](https://sketchfab.com/3d-models/himalayan-stupa-558fac1fa00c43a49f131327ea7f0245) | niraju (Niraju Tamang) | The little votive stupas by Swayambhu's stairs |
 | [Drunk Walk](https://sketchfab.com/3d-models/drunk-walk-d89b2a0777604cacbe076bb027f80296) | nico.chevalier | Motion only: the uncle weaving home from Thamel |
 | [Rumba Dancing](https://sketchfab.com/3d-models/rumba-dancing-sasuke-9ae039d6d29d4be09d28f6e0795a6b5f) | kiritouJert | Motion only: wedding guests dancing, and Rajesh Dai on the runner screen |
@@ -108,3 +110,22 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Los Hitos visigothic hut](https://sketchfab.com/3d-models/los-hitos-visigothic-hut-a3904fa3a0fa430c9b0b787973bc61c9) | PabloGdeL | The dry-stone retaining walls along Raniban and the Nagarjun forest edge (its stone wall, baked to a texture) |
 | [Pothole, Vale of Glamorgan](https://sketchfab.com/3d-models/pothole-vale-of-glamorgan-ad68f9a144134deca969e6561c630a17) | Nick Russill | Raniban's asphalt, its potholes and the leaf litter along the kerbs at the forest edge (baked to textures) |
 | [WARRIOR MONK [Stylized] IDLE animation](https://sketchfab.com/3d-models/warrior-monk-stylized-idle-animation-8e577556994544b08025e5ae4b6e42e4) | nottodayrender | Lama Dai, with his own colours, spear, beads and belt |
+| [Low Poly Portuguese Palace](https://sketchfab.com/3d-models/low-poly-portuguese-palace-1351169f217b4fd4afb948d6fee42208) | AlexFerrart3D | Singha Durbar |
+| [Bhutan Building 3](https://sketchfab.com/3d-models/bhutan-building-3-57ae6d0656da472d901c6ee85969221d) | Klasy | Seto Gumba and the second monastery at Boudha |
+| [Hindu temple](https://sketchfab.com/3d-models/hindu-temple-1b1d870fe82047578ebb5e0267974414) | Amagi_Arts | The Narasimha temple in Patan |
+| [Equestrian Monument Ernst II. (Coburg)](https://sketchfab.com/3d-models/equestrian-monument-ernst-ii-coburg-b5391bc961de4a4c8e04ef6e9509030d) | DigitalSouls | The bronze rider at Tundikhel |
+| [Mosque Low Poly](https://sketchfab.com/3d-models/mosque-low-poly-152d26c4b6a24fe8888639405b4bb948) | endomirebus | The Jame Masjid |
+| [Ferris wheel](https://sketchfab.com/3d-models/ferris-wheel-09cc7c3403f9487ca0af0978f4e1274e) | n0stardust | The big wheel at Bhrikuti Mandap |
+| [Buddha PBR](https://sketchfab.com/3d-models/buddha-pbr-9e95d92cd35547a6828ffbcaf7a3d1f2) | dievitacola | The three golden figures of Buddha Park |
+| [French Neoclassical Pavilion](https://sketchfab.com/3d-models/french-neoclassical-pavilion-f206cdf57ecb4017855b79f4df56c9fe) | fowen | The pavilion in the Garden of Dreams |
+| [Guardian Lion](https://sketchfab.com/3d-models/guardian-lion-e16e5d2caa7c4d82bc0dcc50e6f592da) | CaptainObvious | Stone lions at temple and palace gates |
+| [Buddha Chaitya (Shrine) Photogrammetry](https://sketchfab.com/3d-models/buddha-chaitya-shrine-photogrammetry-69d45b35d4c146dfad42d9bda6a7b5b8) | Semantic Creation | Small votive stupas in courtyards |
+| [Ganesha Statue](https://sketchfab.com/3d-models/ganesha-statue-4b19fcb66db049a89bf8d1dd3b0c733c) | Arodin | Ashok Binayak and the Ganesh shrines of the toles |
+| [Old Style Nepali House // RPSMABT](https://sketchfab.com/3d-models/old-style-nepali-house-rpsmabt-cd6ca82d2692475dbe9696f5dd187886) | RPSMABT | The old mud house in Raniban |
+| [Rickshaw](https://sketchfab.com/3d-models/rickshaw-cf0ed3955bea45119ccacde916a6d54a) | Sahjad Gaming Studio | Cycle rickshaws |
+| [Low poly Realistic cow 3d modle free](https://sketchfab.com/3d-models/low-poly-realistic-cow-3d-modle-free-b47bf894ce6641fd9c033aaa260ca902) | iRahulRajput | Cows in the street |
+| [Pulsar 135 Ls 2](https://sketchfab.com/3d-models/pulsar-135-ls-2-accbf2048c9344718791588b70d2ebf8) | e-restrepo1114 | Parked motorbikes |
+| [Low Poly African Market Cart–Fruit Vendor Stall](https://sketchfab.com/3d-models/low-poly-african-market-cartfruit-vendor-stall-36fd56fd2be5498faf90ee72e52fbe8f) | KidBi-Gaming | Fruit carts |
+| [Low-poly pigeon](https://sketchfab.com/3d-models/low-poly-pigeon-1707cf074a7e45fbbf621a886b4fb74e) | TenderMeatPopsicle | Pigeons in the squares |
+| [Low Poly Crow](https://sketchfab.com/3d-models/low-poly-crow-ae4159d55561493ab5481450c094847c) | Tsar Games | Crows at Ranibari |
+| [Atr_72_-_600 Domestic Airlines](https://sketchfab.com/3d-models/atr-72---600-domestic-airlines-7d5fc744e3fd49eb8cd3cafdab1733e5) | Ahmed Mahdi | The plane coming in to land |

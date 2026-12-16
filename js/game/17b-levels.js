@@ -42,8 +42,8 @@ const MAPPOS={start:[180,104,'Thamel','a'],asan:[214,128,'Asan','r'],putali:[258
 function stageInfo(i){const S=TOUR[i],L=S.lv?LV[S.lv]:null,P_=PLACES[S.id]||{};
   const M=MAPPOS[S.id]||[200,150,'','b'];
   return {i,id:S.id,lv:L,name:L?L.name:P_.name,np:L?L.np:P_.np,desc:L?L.desc:P_.desc,x:M[0],y:M[1],short:M[2],lp:M[3]};}
-let mode='endless', curLevel=null, finishD=Infinity, lvlMomoTotal=0, lvlMomoGot=0, lvlHits=0, startStage=0;
-let nextPieceD=0, blackoutAtD=0, blackouts=0, thiefT=0, boostT=0, tipT=0, levelWon=false, mapSel=1, climbF=0, climbing=false, pieceN=0;
+let mode='endless', curLevel=null, finishD=Infinity, lvlMomoTotal=0, lvlMomoGot=0, lvlHits=0, startStage=0, runSights=[];   // runSights: seen for the first time in this run
+let nextPieceD=0, blackoutAtD=0, blackouts=0, thiefT=0, boostT=0, tipT=0, levelWon=false, mapSel=-1, climbF=0, climbing=false, pieceN=0;
 let curStage=-1, genStage=-1, maxStage=0;
 /** The level mechanic of the stage at distance d, or null. */
 function levelAt(d){const S=TOUR[stageAt(d)];return S.lv?LV[S.lv]:null;}
@@ -62,8 +62,8 @@ function setupLevelRun(){
   $('lvlbar').classList.remove('hidden');
   todT=TOUR[startStage].tod; lvlLabel(startStage);   // the bar names this run's place from the first frame, not the last run's
 }
-/** The bar at the top: where you are, then where the tour goes next. */
-function lvlLabel(i){const h=stageInfo(i),nx=stageInfo((i+1)%TOUR.length); $('lvlNext').innerHTML=`${escHtml(h.short)} <small>→ ${escHtml(nx.short)}</small>`;}
+/** The bar at the top: where you are, and the weave fills as you near the next place. */
+function lvlLabel(i){$('lvlNext').textContent=stageInfo(i).short;}
 const gateSigns={};
 /** A torana arch welcomes you to each new place, its name painted on the banner. */
 function welcomeArch(i,d){
@@ -111,13 +111,18 @@ const LEVEL_PIECES={
 /** Arriving in a new place: banner, music, a note that you have been here (so you can start here next time). */
 function enterStage(i){
   const info=stageInfo(i), S=TOUR[i], L=info.lv; curStage=i;
-  if(state==='play'){banner(info.name.toUpperCase(),info.desc.split(/[,.:]/)[0],2.6);Snd.bell();}
+  if(state==='play'){banner(info.name,info.desc.split(/[,.:]/)[0],2.6);Snd.bell();}
   Snd.base=L&&TRACKS[L.id]?L.id:'main'; if(PW.dalbhat<=0&&PW.shield<=0) Snd.setTrack(Snd.base);
   const rec=SAVE.levels[S.id]||{stars:0,score:0}; if(!rec.reached){rec.reached=true;SAVE.levels[S.id]=rec;save();}
   maxStage=Math.max(maxStage,i);
   if(L){thiefT=6;blackoutAtD=dist+120;climbing=false;if(L.mech!=='blackout'&&state==='play'){hint(L.tip);tipT=4.5;}}
-  if(S.zone==='boudha')mission('boudha'); if(S.id==='kalanki')mission('ring');
+  if(S.zone==='boudha')mission('boudha'); if(S.id==='kalanki')mission('ring'); if(startStage===0) mission('far',maxStage,true);
   lvlLabel(i);
+}
+/** You have just run past one of the city's sights (06c-landmarks.js): its name comes up, and it is ticked off on the Places screen. */
+function seeSight(L){
+  if(!SAVE.sights.includes(L.id)){SAVE.sights.push(L.id); runSights.push(L); save();}
+  sightChip(L.name); mission('sights',SAVE.sights.length,true);
 }
 /** Per-frame tour logic: time of day, which place you are in, blackouts, thieves, speed pads, the climb. */
 function updateLevel(dt,t){
@@ -139,7 +144,7 @@ function updateLevel(dt,t){
   if(L&&L.mech==='raniban'&&atTop(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(4,6);if(dist<s0+S.len-70)spawnThief();}}   // monkeys come down from the Nagarjun forest
   updateThieves(dt,t);
   const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);
-  if(wantClimb&&!climbing){banner('DHARAHARA','Up the tower!',2.4);Snd.bell();}
+  if(wantClimb&&!climbing){banner('Dharahara','Up the tower!',2.4);Snd.bell();}
   climbing=wantClimb; climbF+=((climbing?1:0)-climbF)*damp(0.6,dt);
 }
 /** Kalanki: a bus or tempo revs (black smoke) for 0.6 s, then lurches 4 m towards you. */
@@ -183,7 +188,7 @@ function updateThieves(dt,t){
 /** Running into a thief bops it: it drops everything it stole just ahead of you and scampers off. */
 function bopThief(th){
   th.phase='bopped'; th.t=0.8; th.side=th.x<P.x?-1:1;
-  score+=25*mult(); Snd.pop(3); Snd.screech(); burst(th.x,1,th.d,0xd9a07a,12);
+  earn('thief',25*mult()); mission('thief'); Snd.pop(3); Snd.screech(); burst(th.x,1,th.d,0xd9a07a,12);
   for(let k=0;k<th.stolen;k++) addMomo(dist+5+k*1.4,LANES[P.lane],0.6+Math.sin(k*0.8)*0.5,0,true);
   if(th.stolen) toast(`Got ${th.stolen} momos back!`);
   th.stolen=0;
@@ -206,9 +211,9 @@ function updateShutter(o,t,moving){
 function updateFlyers(o,t){for(const s of o.mesh.userData.sheets){s.m.rotation.x+=0.05*Math.sin(t*3+s.ph);s.m.rotation.y+=0.04;s.m.position.y=s.y+Math.sin(t*4+s.ph)*0.12;s.m.position.x=s.x+Math.sin(t*2.2+s.ph)*0.15;}}
 /** Dhunge dhara: running through the spray refreshes you, giving back a life (or points if you have one). */
 function drinkDhara(o){
-  Snd.splash(); burst(o.x,1.0,o.d,0x9fd8ff,16);
+  Snd.splash(); burst(o.x,1.0,o.d,0x9fd8ff,16); mission('dhara');
   if(lives<1){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhunge dhara! +1 life');}
-  else{score+=100*mult();Snd.bell();toast('Fresh water! +100');}
+  else{earn('extra',100*mult());Snd.bell();toast('Fresh water! +100');}
 }
 
 // ----- springs, speed pads, pits (called from checkCollisions) -----
@@ -223,34 +228,40 @@ function fallInPit(o){
   Snd.splash(); burst(o.x,0.2,o.d,0x222222,10); die('pit',o);
 }
 
-// ----- the Valley Map: start a run from any place you have reached -----
+// ----- the Places screen: the route as a strip of photos (tools/photos.mjs takes them), and the place you picked -----
+const FLAG_COL=['#2a62c4','#ffffff','#d02338','#2c8a4b','#f2b824'];   // prayer flags in their own order: sky, air, fire, water, earth
 function refreshMap(){
-  const order=TOUR.map((_,i)=>stageInfo(i)).filter(l=>l.id!=='thamel'), path=order.map(l=>`${l.x},${l.y}`).join(' ');   // Thamel at night shares Thamel's spot
-  let nodes='';
-  const LBL={a:'x="0" y="-19" text-anchor="middle"',b:'x="0" y="26" text-anchor="middle"',l:'x="-18" y="4" text-anchor="end"',r:'x="18" y="4" text-anchor="start"'};
-  for(const L of order){
-    const open=stageOpen(L.i), cls=!open?'locked':'open';
-    nodes+=`<g class="node ${cls}${mapSel===L.i?' sel':''}" data-st="${L.i}" transform="translate(${L.x},${L.y})">
-      <circle r="13"/><text y="4.5" class="num">${L.i+1}</text><text ${LBL[L.lp]} class="lbl">${escHtml(L.short)}</text></g>`;
-  }
+  if(mapSel<0){mapSel=0; for(let i=0;i<TOUR.length;i++) if(stageOpen(i)) mapSel=i;}   // opens at the furthest place you have reached
+  const order=TOUR.map((_,i)=>stageInfo(i)), box=$('route');
+  if(!box.children.length) box.innerHTML=order.map(h=>`<button class="stop" data-st="${h.i}"><i style="background-image:url(assets/places/${h.id}.webp)"></i><em></em>${escHtml(h.short)}</button>`).join('');
+  for(const b of box.children){const i=+b.dataset.st, ok=stageOpen(i); b.className=`stop ${ok?'ok':'no'}${i===mapSel?' sel':''}`; b.setAttribute('aria-pressed',i===mapSel); b.setAttribute('aria-label',order[i].name+(ok?'':', not reached yet')); b.onclick=()=>pickPlace(i);}
+  const sel=box.children[mapSel]; box.scrollLeft=sel.offsetLeft-(box.clientWidth-sel.offsetWidth)/2;
+  // the locator map, where there is room for it
+  const nodesOf=order.filter(l=>l.id!=='thamel'), path=nodesOf.map(l=>`${l.x},${l.y}`).join(' ');   // Thamel at night shares Thamel's spot
+  const LBL={a:'x="0" y="-14" text-anchor="middle"',b:'x="0" y="21" text-anchor="middle"',l:'x="-13" y="4" text-anchor="end"',r:'x="13" y="4" text-anchor="start"'};
+  const nodes=nodesOf.map(h=>`<g class="node ${stageOpen(h.i)?'open':'locked'}${mapSel===h.i||h.i===0&&mapSel===TOUR.length-1?' sel':''}" data-st="${h.i}" transform="translate(${h.x},${h.y})"><circle r="16" style="fill:transparent;stroke:none"/><circle r="7"/><text ${LBL[h.lp]} class="lbl">${escHtml(h.short)}</text></g>`).join('');
   $('mapBox').innerHTML=`<svg viewBox="0 0 400 300" class="vmap" role="img" aria-label="Map of the Kathmandu Valley">
-    <rect x="0" y="0" width="400" height="300" rx="10" fill="#e9dfc8"/>
-    <path d="M0 40 L40 18 L70 34 L100 10 L130 30 L160 14 L200 36 L230 8 L262 30 L292 12 L330 36 L362 16 L400 38 L400 0 L0 0Z" fill="#cfd6dc"/>
-    <path d="M30 70 Q60 40 140 52 Q220 30 300 54 Q370 62 378 130 Q392 220 320 262 Q240 292 150 276 Q60 262 34 200 Q12 130 30 70Z" fill="#f4ecda" stroke="#d6c6a4"/>
-    <ellipse cx="190" cy="150" rx="118" ry="88" fill="none" stroke="#bfa77a" stroke-width="3" stroke-dasharray="8 6"/>
-    <path d="M240 40 Q250 110 226 160 Q210 200 236 240 Q250 270 240 300" fill="none" stroke="#8fb4c9" stroke-width="4"/>
-    <path d="M150 52 Q160 110 186 150 Q205 190 226 196" fill="none" stroke="#8fb4c9" stroke-width="2.5"/>
-    <text x="300" y="292" class="cap">Ring Road</text><text x="252" y="80" class="cap">Bagmati</text>
-    <polyline points="${path}" fill="none" stroke="#7a1f1f" stroke-width="1.5" stroke-dasharray="2 4" opacity=".55"/>
+    <rect x="0" y="0" width="400" height="300" fill="#dfe6df"/>
+    <path d="M0 40 L40 18 L70 34 L100 10 L130 30 L160 14 L200 36 L230 8 L262 30 L292 12 L330 36 L362 16 L400 38 L400 0 L0 0Z" fill="#b9c8d8"/>
+    <path d="M30 70 Q60 40 140 52 Q220 30 300 54 Q370 62 378 130 Q392 220 320 262 Q240 292 150 276 Q60 262 34 200 Q12 130 30 70Z" fill="#f4efe3" stroke="#c9d3c6"/>
+    <ellipse cx="190" cy="150" rx="118" ry="88" fill="none" stroke="#c9bda2" stroke-width="5"/>
+    <path d="M240 40 Q250 110 226 160 Q210 200 236 240 Q250 270 240 300" fill="none" stroke="#86b1d1" stroke-width="4"/>
+    <path d="M150 52 Q160 110 186 150 Q205 190 226 196" fill="none" stroke="#86b1d1" stroke-width="2.5"/>
+    <text x="296" y="246" class="cap">Ring Road</text><text x="244" y="262" class="cap">Bagmati</text>
+    <polyline points="${path}" fill="none" stroke="#c01630" stroke-width="1.5" stroke-dasharray="2 4" opacity=".6"/>
     ${nodes}</svg>`;
-  $('mapBox').querySelectorAll('[data-st]').forEach(n=>n.addEventListener('click',()=>{mapSel=+n.dataset.st;Snd.whoosh();refreshMap();}));
+  $('mapBox').querySelectorAll('[data-st]').forEach(n=>n.addEventListener('click',()=>pickPlace(+n.dataset.st)));
   refreshMapCard();
 }
+function pickPlace(i){mapSel=i; Snd.whoosh(); refreshMap();}
 function refreshMapCard(){
-  const L=stageInfo(mapSel), open=stageOpen(mapSel), best=(SAVE.levels[L.id]||{}).score;
-  $('mapCard').innerHTML=`<div class="mt"><b>${L.i+1}. ${escHtml(L.name)}</b></div><div class="md">${escHtml(L.desc)}</div>
-    <div class="ms">${open?'The run carries on through every place after this one.':'Reach this place in a run to start here next time.'}</div>
-    ${open?'<button class="btn" id="btnLevelGo">Start here</button>':''}`;
+  const h=stageInfo(mapSel), open=stageOpen(mapSel), here=SIGHTS.filter(L=>L.stageI===mapSel), seen=here.filter(L=>SAVE.sights.includes(L.id)), left=here.filter(L=>!SAVE.sights.includes(L.id));
+  $('mapCard').innerHTML=`<div class="pic${open?'':' no'}" style="background-image:url(assets/places/${h.id}.webp)"><div class="figcap">${escHtml(h.name)}</div></div><div class="txt"><div class="md">${escHtml(h.desc)}</div>`
+    +(here.length?`<div class="h3">${seen.length===here.length?`You have seen all ${fmt(here.length)} sights here`:`${fmt(seen.length)} of ${fmt(here.length)} sights seen`}</div>
+      <div class="flags" aria-hidden="true">${here.map((L,i)=>`<i class="${seen.includes(L)?'':'no'}" style="--c:${FLAG_COL[i%5]}"></i>`).join('')}</div>
+      ${seen.map(L=>`<div class="sight"><b>${escHtml(L.name)}</b><div class="sub">${escHtml(L.say||'')}</div></div>`).join('')}
+      ${left.length?`<div class="sight"><div class="sub">Still to find: ${left.map(L=>escHtml(L.name)).join(', ')}.</div></div>`:''}`:'')+'</div>';
+  $('mapFoot').innerHTML=open?`<button class="btn" id="btnLevelGo">Start in ${escHtml(h.short)}</button>`:'<button class="btn" disabled>Reach it in a run to start here</button>';
   if(open) $('btnLevelGo').onclick=()=>startEndless(mapSel);
 }
 $('mMap').onclick=()=>{Snd.init();show('map');};

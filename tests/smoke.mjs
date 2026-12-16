@@ -25,7 +25,7 @@ const server = http.createServer(async (req, res) => {
     if (p.endsWith('/')) p += 'index.html';
     const file = path.join(ROOT, p);
     if (!file.startsWith(ROOT)) throw new Error('outside root');
-    const body = await readFile(file);
+    const body = await readFile(file).catch((e) => { if (p === '/local/runners.json') return '{}'; throw e; });   // the git-ignored local runners are optional
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });

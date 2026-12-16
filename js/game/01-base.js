@@ -30,7 +30,9 @@ let saveWarned=false;
 /** Saves, and tells the player once if the browser refuses (storage full, private mode limits). */
 const save=()=>{const ok=KDCore.writeSave(Store,SAVE); if(!ok&&!saveWarned&&typeof toast==='function'){saveWarned=true;toast('Your phone storage is full, so progress may not be saved.');} return ok;};
 const DEV_DIGITS='०१२३४५६७८९';
-const fmt=n=>{const s=String(Math.max(0,Math.floor(n)));return SAVE.set.dev?s.replace(/[0-9]/g,d=>DEV_DIGITS[d]):s;};
+if(!SAVE.sights) SAVE.sights=[];   // a phone still holding the last release's save module doesn't know about sights
+const fmt=n=>{const s=String(Math.max(0,Math.floor(n))).replace(/(\d)(?=(\d\d)+\d$)/g,'$1,');   // grouped the way Nepal writes them: 48,210 and 1,00,000
+  return SAVE.set.dev?s.replace(/[0-9]/g,d=>DEV_DIGITS[d]):s;};
 // phone vibration: only on touch screens, and only once the player has interacted (browsers block it otherwise)
 const COARSE=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
 const buzz=p=>{if(!SAVE.set.haptics||!COARSE||!navigator.vibrate)return;if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{navigator.vibrate(p);}catch(e){/* not supported */}};
@@ -69,7 +71,7 @@ const ZONES=[
   {key:'newroad',name:'New Road & Ratna Park',sub:'Shops, buses, glorious chaos',len:650,tint:0xf2f2ff,road:0,roadTint:0xd0d0d0,sw:0xdedede},
   {key:'basantapur',name:'Basantapur Durbar Square',sub:'Pagodas & pigeons',len:650,tint:0xffd8b0,road:2,roadTint:0xffffff,sw:0xe6dccb,pigeons:true},
   {key:'patan',name:'Patan Durbar Square',sub:'Stone temples of Lalitpur',len:650,tint:0xffe2c4,road:5,roadTint:0xffffff,sw:0xe2d2bc,pigeons:true},
-  {key:'pashupati',name:'Pashupatinath Ghats',sub:'Evening aarti by the Bagmati',len:600,tint:0xffa080,road:2,roadTint:0xb8aa98,sw:0xc8b8a4,dusk:true},
+  {key:'pashupati',name:'Pashupatinath Ghats',sub:'Evening aarti by the Bagmati',len:600,tint:0xffb8a0,road:2,roadTint:0xd0c4b2,sw:0xd8cab6,dusk:true},
   {key:'boudha',name:'Boudhanath',sub:'Circle the great stupa',len:700,tint:0xe0ecff,road:3,roadTint:0xffffff,sw:0xf6f4f0,pigeons:true},   // the pigeons round the stupa
   {key:'swayambhu',name:'Swayambhu Stairs',sub:'365 steps to the top',len:650,tint:0xdcffd4,road:4,roadTint:0xffffff,sw:0xc8c4b8,uphill:true},
   {key:'ring',name:'Ring Road Bonus Stage',sub:'Dusty! Grab a mask, grab the momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
@@ -91,8 +93,8 @@ const TOUR=[
   {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46},
   {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:900,tod:0.54,foot:{zone:'newroad',len:300}},   // the busy road at the foot of the hill, then the stairs
   {id:'raniban',zone:'raniban',lv:'raniban',len:1000,tod:0.57,foot:{zone:'ring',len:220},top:{zone:'nagarjun',len:240}},   // Dhungedhara Chowk on the Ring Road, the climb, then Tin Dhara and the forest edge
-  {id:'pashupati',zone:'pashupati',len:600,tod:0.6},
-  {id:'dharahara',zone:'newroad',lv:'dharahara',len:800,tod:0.64},
+  {id:'pashupati',zone:'pashupati',len:600,tod:0.625},
+  {id:'dharahara',zone:'newroad',lv:'dharahara',len:800,tod:0.665},
   {id:'samakhusi',zone:'thamel',lv:'samakhusi',len:750,tod:0.7},
   {id:'boudha',zone:'boudha',len:700,tod:0.76},
   {id:'thamel',zone:'thamel',lv:'thamel',len:800,tod:0.82},

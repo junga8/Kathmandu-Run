@@ -26,9 +26,11 @@ function buildMonkeySkinned(){
     [p+'UpLeg',[baseHip,limbs[2+s]]],[p+'Leg',[baseHip,limbs[2+s],knee]]);});
   const head=G(); head.rotation.x=LEAN*0.8; chains.push(['Head',[head]]);   // look ahead, not at the ground
   const sync=rig.drive(chains);
-  // a macaque's tail, curving up from the rump
-  const tail=G(), th=rig.holder('Hips'); tail.position.set(0,hipY+0.02,0.1); th.add(tail);
-  const k=new Kit(); for(let i=0;i<6;i++){const a=0.5+i*0.18;k.box(0.045-i*0.004,0.13,0.045-i*0.004,0x7d6650,0,0.06+Math.sin(a)*i*0.11*0.9,0.06+Math.cos(a)*i*0.11,-a+Math.PI/2);}
+  // a macaque's tail: out from the rump, up and over to one side, so from behind it stands clear of the back
+  const tailRoot=G(), tail=G(), th=rig.holder('Hips'), w=Math.random()<0.5?-1:1; tailRoot.position.set(0,hipY-0.02,0.08); tailRoot.rotation.x=LEAN; tailRoot.add(tail); th.add(tailRoot);   // turned back by the lean, so up is up
+  const k=new Kit(), P=[[0,0,0],[0.03,0.05,0.2],[0.13,0.17,0.36],[0.27,0.36,0.4],[0.38,0.56,0.3],[0.4,0.7,0.16]].map(q=>new THREE.Vector3(q[0]*w,q[1],q[2])), tube=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),12,0.036,6), A=tube.attributes.position, N=tube.attributes.normal;
+  for(let a=0;a<=12;a++) for(let b=0;b<=6;b++){const q=a*7+b, t=0.014*a/12; A.setXYZ(q,A.getX(q)-N.getX(q)*t,A.getY(q)-N.getY(q)*t,A.getZ(q)-N.getZ(q)*t);}   // thinner towards the tip
+  k.add(tube,0x6b5542,0,0,0); k.sph(0.024,0x54412f,0.4*w,0.7,0.16,5);
   tail.add(k.build(MONKEY_TAIL_MAT));
   g.scale.setScalar(0.9); scene.add(g);
   return {g,body,limbs,tail,ph:rand(0,6),ox:0,oz:0,sync};

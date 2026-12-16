@@ -24,9 +24,16 @@ scene.fog=new THREE.Fog(0xffc890,45,140);
 let baseFov=62;
 const camera=new THREE.PerspectiveCamera(baseFov,innerWidth/innerHeight,0.1,700);
 camera.position.set(0,3,8.2);
-// the sky as a dome drawn through the same tone mapping as the fog, so the horizon has no seam (linear colour only)
+// the sky as a dome, drawn through the same tone mapping as everything else (linear colour only). 13-lighting.js gives the fog the colour it ends up on screen, so the horizon has no seam
 const skyDome=LINEAR?new THREE.Mesh(new THREE.SphereGeometry(600,16,8),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false})):null;
-if(skyDome){skyDome.material.color=skyCol; skyDome.frustumCulled=false; skyDome.renderOrder=-1; scene.add(skyDome); scene.background=null;}
+/* The horizon has the fog's colour; higher up it deepens to `top`, with a few long thin clouds across it. All in the dome's own shader: no extra draw call. */
+const SKY={top:{value:new THREE.Color(0x6f9fd8)},cloud:{value:new THREE.Color(0xffffff)},amt:{value:.4},pan:{value:0},map:{value:null}};
+if(skyDome){skyDome.material.color=skyCol; skyDome.frustumCulled=false; skyDome.renderOrder=-3; scene.add(skyDome); scene.background=null;
+  skyDome.material.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{skyTop:SKY.top,cloudC:SKY.cloud,cloudA:SKY.amt,cloudP:SKY.pan,cloudMap:SKY.map});
+    sh.vertexShader='varying vec3 vDir;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vDir=position;');
+    sh.fragmentShader='varying vec3 vDir;\nuniform vec3 skyTop,cloudC;\nuniform float cloudA,cloudP;\nuniform sampler2D cloudMap;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+  vec3 sd=normalize(vDir); float su=clamp(sd.y*1.7,0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb,skyTop,su*(2.-su));
+  if(sd.z<-.1){vec2 sq=sd.xy/-sd.z; diffuseColor.rgb=mix(diffuseColor.rgb,cloudC,texture2D(cloudMap,vec2(sq.x*.26+cloudP,sq.y*.9)).r*cloudA*smoothstep(0.,.14,sq.y));}`);};}
 const world=new THREE.Group(); scene.add(world);
 const hemi=new THREE.HemisphereLight(0xfff1d6,0x7a5a48,0.7); scene.add(hemi);
 const sunLight=new THREE.DirectionalLight(0xffe0b0,0.9); sunLight.position.set(-30,60,25); scene.add(sunLight);

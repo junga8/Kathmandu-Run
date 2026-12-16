@@ -1,6 +1,7 @@
 // Unit tests for the pure game logic in js/core. Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
 import {
   chitWeights, mulberry32, makeRand,
   JUMP, apexHeight, createBody, requestJump, releaseJump, stepVertical,
@@ -446,4 +447,13 @@ test('Shivaratri: the kids\' rope appears in single rows and every row still lea
   }
   assert.ok(ropes > 200, `only ${ropes} ropes`);
   assert.equal(PASS.rope, 'slide');
+});
+
+test('the offline cache, the page and the files on disk belong to the same release', () => {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const sw = read('sw.js'), list = [...sw.slice(0, sw.indexOf('];')).matchAll(/'([^']+\.[a-z0-9]+)'/g)].map((m) => m[1]);
+  assert.equal(/boot\.js\?v=(\w+)/.exec(read('index.html'))[1], /momo-run-v(\w+)/.exec(sw)[1]);
+  assert.deepEqual(list.filter((f) => !existsSync(new URL('../' + f, import.meta.url))), []);
+  const names = /var GAME = \[([\s\S]*?)\]/.exec(read('js/boot.js'))[1].match(/'([^']+)'/g).map((q) => `js/game/${q.slice(1, -1)}.js`);
+  assert.deepEqual(names.filter((f) => !list.includes(f)), []);
 });

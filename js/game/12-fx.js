@@ -63,7 +63,7 @@ function updateEmitters(dt){
   emitRefresh-=dt;
   if(emitRefresh<=0){emitRefresh=0.25;emitN=0;
     for(const o of activeObs){if(o.d-dist<2||o.d-dist>70)continue;if(o.def.steam)addEmit(o.x-0.3,1.35,o.d,0);else if(o.def.fire)addEmit(o.x,0.9,o.d,2);}
-    for(const s of slots){const dc=s.d+s.len/2;if(dc-dist<2||dc-dist>60)continue;
+    for(const s of slots){const dc=s.d+s.c;if(dc-dist<2||dc-dist>60)continue;
       if(s.emit) addEmit(s.side*9+s.emit.x,s.emit.y,dc-s.emit.z,0);
       if(s.dust) addEmit(s.side*rand(3.8,5.5),0.4,dc,1);}}
   if(!emitN) return;
@@ -106,6 +106,13 @@ function updateFlocks(dt,t){
       f.m.setMatrixAt(i,b.y>16?ZERO_M:dummy.matrix);});
     f.m.instanceMatrix.needsUpdate=true;}
 }
+// An ATR coming in to land at Tribhuvan, now and then: it crosses far ahead, above the roofs, its wing lights blinking after dark.
+const PLANE={m:null,t:0,next:rand(14,30),dir:1,y:60};
+function updatePlane(dt){
+  if(!PLANE.m){if(!MODELS.atr) return; const g=new THREE.Group(), k=new Kit(), gk=new Kit(); k.model('atr',{len:27},0,0,0,Math.PI/2); for(const z of [-13,13]) gk.sph(.4,z<0?0x30ff60:0xff3030,0,4.4,z,5); g.add(k.build(new THREE.MeshLambertMaterial({vertexColors:true,fog:false}))); const l=gk.build(new THREE.MeshBasicMaterial({vertexColors:true,fog:false})); g.add(l); g.visible=false; scene.add(g); PLANE.m=g; PLANE.l=l;}
+  PLANE.next-=dt; if(PLANE.next<=0&&PLANE.t<=0){PLANE.t=1; PLANE.dir=Math.random()<.5?1:-1; PLANE.y=rand(50,62); PLANE.next=rand(55,110);}
+  if(PLANE.t<=0){PLANE.m.visible=false; return;} PLANE.t-=dt/17; const u=1-PLANE.t, o=PLANE.dir; PLANE.m.visible=rainF<.5; PLANE.m.position.set(o*(u*2-1)*165,PLANE.y-u*9,-245); PLANE.m.rotation.set(0,o>0?0:Math.PI,-.05); PLANE.l.visible=(u*17%1.1)<.16;
+}
 // Dashain sky kites
 const skyKites=[];
 for(let i=0;i<10;i++){const k=buildKite(rand(1.6,2.6));k.visible=false;world.add(k);skyKites.push({g:k,d:0,x:0,y:0,ph:rand(0,6),on:false});}
@@ -137,7 +144,7 @@ function updateTihar(t){
 }
 
 /* ----- Ambient life: a distant city skyline, birds, everyday kites and people walking on the pavements ----- */
-const cityBands=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(i?900:1050,i?70:60),new THREE.MeshBasicMaterial({map:texCity(i),transparent:true,fog:false,depthWrite:false}));
+const cityBands=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(i?900:1050,i?70:60),new THREE.MeshBasicMaterial({map:texCity(i),transparent:true,opacity:i?0.42:0.34,fog:false,depthWrite:false}));
   m.position.set(0,i?14:20,i?-250:-300); m.renderOrder=i?-0.4:-0.6; scene.add(m); return m;});
 let cityPan=0;
 function updateCity(dt,zoneKey,tint){

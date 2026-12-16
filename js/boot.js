@@ -9,12 +9,24 @@
   // The offline cache downloads every file, so it is registered only once the game is running (js/game/18-loop.js):
   // on a slow connection it must not compete with the files the title screen needs.
   window.KD_REGISTER_SW = function () {
-    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    if (!('serviceWorker' in navigator)) return;
+    // On your own computer the game always shows the files as they are now: no offline copy, and any older one is cleared
+    // (a browser that blocks the copy's own requests, as some in-app ones do, would otherwise show the old game for ever).
+    // Saves are kept elsewhere (localStorage) and are not touched.
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+      navigator.serviceWorker.getRegistrations().then(function (l) { l.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+      if (window.caches) caches.keys().then(function (k) { k.forEach(function (n) { if (n.indexOf('momo-run-') === 0) caches.delete(n); }); }).catch(function () {});
+      return;
+    }
+    if (location.protocol.indexOf('http') === 0) {
       navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
     }
   };
-  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '06-track', '06b-shops', '07-runner', '08-monkeys', '08a-moves', '08b-street',
+  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '05b-houses', '06-track', '06b-shops', '06c-landmarks', '06d-street', '06e-landmarks', '07-runner', '08-monkeys', '08a-moves', '08b-street',
     '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '17b-levels', '18-loop'];
+  // Every script carries the page's version (?v= on this file's tag in index.html, the same number as CACHE in sw.js),
+  // so a phone that still holds an older release can never run old scripts in a new page, or the other way round.
+  var V = (/\?v=\w+/.exec((document.currentScript || {}).src) || [''])[0];
   var bar = document.getElementById('loadBar');
 
   function fail(msg) {
@@ -35,7 +47,8 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['dhara', 'stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puffy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'guddu', 'baloon', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall'];
+  var MODEL_IDS = ['dhara', 'stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'rajulo', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puffy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'guddu', 'baloon', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall',
+    'singha', 'dzong', 'shikhar', 'horse', 'masjid', 'pinge', 'gbuddha', 'pavilion', 'lion', 'chaitya2', 'ganesh', 'kothi', 'cycle', 'gai', 'bike', 'fruit', 'pigeon', 'crow', 'atr'];
   var MODEL_TEX = { bank: 1, puffy: 1, cbus: 1, stop3: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
     pine1: 'pine.png', pine2: 'pine.png', pine3: 'pine.png', broadleaf1: 'broadleaf.png', broadleaf2: 'broadleaf.png', broadleaf3: 'broadleaf.png', stonewall: 1 };   // a name: a shared texture (PNG: see-through leaves)
   window.KD_MODEL_DATA = {};
@@ -70,14 +83,14 @@
     ]);
   });
 
-  Promise.all([import('./core/index.js'), models]).then(function (res) {
+  Promise.all([import('./core/index.js' + V), models]).then(function (res) {
     var core = res[0];
     window.KDCore = core;
     for (var id in LOCAL) core.WARDROBE[id] = { classic: { name: LOCAL[id].outfit, price: 0, look: { orig: true } } };
     var loaded = 0;
     GAME.forEach(function (name) {
       var s = document.createElement('script');
-      s.src = 'js/game/' + name + '.js';
+      s.src = 'js/game/' + name + '.js' + V;
       s.async = false;                      // keep execution order
       s.onload = function () { loaded++; if (bar) bar.style.width = Math.round(5 + 30 * loaded / GAME.length) + '%'; };
       s.onerror = function () { fail('Could not load the game files. Check your connection and reload.'); };
