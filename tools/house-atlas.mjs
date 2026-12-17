@@ -1,20 +1,26 @@
 // Paints the picture sheet every house on the street is built from (js/game/06c-houses.js) and writes
-//   assets/textures/houses.jpg      1024 x 2048  the fronts, walls, roofs and trims
-//   assets/textures/houses-lit.jpg   512 x 1024  which parts glow when the lights are on
-// Run:  node tools/house-atlas.mjs [out-dir]     (needs Chrome; drawn at double size, then scaled down by Pillow)
-// Everything here is drawn by hand in code (no photos), so there is nothing to credit. CELLS must match HOUSE_CELLS in
+//   assets/textures/houses.jpg      2048 x 2048  the fronts, walls, roofs and trims; on the right, what rivers, villages and barracks are built of
+//   assets/textures/houses-hd.webp  4096 x 4096  the same at twice the size, for computers
+//   assets/textures/houses-lit.jpg  1024 x 1024  which parts glow when the lights are on
+// Run:  node tools/house-atlas.mjs [out-dir] [big_retro_vibe.glb]     (needs Chrome; drawn at double size, then scaled down by Pillow)
+// Everything on the left is drawn by hand in code (no photos). On the right the windows rw0-9, the doors rd0-9 and the cells
+// planks, planksB, cgirust and logs come from OldTURK34's "Big retro vibe" on Sketchfab (the owner's download; see docs/LICENSES.md). CELLS must match HOUSE_CELLS in
 // js/game/06c-houses.js: the script prints the table to paste there.
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { tmpdir, homedir } from 'node:os';
 import path from 'node:path';
+import { makeProps } from './props.mjs';
 import { launch, ROOT } from '../tests/lib/browser.mjs';
 
-const OUT = process.argv[2] || path.join(ROOT, 'assets/textures');
+const OUT = process.argv[2] || path.join(ROOT, 'assets/textures'), RETRO = process.argv[3] || path.join(homedir(), 'Downloads/new models/big_retro_vibe.glb');
+/** The pictures inside a .glb, as data URLs. */
+function glbPictures(f) { const b = readFileSync(f), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), o = 20 + n + 8; return j.images.map(i => { const v = j.bufferViews[i.bufferView]; return `data:${i.mimeType};base64,` + b.subarray(o + (v.byteOffset || 0), o + (v.byteOffset || 0) + v.byteLength).toString('base64'); }); }
 
 /* Runs inside the page. Each cell is drawn in metres: cell(name, x, y, w, h, metres wide, metres tall, draw). */
-function paint() {
-  const W = 1024, H = 2048, SS = 2, mk = () => { const c = document.createElement('canvas'); c.width = W * SS; c.height = H * SS; return c; };
+async function paint(src) {
+  const pics = {}; for (const k in src) { const im = new Image(); im.src = src[k]; await im.decode(); pics[k] = im; }
+  const W = 2048, H = 2048, SS = 2, mk = () => { const c = document.createElement('canvas'); c.width = W * SS; c.height = H * SS; return c; };
   const C = mk(), L = mk(), g = C.getContext('2d'), l = L.getContext('2d');
   let seed = 20261215; const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const rand = (a, b) => a + rnd() * (b - a), randi = (a, b) => Math.floor(rand(a, b + 1)), pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -149,20 +155,84 @@ function paint() {
   cell('shutter', 512, 1920, 256, 128, 2.6, 2.4, (w, h) => { R('#b9bec0', 0, 0, w, h); for (let y = 0; y < h; y += .1) { R('#d6dadb', 0, y, w, .04); R('#868c90', 0, y + .07, w, .025); } for (let i = 0; i < 12; i++) blob(rand(0, w), rand(0, h), rand(.08, .3), 'rgba(120,70,40,.3)'); R('#4a4e52', w / 2 - .1, h - .22, .2, .08); R('#6e6a64', 0, h - .06, w, .06); shadowUnder(0, 0, w, .3, .5); });
   cell('concrete', 768, 1920, 128, 128, 1.2, 1.2, (w, h) => { R('#b3ada2', 0, 0, w, h); speck(0, 0, w, h, 900, ['rgba(60,52,44,.16)', 'rgba(255,255,255,.16)'], .008, .03); for (let i = 0; i < 5; i++) blob(rand(0, w), rand(0, h), rand(.2, .5), 'rgba(70,62,52,.2)'); stain(0, w, 0, 1.1, 8, .2); });
   cell('white', 896, 1920, 128, 128, 1, 1, (w, h) => { R('#ffffff', 0, 0, w, h); });   // plain paint, for anything coloured by hand
-  return { col: C.toDataURL('image/png'), lit: L.toDataURL('image/png'), cells: CELLS };
+
+  // ==== the right half (16 Dec 2026): what the rivers, the villages and the barracks are built of ====
+  /** Draws fn three times, shifted by the cell's width, so that what crosses one edge comes back in at the other. */
+  const wrap = (w, fn) => { const s0 = seed; let s1 = s0; for (const d of [-w, 0, w]) { seed = s0; g.save(); g.translate(d, 0); fn(); g.restore(); s1 = seed; } seed = s1; };
+  /** One laid stone: a rounded block, lit from above, with its own tone and a few pits. */
+  const stone = (x, y, w, h, t, v, r = .05) => {
+    const j = .014, a = x + j, b = y + j, W2 = w - 2 * j, H2 = h - 2 * j, q = Math.min(r, W2 / 3, H2 / 3); g.beginPath(); g.moveTo(a + q, b + rand(0, .02)); g.lineTo(a + W2 - q, b + rand(0, .02)); g.quadraticCurveTo(a + W2, b, a + W2 - rand(0, .02), b + q); g.lineTo(a + W2 - rand(0, .02), b + H2 - q); g.quadraticCurveTo(a + W2, b + H2, a + W2 - q, b + H2 - rand(0, .015)); g.lineTo(a + q, b + H2 - rand(0, .015)); g.quadraticCurveTo(a, b + H2, a + rand(0, .02), b + H2 - q); g.lineTo(a + rand(0, .02), b + q); g.quadraticCurveTo(a, b, a + q, b); g.closePath();
+    g.fillStyle = rgb(t, v); g.fill(); g.save(); g.clip(); grad(a, b, W2, H2, true, [[0, 'rgba(255,250,236,.26)'], [.3, 'rgba(255,250,236,.04)'], [.7, 'rgba(20,16,12,.05)'], [1, 'rgba(20,16,12,.34)']]); grad(a, b, W2, H2, false, [[0, 'rgba(255,250,236,.1)'], [1, 'rgba(20,16,12,.14)']]); speck(a, b, W2, H2, W2 * H2 * 260, ['rgba(30,26,20,.16)', 'rgba(255,255,245,.15)', 'rgba(90,84,70,.16)'], .006, .022); g.restore(); };
+  /** Courses of stones of different widths, going round the cell without a seam. */
+  const masonry = (w, h, o) => { R(o.joint, 0, 0, w, h); let y = 0; while (y < h - .01) { let rh = rand(o.h[0], o.h[1]); if (h - y - rh < o.h[0]) rh = h - y; const x0 = rand(0, .4), cuts = [x0]; while (cuts[cuts.length - 1] < x0 + w - .01) { let s = rand(o.w[0], o.w[1]), e = cuts[cuts.length - 1]; if (x0 + w - e - s < o.w[0]) s = x0 + w - e; cuts.push(e + s); } const yy = y, hh = rh; wrap(w, () => { for (let i = 0; i < cuts.length - 1; i++) stone(cuts[i], yy, cuts[i + 1] - cuts[i], hh, pick(o.tones), rand(-13, 13), o.r); }); y += rh; } };
+  const moss = (w, h, y0, n, a) => wrap(w, () => { for (let i = 0; i < n; i++) blob(rand(0, w), y0 + (h - y0) * Math.sqrt(rnd()), rand(.06, .26), pick([`rgba(78,96,44,${a})`, `rgba(96,108,52,${a * .8})`, `rgba(48,62,34,${a})`]), rand(.5, 1.1)); });
+  const GREY = [[139, 134, 124], [121, 117, 109], [156, 149, 136], [128, 119, 105], [146, 138, 128]];
+  cell('emb', 1024, 0, 256, 256, 2.5, 2.5, (w, h) => {   // a river wall: rough grey stone in courses, damp and mossy at its foot, rain streaks from the top
+    masonry(w, h, { joint: '#5d574c', h: [.2, .33], w: [.26, .62], tones: GREY, r: .05 }); moss(w, h, .9, 40, .34); grad(0, 1.7, w, .8, true, [[0, 'rgba(30,34,24,0)'], [1, 'rgba(30,34,24,.55)']]); wrap(w, () => stain(0, w, 0, 1.9, 16, .26, '44,40,30')); });
+  cell('cobble', 1280, 0, 256, 256, 2.2, 2.2, (w, h) => { masonry(w, h, { joint: '#4c463b', h: [.2, .26], w: [.22, .36], tones: [[132, 122, 106], [112, 104, 92], [148, 136, 116], [120, 112, 88]], r: .11 }); moss(w, h, 0, 30, .28); });   // a lane's cobbles
+  cell('gravel', 1536, 0, 256, 256, 2.6, 2.6, (w, h) => {   // a river bed: round stones of every size over wet sand
+    R('#8c8270', 0, 0, w, h); speck(0, 0, w, h, 3000, ['rgba(50,44,34,.3)', 'rgba(220,210,186,.3)'], .01, .03); const T = [[160, 154, 142], [128, 122, 112], [186, 180, 166], [112, 104, 94], [150, 130, 110], [140, 144, 146], [98, 96, 92]];
+    for (const [n, a, b2] of [[420, .03, .07], [190, .06, .12], [40, .11, .2]]) wrap(w, () => { for (let i = 0; i < n; i++) { const x = rand(0, w), y = rand(0, h), r = rand(a, b2), k = rand(.6, .9), t = rand(0, 3), q = pick(T), v = rand(-16, 16); for (const dy of [-h, 0, h]) { if (y + dy < -r || y + dy > h + r) continue; g.fillStyle = 'rgba(30,26,20,.42)'; g.beginPath(); g.ellipse(x + r * .12, y + dy + r * .2, r, r * k, t, 0, 7); g.fill(); g.fillStyle = rgb(q, v); g.beginPath(); g.ellipse(x, y + dy, r, r * k, t, 0, 7); g.fill(); g.fillStyle = 'rgba(255,252,240,.26)'; g.beginPath(); g.ellipse(x - r * .2, y + dy - r * .26, r * .55, r * k * .4, t, 0, 7); g.fill(); } } }); });
+  cell('grass', 1792, 0, 256, 256, 2.6, 2.6, (w, h) => {   // rough grass with bare patches: nearly grey, so that each place gives it its own green
+    R('#a9ad86', 0, 0, w, h); wrap(w, () => { for (let i = 0; i < 22; i++) blob(rand(0, w), rand(0, h), rand(.2, .6), pick(['rgba(120,108,74,.3)', 'rgba(70,84,44,.4)', 'rgba(206,206,160,.28)'])); });
+    wrap(w, () => { for (let i = 0; i < 3600; i++) { const x = rand(0, w), y = rand(0, h), L2 = rand(.05, .16), a = rand(-.5, .5); line(x, y, x + a * L2, y - L2, rand(.008, .018), pick(['rgba(74,90,44,.65)', 'rgba(214,218,166,.6)', 'rgba(152,160,104,.7)', 'rgba(52,64,34,.55)', 'rgba(190,178,120,.5)'])); } }); });
+  // ---- the village: mud plaster, red below and cream above, smoothed by hand ----
+  const mud = (w, h) => { R('#ecdfc4', 0, 0, w, h); speck(0, 0, w, h, 2200, ['rgba(120,96,64,.12)', 'rgba(255,255,250,.2)'], .008, .03); wrap(w, () => { for (let i = 0; i < 34; i++) { const x = rand(0, w), y = rand(.2, h), r = rand(.16, .4); g.strokeStyle = pick(['rgba(130,104,70,.11)', 'rgba(255,252,240,.2)']); g.lineWidth = rand(.03, .09); g.beginPath(); g.arc(x, y, r, rand(0, 3), rand(3.4, 5)); g.stroke(); } });
+    const y0 = h - .98; g.fillStyle = '#a24c2c'; g.beginPath(); g.moveTo(0, h); g.lineTo(0, y0); for (let i = 0; i <= 24; i++) g.lineTo(w * i / 24, y0 + Math.sin(i / 24 * Math.PI * 4) * .025 + Math.sin(i / 24 * Math.PI * 10) * .012); g.lineTo(w, h); g.fill(); g.save(); g.beginPath(); g.rect(0, y0 + .03, w, h); g.clip(); wrap(w, () => { for (let i = 0; i < 22; i++) { const x = rand(0, w), y = rand(y0, h), r = rand(.14, .34); g.strokeStyle = pick(['rgba(70,24,12,.2)', 'rgba(226,130,84,.17)']); g.lineWidth = rand(.04, .09); g.beginPath(); g.arc(x, y, r, rand(0, 3), rand(3.4, 5)); g.stroke(); } }); g.restore();
+    speck(0, y0, w, .98, 900, ['rgba(60,20,10,.2)', 'rgba(255,180,140,.12)'], .008, .03); grad(0, h - .3, w, .3, true, [[0, 'rgba(50,30,20,0)'], [1, 'rgba(50,30,20,.45)']]); grad(0, 0, w, .5, true, [[0, 'rgba(40,28,18,.5)'], [1, 'rgba(40,28,18,0)']]); wrap(w, () => stain(0, w, .1, 1.1, 8, .16, '90,66,40')); };
+  const timber = (x, y, w, h, c = '#5a3a24') => { R(c, x, y, w, h); const v = h > w; for (let i = 0; i < (v ? w : h) / .022; i++) R(`rgba(${rnd() < .5 ? '20,10,4' : '190,140,96'},${rand(.08, .24)})`, v ? x + i * .022 : x, v ? y : y + i * .022, v ? .009 : w, v ? h : .009); };
+  cell('mudwall', 1024, 256, 256, 256, 2.6, 2.6, (w, h) => mud(w, h));
+  cell('mudwin', 1280, 256, 256, 256, 2.6, 2.6, (w, h) => {   // a small lattice window under a deep lintel, maize hung up to dry beside it
+    mud(w, h); const x = .82, y = .62, ww = .96, hh = .86; timber(x - .2, y - .13, ww + .4, .13, '#4a2e1c'); timber(x - .1, y, .1, hh, '#5a3a24'); timber(x + ww, y, .1, hh, '#5a3a24'); timber(x - .14, y + hh, ww + .28, .09, '#4a2e1c'); R('#1a120c', x, y, ww, hh); lit(x + .05, y + .05, ww - .1, hh - .1, .75); for (let i = 1; i < 7; i++) timber(x + ww * i / 7 - .022, y, .044, hh, '#6b4428'); for (const f of [.3, .62]) timber(x, y + hh * f, ww, .05, '#6b4428'); shadowUnder(x - .18, y, ww + .36, .16, .5);
+    for (const cx of [.3, 2.26]) for (let k = 0; k < 7; k++) { g.fillStyle = pick(['#e8b23a', '#dfa02c', '#f0c456']); g.beginPath(); g.ellipse(cx + rand(-.07, .07), .52 + k * .1, .045, .085, rand(-.4, .4), 0, 7); g.fill(); g.fillStyle = 'rgba(90,50,10,.35)'; g.fillRect(cx - .04, .55 + k * .1, .09, .012); } });
+  cell('muddoor', 1536, 256, 256, 256, 2.6, 2.6, (w, h) => {   // a low plank door, tika and turmeric on the frame, a garland over it
+    mud(w, h); const x = .78, ww = 1.04, y = .84, hh = h - y; timber(x - .14, y - .14, ww + .28, .16, '#432817'); timber(x - .12, y, .12, hh, '#543420'); timber(x + ww, y, .12, hh, '#543420'); for (let i = 0; i < 6; i++) timber(x + ww * i / 6, y, ww / 6 - .012, hh, i % 2 ? '#6e472c' : '#64402a'); for (const f of [.2, .74]) timber(x, y + hh * f, ww, .08, '#4a2e1c'); R('rgba(0,0,0,.6)', x + ww / 2 - .008, y, .016, hh); g.strokeStyle = '#b99a5a'; g.lineWidth = .022; g.beginPath(); g.arc(x + ww / 2 + .12, y + hh * .5, .05, 0, 7); g.stroke(); shadowUnder(x, y, ww, .2, .55);
+    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#f08c1a' : '#e8b020'; g.beginPath(); g.arc(x + ww * i / 8, y - .02 + Math.sin(i / 8 * Math.PI) * .1, .04, 0, 7); g.fill(); } for (const s of [x - .06, x + ww + .06]) for (let i = 0; i < 3; i++) { g.fillStyle = '#c8202a'; g.beginPath(); g.arc(s, y + .3 + i * .16, .022, 0, 7); g.fill(); } R('#8a8070', x - .24, h - .1, ww + .48, .1); R('rgba(0,0,0,.35)', x - .24, h - .02, ww + .48, .02); });
+  cell('thatch', 1792, 256, 256, 256, 2.4, 2.4, (w, h) => { R('#6e5530', 0, 0, w, h); for (let k = 0; k < 8; k++) { const y = k * h / 8; wrap(w, () => { for (let i = 0; i < 420; i++) { const x = rand(0, w), L2 = rand(.22, .42); line(x, y + rand(-.06, .06), x + rand(-.05, .05), y + L2, rand(.008, .02), pick(['rgba(206,172,104,.8)', 'rgba(170,134,74,.85)', 'rgba(232,204,140,.6)', 'rgba(112,84,44,.8)', 'rgba(146,128,92,.7)'])); } }); grad(0, y + h / 8 - .08, w, .1, true, [[0, 'rgba(40,26,10,0)'], [1, 'rgba(40,26,10,.5)']]); } });
+  // ---- the owner's retro pack (big_retro_vibe): ten windows with curtains and pots, ten doors ----
+  const px = (im, sx, sy, sw, sh, w, h) => { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); };
+  const WIN = [[10, 15, 40, 104], [58, 15, 42, 104], [109, 15, 39, 104], [158, 15, 40, 104], [206, 15, 42, 104], [10, 134, 41, 106], [59, 134, 39, 106], [103, 134, 51, 106], [159, 134, 39, 106], [208, 134, 39, 106]], DOOR = [[14, 10, 32, 111], [63, 10, 32, 111], [109, 10, 39, 111], [162, 10, 33, 111], [211, 10, 33, 111], [14, 131, 33, 113], [63, 131, 32, 113], [109, 131, 39, 113], [162, 131, 33, 113], [212, 131, 32, 113]];
+  for (let i = 0; i < 10; i++) { const x = i % 5 * 102, y = 512 + (i > 4 ? 256 : 0);
+    cell('rw' + i, 1024 + x, y, 102, 256, 1, 2.5, (w, h) => { R('#2a2420', 0, 0, w, h); px(pics.win, ...WIN[i], w, h); g.globalCompositeOperation = 'soft-light'; R('rgba(255,244,220,.5)', 0, 0, w, h); g.globalCompositeOperation = 'source-over'; grad(0, 0, w, .3, true, [[0, 'rgba(20,14,10,.45)'], [1, 'rgba(20,14,10,0)']]); lit(.14, .22, w - .28, i === 6 ? 1.0 : 1.85, .7); });
+    cell('rd' + i, 1536 + x, y, 102, 256, 1, 2.5, (w, h) => { R('#2a2420', 0, 0, w, h); px(pics.door, ...DOOR[i], w, h); g.globalCompositeOperation = 'soft-light'; R('rgba(255,244,220,.5)', 0, 0, w, h); g.globalCompositeOperation = 'source-over'; grad(0, 0, w, .3, true, [[0, 'rgba(20,14,10,.45)'], [1, 'rgba(20,14,10,0)']]); }); }
+  const tile = (name, x, y, r, c, lift = .32) => cell(name, x, y, 256, 256, 1, 1, (w, h) => { px(pics.wall, c * 256 + 1, r * 256 + 1, 254, 254, w, h); g.globalCompositeOperation = 'screen'; R(`rgba(255,246,228,${lift * .4})`, 0, 0, w, h); g.globalCompositeOperation = 'soft-light'; R(`rgba(255,250,240,${lift})`, 0, 0, w, h); g.globalCompositeOperation = 'source-over'; });
+  tile('planks', 1024, 1024, 6, 5); tile('planksB', 1280, 1024, 5, 0, .5); tile('cgirust', 1536, 1024, 4, 4, .5); tile('logs', 1792, 1024, 5, 4, .5);
+  cell('mossbrick', 1024, 1280, 256, 256, 2, 2, (w, h) => { wrap(w, () => bricks(0, 0, w, h, { bw: .2, bh: .07, j: .012, tone: [148, 92, 74], dark: [104, 72, 60], pale: [176, 138, 112], joint: '#6f6252' })); moss(w, h, .2, 46, .34); moss(w, h, 1.2, 34, .4); wrap(w, () => stain(0, w, 0, 1.6, 16, .3, '40,36,26')); });   // an old bridge: brick, moss and damp
+  cell('crop', 1280, 1280, 256, 256, 3, 3, (w, h) => { R('#6f5a3c', 0, 0, w, h); speck(0, 0, w, h, 1500, ['rgba(40,28,16,.3)', 'rgba(160,130,90,.25)'], .01, .035); for (let r = 0; r < 10; r++) { const y = .15 + r * .3; R('rgba(40,28,16,.35)', 0, y + .07, w, .06); wrap(w, () => { for (let i = 0; i < 26; i++) { const x = i * w / 26 + rand(-.03, .03); for (let k = 0; k < 9; k++) { const a = rand(-1, 1), L2 = rand(.09, .18); line(x, y + .08, x + a * L2 * .8, y + .08 - L2, .018, pick(['#6f9a3c', '#88b04a', '#567f30', '#a6c45c'])); } } }); } });   // rows of young mustard or rice
+  cell('armywall', 1536, 1280, 256, 256, 2.6, 2.6, (w, h) => { plaster(w, h, { base: '#f1e6cc', noSlab: true }); R('#8c1f24', 0, h - .62, w, .62); speck(0, h - .62, w, .62, 500, ['rgba(40,8,8,.2)', 'rgba(255,190,180,.12)'], .01, .03); R('#f7f1e0', 0, h - .68, w, .06); R('#f8f2e2', 0, 0, w, .14); R('rgba(80,66,46,.4)', 0, .14, w, .03); for (const x of [0, w - .16]) grad(x, .17, .16, h - .85, false, [[0, 'rgba(90,74,50,.28)'], [.4, 'rgba(255,252,240,.5)'], [1, 'rgba(90,74,50,.32)']]); wrap(w, () => stain(0, w, .17, 1.4, 12, .18)); grad(0, h - .2, w, .2, true, [[0, 'rgba(40,20,14,0)'], [1, 'rgba(40,20,14,.4)']]); });   // a barracks wall: cream over crimson
+  cell('sandbag', 1792, 1280, 256, 256, 1.6, 1.6, (w, h) => { R('#4b4330', 0, 0, w, h); for (let r = 0; r < 8; r++) { const y = r * .2; wrap(w, () => { for (let i = 0; i < 4; i++) { const x = i * .4 + (r % 2 ? .2 : 0), v = rand(-12, 12); g.fillStyle = rgb([164, 146, 106], v); g.beginPath(); g.ellipse(x + .2, y + .1, .205, .108, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,244,210,.2)'; g.beginPath(); g.ellipse(x + .18, y + .065, .15, .04, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(40,32,16,.4)'; g.beginPath(); g.ellipse(x + .2, y + .17, .17, .035, 0, 0, 7); g.fill(); R('rgba(60,48,28,.5)', x + .385, y + .05, .02, .1); } }); } speck(0, 0, w, h, 900, ['rgba(50,40,20,.2)', 'rgba(255,240,200,.14)'], .006, .016); });
+  cell('leaf', 1024, 1536, 256, 256, 1.6, 1.6, (w, h) => {   // leaves in layers, nearly white: the tree's own green is put over it
+    R('#5d6348', 0, 0, w, h); for (const [n, a, b2, cs] of [[420, .07, .12, ['#6d7354', '#7a8160', '#646a4c']], [460, .06, .11, ['#939a74', '#a2a982', '#878e68']], [360, .05, .1, ['#c2c8a0', '#d3d8b4', '#b4ba92']], [130, .045, .085, ['#eef0d4', '#fafae8']]]) wrap(w, () => { for (let i = 0; i < n; i++) { const x = rand(0, w), y = rand(0, h), L2 = rand(a, b2), t = rand(0, 6.28), c = pick(cs); for (const dy of [-h, 0, h]) { if (y + dy < -.2 || y + dy > h + .2) continue; g.save(); g.translate(x, y + dy); g.rotate(t); g.fillStyle = 'rgba(30,34,20,.4)'; g.beginPath(); g.ellipse(.008, .014, L2 / 2, L2 * .26, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(-L2 / 2, 0); g.quadraticCurveTo(0, -L2 * .36, L2 / 2, 0); g.quadraticCurveTo(0, L2 * .36, -L2 / 2, 0); g.fill(); g.strokeStyle = 'rgba(60,66,40,.35)'; g.lineWidth = .006; g.beginPath(); g.moveTo(-L2 / 2, 0); g.lineTo(L2 / 2, 0); g.stroke(); g.restore(); } } }); R('rgba(255,255,236,.4)', 0, 0, w, h); });
+  cell('tarp', 1792, 1920, 128, 128, .5, 1.6, (w, h) => {   // one strip of a stall's cloth cover, nearly white: folds, seams, sun-bleaching, rain marks
+    R('#e6e2da', 0, 0, w, h); for (let i = 0; i < 15; i++) { const x = rand(0, w), c = rnd() < .5 ? '70,66,60' : '255,255,252', t = rand(.02, .07); grad(x, 0, t, h, false, [[0, `rgba(${c},0)`], [.5, `rgba(${c},${rand(.1, .34)})`], [1, `rgba(${c},0)`]]); }
+    for (const y of [.5, 1.05]) { R('rgba(60,56,50,.3)', 0, y, w, .014); R('rgba(255,255,255,.4)', 0, y + .014, w, .012); } grad(0, 0, .035, h, false, [[0, 'rgba(40,36,30,.5)'], [1, 'rgba(40,36,30,0)']]); grad(w - .035, 0, .035, h, false, [[0, 'rgba(40,36,30,0)'], [1, 'rgba(40,36,30,.45)']]);
+    speck(0, 0, w, h, 260, ['rgba(70,58,40,.12)', 'rgba(255,255,255,.2)'], .006, .03); wrap(w, () => stain(0, w, 0, h, 5, .16, '84,70,48')); });
+  cell('glass', 1920, 1920, 128, 128, 1.27, 2.3, (w, h) => {   // a shop window: steel frame, shelves behind, the street in the glass
+    grad(0, 0, w, h, true, [[0, '#5f7c8c'], [.5, '#3c5462'], [1, '#2c3d48']]); for (let r = 0; r < 3; r++) { const y = .72 + r * .5; for (let x = .1; x < w - .16;) { const b2 = rand(.07, .17), t = rand(.12, .34); g.globalAlpha = .62; R(pick(['#c8503a', '#e0b040', '#5a9a6a', '#d8d4c8', '#4a78b0', '#b05a88', '#8a6a4a']), x, y - t, b2, t); g.globalAlpha = 1; x += b2 + rand(.01, .06); } R('#8f9aa0', .06, y, w - .12, .03); R('rgba(10,14,18,.4)', .06, y + .03, w - .12, .05); }
+    g.save(); g.globalAlpha = .3; g.fillStyle = '#e8f4fa'; for (const [a, b2] of [[.1, .34], [.52, .62], [.78, 1.02]]) { g.beginPath(); g.moveTo(a + .42, 0); g.lineTo(b2 + .42, 0); g.lineTo(b2 - .3, h); g.lineTo(a - .3, h); g.fill(); } g.restore(); grad(0, 0, w, .5, true, [[0, 'rgba(230,244,252,.5)'], [1, 'rgba(230,244,252,0)']]);
+    for (const [x, y, a, b2] of [[0, 0, .06, h], [w - .06, 0, .06, h], [0, 0, w, .07], [0, h - .12, w, .12]]) { R('#c4cace', x, y, a, b2); R('rgba(40,48,54,.5)', x, y + b2 - .012, a, .012); } });
+  cell('paver', 1280, 1536, 256, 256, 2, 2, (w, h) => { R('#6c675f', 0, 0, w, h); for (let r = 0; r < 10; r++) { const y = r * .2; wrap(w, () => { for (let i = 0; i < 10; i++) { const x = i * .2 + (r % 2 ? .1 : 0), v = rand(-12, 12), T = rnd() < .16 ? [168, 96, 80] : [164, 160, 152]; g.fillStyle = rgb(T, v); g.beginPath(); const z = .024; g.moveTo(x + .008, y + .008); g.lineTo(x + .06, y + .008 + z * .4); g.lineTo(x + .1, y + .008); g.lineTo(x + .192, y + .008); g.lineTo(x + .192 - z * .6, y + .1); g.lineTo(x + .192, y + .192); g.lineTo(x + .1, y + .192); g.lineTo(x + .06, y + .192 - z * .4); g.lineTo(x + .008, y + .192); g.lineTo(x + .008 + z * .6, y + .1); g.closePath(); g.fill(); R('rgba(255,255,250,.22)', x + .02, y + .014, .15, .014); R('rgba(20,18,14,.2)', x + .02, y + .172, .15, .014); } }); } speck(0, 0, w, h, 1400, ['rgba(40,36,30,.16)', 'rgba(255,255,250,.14)'], .006, .018); });   // interlocking pavers, as on every new pavement
+  // ---- props photographed from the owner's models (tools/props.mjs), each with its shape in assets/models ----
+  const photo = (name, x, y, w, h) => { if (pics[name]) cell(name, x, y, w, h, 1, 1, (a, b2) => { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(pics[name], 0, 0, a, b2); }); };
+  photo('pdoor', 1536, 1536, 256, 416); photo('psteps', 1792, 1536, 256, 256); photo('ppaver', 1792, 1792, 256, 128); photo('pcan', 1024, 1792, 256, 256); photo('ppallet', 1280, 1792, 128, 128); photo('pplank', 1408, 1792, 64, 256);
+  cell('bark', 1280, 1920, 128, 128, 1.2, 1.2, (w, h) => { R('#8d7a62', 0, 0, w, h); wrap(w, () => { for (let i = 0; i < 260; i++) { const x = rand(0, w), y = rand(-.1, h), L2 = rand(.12, .5); line(x, y, x + rand(-.03, .03), y + L2, rand(.008, .03), pick(['rgba(52,38,26,.5)', 'rgba(188,168,138,.4)', 'rgba(112,94,72,.6)', 'rgba(70,74,48,.3)'])); } }); });   // a tree trunk
+  return { col: C.toDataURL('image/jpeg', .97), lit: L.toDataURL('image/jpeg', .97), cells: CELLS };
 }
 
-const b = await launch({ debugPort: 9700 + Math.floor(Math.random() * 200), size: '800,600' });
+const P = glbPictures(RETRO), made = await makeProps({ from: path.dirname(RETRO), pics: mkdtempSync(path.join(tmpdir(), 'kd-pics-')) }), S = { win: P[0], door: P[2], wall: P[5] }; for (const k in made) S[k] = 'data:image/png;base64,' + readFileSync(made[k].file).toString('base64');
+const b = await launch({ debugPort: 9600 + Math.floor(Math.random() * 180), size: '800,600' });
 try {
-  const r = await b.ev(`(${paint.toString()})()`);
+  const r = await b.ev(`(${paint.toString()})(${JSON.stringify(S)})`);
   const tmp = mkdtempSync(path.join(tmpdir(), 'kd-atlas-'));
-  for (const k of ['col', 'lit']) writeFileSync(path.join(tmp, k + '.png'), Buffer.from(r[k].split(',')[1], 'base64'));
+  for (const k of ['col', 'lit']) writeFileSync(path.join(tmp, k + '.jpg'), Buffer.from(r[k].split(',')[1], 'base64'));
   execFileSync('python3', ['-c', `
 from PIL import Image
 import sys, os
 t, o = sys.argv[1], sys.argv[2]
-Image.open(os.path.join(t, 'col.png')).convert('RGB').resize((1024, 2048), Image.LANCZOS).save(os.path.join(o, 'houses.jpg'), quality=82, optimize=True, progressive=True)
-Image.open(os.path.join(t, 'lit.png')).convert('L').resize((512, 1024), Image.LANCZOS).save(os.path.join(o, 'houses-lit.jpg'), quality=70, optimize=True)
-for f in ('houses.jpg', 'houses-lit.jpg'): print(f, os.path.getsize(os.path.join(o, f)) // 1024, 'KB')`, tmp, OUT], { stdio: 'inherit' });
+C = Image.open(os.path.join(t, 'col.jpg')).convert('RGB')
+C.resize((2048, 2048), Image.LANCZOS).save(os.path.join(o, 'houses.jpg'), quality=80, optimize=True, progressive=True)
+C.save(os.path.join(o, 'houses-hd.webp'), quality=74, method=6)
+Image.open(os.path.join(t, 'lit.jpg')).convert('L').resize((1024, 1024), Image.LANCZOS).save(os.path.join(o, 'houses-lit.jpg'), quality=70, optimize=True)
+for f in ('houses.jpg', 'houses-hd.webp', 'houses-lit.jpg'): print(f, os.path.getsize(os.path.join(o, f)) // 1024, 'KB')`, tmp, OUT], { stdio: 'inherit' });
   console.log('const HOUSE_CELLS=' + JSON.stringify(r.cells).replace(/"/g, '') + ';');
 } finally { b.close(); }

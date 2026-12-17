@@ -8,12 +8,12 @@
    Positions: v = metres out from the building line (x = ±6) towards the road, so -6 is 12 m from the middle of the
    street; z = metres along the road from the landmark's middle (plus is nearer to you); y = height.
    ===================================================================== */
-HC.bricks=[(768+2.5)/1024,1-(1280-2.5)/2048,251/1024,54/2048];   // the plain courses at the foot of the old brick wall: 2 m x 0.5 m
+HC.bricks=[(768+2.5)/2048,1-(1280-2.5)/2048,251/2048,54/2048];   // the plain courses at the foot of the old brick wall: 2 m x 0.5 m
 const GOLD=hcol(0xd9a236), GOLD2=hcol(0xb9821f), STONE=hcol(0xa9a195), STONE2=hcol(0x8a8377), BRICK_T=hcol(0xffffff), PLASTER_T=hcol(0xf6f1e6), LEAFY=[0x3d5c2c,0x4a6b34,0x55773b,0x36522a];
 const tFront=(v,z0,z1,y0,y1,cell,col,m=2.2,lit=null)=>{const n=Math.max(1,Math.round(Math.abs(z1-z0)/m)), hi=Math.max(z0,z1), lo=Math.min(z0,z1), a=HB.o>0?hi:lo, b=HB.o>0?lo:hi; for(let i=0;i<n;i++) hFront(v,lerp(a,b,i/n),lerp(a,b,(i+1)/n),y0,y1,cell,col,lit);};
 const tSide=(v0,v1,z,y0,y1,cell,col,m=2.2,lit=null)=>{const n=Math.max(1,Math.round(Math.abs(v1-v0)/m)); for(let i=0;i<n;i++) hSide(lerp(v0,v1,i/n),lerp(v0,v1,(i+1)/n),z,y0,y1,cell,col,lit);};
 /** A block standing on the ground or on another: its front, the side towards you, and its top. */
-const block=(v0,v1,y0,y1,z0,z1,cell,col,m,top='concrete',tc=STONE)=>{tFront(v1,z0,z1,y0,y1,cell,col,m); tSide(v0,v1,Math.max(z0,z1),y0,y1,cell,col,m); if(top) hUp(v0,v1,z0,z1,y1,top,tc);};
+const block=(v0,v1,y0,y1,z0,z1,cell,col,m,top='concrete',tc=STONE)=>{tFront(v1,z0,z1,y0,y1,cell,col,m); tSide(v0,v1,Math.max(z0,z1),y0,y1,cell,col,m); if(top){const n=Math.max(1,Math.round(Math.abs(z1-z0)/5)); for(let i=0;i<n;i++) hUp(v0,v1,lerp(z0,z1,i/n),lerp(z0,z1,(i+1)/n),y1,top,tc);}};
 /** A four-sided roof: half size e at the eaves, t at the top (the two slopes you can see, the underside, the edge). ez, tz: along the road, if not square. */
 function hipRoof(v,z,e,t,y0,y1,cell,col,edge=WOOD_T,ez=e,tz=t){
   const o=HB.o, r=y1-y0, L=Math.hypot(e-t,r), Lz=Math.hypot(ez-tz,r), n=Math.max(2,Math.round(2*ez/2.4)), s=HB.o>0?1:-1;
@@ -60,7 +60,7 @@ function stoneElephant(k,x,y,z,s=1,ry=0,c=0x968f84){const S=Math.sin(ry), C=Math
 /** A pipal: the big old tree of every chowk, on its round stone seat (chautari). */
 function pipal(k,v,z,s=1,seat=true){const x=hX(v); if(seat){k.cyl(2.1*s,.55,0x8a8377,x,.5,z,12); k.cyl(2.2*s,.1,0xa9a195,x,.8,z,12);}
   k.cyl(.34*s,3.2*s,0x75614e,x,.8+1.5*s,z,7,0,0,0,1.6); for(let i=0;i<5;i++){const a=i*1.256+.3; k.cyl(.12*s,2.2*s,0x75614e,x+Math.cos(a)*.7*s,.8+3.6*s,z+Math.sin(a)*.7*s,5,Math.sin(a)*.7,0,-Math.cos(a)*.7);}
-  for(let i=0;i<15;i++){const a=i*2.4, r=i?rand(.9,2.3)*s:0, h=(4.2+rand(0,2.4)*(1-r/(3.4*s)))*s; k.sph(rand(.95,1.35)*s,LEAFY[h>5.4*s?2:i%4],x+Math.cos(a)*r,.8+h,z+Math.sin(a)*r,6,1.1,.72,1.1);}}
+  for(let i=0;i<15;i++){const a=i*2.4, r=i?rand(.9,2.3)*s:0, h=(4.2+rand(0,2.4)*(1-r/(3.4*s)))*s; k.leaf(rand(.95,1.35)*s,LEAFY[h>5.4*s?2:i%4],x+Math.cos(a)*r,.8+h,z+Math.sin(a)*r,6,1.1,.72,1.1);}}
 /** Nepal's flag on a pole, facing you as you run up. */
 const NEPAL_FLAG=(()=>{const P=[],C=[],I=[],tri=(pts,c,z)=>{const col=hcol(c), n=P.length/3; for(const [a,b] of pts){P.push(a,b,z);C.push(...col);} for(let i=1;i<pts.length-1;i++) I.push(n,n+i,n+i+1);};
   tri([[0,0],[1.0,0],[.0,.72]],0x1a3f8a,0); tri([[0,.5],[1.0,.5],[0,1.28]],0x1a3f8a,.004); tri([[.05,.05],[.86,.05],[.05,.64]],0xc8102e,.012); tri([[.05,.55],[.86,.55],[.05,1.19]],0xc8102e,.016);
@@ -89,7 +89,7 @@ const LANDMARKS=[
   // ----- Thamel: Thahiti Chowk, its white stupa in a fenced garden under strings of flags
   {id:'thahiti',stage:'start',at:210,side:-1,w:19,name:'Thahiti Stupa',np:'ठहिटी',say:'A white stupa from the 15th century. Under it, the story goes, is a water spout that once ran with gold.',make(k){ backRow(k,9.5,-9.5,9.5,{kind:'cement',P:PAINT.hotel}); hUp(-10,0,-9.5,9.5,.26,'concrete',hcol(0xb8a898)); const x=hX(-3.5);
     k.cyl(4.1,.5,0xcfc6b4,x,.5,0,20); k.cyl(3.7,.5,0xe9e3d6,x,1.0,0,20); k.cyl(3.4,.45,0xe9e3d6,x,1.45,0,20); k.add(gHemi,0xefeae0,x,1.65,0,3.1,2.9,3.1); k.box(1.1,.85,1.1,0xd9a236,x,4.9,0); for(let i=0;i<7;i++) k.cyl(.56-i*.07,.2,0xd9a236,x,5.45+i*.2,0,8); k.cone(.3,.7,0xe0ac40,x,7.05,0,7);
-    buddhaEyes(k,x,5.0,.56,1); for(let z=-8.6;z<8.7;z+=.72) k.box(.05,1.0,.05,0x3a5a4a,hX(.85),.75,z); k.box(.06,.06,17.4,0x3a5a4a,hX(.85),1.22,0); for(const z of [-8,-6.2,6,8]) k.sph(rand(.4,.6),LEAFY[randi(0,3)],hX(-.2),.6,z,6,1,.8,1);
+    buddhaEyes(k,x,5.0,.56,1); for(let z=-8.6;z<8.7;z+=.72) k.box(.05,1.0,.05,0x3a5a4a,hX(.85),.75,z); k.box(.06,.06,17.4,0x3a5a4a,hX(.85),1.22,0); for(const z of [-8,-6.2,6,8]) k.leaf(rand(.4,.6),LEAFY[randi(0,3)],hX(-.2),.6,z,6,1,.8,1);
     for(const [z,vv] of [[8.6,.4],[-8.6,.4],[7,-8.5]]) flagStringParts(k,new THREE.Vector3(x,7.0,0),new THREE.Vector3(hX(vv),4.6,z),12,.8,.42); visitor(k,hX(1.5),.25,4.6,0,'local'); visitor(k,hX(1.6),.25,-1,Math.PI,'tourist'); rickshaw(k,hX(1.6),-7.2,.1); rickshaw(k,hX(1.6),-4.6,-.1);}},
   // ----- Asan: the square where six streets meet; Annapurna's temple, Ganesh's brass shrine and the stone fish that fell from the sky
   {id:'annapurna',stage:'asan',at:190,side:1,w:21,name:'Annapurna Temple',np:'अन्नपूर्ण अजिमा',say:'Three gilded roofs for the goddess of plenty. Look for a silver pot, not a statue. The little stone fish in front marks where one is said to have fallen from the sky.',make(k,L,gk){ backRow(k,8.4,-10.5,10.5); hUp(-9,0,-10.5,10.5,.26,'concrete',hcol(0x9a8474));
@@ -144,16 +144,13 @@ const LANDMARKS=[
   {id:'kalankibridge',stage:'kalanki',at:170,side:0,w:5,name:'Ring Road Footbridge',np:'आकाशे पुल',say:'An \u201caakashe pul\u201d, up and over the Ring Road. Everyone coming to Kathmandu from the west passes through Kalanki.',make(k){footbridge(k);}},
   {id:'kalankimai',stage:'kalanki',at:330,side:-1,w:15,name:'Kalanki Mai',np:'कलंकी माई',say:'A small shrine under a pipal tree, with the goddess some eight feet below the road. People pray to her before they leave to work abroad.',make(k){ pipal(k,-2.7,-1.5,1.15); backRow(k,8.5,-7.5,7.5,{kind:'cement',P:PAINT.dusty}); hUp(-9,0,-7.5,7.5,.26,'concrete',hcol(0xa89878)); newarTemple(k,-1.5,4.4,.8,{steps:1,sh:.25,roofs:1,h:1.7,gold:1,reach:.7}); for(let z=-6.8;z<7;z+=.8) if(z<3||z>5.4) k.box(.05,.9,.05,0xb8322a,hX(.5),.7,z); garland(k,[hX(-.5),1.9,3.6],[hX(-.5),1.9,5.2],8,.15); for(const z of [-2.8,-1.5,-.2]) sitter(k,-.5+(z+1.5)**2*-.22,.85,z); chiyaBench(k,1.2,-6.4);}},
   {id:'kalankibridge2',stage:'kalanki',at:560,side:0,w:5,make(k){footbridge(k);}},
-  // ----- Swayambhu: the three painted Buddhas where the stairs begin; stone beasts in pairs on the way; the great gilded vajra at the top
-  {id:'buddhas',stage:'swayambhu',at:334,side:1,w:26,name:'The Three Buddhas',np:'तीन बुद्ध',say:'Three great painted Buddhas from the 17th century, where the old stairs up the hill begin.',make(k){ const R=[0xc23a30,0x2f6db5,0xe3a32d]; hUp(-9,0,-13,13,.27,'concrete',hcol(0xd8ccb4)); for(let i=0;i<3;i++) buddha(k,-2.9,-8+i*8,1.2,0xd9a236,R[i]); for(let z=-12.4;z<12.6;z+=1.1) k.box(.06,.9,.06,0xb8322a,hX(.4),.7,z); k.box(.07,.07,25,0xd9a236,hX(.4),1.15,0);
-    for(let i=0;i<6;i++) flagStringParts(k,new THREE.Vector3(hX(-7),9.2,-12+i*4.8),new THREE.Vector3(hX(.4),5.4,-12.4+i*5),10,.6,.44); for(let i=0;i<8;i++) tree(k,hX(-8.5-rand(0,3)),.2,-12+i*3.4,rand(1.6,2.4)); for(let i=0;i<3;i++) visitor(k,hX(rand(.9,1.8)),.25,-8+i*7,HB.o*-1.57,pick(['devotee','monk','tourist']));}},
-  ...[430,520,610,700].flatMap((at,i)=>[-1,1].map(side=>Object.assign({id:'beast'+i+side,stage:'swayambhu',at,side,w:3,keep:true,make(k){const x=hX(1.35); if(i%2) stoneElephant(k,x,.25,0,.85); else stoneLion(k,x,.25,0,1.15); garland(k,[x-.3,1.5,.5],[x+.3,1.5,.5],6,.12);}},i===1&&side>0?{name:'The Stone Animals',np:'ढुङ्गाका वाहन',say:'Lions, elephants, horses, peacocks and Garudas in pairs: the mounts the five Buddhas ride.',keep:true}:null))),
-  {id:'vajra',stage:'swayambhu',at:838,side:-1,w:9,name:'The Great Vajra',np:'वज्र',say:'A gilded thunderbolt as long as a person, set at the top of the steps by King Pratap Malla.',make(k){ const v=-1.5, x=hX(v); k.cyl(2.2,.5,0xa9a195,x,.5,0,14); k.cyl(1.7,1.1,0x8a8377,x,1.3,0,12); k.cyl(1.85,.16,0xd9a236,x,1.9,0,12); for(const s of [-1,1]) stoneLion(k,hX(v+1.9),.25,s*2.3,.8,HB.o*Math.PI/2); k.sph(.34,0xe0ac40,x,2.75,0,8); for(const s of [-1,1]){k.sph(.3,0xd9a236,x,2.75,s*.52,7,1,1,.8); for(let i=0;i<4;i++){const a=i*1.57+.78; k.sph(.16,0xd9a236,x+Math.cos(a)*.34,2.75+Math.sin(a)*.34,s*1.15,5,.8,.8,3.4);} k.cone(.16,.7,0xe0ac40,x,2.75,s*1.95,6,s*Math.PI/2,0,0);}
+  // ----- Swayambhu (most of it is in 06g-home.js): stone beasts in pairs on the way; the great gilded vajra at the top
+  ...[530,620,710,800].flatMap((at,i)=>[-1,1].map(side=>Object.assign({id:'beast'+i+side,stage:'swayambhu',at,side,w:3,keep:true,make(k){const x=hX(1.35); if(i%2) stoneElephant(k,x,.25,0,.85); else stoneLion(k,x,.25,0,1.15); garland(k,[x-.3,1.5,.5],[x+.3,1.5,.5],6,.12);}},i===1&&side>0?{name:'The Stone Animals',np:'ढुङ्गाका वाहन',say:'Lions, elephants, horses, peacocks and Garudas in pairs: the mounts the five Buddhas ride.',keep:true}:null))),
+  {id:'vajra',stage:'swayambhu',at:938,side:-1,w:9,name:'The Great Vajra',np:'वज्र',say:'A gilded thunderbolt as long as a person, set at the top of the steps by King Pratap Malla.',make(k){ const v=-1.5, x=hX(v); k.cyl(2.2,.5,0xa9a195,x,.5,0,14); k.cyl(1.7,1.1,0x8a8377,x,1.3,0,12); k.cyl(1.85,.16,0xd9a236,x,1.9,0,12); for(const s of [-1,1]) stoneLion(k,hX(v+1.9),.25,s*2.3,.8,HB.o*Math.PI/2); k.sph(.34,0xe0ac40,x,2.75,0,8); for(const s of [-1,1]){k.sph(.3,0xd9a236,x,2.75,s*.52,7,1,1,.8); for(let i=0;i<4;i++){const a=i*1.57+.78; k.sph(.16,0xd9a236,x+Math.cos(a)*.34,2.75+Math.sin(a)*.34,s*1.15,5,.8,.8,3.4);} k.cone(.16,.7,0xe0ac40,x,2.75,s*1.95,6,s*Math.PI/2,0,0);}
     hillBank(k,-4.2,-4.5,4.5); visitor(k,hX(1.2),.25,2.6,HB.o*-1.57,'devotee'); visitor(k,hX(1.3),.25,-2.4,HB.o*-1.57,'monk');}},
-  {id:'swayambhustupa',stage:'swayambhu',at:862,side:0,w:1,name:'Swayambhu Stupa',np:'स्वयम्भू महाचैत्य',say:'The all-seeing eyes over the valley. The old story says the valley was a lake and this hill a lotus on it.'},
+  {id:'swayambhustupa',stage:'swayambhu',at:962,side:0,w:1,name:'Swayambhu Stupa',np:'स्वयम्भू महाचैत्य',say:'The all-seeing eyes over the valley. The old story says the valley was a lake and this hill a lotus on it.'},
   // ----- Raniban: drawn slot by slot (06-track.js)
-  {id:'nurserychowk',stage:'raniban',at:420,side:0,w:1,name:'Nursery Chowk',np:'नर्सरी चोक',say:'Marigolds, saplings in black bags and a shade net: half of Raniban\u2019s gardens start here.'},
-  {id:'tindhara',stage:'raniban',at:800,side:0,w:1,name:'Tin Dhara',np:'तीन धारा',say:'Three stone spouts at the edge of the Nagarjun forest. People still queue here with jerry cans.'},
+  {id:'tindhara',stage:'raniban',at:920,side:0,w:1,name:'Tin Dhara',np:'तीन धारा',say:'Three stone spouts at the edge of the Nagarjun forest. People still queue here with jerry cans.'},
   // ----- Pashupati: the row of small Shiva shrines above the river on the east bank
   {id:'shivalaya',stage:'pashupati',at:215,side:1,w:31,name:'Pandra Shivalaya',np:'पन्ध्र शिवालय',say:'Fifteen small shrines in a row on the east bank, each holding a Shiva lingam.',make(k,L,gk){ shivalaya(k,gk);}},
   {id:'pashupatinath',stage:'pashupati',at:330,side:0,w:1,name:'Pashupatinath Temple',np:'पशुपतिनाथ मन्दिर',say:'Two gilded roofs and silver doors on the far bank: the most sacred Shiva temple in Nepal. The evening aarti is sung from this side.'},
@@ -176,18 +173,20 @@ const LANDMARKS=[
   {id:'gumba',stage:'boudha',at:300,side:-1,w:13,name:'Boudha Gumba',np:'गुम्बा',say:'One of the monasteries round the stupa: two deer and the wheel of dharma on the roof.',make(k){ gumba(k);}},
   // ----- Thamel by night: the long white wall and pavilion of the garden a Rana prince dreamed up
   {id:'garden',stage:'thamel',at:330,side:1,w:28,name:'Garden of Dreams',np:'स्वप्न बगैंचा',say:'A Rana prince\u2019s garden from 1920, hidden behind a long white wall at the edge of Thamel.',make(k,L,gk){ hUp(-18,0,-14,14,.25,'white',hcol(0x46663a)); const W=PLASTER_T; for(const [a,b] of [[-14,-3.4],[3.4,14]]){tFront(0,a,b,.25,3.4,'rArcade',W,2.4,null); tSide(-.2,.2,b,.25,3.4,'white',W,3); hBox(-.2,.22,3.3,3.62,a,b,'white',W,true,true);} for(const z of [-3.4,3.4]) for(let i=0;i<5;i++) k.box(.05,2.2,.05,0x23282a,hX(-.3-i*.28),1.4,z*.96); for(let z=-13.8;z<14;z+=3.45){if(Math.abs(z)<3) continue; k.box(.5,3.9,.5,0xf6f1e6,hX(.05),2.1,z); gk.sph(.2,0xffd890,hX(.05),4.3,z,7);} for(let i=0;i<11;i++) tree(k,hX(-3-rand(0,9)),.2,-13+i*2.6,rand(1.4,2.1));
-    const v=-8.5; if(MODELS.pavilion){const y=.95; block(v-3,v+3.4,.25,y,-6.6,6.6,'concrete',W,2.4,'concrete',W); k.model('pavilion',{w:12.4},hX(v),y,0,HB.o*Math.PI/2); for(const z of [-4.4,4.4]) gk.sph(.16,0xffd890,hX(v+3.2),1.5,z,6); hUp(-5.2,-3.4,-4,4,.27,'white',hcol(0x5f9aa8)); for(const z of [-4.2,4.2]) k.box(1.9,.3,.22,0xf3eee2,hX(-4.3),.36,z);}
+    const v=-8.5; if(MODELS.pavilion){const y=.95; block(v-3,v+3.4,.25,y,-6.6,6.6,'concrete',W,2.4,'concrete',W); k.model('pavilion',{w:12.4},hX(v),y,0,HB.o*Math.PI/2); for(const z of [-4.4,4.4]) gk.sph(.16,0xffd890,hX(v+3.2),1.5,z,6); hUp(-5.2,-3.4,-4,4,.265,'white',hcol(0x4a6a68)); pool(-5.2,-3.4,-4,4,.285,0x5f9aa8,{soft:.35}); for(const z of [-4.2,4.2]) k.box(1.9,.3,.22,0xf3eee2,hX(-4.3),.36,z);}
     else{block(v-2.4,v+2.4,.25,1.0,-3.2,3.2,'concrete',W,2.4); for(const z of [-2.6,-1,1,2.6]) k.cyl(.2,4.0,0xf7f3ea,hX(v+2),3.0,z,8); tFront(v+1.2,-2.8,2.8,1.0,5.0,'rArch',W,5,[255,176,90]); hBox(v-2.4,v+2.5,5.0,5.6,-3.1,3.1,'white',W,true); k.add(gHemi,0xeae4d4,hX(v),5.6,0,1.9,1.5,1.9); k.cone(.16,.7,0xd9a236,hX(v),7.4,0,6);}}},
 ];
 
 /* ----- the bigger pieces, used above ----- */
 /** A chaitya: the little votive stupa of every old courtyard, in stone or whitewash, with powder and marigolds from the morning. */
-function chaitya(k,x,y,z,s=1,c=0xe6e0d2){const g=0xd9a236; k.box(1.5*s,.22*s,1.5*s,0x8a8377,x,y+.11*s,z); k.box(1.24*s,.3*s,1.24*s,c,x,y+.37*s,z); k.box(1.0*s,.3*s,1.0*s,c,x,y+.67*s,z); for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) k.box((dx?.1:.3)*s,.24*s,(dz?.1:.3)*s,0x4a4138,x+dx*.49*s,y+.66*s,z+dz*.49*s);
+function chaitya(k,x,y,z,s=1,c=0xe6e0d2){k.shade(x,y,z,2.5*s); const g=0xd9a236; k.box(1.5*s,.22*s,1.5*s,0x8a8377,x,y+.11*s,z); k.box(1.24*s,.3*s,1.24*s,c,x,y+.37*s,z); k.box(1.0*s,.3*s,1.0*s,c,x,y+.67*s,z); for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) k.box((dx?.1:.3)*s,.24*s,(dz?.1:.3)*s,0x4a4138,x+dx*.49*s,y+.66*s,z+dz*.49*s);
   k.add(gHemi,c,x,y+.82*s,z,.5*s,.5*s,.5*s); k.box(.26*s,.2*s,.26*s,g,x,y+1.4*s,z); for(let i=0;i<4;i++) k.cyl((.14-i*.025)*s,.08*s,g,x,y+(1.54+i*.085)*s,z,7); k.cone(.07*s,.2*s,g,x,y+1.95*s,z,6); for(let i=0;i<6;i++) k.sph(.05*s,i%2?0xd8401f:0xf08c1a,x-.45*s+i*.18*s,y+.55*s,z+.6*s,4);}
 /** Grass climbing away from a wall: a slope in two bends, from v metres out, with bushes. */
 const hSlope=(v0,y0,v1,y1,za,zb,cell,col)=>{const L=Math.hypot(v0-v1,y1-y0), n=Math.max(za,zb), f=Math.min(za,zb), zl=HB.o>0?n:f, zr=HB.o>0?f:n; hq(hX(v0),y0,zl,hX(v0),y0,zr,hX(v1),y1,zr,hX(v1),y1,zl,HB.o*(y1-y0)/L,(v0-v1)/L,0,cell,col,null);};
 function hillBank(k,v,z0,z1,y=1.5){const m=Math.max(1,Math.round((z1-z0)/4)); for(let i=0;i<m;i++){const a=lerp(z0,z1,i/m), b=lerp(z0,z1,(i+1)/m); hSlope(v,y,v-3.2,y+1.9,a,b,'concrete',hcol(i%2?0x7f9a52:0x748f4a)); hSlope(v-3.2,y+1.9,v-9,y+3.4,a,b,'concrete',hcol(0x6a8544));}
-  for(let i=0;i<m*2;i++) k.sph(rand(.35,.7),LEAFY[randi(0,3)],hX(v-rand(.5,3)),y+rand(.5,1.5),rand(z0+.5,z1-.5),5,1.2,.7,1.1);}
+  tFront(v-.03,z0,z1,.2,y+.02,'bricks',hcol(0xb4ada0),2); const o=HB.o, E=hcol(0x6f6a48);   // the wall that holds it, and the cut earth on the side you run towards
+  for(const [a,b,ya,yb] of [[v,v-3.2,y,y+1.9],[v-3.2,v-9,y+1.9,y+3.4]]){const xa=hX(a), xb=hX(b); if(xb<xa) hq(xb,.2,z1,xa,.2,z1,xa,ya,z1,xb,yb,z1,0,0,1,'concrete',E,null,0,1,0,1); else hq(xa,.2,z1,xb,.2,z1,xb,yb,z1,xa,ya,z1,0,0,1,'concrete',E,null,0,1,0,1);}
+  for(let i=0;i<m*2;i++) k.leaf(rand(.35,.7),LEAFY[randi(0,3)],hX(v-rand(.5,3)),y+rand(.5,1.5),rand(z0+.5,z1-.5),5,1.2,.7,1.1);}
 /** A length of Malla palace: brick, carved windows, three low floors and a great tiled eave. */
 function palaceWing(k,v,z0,z1,fl=3,white=false){
   const W=z1-z0, o=HB.o, n=Math.max(1,Math.round(W/4)), gh=3.0, fh=2.6, t=BRICK_T; block(v,v+.7,.25,.75,z0,z1,'bricks',BRICK_T,2);
@@ -251,8 +250,8 @@ const LM_TEXT={kalanki:['कलंकी · KALANKI','#1a3f8a','#ffffff',7.0,1.0
 const SIGHTS=[];
 /** Puts landmarks on the route (more come from 06e-landmarks.js); one with an id already there takes its place. */
 function addLandmarks(list){
-  for(const L of list){L.stageI=TOUR.findIndex(S=>S.id===L.stage); L.pos=TSTART[L.stageI]+L.at; L.g=null; const i=LANDMARKS.findIndex(q=>q.id===L.id); if(i<0) LANDMARKS.push(L); else LANDMARKS[i]=L;}
-  SIGHTS.length=0; SIGHTS.push(...LANDMARKS.filter(L=>L.name).sort((a,b)=>a.pos-b.pos));
+  for(const L of list){L.stageI=TOUR.findIndex(S=>S.id===L.stage); L.g=null; const i=LANDMARKS.findIndex(q=>q.id===L.id); if(i<0) LANDMARKS.push(L); else LANDMARKS[i]=L;}
+  SIGHTS.length=0; SIGHTS.push(...LANDMARKS.filter(L=>L.name).sort((a,b)=>a.stageI-b.stageI||a.at-b.at));
 }
 addLandmarks(LANDMARKS.slice());
 // SIGHTS:   // the ones with a name: what the boards, the Places screen and SAVE.sights know about
@@ -264,27 +263,31 @@ function sightBoard(L,k,g){
 /** A tole's own Ganesh under a little gilded roof, smeared with vermilion, a lamp or two at his feet. */
 function toleGanesh(k,x,y,z,o){k.box(1.0,.5,1.0,0x8a8377,x,y+.25,z); k.box(.9,1.35,.08,0x9a4a32,x-o*.0,y+1.1,z-.42); k.box(.08,1.35,.9,0x9a4a32,x-o*.42,y+1.1,z); for(const d of [-.4,.4]) k.box(.08,1.35,.08,0x5a3a24,x+o*.42,y+1.1,z+d); k.add(gCone(4),0xd9a236,x,y+2.1,z,.95,.7,.95,0,Math.PI/4,0); k.cone(.06,.3,0xe0ac40,x,y+2.58,z,5); k.model('ganesh',{h:.95},x,y+.5,z,o*Math.PI/2)||k.sph(.3,0xd0321f,x,y+.85,z,7); for(let i=0;i<5;i++) k.sph(.06,i%2?0xf08c1a:0xf2c01e,x+o*.45,y+.54,z-.3+i*.15,4);}
 /** yard: metres of open ground in front of a landmark (w counts them in), so that a tall street does not hide it until you are beside it. */
-function forecourt(k,L){const b=L.w/2, a=b-L.yard; hUp(L.deep||-9,0,a,b,.26,'concrete',L.lawn?hcol(0x5f7d42):hcol(0xb3a894)); if(L.lawn){for(let z=a+.5;z<b;z+=1) k.box(.05,.9,.05,0x2f3a36,hX(-.25),.7,z); k.box(.06,.05,L.yard,0x2f3a36,hX(-.25),1.12,(a+b)/2); for(let i=0;i<L.yard/1.6;i++) k.sph(rand(.35,.5),LEAFY[i%4],hX(-.8-rand(0,.4)),.5,a+.6+i*1.6,6,1,.8,1.2);}
+function forecourt(k,L){const b=L.w/2, a=b-L.yard; hUp(L.deep||-9,0,a,b,.26,'concrete',L.lawn?hcol(0x5f7d42):hcol(0xb3a894)); if(L.lawn){for(let z=a+.5;z<b;z+=1) k.box(.05,.9,.05,0x2f3a36,hX(-.25),.7,z); k.box(.06,.05,L.yard,0x2f3a36,hX(-.25),1.12,(a+b)/2); for(let i=0;i<L.yard/1.6;i++) k.leaf(rand(.35,.5),LEAFY[i%4],hX(-.8-rand(0,.4)),.5,a+.6+i*1.6,6,1,.8,1.2);}
   tFront(L.deep||-9,a,b,.25,2.6,'bricks',BRICK_T,2); for(let i=0;i<L.yard/5;i++) visitor(k,hX(rand(.5,1.5)),.25,a+1+i*5,pick([0,Math.PI]),pick(['local','local','child']));}
 function buildLandmark(L){
   const k=new Kit(), gk=new Kit(), g=new THREE.Group(); HB.n=HB.i=0; HB.o=L.side?-L.side:1; personMaskP=.05;
   if((L.stage==='patan'||L.stage==='basantapur')&&L.side>0) backRow(k,L.far||17,-L.w/2,L.w/2);   // the old houses that close the square
-  L.make(k,L,gk); if(L.yard){for(let i=0;i<HB.n;i++) HB.P[i*3+2]-=L.yard/2; for(const q of [...k.parts,...gk.parts]) q.m.elements[14]-=L.yard/2; forecourt(k,L);} personMaskP=.12; if(L.name&&L.side) sightBoard(L,k,g);
-  g.add(new THREE.Mesh(slotGeometry([],k.parts),HOUSE_MAT)); if(gk.parts.length) g.add(gk.build(VC_GLOW)); HB.n=HB.i=0;
+  L.make(k,L,gk,g); if(L.yard){for(let i=0;i<HB.n;i++) HB.P[i*3+2]-=L.yard/2; for(const q of [...k.parts,...gk.parts]) q.m.elements[14]-=L.yard/2; for(const q of k.parts.shades) q[2]-=L.yard/2; forecourt(k,L);} personMaskP=.12; if(L.name&&L.side&&!L.ownSign) sightBoard(L,k,g);
+  if(LM_BOARDS.length) g.add(boardMesh(L.yard?-L.yard/2:0));   // painted boards (06g-home.js)
+  g.add(new THREE.Mesh(slotGeometry([],k.parts),HOUSE_MAT)); if(gk.parts.length) g.add(gk.build(VC_GLOW)); HB.n=HB.i=0; if(LM_WATER.P.length) g.add(waterMesh(L.yard?-L.yard/2:0));
   const T=!L.side&&!L.plain&&LM_TEXT[L.stage]; if(T){const [t,bg,fg,w,h,x,y,z]=T, m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),signMat(t,bg,fg,512,72)); m.position.set(x,y,z); g.add(m);}
-  g.visible=false; world.add(g); L.g=g; L.built=Date.now();
+  g.visible=false; world.add(g); L.g=g; L.shades=k.parts.shades; L.built=Date.now();
 }
+const ROOFED={id:'roof'};
 /** What stands on one side of the street at d: a landmark (L, and how many metres of it are left), or R metres of street before the next one. */
 function landmarkGap(side,d){
   if(levelZone>=0) return {R:Infinity}; const i=stageAt(d+.05), s0=stageStartD(d+.05); let R=Infinity;
   for(const L of LANDMARKS){if(L.side!==side||L.stageI!==i||L.keep||!L.make) continue; const a=s0+L.at-L.w/2; if(d>=a-.05&&d<a+L.w-.05) return {L,left:a+L.w-d}; if(a>d) R=Math.min(R,a-d);}
+  if(ROUTE.live) for(const q of quartersOf(legAt(d+.05))) if(q.q.cover){const a=s0+q.a, b=s0+q.b; if(d>=a-.05&&d<b-.05) return {L:ROOFED,left:b-d}; if(a>d) R=Math.min(R,a-d);}   // a covered passage has walls of its own
   return {R};
 }
 /** Each frame: shows the landmarks near you, building a new one (one a frame, far off) the first time it is needed. */
 let underBridge=false;   // the camera ducks while it passes under a bridge or a gate (18-loop.js)
 function updateSights(){
-  let built=false, low=false; const here=((dist-zoneOrigin)%LAP+LAP)%LAP;
-  for(const L of LANDMARKS){let r=L.pos-here; if(r<-60) r+=LAP; else if(r>LAP-60) r-=LAP;
+  let built=false, low=coverNear(); const cur=legAt(dist), here=dist-zoneOrigin, from={}; legAfter(cur);
+  for(let n=cur.n+1;n>=Math.max(0,cur.n-1);n--) from[ROUTE[n].i]=ROUTE[n].start-here;   // how far off the places before, around and ahead of you begin
+  for(const L of LANDMARKS){const at0=from[L.stageI], r=at0===undefined?1e9:at0+L.at;
     if(L.name&&state==='play'&&r<9&&r>-9){const at=Math.round(dist+r); if(Math.abs((L.met||-99)-at)>3){L.met=at; seeSight(L);}}   // once each time you pass it
     if(!L.make) continue; const near=r>-34-L.w/2&&r<190&&levelZone<0;
     if(near&&!L.g&&!built&&(!L.needs||MODELS[L.needs]||lateModelsDone)){buildLandmark(L); built=true;}
@@ -301,4 +304,4 @@ HOUSE_FAR.onBeforeCompile=sh=>{HOUSE_MAT.onBeforeCompile(sh); sh.uniforms.haze={
 function farTemple(zone,scale,make){const L=landmarks.find(l=>l.zone===zone), k=new Kit(), keep=L.group.children.slice(1); HB.n=HB.i=0; HB.o=1; make(k); const m=new THREE.Mesh(slotGeometry([],k.parts),HOUSE_FAR); HB.n=HB.i=0; m.scale.setScalar(scale); for(const c of L.group.children.slice()) L.group.remove(c); L.group.add(m,...keep); return L.group;}
 farTemple(Z.basantapur,3.6,k=>{newarTemple(k,-3,0,3.0,{steps:9,sh:.46,step:.62,roofs:3,h:3.0,reach:1.5}); newarTemple(k,-12.5,3,1.9,{steps:3,roofs:2,h:2.4}); newarTemple(k,6.5,2,2.0,{steps:3,roofs:3,h:2.4,gold:1});});
 farTemple(Z.patan,3.6,k=>{krishnaMandir(k,-3,0); newarTemple(k,-12.5,2,2.2,{steps:3,roofs:3,h:2.6}); newarTemple(k,6.2,2,2.0,{steps:3,roofs:2,h:2.6,gold:1});});
-farTemple(Z.pashupati,3.4,k=>{const W=hcol(0xf0ead8); block(-11,5,.0,.9,-6,6,'concrete',STONE,3); HB.o=1; newarTemple(k,-3,0,3.6,{steps:2,sh:.4,roofs:2,h:3.4,gold:2,reach:2.0,col:hcol(0xe9dcc4)}); for(const v of [-13,7.5]) newarTemple(k,v,2.5,1.5,{steps:2,roofs:2,h:2.2,gold:1}); for(let i=0;i<9;i++) shikhara(k,-12.5+i*2.4,6.2,.42,0xf0ece2); for(let i=0;i<26;i++){const a=rand(-26,26); k.sph(rand(1.4,2.6),LEAFY[i%4],a,rand(1.2,4),rand(-11,-6),6,1.2,.9,1);}});
+farTemple(Z.pashupati,3.4,k=>{const W=hcol(0xf0ead8); block(-11,5,.0,.9,-6,6,'concrete',STONE,3); HB.o=1; newarTemple(k,-3,0,3.6,{steps:2,sh:.4,roofs:2,h:3.4,gold:2,reach:2.0,col:hcol(0xe9dcc4)}); for(const v of [-13,7.5]) newarTemple(k,v,2.5,1.5,{steps:2,roofs:2,h:2.2,gold:1}); for(let i=0;i<9;i++) shikhara(k,-12.5+i*2.4,6.2,.42,0xf0ece2); for(let i=0;i<26;i++){const a=rand(-26,26); k.leaf(rand(1.4,2.6),LEAFY[i%4],a,rand(1.2,4),rand(-11,-6),6,1.2,.9,1);}});

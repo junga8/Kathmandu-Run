@@ -8,29 +8,32 @@
 //   {k:'line', lane, d0, n, y, gap}          a line of momos
 //   {k:'arc',  lane, dc}                     momos arcing over a jumpable obstacle
 //   {k:'momo', lane, d, y, type}             a single momo
-//   {k:'pick', what, lane, d}                pickup: 'power' | 'mask' | 'marigold'
+//   {k:'pick', what, lane, d}                pickup: 'power' | 'marigold'
 //   {k:'officer', lane, center, sideX}       traffic police on his podium (decoration)
 
-export const BLOCKERS = ['tempo', 'tempo', 'taxi'];   // no cows: Kathmandu's roads are traffic
+export const BLOCKERS = ['tempo', 'tempo', 'taxi'];   // no cows standing in the road: Kathmandu's roads are traffic (a cow only comes charging: planRow)
 /** A bandh: no traffic and no stalls open, only police barricades, street dogs, a knot of protesters, bricks and burning tyres in the road
  *  (the protesters themselves come in the set pieces: each group of them is three motion-capture people). */
-export const BANDH_SINGLE = ['dog', 'dog', 'bricks', 'tyre', 'dognap', 'barrier', 'pothole'], BANDH_BLOCK = ['barrier', 'barrier', 'crowd'], BANDH_JUMP = ['dog', 'bricks', 'tyre', 'pothole', 'dognap'];
-export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole', 'dognap'];
+export const BANDH_SINGLE = ['dog', 'bricks', 'tyre', 'dognap', 'barrier', 'pothole'], BANDH_BLOCK = ['barrier', 'barrier', 'crowd'], BANDH_JUMP = ['dog', 'bricks', 'tyre', 'pothole', 'dognap'];
+export const JUMPERS = ['dog', 'cart', 'stall', 'bricks', 'pothole', 'dognap', 'crates', 'flowers', 'cans'];
+/** Small things that leave a road looking empty by themselves: they always come with something bigger in the next lane. */
+export const SMALL = ['dog', 'dognap', 'pothole'];
+const DOGS = ['dog', 'dognap'];
 /** Each place has its own street (docs/STREET-LIFE.md). block: what stands in a lane you must leave; easy / hard: the
- *  single obstacles early and late in a run; pair: the first of a timed pair; bus / train / bike: weight multipliers.
+ *  single obstacles early and late in a run; pair: the first of a timed pair; bus / train / bike / cow: weight multipliers (cows: most in the old city).
  *  - main: the big roads (Putalisadak, New Road, Kalanki): tempos, taxis, microbuses, Sajha buses, motorbikes.
  *  - lanes: Thamel and Samakhusi are too narrow for buses: taxis, tempos and many motorbikes.
  *  - old: Asan and the durbar squares: tempos and motorbikes squeezing between chaityas, no taxis or buses.
  *  - quiet: Swayambhu, Pashupati, Boudha: nothing with an engine, only shrines, walkers and dogs. */
 export const TRAFFIC = {
-  main: { block: BLOCKERS, easy: ['tempo', 'taxi', 'dog', 'cart', 'bricks', 'pothole', 'stall', 'dognap'],
-    hard: ['tempo', 'taxi', 'microbus', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'dognap', 'matwala'], pair: ['tempo', 'taxi', 'microbus'], bus: 1, train: 1, bike: 1 },
-  lanes: { block: ['taxi', 'tempo', 'taxi'], easy: ['tempo', 'taxi', 'dog', 'cart', 'bricks', 'pothole', 'stall', 'dognap'],
-    hard: ['tempo', 'taxi', 'taxi', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'dognap', 'matwala'], pair: ['taxi', 'tempo'], bus: 0, train: 0.8, bike: 1.5 },
-  old: { block: ['tempo', 'chaitya', 'tempo'], easy: ['tempo', 'chaitya', 'dog', 'cart', 'stall', 'pothole', 'dognap'],
-    hard: ['tempo', 'chaitya', 'dog', 'cart', 'stall', 'pothole', 'bricks', 'dognap', 'matwala'], pair: ['tempo', 'chaitya'], bus: 0, train: 0.7, bike: 1.2 },
-  quiet: { block: ['chaitya'], easy: ['chaitya', 'dog', 'cart', 'stall', 'dognap'],
-    hard: ['chaitya', 'dog', 'cart', 'stall', 'pothole', 'dognap'], pair: ['chaitya'], bus: 0, train: 0.6, bike: 0 },
+  main: { block: BLOCKERS, easy: ['tempo', 'taxi', 'cart', 'bricks', 'crates', 'stall', 'cans', 'thela', 'pothole', 'dog'],
+    hard: ['tempo', 'taxi', 'microbus', 'cart', 'stall', 'crates', 'bricks', 'cans', 'thela', 'pothole', 'dog', 'matwala'], pair: ['tempo', 'taxi', 'microbus'], bus: 1, train: 1, bike: 1, cow: 1 },
+  lanes: { block: ['taxi', 'tempo', 'taxi'], easy: ['tempo', 'taxi', 'rickshaw', 'cart', 'bricks', 'crates', 'stall', 'cans', 'pothole', 'dognap'],
+    hard: ['tempo', 'taxi', 'rickshaw', 'thela', 'cart', 'stall', 'crates', 'cans', 'bricks', 'pothole', 'dog', 'matwala'], pair: ['taxi', 'tempo'], bus: 0, train: 0.8, bike: 1.5, cow: 0.7 },
+  old: { block: ['tempo', 'chaitya', 'rickshaw'], easy: ['tempo', 'chaitya', 'rickshaw', 'cart', 'flowers', 'crates', 'stall', 'dognap'],
+    hard: ['tempo', 'chaitya', 'rickshaw', 'thela', 'cart', 'flowers', 'crates', 'stall', 'cans', 'bricks', 'dog', 'matwala'], pair: ['tempo', 'chaitya'], bus: 0, train: 0.7, bike: 1.2, cow: 1.3 },
+  quiet: { block: ['chaitya', 'thela', 'chaitya'], easy: ['chaitya', 'thela', 'cart', 'flowers', 'flowers', 'stall', 'crates', 'dognap'],
+    hard: ['chaitya', 'thela', 'cart', 'flowers', 'stall', 'crates', 'cans', 'pothole', 'dog'], pair: ['chaitya'], bus: 0, train: 0.6, bike: 0, cow: 1 },
 };
 /** Which traffic each stop on the tour has (TOUR ids in 01-base.js); any other stop is 'main'. */
 export const PLACE_TRAFFIC = { start: 'lanes', thamel: 'lanes', samakhusi: 'lanes', asan: 'old', basantapur: 'old', patan: 'old', swayambhu: 'quiet', raniban: 'lanes', pashupati: 'quiet', boudha: 'quiet' };
@@ -41,9 +44,10 @@ export const LEN = {
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
   porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
-  taxi: 3.3, matwala: 0.8, dognap: 2.2, riot: 1.2, teargas: 4.0, bandh: 1.0, cricket: 1.6, rope: 0.5,
+  crates: 1.4, flowers: 1.6, cans: 1.2, rickshaw: 2.6, thela: 1.9,
+  taxi: 3.3, matwala: 0.8, dognap: 2.2, riot: 1.2, teargas: 4.0, bandh: 1.0, cricket: 1.6, rope: 0.5, cow: 2.2,
 };
-export const VEL = { bike: 7, chariot: 3.2, dog: 2.2, matwala: 1.0, tempo: 4, taxi: 4, microbus: 4, sajha: 4 };   // animals walk and traffic drives towards you (placed so they meet you where planned)
+export const VEL = { bike: 7, chariot: 3.2, dog: 2.2, matwala: 1.0, tempo: 4, taxi: 4, microbus: 4, sajha: 4, cow: 7 };   // animals walk and traffic drives towards you (placed so they meet you where planned)
 /** Traffic: drives towards you unless parked (a bus behind a ramp, a jam). Its lane is kept clear of later rows while it
  *  drives in, so it never passes through something that is waiting further up the road. */
 export const DRIVES = { tempo: 1, taxi: 1, microbus: 1, sajha: 1 };
@@ -61,8 +65,10 @@ export const PASS = {
   porter: 'block', shutter: 'block', flyers: 'slide', laundry: 'slide', dhara: 'free', tank: 'block', pagoda: 'block', steps: 'ramp',
   // street life and the bandh: street dogs asleep in the road to jump, a riot-police line (a wall), a tear-gas cloud (slows you), the banner
   taxi: 'block', matwala: 'block', dognap: 'jump', riot: 'block', teargas: 'free', bandh: 'free',
+  crates: 'jump', flowers: 'jump', cans: 'jump', rickshaw: 'block', thela: 'block',   // the market in the road: vegetable crates, marigold baskets, a row of jerry cans; a cycle rickshaw, a fruit cart
   cricket: 'block',   // kids playing cricket in the empty road on a bandh day
   rope: 'slide',      // Shivaratri: kids hold a rope across a lane for firewood money (slide under, or jump it)
+  cow: 'block',       // a cow charging down a lane at you, late in a run
 };
 /** Platforms you can run along on top of, and the biggest gap (m) you can be expected to jump between two of them. */
 export const PLATFORMS = { microbus: 1.0, tank: 1.0, pagoda: 3.5 };
@@ -71,11 +77,14 @@ const LANES3 = [0, 1, 2];
 
 /**
  * Plans one row starting at track distance c.d.
- * c: { d, run, diff, runSpeed, dist, bonus, bandh, rush, indra, rainy, tihar, rope, bikeBlock:[3], maskDue, powerDue, traffic? }
+ * c: { d, run, diff, runSpeed, dist, bonus, bandh, rush, indra, rainy, tihar, rope, bikeBlock:[3], powerDue, traffic?, cowOK?, record?, lastCow? }
+ * A cow charges (c.cowOK: its model is here) only late in a run, when the speed is past halfway to the top (diff 0.5), or a little
+ * earlier and more often once the run is beating your best (c.record); never two within 420 m (c.lastCow, updated in place).
  * c.rope (Shivaratri): some single obstacles become the kids' rope.
  * c.traffic names a TRAFFIC mix (default 'main').
- * c.bikeBlock is updated in place when a bike or chariot reserves a lane.
- * Returns { items, rowLen, next, usedMask, usedPower }.
+ * c.bikeBlock is updated in place when a bike or chariot reserves a lane; c.prev (what the last row was made of) too, so that no two rows
+ * in a row look the same.
+ * Returns { items, rowLen, next, usedPower }.
  */
 export function planRow(c, R) {
   const d = c.d, diff = c.diff, items = [];
@@ -84,13 +93,14 @@ export function planRow(c, R) {
   let W = {
     single: 3 - diff * 1.6, double: 0.7 + diff * 2.3, jump: 1.2 + diff * 0.6, slide: anyRes ? 0 : 0.8 + diff * 0.6,
     bus: c.run > 150 ? 0.8 + diff : 0, train: diff > 0.2 ? diff * 2.2 : 0, bike: c.run > 250 && !anyRes ? 0.45 + diff * 1.4 : 0, chariot: 0,
+    cow: c.cowOK && !anyRes && c.run > 300 && (diff >= 0.5 || (c.record && diff >= 0.25)) && d - (c.lastCow ?? -1e9) > 420 ? (0.25 + diff * 0.6) * (c.record ? 1.5 : 1) : 0,
   };
-  if (c.rush) Object.assign(W, { double: 3.5, train: 2.5, bus: 2.5, jump: 0.3, slide: 0.2, single: 1 });
+  if (c.rush) Object.assign(W, { double: 3.5, train: 2.5, bus: 2.5, jump: 0.3, slide: 0.2, single: 1, cow: 0 });
   if (c.indra && !anyRes) W.chariot = 2.6;
   const T = TRAFFIC[c.traffic] || TRAFFIC.main;
-  W.bus *= T.bus; W.train *= T.train; W.bike *= T.bike;
-  if (c.bonus) W = { single: 3, jump: 2, double: 0.5, slide: 0.4, bus: 0, train: 0, bike: 0, chariot: 0 };
-  if (c.bandh) W = { single: 3, jump: 1.2, double: 1 + diff, slide: 0, bus: 0, train: 0, bike: 0, chariot: 0 };
+  W.bus *= T.bus; W.train *= T.train; W.bike *= T.bike; W.cow *= T.cow ?? 1;
+  if (c.bonus) W = { single: 3, jump: 2, double: 0.5, slide: 0.4, bus: 0, train: 0, bike: 0, chariot: 0, cow: 0 };
+  if (c.bandh) W = { single: 3, jump: 1.2, double: 1 + diff, slide: 0, bus: 0, train: 0, bike: 0, chariot: 0, cow: 0 };
   const jumpers = c.bandh ? BANDH_JUMP : JUMPERS;
   if (anyRes) W.slide = 0;   // the wires span all three lanes, so never while something is driving in
   let type = R.weighted(W);
@@ -98,6 +108,14 @@ export function planRow(c, R) {
   const blocked = [false, false, false];
   let rowLen = 2;
   const others = (l) => open.filter((x) => x !== l);
+  const used = [], last = c.prev || [], isDog = (t) => DOGS.includes(t);
+  /** Something from the list that this row and the one before do not have yet (dogs: one to a row, never two rows running). */
+  const fresh = (list) => {
+    let t = R.pick(list);
+    for (let i = 0; i < 5 && (used.includes(t) || last.includes(t) || (isDog(t) && [...used, ...last].some(isDog))); i++) t = R.pick(list);
+    if (isDog(t) && used.some(isDog)) t = list.find((x) => !isDog(x)) || t;
+    used.push(t); return t;
+  };
   const block = c.bandh ? BANDH_BLOCK : c.rush && T.bus ? ['tempo', 'microbus', 'tempo'] : T.block;
   const obs = (t, lane, front, parked) => {
     items.push(parked ? { k: 'obs', type: t, lane, front, parked: true } : { k: 'obs', type: t, lane, front });
@@ -106,20 +124,24 @@ export function planRow(c, R) {
 
   if (type === 'single') {
     const l = R.pick(open);
-    const t = c.rope && !c.bandh && R.r() < 0.45 ? 'rope' : c.bandh ? R.pick(BANDH_SINGLE) : R.pick(diff < 0.35 ? T.easy : T.hard);
+    const t = c.rope && !c.bandh && R.r() < 0.45 ? 'rope' : fresh(c.bandh ? BANDH_SINGLE : diff < 0.35 ? T.easy : T.hard);
     obs(t, l, d); blocked[l] = true; rowLen = LEN[t];
+    if (!c.bonus && t !== 'rope' && others(l).length > 1 && (SMALL.includes(t) || R.r() < 0.3 + diff * 0.3)) {   // company in the next lane; the third stays open
+      const x = R.pick(others(l)), big = (c.bandh ? ['bricks', 'tyre', 'barrier'] : [...T.easy, ...T.block]).filter((q) => !SMALL.includes(q) && q !== 'rope'), u = fresh(big);
+      obs(u, x, d + R.rand(0, 1.5)); blocked[x] = true; rowLen = Math.max(rowLen, LEN[u] + 1.5);
+    }
     if (t === 'rope') items.push({ k: 'line', lane: l, d0: d - 3, n: 4, y: 0.45, gap: 1.5 });   // momos low, under the rope
     else if (jumpers.includes(t) && R.r() < 0.6) items.push({ k: 'arc', lane: l, dc: d + LEN[t] / 2 });
-    else { const fl = others(l); if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 4, n: 6, y: 0.6, gap: 2 }); }
+    else { const fl = others(l).filter((x) => !blocked[x]); if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 4, n: 6, y: 0.6, gap: 2 }); }
   } else if (type === 'double') {
     const free = R.pick(open);
     for (const l of open) if (l !== free) {
-      const t = !c.rush && diff < 0.4 && R.r() < 0.5 ? R.pick(jumpers) : R.pick(block);
+      const t = !c.rush && diff < 0.4 && R.r() < 0.5 ? fresh(jumpers) : R.pick(block);
       obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]);
     }
     items.push({ k: 'line', lane: free, d0: d - 6, n: 7, y: 0.6, gap: 2 });
   } else if (type === 'jump') {
-    for (const l of open) { const t = R.pick(jumpers); obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]); }
+    for (const l of open) { const t = fresh(jumpers); obs(t, l, d); blocked[l] = true; rowLen = Math.max(rowLen, LEN[t]); }
     items.push({ k: 'arc', lane: R.pick(open), dc: d + 0.8 });
   } else if (type === 'slide') {
     items.push({ k: 'obsC', type: 'wires', lane: 1, center: d + 0.4 });
@@ -150,26 +172,27 @@ export function planRow(c, R) {
     items.push({ k: 'line', lane: b, d0: d - 5, n: 4, y: 0.6, gap: 2 });
     items.push({ k: 'line', lane: a, d0: d + LEN[ta] + 1.5, n: Math.max(2, Math.floor((gapT - LEN[ta]) / 2)), y: 0.6, gap: 2 });
     rowLen = gapT + LEN[tb];
-  } else if (type === 'bike' || type === 'chariot') {
+  } else if (type === 'bike' || type === 'chariot' || type === 'cow') {   // something coming at you down one lane, placed so it meets you at d
     const l = type === 'chariot' && open.includes(1) ? R.pick([1, 1, R.pick(open)]) : R.pick(open);
+    if (type === 'cow') c.lastCow = d;
     const lead = Math.max(1, d - c.dist), dSpawn = d + (VEL[type] * lead) / Math.max(c.runSpeed, 1);
     items.push({ k: 'obsC', type, lane: l, center: dSpawn, meet: d });
     c.bikeBlock[l] = dSpawn + LEN[type] + 3; blocked[l] = true;
     const ot = others(l);
-    if (type === 'bike' && diff > 0.3 && ot.length > 1) { const x = R.pick(ot); obs(R.pick(JUMPERS), x, d); blocked[x] = true; }
+    if ((type === 'bike' || type === 'cow') && diff > 0.3 && ot.length > 1) { const x = R.pick(ot); obs(R.pick(JUMPERS), x, d); blocked[x] = true; }
     const fl = LANES3.filter((x) => !blocked[x] && !reserved(x, d));
     if (fl.length) items.push({ k: 'line', lane: R.pick(fl), d0: d - 6, n: 6, y: 0.6, gap: 2 });
   }
 
+  c.prev = items.filter((it) => it.k === 'obs').map((it) => it.type);
   const freeL = LANES3.filter((l) => !blocked[l] && !reserved(l, d - 8));
   if (c.bonus) for (const l of freeL) items.push({ k: 'line', lane: l, d0: d - 10, n: 5, y: 0.6, gap: 1.8 });
   if (c.rainy && freeL.length && R.r() < 0.55) obs('puddle', R.pick(freeL), d - 11);
   if (c.tihar && freeL.length) items.push({ k: 'pick', what: 'marigold', lane: R.pick(freeL), d: d - 5 });
-  let usedMask = false, usedPower = false;
-  if (c.maskDue && freeL.length) { items.push({ k: 'pick', what: 'mask', lane: R.pick(freeL), d: d - 8 }); usedMask = true; }
-  else if (c.powerDue && freeL.length) { items.push({ k: 'pick', what: 'power', lane: R.pick(freeL), d: d - 8 }); usedPower = true; }
-  const next = d + rowLen + Math.max(17, c.runSpeed * 0.95) + R.rand(2, 6 + 14 * (1 - diff));
-  return { items, rowLen, next, usedMask, usedPower };
+  let usedPower = false;
+  if (c.powerDue && freeL.length) { items.push({ k: 'pick', what: 'power', lane: R.pick(freeL), d: d - 8 }); usedPower = true; }
+  const next = d + rowLen + Math.max(16, c.runSpeed * 0.9) + R.rand(1.5, 5 + 13 * (1 - diff));
+  return { items, rowLen, next, usedPower };
 }
 
 /**

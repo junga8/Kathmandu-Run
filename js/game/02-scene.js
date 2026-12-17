@@ -3,6 +3,15 @@
 /* =====================================================================
    2. SCENE SETUP
    ===================================================================== */
+/* Streets that bend. Real Kathmandu lanes are never straight, so the far end of the road swings left and right and dips and climbs as you
+   run, while the ground under your feet (the first 12 m) stays exactly straight: the lanes play the same. Every vertex is pushed
+   aside by how far away it is. The two bend numbers ride in two unused corners of the camera's projection matrix, so every
+   material gets them without a uniform of its own (bendCamera, called just before each frame is drawn). */
+const BEND_GLSL='{ float bz=clamp(-mvPosition.z-12.,0.,180.); mvPosition.xy+=projectionMatrix[3].xy*(bz*bz/(1.+bz/110.)); }', UNBEND_GLSL='\n gl_Position.xy-=projectionMatrix[3].xy;';
+{const C=THREE.ShaderChunk, G='gl_Position = projectionMatrix * mvPosition;'; C.project_vertex=C.project_vertex.replace(G,BEND_GLSL+'\n'+G+UNBEND_GLSL);
+  const S=THREE.ShaderLib.sprite; S.vertexShader=S.vertexShader.replace(G,BEND_GLSL+'\n'+G+UNBEND_GLSL);}
+const bend={x:0,y:0};
+function bendCamera(){const e=camera.projectionMatrix.elements; e[12]=bend.x; e[13]=bend.y;}
 let DPR=Math.min(window.devicePixelRatio||1,1.75);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:DPR<1.5||COARSE,powerPreference:'high-performance'});}   // phones smooth edges too: their tile-based GPUs do it almost free

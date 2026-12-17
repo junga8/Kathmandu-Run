@@ -9,9 +9,9 @@ import { serve, launch, boot, sleep, ROOT, HIDE_UI } from '../tests/lib/browser.
 const [what = 'all', ...only] = process.argv.slice(2);
 // metres into the stage, then the camera (x, y, z; z is negative going forward) and what it looks at
 const VIEWS = {
-  start: [194, [2.4, 2.8, 4], [-6.4, 3.4, -16]], asan: [166, [-3, 3.0, 4], [6.5, 4.6, -22]], putali: [104, [2.4, 2.6, 4], [-7.2, 7.4, -23]], bandh: [304, [-3.5, 3.4, 4], [6, 3.4, -26]],
+  start: [194, [2.4, 2.8, 4], [-6.4, 3.4, -16]], asan: [166, [-3, 3.0, 4], [6.5, 4.6, -22]], putali: [104, [2.4, 2.6, 4], [-7.2, 7.4, -23]], bandh: [308, [-1.5, 3.4, 4], [6, 3.6, -26]],
   basantapur: [92, [-4, 2.8, 4], [7, 5.4, -24]], patan: [232, [-4, 2.8, 4], [6.5, 5.2, -24]], kalanki: [664, [-3.6, 2.6, 4], [7.4, 6.4, -24]], swayambhu: [560, [0, 2.8, 4], [0, 6.6, -30]],
-  raniban: [584, [3.4, 2.6, 4], [-5.2, 6.2, -24]], pashupati: [190, [-3.6, 3.2, 4], [4.6, 3.6, -26]], dharahara: [300, [-1.5, 2.4, 4], [1.6, 8.2, -34]], samakhusi: [456, [-3.4, 2.4, 4], [6.4, 3.0, -14]],
+  raniban: [975, [0, 2.8, 4], [0, 5.4, -30]], pashupati: [190, [-3.6, 3.2, 4], [4.6, 3.6, -26]], dharahara: [300, [-1.5, 2.4, 4], [1.6, 8.2, -34]], samakhusi: [456, [-3.4, 2.4, 4], [6.4, 3.0, -14]],
   boudha: [250, [-2.6, 3.0, 4], [6, 5.4, -30]], thamel: [462, [-3.2, 2.6, 4], [5.0, 3.4, -20]],
 };
 setTimeout(() => { console.log('timed out'); process.exit(2); }, 500000);

@@ -8,7 +8,7 @@
    ===================================================================== */
 const LAWN=hcol(0x5f7d42), PAVED=hcol(0xb8ae9c), BRONZE=0x4f5a4c, FACE=()=>HB.o*Math.PI/2;   // FACE: the turn that makes a model look at the road
 /** A railing along the road: posts and two rails, with gaps left for gates. */
-function railing(k,v,z0,z1,c=0x2f3a36,h=1.1,step=.9,y=.25){const x=hX(v); for(let z=z0;z<=z1+.01;z+=step) k.box(.05,h,.05,c,x,y+h/2,z); for(const a of [.3,1]) k.box(.06,.05,z1-z0,c,x,y+h*a,(z0+z1)/2);}
+function railing(k,v,z0,z1,c=0x2f3a36,h=1.1,step=.9,y=.25){const x=hX(v); for(let z=z0;z<=z1+.01;z+=step) k.box(.05,h,.05,c,x,y+h/2,z); const m=Math.max(1,Math.round((z1-z0)/4)), l=(z1-z0)/m; for(const a of [.3,1]) for(let i=0;i<m;i++) k.box(.06,.05,l,c,x,y+h*a,z0+(i+.5)*l);}
 function trees(k,v,z0,z1,n,s0=1.6,s1=2.4,y=.2){for(let i=0;i<n;i++) tree(k,hX(v-rand(0,2.4)),y,lerp(z0,z1,(i+.5)/n)+rand(-.5,.5),rand(s0,s1));}
 function passers(k,n,z0,z1,kinds=['local','tourist','child'],v0=.4,v1=1.6){for(let i=0;i<n;i++) visitor(k,hX(rand(v0,v1)),.25,lerp(z0,z1,(i+.5)/n),pick([0,Math.PI,HB.o*-1.57]),pick(kinds));}
 /** Strings of small flags from a high point down to the corners. */
@@ -40,7 +40,7 @@ function ghantaghar(k){
 }
 /* ----- Rani Pokhari ----- a pond the size of a city block, the white temple in the middle, an arched causeway out to it */
 function raniPokhari(k,L,gk){
-  const v=-5.6, Z=-9, x=hX(v), B=hcol(0xc08a70), W=0xf8f6ef, w=hcol(W), E=19.5; hUp(-31,-.9,-E,E,.1,'white',hcol(0x48706c)); hUp(v-2.6,v+3.2,Z+4,Z+18,.115,'white',hcol(0x86a7a0)); for(let i=0;i<12;i++){const a=rand(-29,-2), z=rand(-E+2,E-3); hUp(a-.9,a+.9,z,z+.1,.12,'white',hcol(0x8fb0aa));}   // water, the sky and the temple lying on it
+  const v=-5.6, Z=-9, x=hX(v), B=hcol(0xc08a70), W=0xf8f6ef, w=hcol(W), E=19.5; flat(-31,-.9,-E,E,-.5,'white',hcol(0x2c4a44)); pool(-31,-1,-E,E,.1,0x48706c); lotus(k,-30,-22,-E+2,E-3,.1,16); ducks(k,hX(-9),.1,10,5,2.5); ducks(k,hX(-18),.1,-15,4,2);   // water with the sky lying on it
   block(-1,-.35,.1,.7,-E,E,'bricks',BRICK_T,2,'concrete',STONE); railing(k,-.65,-E,E,0x2f3a36,.7,1.3,.7); tFront(-31,-E,E,.1,1.3,'bricks',BRICK_T,2); hUp(-38,-31,-E,E,1.3,'concrete',LAWN); trees(k,-32,-E,E,11,1.9,2.8,1.3);
   block(v-15,v-3,.1,1.45,Z-1.2,Z+1.2,'bricks',B,2,'concrete',hcol(0xb0876f)); for(let i=0;i<6;i++){const a=v-14.4+i*1.9; hSide(a,a+1.2,Z+1.22,.1,1.05,'white',hcol(0x1c2c2c),null); gk.box(.5,.1,.04,0xffb050,hX(a+.6),.95,Z+1.24);} k.box(12,.35,.12,0xb5725a,hX(v-9),1.6,Z+1.1);
   block(v-4,v+4,.1,1.5,Z-4,Z+4,'bricks',B,2,'concrete',hcol(0xb89a84)); block(v-3,v+3,1.5,1.95,Z-3,Z+3,'concrete',w,3,'concrete',w);
@@ -89,7 +89,7 @@ function ashokBinayak(k,L,gk){
 }
 /** Manga Hiti: three carved crocodile spouts in an old stone court, and the open pavilions (Mani Mandap) beside it. */
 function mangaHiti(k){
-  const S=hcol(0xa89a86), D=hcol(0x7d7264), v=-3.6; hUp(-12,0,-8,8,.26,'bricks',hcol(0xc9a894)); palaceWing(k,-10.5,-8,8,3); block(v-3.4,v-2.4,.26,2.5,-4.2,4.2,'bricks',BRICK_T,2,'concrete',S); block(v-2.4,v-2.0,.26,1.2,-4.2,4.2,'concrete',S,2,'concrete',S); hUp(v-2.0,v+2.4,-4.2,4.2,.28,'concrete',hcol(0x66766a)); hUp(v-1.6,v-.2,-3.6,3.6,.29,'white',hcol(0x7fa8a8));
+  const S=hcol(0xa89a86), D=hcol(0x7d7264), v=-3.6; hUp(-12,0,-8,8,.26,'bricks',hcol(0xc9a894)); palaceWing(k,-10.5,-8,8,3); block(v-3.4,v-2.4,.26,2.5,-4.2,4.2,'bricks',BRICK_T,2,'concrete',S); block(v-2.4,v-2.0,.26,1.2,-4.2,4.2,'concrete',S,2,'concrete',S); hUp(v-2.0,v+2.4,-4.2,4.2,.28,'concrete',hcol(0x66766a)); hUp(v-1.6,v-.2,-3.6,3.6,.27,'white',hcol(0x5a6a64)); pool(v-1.6,v-.2,-3.6,3.6,.3,0x7fa8a8,{soft:.3});
   for(const z of [-2.5,0,2.5]){const x=hX(v-1.75); k.box(1.0,.3,.34,0x8a7d6c,x,1.9,z); k.box(.4,.42,.42,0x8a7d6c,hX(v-1.3),1.98,z); k.sph(.17,0x8a7d6c,hX(v-1.12),2.2,z,6); k.box(.06,1.55,.08,0xcfe6ea,hX(v-1.05),1.1,z); k.cyl(.3,.05,0xdcecec,hX(v-1.05),.32,z,9); k.box(.5,.9,.5,0x9a8d7a,hX(v-2.6),2.95,z); k.cone(.4,.5,0xa89a86,hX(v-2.6),3.6,z,4,0,Math.PI/4,0);}
   for(const z of [-4.3,4.3]) block(v-2.4,v+2.6,.26,.95,z-.2,z+.2,'bricks',BRICK_T,2,'concrete',S); block(v+2.4,v+2.7,.26,.75,-4.4,-1.2,'bricks',BRICK_T,2,'concrete',S); block(v+2.4,v+2.7,.26,.75,1.2,4.4,'bricks',BRICK_T,2,'concrete',S);
   for(const z of [-6.3,6.3]){block(v-1.5,v+1.7,.26,.75,z-1.5,z+1.5,'bricks',BRICK_T,2,'concrete',S); for(const a of [-1.2,1.4]) for(const b of [-1.2,0,1.2]) k.box(.18,2.1,.18,0x5a3a24,hX(v+a),1.8,z+b); k.box(3.0,.2,2.9,0x5a3a24,hX(v+.1),2.85,z); hipRoof(v+.1,z,2.3,.3,2.9,4.4,'tiles',hcol(0xe8ddd4),WOOD_T); k.cone(.1,.5,0xd9a236,hX(v+.1),4.7,z,6); sitter(k,v+1.6,.75,z+rand(-.5,.5));}
@@ -99,7 +99,7 @@ function mangaHiti(k){
 function narsimha(k){hUp(-9,0,-8,8,.26,'bricks',hcol(0xc9a894)); block(-8.4,-1.4,.26,.8,-3.5,3.5,'concrete',STONE,2.4,'concrete',STONE); k.model('shikhar',{h:12.5},hX(-4.9),.8,0,FACE())||shikhara(k,-4.9,0,1.6,0xd8cdb8); for(const s of [-1,1]) k.model('lion',{h:1.3},hX(-.9),.26,s*1.6,FACE())||stoneLion(k,hX(-.9),.25,s*1.6,.9,FACE()); chaitya(k,hX(-2.2),.26,6.2,1.1,0xb0a898); for(let i=0;i<3;i++) sitter(k,-1.5,.8,-2.6+i*2.4); pigeons(k,-.4,-6,12);}
 /** Kumbheshwar: five tiled roofs over Patan, and the pond people say is fed from Gosaikunda. */
 function kumbheshwar(k){
-  const v=-6.2; hUp(-13,0,-10,10,.26,'bricks',hcol(0xc9a894)); newarTemple(k,v,-3.4,2.3,{steps:3,sh:.42,roofs:5,h:2.7,gold:1,reach:1.45}); hUp(-5.2,-1.0,3.4,9.4,.3,'white',hcol(0x4f7a74)); for(const z of [3.2,9.5]) block(-5.6,-.7,.26,.85,z-.2,z+.2,'concrete',STONE,2,'concrete',STONE); for(const a of [-5.4,-.8]) block(a-.2,a+.2,.26,.85,3.4,9.4,'concrete',STONE,2,'concrete',STONE);
+  const v=-6.2; hUp(-13,0,-10,10,.26,'bricks',hcol(0xc9a894)); newarTemple(k,v,-3.4,2.3,{steps:3,sh:.42,roofs:5,h:2.7,gold:1,reach:1.45}); hUp(-5.2,-1.0,3.4,9.4,.27,'white',hcol(0x33504a)); pool(-5.2,-1.0,3.4,9.4,.31,0x4f7a74,{soft:.5}); for(const z of [3.2,9.5]) block(-5.6,-.7,.26,.85,z-.2,z+.2,'concrete',STONE,2,'concrete',STONE); for(const a of [-5.4,-.8]) block(a-.2,a+.2,.26,.85,3.4,9.4,'concrete',STONE,2,'concrete',STONE);
   nandiStone(k,-.4,-3.4); for(const z of [-5.2,-1.6]) k.model('lion',{h:1.4},hX(-.7),.26,z,FACE())||stoneLion(k,hX(-.7),.25,z,1,FACE()); flagLines(k,v,11.5,-3.4,[[-.3,4.4,-9.4],[-.3,4.4,9.6]]); passers(k,5,-9,9,['devotee','local','devotee'],-1.2,1.2); for(let i=0;i<3;i++) sitter(k,-.7,.85,4+i*1.8);
 }
 /** Buddha Park, where the Ring Road passes under Swayambhu: three huge golden figures in a row. */
@@ -113,7 +113,7 @@ function buddhaPark(k){
 /** Beside Swayambhu's stupa: one of King Pratap Malla's two white towers. */
 function anantapur(k){const v=-2.4; hUp(-6,0,-5,5,.26,'concrete',STONE); hillBank(k,-5,-5,5); shikhara(k,v,0,1.5,0xf4f1e8); for(const z of [-3.9,3.9]) k.model('chaitya2',{h:2.0},hX(-.6),.26,z,0)||chaitya(k,hX(-.6),.26,z,1.0); visitor(k,hX(1.2),.25,-1.6,HB.o*-1.57,'monk'); visitor(k,hX(1.3),.25,1.8,HB.o*-1.57,'devotee');}
 /** Seto Gumba: the white monastery on the hill over Raniban, strings of flags down the slope. */
-function setoGumba(k){const v=-5.6; tFront(-.3,-9.5,9.5,.25,1.5,'bricks',hcol(0xc4beb0),2); hillBank(k,-.3,-9.5,9.5,1.5); block(v-5,v+4,1.5,4.2,-6,6,'concrete',hcol(0xd8d4c8),3,'concrete',STONE); k.model('dzong',{h:9.5},hX(v),4.2,-1,FACE()*.7); for(const z of [-7.8,7.8]) k.model('chaitya2',{h:2.8},hX(-3.6),3.0,z,0)||chaitya(k,hX(-3.6),3.0,z,1.4);
+function setoGumba(k){const v=-5.6; hUp(-.4,0,-9.5,9.5,.26,'concrete',STONE); tFront(-.3,-9.5,9.5,.25,1.5,'bricks',hcol(0xc4beb0),2); hillBank(k,-.3,-9.5,9.5,1.5); block(v-5,v+4,1.5,4.2,-6,6,'concrete',hcol(0xd8d4c8),3,'concrete',STONE); k.model('dzong',{h:9.5},hX(v),4.2,-1,FACE()*.7); for(const z of [-7.8,7.8]) k.model('chaitya2',{h:2.8},hX(-3.6),3.0,z,0)||chaitya(k,hX(-3.6),3.0,z,1.4);
   flagLines(k,v,13,0,[[-.4,2.2,-9],[-.4,2.2,9],[-.6,3.2,-4.6],[-.6,3.2,4.6]]); trees(k,-12,-9,9,5,2,2.8,4); visitor(k,hX(1.2),.25,-3,0,'monk'); visitor(k,hX(1.3),.25,4,Math.PI,'local');}
 /** An old farmhouse of red mud under thatch: what Raniban looked like before the concrete. */
 function mudHouse(k){const v=-4.2, x=hX(v); hUp(-10,0,-7,7,.26,'concrete',hcol(0xa98a62)); k.model('kothi',{h:6.4},x,.26,-2,FACE()*.75); hillBank(k,-8.6,-7,7,.9); for(let i=0;i<5;i++) k.cyl(.04,2.3,0x8a6a42,hX(-1),1.4,3.4+i*.55,4); for(let i=0;i<22;i++) k.sph(.12,i%3?0xe3a32d:0xd9881a,hX(-1.0),1.2+(i%4)*.38,3.3+Math.floor(i/4)*.42,4,.8,1.7,.8);   // maize drying on its rack
@@ -166,10 +166,8 @@ addLandmarks([
   {id:'mangahiti',stage:'patan',at:100,side:-1,w:16,name:'Manga Hiti',np:'मंग हिटी',say:'Three stone crocodiles have poured water here since the year 570. It is the oldest working spout anyone knows of.',make:mangaHiti},
   {id:'narsimha',stage:'patan',at:388,side:1,w:16,name:'Narasimha Temple',np:'नृसिंह मन्दिर',say:'The tower among the pagodas: a brick shikhara from 1589 for Vishnu as half man, half lion.',make:narsimha},
   {id:'patanend',stage:'patan',at:690,side:1,w:20,name:'Kumbheshwar',np:'कुम्भेश्वर',say:'Five roofs, from 1392: one of the very few temples in the valley that tall. People say its pond is fed from Gosaikunda.',make:kumbheshwar},
-  {id:'buddhapark',stage:'kalanki',at:690,side:1,w:34,name:'Buddha Park',np:'बुद्ध पार्क',say:'Three golden giants, twenty metres tall, where the Ring Road bends round Swayambhu hill: the Buddha, Chenrezig and Guru Rinpoche.',make:buddhaPark},
-  {id:'anantapur',stage:'swayambhu',at:838,side:1,w:10,name:'Anantapur',np:'अनन्तपुर',say:'King Pratap Malla put up two white towers, one on each side of the stupa. Both were rebuilt after the 2015 earthquake.',make:anantapur},
-  {id:'mudhouse',stage:'raniban',at:250,side:1,w:23,yard:9,lawn:true,needs:'kothi',make:mudHouse},
-  {id:'setogumba',stage:'raniban',at:610,side:-1,w:31,yard:12,lawn:true,needs:'dzong',name:'Seto Gumba',np:'सेतो गुम्बा',say:'The White Monastery on the hill. Hundreds of nuns live here, up at three in the morning, and they are known for their kung fu.',make:setoGumba},
+  {id:'anantapur',stage:'swayambhu',at:938,side:1,w:10,name:'Anantapur',np:'अनन्तपुर',say:'King Pratap Malla put up two white towers, one on each side of the stupa. Both were rebuilt after the 2015 earthquake.',make:anantapur},
+  {id:'setogumba',stage:'raniban',at:625,side:-1,w:31,yard:12,lawn:true,needs:'dzong',name:'Seto Gumba',np:'सेतो गुम्बा',say:'The White Monastery on the hill. Hundreds of nuns live here, up at three in the morning, and they are known for their kung fu.',make:setoGumba},
   {id:'gorakhnath',stage:'pashupati',at:455,side:1,w:16,name:'Gorakhnath',np:'गोरखनाथ',say:'Climb past the fifteen shrines and the noise stops: a white tower in the Mrigasthali woods, deer and monkeys for neighbours.',make:gorakhnath},
   {id:'tundikhel',stage:'dharahara',at:620,side:1,w:28,needs:'horse',name:'Tundikhel',np:'टुँडिखेल',say:'The big green field in the middle of the city: parades, football, Ghode Jatra. Bronze generals on horseback keep watch.',make:tundikhel},
   {id:'shahidgate',stage:'dharahara',at:710,side:0,w:4,plain:true,name:'Shahid Gate',np:'शहीद गेट',say:'The arch for the four martyrs who stood up to the Rana rulers in 1941. It has stood here since 1961.',make:shahidGate},

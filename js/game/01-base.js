@@ -14,7 +14,7 @@ if(LINEAR){const C=THREE.Color.prototype,sh=C.setHex,gh=C.getHex,ss=C.setStyle;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const randi=(a,b)=>Math.floor(rand(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, smooth=v=>v*v*(3-2*v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const damp=(k,dt)=>1-Math.exp(-k*dt);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -47,11 +47,10 @@ const SPAWN_AHEAD=150;
 const GRAVITY=28, JUMP_V=9.4;
 const BASE_SPEED=14, MAX_SPEED=34;
 const DAY_LEN=200;
-const STAND_H=1.6, SLIDE_H=0.7, KITE_Y=3.8;
+const STAND_H=1.6, SLIDE_H=0.7;
 // jump tuning (js/core/physics.js): 0.1 s coyote time, hold the jump key to rise higher (tap = 1.58 m, hold ≈ 2 m)
 const JUMPCFG=Object.assign({},KDCore.JUMP,{gravity:GRAVITY,jumpV:JUMP_V,coyote:0.1,holdGravity:0.79});
 const LANE_TIME=0.16;            // seconds for a lane change (ease-out)
-const DALBHAT_JUMP=Math.sqrt(1.25);  // Dal Bhat Power: +25% jump height
 const reducedMotion=()=>SAVE.set.reducedMotion;
 const DEBUG=/[?&]debug\b/.test(location.search);                              // ?debug shows FPS & draw calls
 
@@ -74,38 +73,55 @@ const ZONES=[
   {key:'pashupati',name:'Pashupatinath Ghats',sub:'Evening aarti by the Bagmati',len:600,tint:0xffb8a0,road:2,roadTint:0xd0c4b2,sw:0xd8cab6,dusk:true},
   {key:'boudha',name:'Boudhanath',sub:'Circle the great stupa',len:700,tint:0xe0ecff,road:3,roadTint:0xffffff,sw:0xf6f4f0,pigeons:true},   // the pigeons round the stupa
   {key:'swayambhu',name:'Swayambhu Stairs',sub:'365 steps to the top',len:650,tint:0xdcffd4,road:4,roadTint:0xffffff,sw:0xc8c4b8,uphill:true},
-  {key:'ring',name:'Ring Road Bonus Stage',sub:'Dusty! Grab a mask, grab the momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
+  {key:'ring',name:'Ring Road',sub:'Dust, horns and momos',len:450,tint:0xffd9a0,road:6,roadTint:0xffffff,sw:0xd8c8a8,bonus:true},
   // Raniban (owner's guide, 14 Dec 2026): the hill road from the Ring Road up to the Nagarjun forest. uphill: how steep the road looks (0-1).
   {key:'raniban',name:'Raniban',sub:'The hill road to the Queen\'s Forest',len:540,tint:0xf4fff0,road:7,roadTint:0xd8d2c8,sw:0xc8bca6,uphill:0.6},
   {key:'nagarjun',name:'Tin Dhara',sub:'Stone spouts at the forest edge',len:240,tint:0xdcf4d8,road:6,roadTint:0xe0d6c0,sw:0x8f7f60,uphill:1},
 ];
 const Z={}; ZONES.forEach((z,i)=>{Z[z.key]=i;});
-// A run is one continuous tour of the city, like a day in Kathmandu: every stage is a place (a zone's look) and most
-// have their own mechanic (lv: an id in LEVELS, 17b-levels.js). Time of day moves on with each stage; after Thamel at
-// night the tour starts again at dawn, faster. Score, lives and momos carry on throughout.
+// A run is one continuous tour of the city: every stage is a place (a zone's look) and most have their own mechanic (lv: an
+// id in LEVELS, 17b-levels.js). The order is new every run (KDCore.planRound): tod is the hour a place has in this list, and
+// the same hours are dealt out in running order, so the day still goes from morning to night. like: places that resemble each
+// other and should not follow one another; hard: not straight after the start. Thamel at night closes the round; then it is dawn again.
 const TOUR=[
   {id:'start',zone:'thamel',len:650,tod:0.13},
-  {id:'asan',zone:'asan',lv:'asan',len:750,tod:0.2},
+  {id:'asan',zone:'asan',lv:'asan',len:750,tod:0.2,like:['old']},
   {id:'putali',zone:'newroad',lv:'putali',len:750,tod:0.28},
   {id:'bandh',zone:'newroad',lv:'bandh',len:800,tod:0.31},
-  {id:'basantapur',zone:'basantapur',len:650,tod:0.34},
-  {id:'patan',zone:'patan',lv:'patan',len:800,tod:0.4},
-  {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46},
-  {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:900,tod:0.54,foot:{zone:'newroad',len:300}},   // the busy road at the foot of the hill, then the stairs
-  {id:'raniban',zone:'raniban',lv:'raniban',len:1000,tod:0.57,foot:{zone:'ring',len:220},top:{zone:'nagarjun',len:240}},   // Dhungedhara Chowk on the Ring Road, the climb, then Tin Dhara and the forest edge
+  {id:'basantapur',zone:'basantapur',len:650,tod:0.34,like:['square']},
+  {id:'patan',zone:'patan',lv:'patan',len:800,tod:0.4,like:['square','old'],foot:{zone:'newroad',len:66}},   // over the Bagmati first
+  {id:'kalanki',zone:'ring',lv:'kalanki',len:800,tod:0.46,hard:true,like:['ring']},
+  {id:'swayambhu',zone:'swayambhu',lv:'swayambhu',len:1000,tod:0.54,like:['hill'],foot:{zone:'newroad',len:400}},   // the busy road at the foot of the hill, then the stairs
+  {id:'raniban',zone:'raniban',lv:'raniban',len:1120,tod:0.57,like:['hill','ring'],foot:{zone:'ring',len:240},top:{zone:'nagarjun',len:240}},   // Dhungedhara Chowk on the Ring Road, the climb, then Tin Dhara and the forest edge
   {id:'pashupati',zone:'pashupati',len:600,tod:0.625},
   {id:'dharahara',zone:'newroad',lv:'dharahara',len:800,tod:0.665},
-  {id:'samakhusi',zone:'thamel',lv:'samakhusi',len:750,tod:0.7},
+  {id:'samakhusi',zone:'thamel',lv:'samakhusi',len:750,tod:0.7,hard:true},
   {id:'boudha',zone:'boudha',len:700,tod:0.76},
   {id:'thamel',zone:'thamel',lv:'thamel',len:800,tod:0.82},
 ];
-const TSTART=[]; let LAP=0; TOUR.forEach(s=>{TSTART.push(LAP);LAP+=s.len;});
+const LAP=TOUR.reduce((n,s)=>n+s.len,0);   // one round of the whole city
 let dist=0, zoneOrigin=0;
+/** This run's way: one leg per place, {i (index in TOUR), start, end (m since zoneOrigin), tod, sky, round, qs}. More is planned as you near its end. */
+const ROUTE=[]; let legC=0, lastSecond='';
+const SKIES=['clear','clear','clear','haze','cloud'];
+function addRound(first,classic){
+  const n=ROUTE.length, round=n?ROUTE[n-1].round+1:0;
+  for(const q of KDCore.planRound(TOUR,{first,classic,avoid:round?'':lastSecond})){const at=ROUTE.length?ROUTE[ROUTE.length-1].end:0; ROUTE.push({n:ROUTE.length,i:q.i,start:at,end:at+TOUR[q.i].len,tod:q.tod,sky:classic?'clear':pick(SKIES),round,qs:null});}
+  if(!round&&!classic&&ROUTE[1]) lastSecond=TOUR[ROUTE[1].i].id;
+}
+function planRun(first,classic){ROUTE.length=0; legC=0; addRound(TOUR[first||0].id,classic);}
+planRun(0,true);
 let levelZone=-1;   // ≥0 pins the whole run to one zone (unused by the tour; kept for tests and debugging)
-/** Which tour stage the road is in at distance d. */
-function stageAt(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;for(let i=TOUR.length-1;i>=0;i--)if(r>=TSTART[i])return i;return 0;}
+/** The leg of this run's way that the road is on at distance d (before the start: the first). */
+function legAt(d){const r=d-zoneOrigin; while(r>=ROUTE[ROUTE.length-1].end) addRound(); let q=ROUTE[legC]; if(q&&r>=q.start&&r<q.end) return q; let k=0; while(r>=ROUTE[k].end) k++; legC=k; return ROUTE[k];}
+/** The leg that comes after it. */
+function legAfter(q){while(q.n+1>=ROUTE.length) addRound(); return ROUTE[q.n+1];}
+/** Which place (index in TOUR) the road is in at distance d. */
+const stageAt=d=>legAt(d).i;
 /** Where the stage that contains d begins. */
-function stageStartD(d){const r=(((d-zoneOrigin)%LAP)+LAP)%LAP;return d-(r-TSTART[stageAt(d)]);}
+const stageStartD=d=>zoneOrigin+legAt(d).start;
+/** The first leg through place i (for jumping about: ?debug, the tests). */
+function legOf(i){for(let n=0;n<3;n++){const q=ROUTE.find(q=>q.i===i); if(q) return q; addRound();} return ROUTE[0];}
 /** True on the stretch of road before a stage's own place begins (TOUR foot: the road at the foot of Swayambhu's hill). */
 function atFoot(d){const S=TOUR[stageAt(d)]; return !!S.foot&&d-stageStartD(d)<S.foot.len;}
 /** True on the last stretch of a stage that ends somewhere else (TOUR top: Raniban's forest edge at Tin Dhara). */

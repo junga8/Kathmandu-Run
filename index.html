@@ -25,7 +25,7 @@
    UI — the Nepali flag on lokta paper: crimson bars, ink-blue type, marigold for what you earn. The street is the star.
    ===================================================================== */
 :root{
-  /* the flag's crimson and blue, marigold, leaf green, on lokta paper; --brick, --cream and --gold are the names the Lucky Chit still uses */
+  /* the flag's crimson and blue, marigold, leaf green, on lokta paper; --brick, --cream and --gold are older names for three of them */
   --ink:#1c1a33; --ink2:#3b3857; --paper:#fbf8f2; --paper2:#eee7da; --line:#dcd2bf; --muted:#655f75;
   --red:#c01630; --red2:#8f0f22; --blue:#1d3b8b; --blue2:#152b66; --sun:#f5a81c; --leaf:#1f7a4a;
   --brick:var(--red); --brick2:var(--red2); --gold:var(--sun); --cream:#fffaf0; --good:var(--leaf);
@@ -70,8 +70,9 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 .hs .sc{font-size:30px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
 .hs .mult{display:none;margin-left:6px;font-size:13px;font-weight:800;color:var(--ink);background:var(--gold);border-radius:6px;padding:2px 6px 0;vertical-align:middle;text-shadow:none}
 .hs .mult.on{display:inline-block}
-.hs .ln{font-size:15px;font-weight:600;margin-top:2px}
-.hs .lives{color:#ff9d92;font-size:17px;letter-spacing:2px;margin-left:6px}
+.hs .ln{position:relative;font-size:15px;font-weight:600;margin-top:2px;white-space:nowrap} .hs .ln .m{transition:opacity .15s}
+#gain{position:absolute;left:0;top:0;font-weight:800;color:#ffd23f;opacity:0} .ln.got .m{opacity:0} .ln.got #gain{opacity:1;animation:gainIn .16s ease-out}   /* points you just won stand where the distance does, for a second */
+@keyframes gainIn{from{transform:translateY(7px)}}
 .hm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:22px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hm .ic{width:22px;height:22px;margin-right:5px;vertical-align:-4px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .chip{font-size:14px;font-weight:700;color:#fff;opacity:0;transition:opacity .2s}
@@ -83,88 +84,28 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 .pwb.thali canvas{width:42px;height:42px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .pwb i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(28,26,51,.88);font-style:normal;font-size:12px;font-weight:800;color:#fff}
 .pwb i svg{width:18px;height:18px}
-/* three rows that never share a line: score, place and momos; powers on the left with the event on the right; then the sight, and the call-outs under it */
-#evt{position:absolute;top:calc(72px + env(safe-area-inset-top));right:calc(66px + env(safe-area-inset-right));display:flex;flex-direction:column;gap:4px;align-items:flex-end}
-.evp{background:rgba(28,26,51,.62);border-radius:8px;padding:4px 10px 1px;font-weight:600;font-size:14px;white-space:nowrap}
 #edge{display:none}
 #hudBtns{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
 .ibtn{width:44px;height:44px;border-radius:50%;border:none;background:rgba(28,26,51,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .ibtn svg{width:20px;height:20px}
 .ibtn:active{transform:scale(.92)}
-/* call-outs sit up in the sky, never over the lanes */
-#callouts{position:absolute;top:calc(160px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:92vw;
-  text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.3)}
-#banner{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s;text-align:center;white-space:nowrap}
-#banner.show{opacity:1;transform:none}
-#banner .t{font-size:clamp(24px,6vw,34px);font-weight:800;line-height:1.05}
-#banner .s{width:max-content;max-width:88vw;margin:0 auto;white-space:normal;line-height:1.25;font-size:15px;font-weight:600;opacity:.95}
-#quip{opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;text-align:center;white-space:nowrap}
-#quip.show{opacity:1;transform:none}
-#quip .np{font-size:clamp(20px,4.8vw,28px);font-weight:800;line-height:1.05}
-#quip .rom{font-size:13px;font-weight:700;margin-top:2px;opacity:.95}
-#quip .en,#quip .np{width:max-content;max-width:88vw;margin-left:auto;margin-right:auto;white-space:normal;line-height:1.25}
-#quip .en{font-size:15px;font-weight:600;margin-top:1px;opacity:.95}
-#combo{opacity:0;text-align:center;line-height:1;transition:opacity .2s}
-#combo.show{opacity:1;animation:comboPop .3s ease-out}
-#combo b{display:block;font-size:clamp(26px,6vw,36px);font-weight:800;color:#ffd27a}
-#combo span{font-size:14px;font-weight:700;opacity:.95}
-@keyframes comboPop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+/* what the game says during a run: one quiet line under the bar, then it is gone (say, 15-ui.js) */
+#say{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;width:max-content;max-width:min(calc(100vw - 132px),560px);translate:-50% 0;text-align:center;text-wrap:balance;font-size:17px;font-weight:700;line-height:1.2;color:#fff;paint-order:stroke fill;-webkit-text-stroke:3.5px rgba(28,26,51,.82);stroke-linejoin:round;opacity:0;transform:translateY(-5px);transition:opacity .25s,transform .25s;pointer-events:none}
+#say.place{font-size:25px;font-weight:800;line-height:1.05;color:var(--cream)}
+#say.show{opacity:1;transform:none;transition-duration:.14s}
+@media (max-width:600px){ #pw:has(.pwb:not(.hidden))~#say{left:calc(50% + 14px);max-width:calc(100vw - 162px)} #pw:has(.pwb:not(.hidden)~.pwb:not(.hidden)~.pwb:not(.hidden))~#say{left:calc(50% + 36px);max-width:calc(100vw - 206px)} }   /* the powers' timers sit at the left end of this row */
 /* where you are, and how far it is to the next place */
 #lvlbar{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(34vw,220px);text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #lvlNext{display:block;margin:0 -30px;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap}
 #lvlbar .track{height:8px;border-radius:3px;background:rgba(255,255,255,.32);overflow:hidden}
 #lvlFill{display:block;height:100%;width:0;background:var(--weave) 0 50%/16px 8px}
-/* the sight you are passing */
-#sight{position:absolute;top:calc(128px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:5px 14px 2px;border-radius:4px;background:var(--blue);color:#fff;box-shadow:0 0 0 2px #fff;opacity:0;white-space:nowrap;pointer-events:none}
-#sight b{font-size:15px;font-weight:700;line-height:1.2}
-#sight.on{animation:sight 2.8s ease-out}
-@keyframes sight{0%{opacity:0;transform:translate(-50%,-8px)}8%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
-#toast{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,16px);opacity:0;transition:all .3s;
-  background:rgba(28,26,51,.82);border-radius:10px;padding:5px 14px 2px;font-weight:600;font-size:15px;line-height:1.25;width:max-content;max-width:88vw;text-align:center}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.top{z-index:3;bottom:auto;top:calc(10px + env(safe-area-inset-top));background:var(--leaf);transform:translate(-50%,-16px)} #toast.top.show{transform:translate(-50%,0)}   /* over a menu it comes in from the top, clear of the buttons */
-/* the Lucky Chit: flies up from the road, unfolds, spins to a madal roll, rings out with bell, cymbal and marigolds */
-#chit{position:absolute;left:50%;top:calc(42px + env(safe-area-inset-top));transform:translate(-50%,-180%);transition:transform .3s ease-in;display:flex;flex-direction:column;align-items:center;pointer-events:none;--fx:0px;--fy:200px}
-#chit.on{transform:translate(-50%,0);transition:none;animation:chitIn .34s cubic-bezier(.2,1.25,.35,1) both}
-@keyframes chitIn{from{transform:translate(calc(-50% + var(--fx)),var(--fy)) scale(.25) rotate(-28deg);opacity:.4}to{transform:translate(-50%,0) scale(1) rotate(0);opacity:1}}
-#chit .slip{background:var(--cream);border-radius:10px;padding:8px 9px 6px;border:2px solid var(--brick);display:flex;gap:6px;position:relative;box-shadow:0 5px 0 var(--paper2),0 12px 26px rgba(0,0,0,.35);perspective:400px}
-#chit .slip::before{content:'चिठ्ठा';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--brick);color:var(--cream);font-weight:800;font-size:12px;padding:1px 10px 0;border-radius:8px;z-index:3}
-#chit .win{width:58px;height:58px;overflow:hidden;border-radius:8px;background:#fff;box-shadow:inset 0 3px 6px rgba(0,0,0,.22);position:relative}
-#chit .win.mid{outline:3px solid var(--gold)}
-#chit.spin .win.mid{animation:midGlow .3s ease-in-out infinite alternate}
-@keyframes midGlow{to{outline-color:#fff3b0;box-shadow:inset 0 3px 6px rgba(0,0,0,.22),0 0 14px 3px rgba(255,214,90,.8)}}
-#chit .strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
-#chit .strip.fast{filter:blur(1.4px)}
-#chit .cell{height:58px;display:flex;align-items:center;justify-content:center}
-#chit .cell svg{width:34px;height:34px}
-/* the two paper flaps that fold open to show the reel */
-#chit .flap{position:absolute;top:-2px;bottom:-2px;width:calc(50% + 2px);background:#fff6e2;border:2px solid var(--brick);box-sizing:border-box;z-index:2;backface-visibility:hidden;transition:transform .26s cubic-bezier(.5,0,.6,1.4) .3s;
-  background-image:radial-gradient(circle,transparent 60%,rgba(192,22,48,.07));overflow:hidden;font-weight:800;color:var(--brick)}
-#chit .flap.l{left:-2px;border-radius:10px 0 0 10px;transform-origin:left center}
-#chit .flap.r{right:-2px;border-radius:0 10px 10px 0;transform-origin:right center}
-#chit .flap::after{content:'?';position:absolute;top:50%;font-size:56px;line-height:1}
-#chit .flap.l::after{right:0;transform:translate(50%,-44%)} #chit .flap.r::after{left:0;transform:translate(-50%,-44%)}
-#chit.open .flap.l{transform:rotateY(-105deg)} #chit.open .flap.r{transform:rotateY(105deg)}
-/* the win: rays behind, a name plate, marigold petals */
-#chit .rays{position:absolute;left:50%;top:38px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;opacity:0;transform:scale(.4);
-  background:repeating-conic-gradient(rgba(255,214,90,.55) 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);transition:opacity .25s,transform .4s cubic-bezier(.2,1.4,.4,1)}
-#chit.won .rays{opacity:1;transform:scale(1);animation:raysTurn 6s linear infinite}
-#chit.jackpot .rays{background:repeating-conic-gradient(rgba(255,236,140,.8) 0 9deg,rgba(255,120,40,.35) 9deg 14deg,transparent 14deg 22deg)}
-#chit.jackpot .slip{box-shadow:0 5px 0 var(--paper2),0 0 34px 10px rgba(255,200,60,.75)}
-@keyframes raysTurn{to{rotate:360deg}}
-#chitName{margin-top:10px;background:var(--ink);color:var(--cream);font-size:16px;font-weight:800;padding:2px 14px 0;border-radius:10px;opacity:0;transform:scale(.5);transition:opacity .15s,transform .35s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
-#chitName.on{opacity:1;transform:scale(1)}
-#chit.jackpot #chitName{background:var(--gold);color:var(--ink);font-size:19px}
-#chit .petals{position:absolute;left:50%;top:38px;width:0;height:0}
-#chit .petals i{position:absolute;width:9px;height:6px;border-radius:60% 40% 60% 40%;opacity:0}
-#chit .petals.go i{animation:petal var(--d) cubic-bezier(.15,.7,.4,1) forwards}
-@keyframes petal{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1.3)}75%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.7)}}
-/* the prize flying to where it applies */
-#chitFly{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--cream);box-shadow:0 0 16px 4px rgba(255,214,90,.8);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:5}
-#chitFly svg{width:28px;height:28px}
-#chitFly.go{transition:transform .5s cubic-bezier(.5,0,.8,.6),opacity .5s ease-in;opacity:0}
-#hint{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);opacity:0;transition:all .3s;
-  background:rgba(28,26,51,.82);color:#fff;border-radius:12px;padding:8px 16px 5px;font-weight:600;font-size:16px;line-height:1.3;width:max-content;max-width:90vw;text-align:center}
+/* news comes on a slip of handmade lokta paper with torn ends */
+#toast,#hint{--tear:polygon(0 12%,1.6% 30%,.3% 46%,1.9% 64%,.4% 82%,1.2% 100%,98.6% 100%,99.7% 84%,98.2% 66%,99.8% 48%,98.4% 28%,99.4% 10%,98.4% 0,1.2% 0);clip-path:var(--tear);
+  background:radial-gradient(circle at 18% 30%,rgba(140,100,40,.14) 0 1px,transparent 2px) 0 0/23px 19px,radial-gradient(circle at 70% 60%,rgba(140,100,40,.12) 0 1.2px,transparent 2.4px) 0 0/31px 27px,#fff3d4;color:var(--ink);font-weight:700;line-height:1.25;width:max-content;max-width:90vw;text-align:center}
+#toast{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px) rotate(-4deg);opacity:0;transition:opacity .2s,transform .34s cubic-bezier(.2,1.5,.4,1);padding:9px 22px 5px;font-size:16px}
+#toast.show{opacity:1;transform:translate(-50%,0) rotate(-1deg)}
+#toast.top{z-index:3;bottom:auto;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-22px) rotate(3deg)} #toast.top.show{transform:translate(-50%,0) rotate(-1deg)}   /* over a menu it comes in from the top, clear of the buttons */
+#hint{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);opacity:0;transition:opacity .2s,transform .3s;padding:11px 24px 7px;font-size:17px}
 #hint.show{opacity:1;transform:translate(-50%,0)}
 #skip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));right:calc(18px + env(safe-area-inset-right));font-weight:600;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 
@@ -213,12 +154,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .prog i{display:block;height:100%;min-width:0;background:var(--weave) 0 50%/24px 12px;transition:width .5s}
 
 /* missions */
-.mis{padding:12px 0 14px;border-bottom:1px solid var(--line)} .mis:last-child{border-bottom:none}
-.mis .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:17px;font-weight:700;line-height:1.25}
-.mis .rw{flex:none;display:flex;align-items:center;gap:3px;color:var(--ink);font-variant-numeric:tabular-nums} .mis .rw .ic{width:17px;height:17px;margin-top:-3px}
-.mis .pr{display:flex;align-items:center;gap:12px;margin-top:7px} .mis .prog{flex:1} .mis .ct{flex:none;min-width:64px;text-align:right;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.mis .sub{margin-top:3px}
-.mis.won .top{color:var(--leaf)} .mis.won .prog i{width:100%}
+/* a mission: the ring fills with what you have done, round the momos you win */
+.mis{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);text-align:left} .mis:last-child{border-bottom:none}
+.ring{flex:none;width:56px;height:56px;padding:5px;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p)*1%),var(--paper2) 0)}
+.ring>i{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--paper);font-style:normal} .ring .ic{width:19px;height:19px;margin:1px 0 -1px} .ring b{font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums} .ring svg{width:26px;height:26px}
+.mt{flex:1;min-width:0} .mt b,.mt span{display:block} .mt b{font-size:17px;font-weight:700;line-height:1.25} .mt span{margin-top:2px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
+.mis .rw{flex:none;display:flex;align-items:center;gap:3px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums} .mis .rw .ic{width:17px;height:17px;margin-top:-3px}
+.mis.won .ring{background:var(--leaf)} .mis.won .ring>i{background:none;color:#fff} .mis.won .rw,.mis.won .mt span{color:var(--leaf)}
 details.done{margin-top:18px;border-top:1px solid var(--line)} details.done summary{display:flex;align-items:center;min-height:48px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
 details.done summary::-webkit-details-marker{display:none} details.done summary::after{content:'';margin-left:auto;width:10px;height:10px;border-right:3px solid var(--muted);border-bottom:3px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
 details.done[open] summary::after{transform:rotate(-135deg)}
@@ -236,8 +178,9 @@ details.done[open] summary::after{transform:rotate(-135deg)}
 .logo .l2{margin:.02em 0 0 1.1em}
 .ribbon{display:inline-block;margin-top:14px;padding:6px 30px 2px;background:var(--blue);color:#fff;font-size:clamp(17px,4.6vw,24px);font-weight:700;line-height:1.2;transform:rotate(-3deg);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%)}
 .tBottom{width:100%;max-width:440px}
-.goal{display:block;width:100%;min-height:52px;margin-bottom:12px;padding:8px 14px 10px;border:none;border-radius:12px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer}
-.goal .top{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:700;line-height:1.3} .goal .rw{flex:none} .goal .rw .ic{width:16px;height:16px;margin-left:2px} .goal .prog{margin-top:4px;height:8px} .goal .prog i{background-size:16px 8px}
+/* on the title it lies straight on the street, with no card round it */
+.goal{display:block;width:100%;margin-bottom:8px;padding:2px 4px;border:none;background:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);cursor:pointer} .goal .mis{gap:12px;padding:6px 0}
+.goal .ring{width:50px;height:50px;padding:4px;background:conic-gradient(#ffc42e calc(var(--p)*1%),rgba(255,255,255,.28) 0)} .goal .ring>i{background:var(--ink)} .goal .mt span{color:rgba(255,255,255,.86)}
 .goal[hidden]{display:none}
 #btnPlay{display:block;width:100%;min-height:66px;font-size:30px;padding:16px 0 10px}
 .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
@@ -265,16 +208,20 @@ details.done[open] summary::after{transform:rotate(-135deg)}
 .arrow{width:48px;height:48px;border-radius:50%;border:none;background:none;color:var(--blue);cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;padding:0} .arrow svg{width:28px;height:28px} .arrow:hover{background:var(--paper2)}
 .rname{font-size:30px;font-weight:800;line-height:1;padding-top:6px;text-align:center}
 [hidden]{display:none!important}
-.sect{margin-top:8px;font-size:15px;font-weight:700;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;margin-top:4px}
-.chips .chip{opacity:1;min-height:44px;border-radius:10px;border:none;background:var(--paper2);color:var(--ink);font-weight:600;font-size:15px;padding:7px 14px 4px;cursor:pointer}
-.chips .chip.on{background:var(--blue);color:#fff}
-.chips .chip.lock{color:var(--muted)}
-.chips .chip.try{background:var(--paper2);color:var(--ink);box-shadow:inset 0 0 0 3px var(--sun)}
-.chips .chip .ic.momo{width:16px;height:16px;margin-left:2px}
-.tryBar{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--paper2)} .tryBar .sub{flex:1;color:var(--ink)}
-.tryBar .btn{flex:none;min-height:44px;font-size:17px;padding:9px 18px 6px} .tryBar .ic.momo,.bank .ic.momo{width:16px;height:16px;margin-left:2px;vertical-align:-3px}
-.bank{display:none}
+/* the wardrobe: a row of tabs, then one row of picture tiles that scrolls sideways, so the card keeps its height */
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin:8px -16px 0;padding:0 16px;border-bottom:2px solid var(--line)} .tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:1 0 auto;min-height:44px;border:none;background:none;color:var(--muted);font-size:16px;font-weight:700;padding:9px 9px 3px;cursor:pointer}
+.tab.on{color:var(--red)} .tab.on::after{content:'';position:absolute;left:4px;right:4px;bottom:-2px;height:4px;border-radius:4px 4px 0 0;background:var(--red)}
+.tab.worn::before{content:'';position:absolute;top:7px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.tiles{display:flex;gap:13px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin:0 -16px;padding:10px 16px 4px;min-height:136px} .tiles::-webkit-scrollbar{display:none}
+.tile{position:relative;flex:none;display:flex;flex-direction:column;width:88px;border:none;background:none;color:var(--ink);padding:0;font-size:14px;font-weight:700;line-height:1.12;text-align:center;cursor:pointer}
+.tile i.p{display:block;width:88px;height:74px;border-radius:12px;background:#f3d9a4 center/cover;box-shadow:inset 0 0 0 1px rgba(28,26,51,.1);transition:transform .12s} .tile:active i.p{transform:scale(.95)}
+.tile span{display:block;margin-top:7px;min-height:32px} .tile em{position:absolute;left:0;right:0;top:56px;height:22px;font-style:normal;font-weight:800;font-size:14px;line-height:1;pointer-events:none}
+.tile em b{display:inline-flex;align-items:center;gap:3px;height:22px;padding:3px 8px 0 5px;border-radius:11px;background:var(--ink);color:#fff;font-variant-numeric:tabular-nums} .tile em .ic{width:15px;height:15px;margin-top:-3px}
+.tile.on i.p{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--blue)} .tile.on em b{background:var(--blue);padding:3px 9px 0}
+.tile.try i.p{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--sun)}
+.foot .btn.buy{flex:1.35;color:#fff;background:var(--leaf);box-shadow:inset 0 -4px 0 #14532f;font-size:19px;font-weight:800} .foot .btn.buy:hover{background:#238a54} .foot .btn.buy .ic{width:19px;height:19px;vertical-align:-3px;margin-left:2px}
+.foot .btn.buy[disabled]{background:var(--paper2);color:var(--muted);box-shadow:none;font-size:16px;font-weight:700}
 
 /* places: the route as a strip of photos, the place you picked underneath */
 .route{position:relative;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin:0 -16px 12px;padding:4px 16px 2px} .route::-webkit-scrollbar{display:none}
@@ -313,8 +260,12 @@ details.done[open] summary::after{transform:rotate(-135deg)}
 .bill tr.total td{border-bottom:none;border-top:1.5px solid var(--blue);font-size:22px;font-weight:800;padding-top:8px}
 .receipt .after{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px;font-size:15px;color:var(--muted)} .receipt .after b{color:var(--ink);font-variant-numeric:tabular-nums}
 .stamp{flex:none;border:3px solid var(--red);color:var(--red);font-weight:800;font-size:17px;line-height:1;padding:6px 10px 2px;border-radius:6px;transform:rotate(-5deg)}
-.next{margin-top:18px} .next .mis{padding-top:6px}
+.next{margin-top:18px} .next .mis{padding-top:8px}
 .two{display:block}
+/* the last selfie (17c-selfie.js): a print that comes up out of the white */
+.photo{width:min(100%,300px);margin:2px auto 16px;padding:8px 8px 0;background:#fff;border:1px solid var(--line);box-shadow:0 3px 8px rgba(28,26,51,.22);transform:rotate(-1.6deg)} .photo[hidden]{display:none}
+.photo .ph{aspect-ratio:3/2;background:#fff;overflow:hidden} .photo canvas{display:block;width:100%;height:100%;animation:develop 1.5s ease-out} .photo figcaption{padding:7px 4px 4px;font-size:15px;font-weight:700;line-height:1.2;text-align:center}
+@keyframes develop{from{opacity:0;filter:brightness(2.2) saturate(.1)}35%{opacity:1}}
 
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--ink);z-index:5;transition:opacity .5s}
 #loading .l1{font-size:34px;font-weight:800;color:var(--cream);line-height:1.1}
@@ -329,14 +280,14 @@ details.done[open] summary::after{transform:rotate(-135deg)}
   .body{padding:18px 24px 22px} .foot{padding:12px 24px 16px}
   .panel.wide .two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
   .route{margin:0 -24px 14px;padding:4px 24px 2px} .panel.wide #mapBox{display:block}
-  .receipt{max-width:none}
+  .receipt{max-width:none} .two.bills{row-gap:0;grid-template-rows:auto 1fr} .bills .receipt{grid-area:1/1/3/2} .bills .photo{grid-area:1/2;width:min(100%,380px)} .bills .next{grid-area:2/2;margin-top:0}
 }
 /* a phone held sideways: two columns, a slimmer bar */
 @media (orientation:landscape) and (max-height:559px){
-  #sight{top:calc(44px + env(safe-area-inset-top))} #callouts{top:calc(80px + env(safe-area-inset-top))}   /* wide enough to sit between the corners, and the sky is short */
+  #say{top:calc(48px + env(safe-area-inset-top))}
   .bar{padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:0} .bar h2{font-size:20px}
   .body{padding-top:10px;padding-bottom:10px} .foot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))} .btn{min-height:46px;font-size:19px;padding:10px 18px 6px}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start} .next{margin-top:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start} .next{margin-top:0} .two.bills{row-gap:0;grid-template-rows:auto 1fr} .bills .receipt{grid-area:1/1/3/2} .bills .photo{grid-area:1/2} .bills .next{grid-area:2/2}
   .pic{aspect-ratio:2/1} #mapCard{grid-column:1/-1} #mapCard,#pauseInfo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start} .stop{width:82px} .stop i{height:46px} .stop::before{top:60px}
   #sTitle{flex-direction:row;align-items:center;gap:24px;padding-top:calc(10px + env(safe-area-inset-top))} .tTop{flex:1} .tBottom{flex:1} .logo{font-size:clamp(44px,9.5vw,84px)}
   #btnPlay{min-height:54px;font-size:25px;padding:12px 0 7px} .mbtn{min-height:54px;padding-top:6px} .goal{margin-bottom:8px}
@@ -345,12 +296,13 @@ details.done[open] summary::after{transform:rotate(-135deg)}
   #sSelect{align-items:flex-end} #sSelect .card{width:min(48%,460px);height:100%;max-height:none;border-top:none;border-left:4px solid var(--red);box-shadow:-3px 0 0 var(--blue)}
   #sSelect .float{right:calc(min(48%,460px) + 18px)} #sSelect .faces{flex-wrap:wrap;overflow:visible} #sSelect .body{padding-top:calc(14px + env(safe-area-inset-top))}
 }
+@media (min-aspect-ratio:1/1) and (min-height:560px){ #sSelect .tiles{flex-wrap:wrap;overflow:visible;row-gap:16px} }   /* room for every tile at once */
 @media (max-width:600px) and (orientation:portrait){ .hs .sc{font-size:26px;letter-spacing:0} .hm{font-size:19px} #lvlbar{left:46.5%;width:25vw} }
 @media (max-width:370px) and (orientation:portrait){ .hs .sc{font-size:23px} .hm{font-size:17px} .hm .ic{width:18px;height:18px;margin-right:3px} #lvlNext{font-size:14px} }
-@media (max-width:360px){ .mbtn{font-size:13px} .bar h2{font-size:21px} .chips .chip{font-size:14px;padding:7px 11px 4px} }
+@media (max-width:360px){ .mbtn{font-size:13px} .bar h2{font-size:21px} .tab{font-size:15px;padding:9px 6px 3px} }
 @media (orientation:landscape) and (max-height:559px){ #sSelect .faces{flex-wrap:nowrap;overflow-x:auto} .txt{margin-top:0} }   /* too little height for two rows of faces */
 @media (max-height:700px) and (orientation:portrait){ #sSelect .card{max-height:64%} .rname{font-size:26px} .face{width:54px;height:54px} }
-@media (prefers-reduced-motion:reduce){ .screen,.prog i,.toggle::after,.btn,.mbtn{transition:none} }
+@media (prefers-reduced-motion:reduce){ #gain,.photo canvas{animation:none!important} .screen,.prog i,.toggle::after,.btn,.mbtn{transition:none} }
 </style>
 </head>
 <body>
@@ -365,22 +317,18 @@ details.done[open] summary::after{transform:rotate(-135deg)}
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div class="hs"><div class="sc"><span id="vScore">0</span><span class="mult" id="hMult">x2</span></div>
-      <div class="ln"><span id="vDist">0</span> m<span class="lives" id="vLives"></span></div></div>
+      <div class="ln"><span class="m"><b id="vDist" style="font-weight:inherit">0</b> m</span><span id="gain"></span></div></div>
     <div class="hm"><span><i class="ic momo"></i><b id="vMomo">0</b></span><span id="streak" class="chip"><span id="vStreak">0</span></span></div>
   </div>
   <div id="lvlbar" class="hidden"><span id="lvlNext"></span><div class="track"><i id="lvlFill"></i></div></div>
-  <div id="sight" aria-live="polite"><b></b></div>
   <div id="pw"></div>
-  <div id="evt"></div>
   <div id="edge"></div>
   <div id="hudBtns" class="hidden">
     <button class="ibtn" id="btnPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></button>
     <button class="ibtn" id="btnMute" title="Sound on/off" aria-label="Sound on/off"></button>
   </div>
-  <div id="callouts"><div id="banner"><div class="t"></div><div class="s"></div></div><div id="quip"><div class="np"></div><div class="rom"></div><div class="en"></div></div><div id="combo"><b>x2</b><span>Smash combo</span></div></div>
+  <div id="say" role="status" aria-live="polite"></div>
   <div id="toast"></div>
-  <div id="chit" aria-live="polite"><div class="rays"></div><div class="slip"><div class="win"><div class="strip"></div></div><div class="win mid"><div class="strip"></div></div><div class="win"><div class="strip"></div></div><div class="flap l"></div><div class="flap r"></div></div><div id="chitName"></div><div class="petals"></div></div>
-  <div id="chitFly"></div>
   <div id="hint"></div>
   <div id="skip" class="hidden">Tap to skip</div>
 
@@ -415,14 +363,10 @@ details.done[open] summary::after{transform:rotate(-135deg)}
           <div class="rname" id="rName">Pablo</div>
           <button class="arrow" id="rNext" aria-label="Next runner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
-        <div class="sect" id="outfitsHead">Outfits</div>
-        <div class="chips" id="outfits"></div>
-        <div class="tryBar" id="tryBar" hidden><div class="sub" id="tryTxt"></div><button class="btn" id="btnBuy"></button></div>
-        <div class="sect">Extras</div>
-        <div class="chips" id="extras"></div>
-        <div class="sub bank" id="bankLine"></div>
+        <div class="tabs" id="wTabs" role="tablist" aria-label="Wardrobe"></div>
+        <div class="tiles" id="wTiles" role="tabpanel" aria-label="Wardrobe"></div>
       </div>
-      <div class="foot"><button class="btn" id="btnRunAs">Run</button></div>
+      <div class="foot"><button class="btn alt buy" id="btnBuy" hidden></button><button class="btn" id="btnRunAs">Run</button></div>
     </div>
   </div>
 
@@ -475,7 +419,8 @@ details.done[open] summary::after{transform:rotate(-135deg)}
     <div class="bar" style="padding-left:calc(16px + env(safe-area-inset-left));min-height:60px"><h2 id="resTitle">Caught by the monkeys!</h2></div>
     <div class="body">
       <div class="sub" id="resWhy" style="margin-bottom:10px"></div>
-      <div class="two">
+      <div class="two bills">
+        <figure class="photo" id="resPhoto" hidden><div class="ph"></div><figcaption></figcaption></figure>
         <div class="receipt">
           <div class="shop">Momo Dash Café<span>No. <i id="billNo" style="font-style:normal">0001</i></span></div>
           <div class="meta">Thamel, Kathmandu</div>
@@ -493,6 +438,6 @@ details.done[open] summary::after{transform:rotate(-135deg)}
 
 <script src="vendor/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script src="js/boot.js?v=106"></script>
+<script src="js/boot.js?v=110"></script>
 </body>
 </html>

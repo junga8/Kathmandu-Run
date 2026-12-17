@@ -53,10 +53,42 @@ function porter(k,v,z,ry=pick([0,Math.PI])){const x=hX(v), s=Math.cos(ry), b=pic
 /** Porters resting between loads: the empty doko baskets stacked, ropes coiled, waiting for work. */
 function porters(k,v,z){for(let i=0;i<3;i++) k.cyl(.34,.6,0xa8824a,hX(v-.4),.55+i*.22,z-.6,9,0,0,0,.55); k.tor(.2,.04,0xc8b48a,hX(v),.3,z-.5,Math.PI/2,0,0); sitter(k,v-.3,.55,z+.2,{topi:true}); porter(k,v+.6,z+.7);}
 /* ----- animals ----- */
-/** A cow standing where she pleases, a marigold garland round her neck; the traffic goes round. */
-const COWS=[null,([r,g,b])=>{const l=Math.min(1,.16+(r+g+b)*1.25); return [l,l*.94,l*.82];},([r,g,b])=>{const l=(r+g+b)*.16; return [l,l*.92,l*.86];}];   // brown as it comes, cream, black
-function cow(k,x,z,ry=0){const V=randi(0,2); if(k.copy(V?modelPaint('gai',{len:2.15},'c'+V,COWS[V]):modelGeo('gai',{len:2.15}),x,.25,z,ry)){garland(k,[x-.16*Math.cos(ry)-.62*Math.sin(ry),1.25,z+.16*Math.sin(ry)-.62*Math.cos(ry)],[x+.16*Math.cos(ry)-.62*Math.sin(ry),1.25,z-.16*Math.sin(ry)-.62*Math.cos(ry)],5,.3); return;}
-  const c=pick([0xd9cdb8,0xb08a62,0xf0ebe0,0x8a6a4c]), C=Math.cos(ry), S=Math.sin(ry), at=(dx,dz)=>[x+dx*C+dz*S,z-dx*S+dz*C], sp=(r,dx,dy,dz,sx,sy,sz,col=c)=>{const [a,b]=at(dx,dz); k.add(gSph(7),col,a,.25+dy,b,r*sx,r*sy,r*sz,0,ry,0);}; sp(.42,0,.36,0,.95,.8,1.6); sp(.26,0,.62,-.62,.8,1,1); sp(.2,0,.72,-.92,.8,.9,1.2); sp(.1,0,.62,-1.1,1,.8,1,0x6a5a50); for(const s of [-1,1]){sp(.07,s*.16,.96,-.84,.5,1.8,.5,0xe8e0cc); sp(.1,s*.24,.8,-.84,1.2,.5,.5); sp(.12,s*.3,.1,-.35,.8,.6,2.2);}}
+/** A cow standing where she pleases; the traffic goes round (no mala: the owner likes the model as it comes, 16 Dec 2026). The cows are "Farm Cow Animated
+ *  Dairy cattle" by Rukh3D (the owner's pick, 16 Dec 2026) moving with its own two idles (tools/anipet.mjs), never its fall: a herd
+ *  of a few, lent to the slots that want one as they are placed (like the wavers, 06-track.js). Late in a run one comes charging
+ *  down a lane at you instead (OBS.cow, 09-obstacles.js). */
+function cow(k,x,z,ry=0){(k.cows||(k.cows=[])).push([x,z,ry]);}
+const herd=[]; let herdClip=null, herdAsked=false;
+let cowKit=null;
+/** what every cow is made from: her bone names, her motions (once they are here) and three coats; null until then */
+function cowParts(){
+  if(cowKit) return cowKit; if(!MODELS.gaiya) return null;
+  if(!herdClip){if(!herdAsked){herdAsked=true; fetch('assets/moves/gaiya.json').then(r=>{if(!r.ok) throw new Error(r.status); return r.json();}).then(c=>{herdClip=c;}).catch(()=>{setTimeout(()=>{herdAsked=false;},8000);});} return null;}
+  const names=MODELS.gaiya.bones.map(b=>b.n); for(const k in herdClip) animalClip(herdClip[k],names);
+  // three coats, like Kathmandu's street cows: black and white as she comes, brown and white, and cream all over (the file's own sRGB colours, repainted)
+  const G=MODELS.gaiya.geo, src=G.userData.srgb||G.attributes.color.array, lin=LINEAR?(x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)):(x=>x);
+  const coat=f=>{const o=new Float32Array(src.length); for(let i=0;i<src.length;i+=3){const c=f((src[i]+src[i+1]+src[i+2])/3,src[i],src[i+1],src[i+2]); for(let j=0;j<3;j++) o[i+j]=lin(c[j]);} return o;};
+  return cowKit={names,coats:[null,coat((l,r,g,b)=>l<.45?[.36+.3*l,.2+.25*l,.1+.2*l]:[r,g*.97,b*.92]),coat(l=>{const m=.7+.3*l; return [m,m*.94,m*.84];})]};
+}
+/** one cow in coat i (of 3): {g, b: bones, rest: their resting places} */
+function makeCow(i){
+  const K=cowParts(), rig=skinnedRig('gaiya',K.coats[i%3],SKIN_MAT,null), g=new THREE.Group(); rig.body.position.z=0.48; g.add(rig.body);   // (the model's middle on the spot)
+  return {g,b:rig.bones,rest:rig.bones.map(b=>b.position.clone())};
+}
+function herdReady(){
+  if(herd.length) return true; if(!cowParts()) return false;
+  for(let i=0;i<6;i++){const c=makeCow(i); c.g.visible=false; herd.push(Object.assign(c,{clip:herdClip[i%2?'chew':'idle'],ph:Math.random(),slot:null,lt:null}));}
+  return true;
+}
+/** the cows lent to slot s go back to the herd */
+function herdFree(s){if(!s.cows) return; for(const c of s.cows){s.g.remove(c.g); c.g.visible=false; c.slot=null;} s.cows=null;}
+/** the cows a slot's street life asked for (k.cows), from those free; none if the herd isn't here yet */
+function herdPlace(s,k){if(!k.cows||!herdReady()) return; for(const [x,z,ry] of k.cows){const free=herd.filter(h=>!h.slot); if(!free.length) return; const c=pick(free); c.slot=s; (s.cows||(s.cows=[])).push(c); c.g.position.set(x,.25,z); c.g.rotation.y=ry; c.g.visible=true; s.g.add(c.g);}}
+/** each frame: a cow near enough to see plays her idle; the rest are hidden (a skinned model is drawn even off screen) */
+function herdMove(s,t){
+  const z=s.d+s.c-dist, near=z>-14&&z<95; for(const c of s.cows){c.g.visible=near; const dt=c.lt===null?0:Math.min(0.1,Math.max(0,t-c.lt)); c.lt=t; if(!near) continue;
+    c.ph+=dt/c.clip.T; c.b.forEach((b,k)=>clipPose(c.clip,c.ph,k,b.quaternion,b.position,c.rest[k]));}
+}
 /** A street dog asleep in a curl. */
 function napDog(k,x,z){const c=pick([0xb98a5a,0x8a6240,0x2e2a28,0xd8ccb8,0xa87a4a]); k.sph(.2,c,x,.36,z,7,1.25,.62,1); k.sph(.11,c,x+.2,.37,z+.14,6,1,.85,1.1); k.sph(.05,0x1a1a1a,x+.22,.36,z+.26,4); for(const s of [-1,1]) k.cone(.045,.09,c,x+.16+s*.06,.48,z+.1,4); k.cyl(.03,.34,c,x-.1,.32,z+.2,5,0,0,1.3);}
 function pigeons(k,v,z,n=12){for(let i=0;i<n;i++){const x=hX(v+rand(-1.3,1.3)), b=z+rand(-1.4,1.4); if(i%3&&k.model('pigeon',{len:.36},x,.26,b,rand(0,6.28),rand(.85,1.1))) continue; const c=pick([0x6f7680,0x5a616c,0x868d96,0xd8d8d6]); k.sph(.075,c,x,.34,b,4,.9,.85,1.5); k.sph(.04,c,x,.43,b-.09,4);}}
@@ -68,20 +100,28 @@ function rickshaw(k,x,z,ry=0){const c=pick([0xb8322a,0x2f5f8f,0x3e7d4f,0xd9a43a]
 function gasRow(k,v,z){for(let i=0;i<6;i++){const x=hX(v-.3+(i%2)*.36), b=z-.7+Math.floor(i/2)*.42; k.cyl(.16,.5,pick(LPG),x,.5,b,8); k.cyl(.09,.12,0x8a8f94,x,.8,b,7);}}
 function waterCans(k,v,z){for(let i=0;i<5;i++) k.box(.2,.42,.3,pick([0xe3bd3a,0x2f5f9a,0xe8e6da,0x3f7a52]),hX(v+rand(-.1,.1)),.46,z-.8+i*.38); k.cyl(.34,.85,0x2f5f9a,hX(v-.6),.67,z,10); person(k,hX(v+.5),.25,z+.5,pick(CLOTH),{woman:true,ry:HB.o*1.57});}
 
+/** A dented metal bin; a few pallets with sacks on them; paving blocks stacked for a job somebody will finish. */
+function bin(k,v,z){const x=hX(v); k.model('tcan',{h:.92},x,.25,z,rand(0,6.28))||k.cyl(.3,.9,0x8a8f90,x,.7,z,10);}
+function pallets(k,v,z){const x=hX(v), n=randi(2,4); for(let i=0;i<n;i++) k.model('pallet',{w:1.15,len:1.3,h:.14,stretch:true},x+rand(-.04,.04),.25+i*.145,z+rand(-.04,.04),rand(-.08,.08)); const y=.25+n*.145; if(Math.random()<.65) for(let i=0;i<5;i++) k.sph(.3,pick([0xe6dcc4,0xd8cfb8,0xc9b48a]),x-.26+(i%2)*.5,y+.14+(i>3?.24:0),z-.42+Math.floor(i/2)*.42,6,1,.5,.8); else k.model('pallet',{w:1.15,len:1.3,h:.14,stretch:true},hX(.16),.95,z+.2,0);}
+function pavers(k,v,z){const x=hX(v); k.model('paverpile',{len:1.7},x,.25,z,Math.PI/2); if(Math.random()<.6){k.cone(.62,.5,0xb8a888,x,.5,z+1.5,9); k.cyl(.02,1.3,0x8a6a42,x+.25,.95,z+1.45,4,.25,0,.2);}}
 /** What each street's free pavement holds, and how likely each is. dens: the chance that it holds anything. */
 const LIFE_AT={bikes:(k,z,w)=>bikes(k,z-w/2+.2,z+w/2-.2,Math.max(1,Math.floor((w-.3)/.82))),veg:(k,z)=>vegTrays(k,1.35,z),fruit:(k,z)=>fruitCycle(k,1.5,z),thela:(k,z)=>thela(k,1.45,z),chat:(k,z)=>chatpate(k,1.2,z),momo:(k,z)=>momoStall(k,1.1,z),tea:(k,z)=>chiyaBench(k,1.1,z-.9),shoes:(k,z)=>shoeShine(k,1.2,z),
   flowers:(k,z)=>flowerSeller(k,1.0,z),lottery:(k,z)=>lottery(k,1.2,z),carrom:(k,z)=>carrom(k,1.25,z),idlers:(k,z)=>idlers(k,.75,z),trek:(k,z)=>trekkers(k,1.2,z),luggage:(k,z)=>luggage(k,1.0,z),students:(k,z)=>students(k,1.3,z),porters:(k,z)=>porters(k,1.1,z),cow:(k,z)=>cow(k,hX(1.5),z,rand(-.4,.4)+pick([0,Math.PI])),
-  dog:(k,z)=>{napDog(k,hX(1.5),z-.4); if(Math.random()<.4) napDog(k,hX(.8),z+.5);},rickshaw:(k,z)=>rickshaw(k,hX(1.55),z,rand(-.15,.15)+pick([0,Math.PI])),balloon:(k,z)=>balloons(k,1.5,z),gas:(k,z)=>gasRow(k,1.0,z),water:(k,z)=>waterCans(k,1.2,z),blanket:(k,z)=>blanket(k,1.3,z)};
+  dog:(k,z)=>{napDog(k,hX(1.5),z-.4); if(Math.random()<.4) napDog(k,hX(.8),z+.5);},rickshaw:(k,z)=>rickshaw(k,hX(1.55),z,rand(-.15,.15)+pick([0,Math.PI])),balloon:(k,z)=>balloons(k,1.5,z),gas:(k,z)=>gasRow(k,1.0,z),water:(k,z)=>waterCans(k,1.2,z),blanket:(k,z)=>blanket(k,1.3,z),
+  bins:(k,z)=>{bin(k,1.15,z-.5); if(Math.random()<.6) bin(k,1.3,z+.45); if(Math.random()<.5) napDog(k,hX(1.7),z+.1);},pallets:(k,z)=>pallets(k,.9,z),pavers:(k,z)=>pavers(k,1.2,z),hens:(k,z)=>{for(let i=0;i<5;i++) k.model('hen',{h:.46},hX(rand(.5,1.9)),.25,z+rand(-1.2,1.2),rand(0,6)); k.cyl(.5,.5,0xc8a060,hX(.6),.5,z,9,0,0,0,1.5);},
+  maize:(k,z)=>{for(let i=0;i<3;i++){k.cyl(.5,.06,0xc8a060,hX(1.2),.29,z-1+i,11); k.cyl(.43,.05,[0xb8301f,0xe9b53a,0xd8cfb8][i],hX(1.2),.33,z-1+i,11);} sitter(k,.45,.5,z,{woman:true});},stack:(k,z)=>{const x=hX(1.0); k.cyl(.85,1.1,0xf2e2b8,x,.8,z,9,0,0,0,.92).as('thatch'); k.cone(1.1,1.2,0xf6e8c8,x,1.9,z,9).as('thatch');},
+  wood:(k,z)=>{for(let r=0;r<3;r++) for(let i=0;i<5-r;i++) k.cyl(.13,1.1,i%2?0xb08a62:0x9a744e,hX(.7),.39+r*.23,z-.5+i*.26+r*.13,6,0,0,Math.PI/2).as('bark'); k.cyl(.2,.5,0x9a744e,hX(1.7),.5,z-.9,8).as('bark');}};
 const LIFE={
-  start:{dens:.85,mix:{bikes:2.2,fruit:1.4,tea:1,rickshaw:1.3,trek:2,chat:.8,dog:1,shoes:.5,flowers:.6}},
-  asan:{dens:.95,mix:{veg:3.6,porters:1.8,flowers:1.8,lottery:.9,cow:.9,chat:.7,rickshaw:.7,blanket:.4}},
-  putali:{dens:.9,mix:{bikes:4,chat:1.6,momo:1.2,students:2.4,tea:.8,fruit:.7}},
-  bandh:{dens:.7,mix:{idlers:2.4,carrom:2,dog:2.2}},
+  gaun:{dens:.95,mix:{veg:2,hens:3,maize:2,stack:1.6,porters:.8,cow:1,tea:.8,wood:1.4,idlers:1}},
+  start:{dens:.85,mix:{bins:.7,pallets:.5,bikes:2.2,fruit:1.4,tea:1,rickshaw:1.3,trek:2,chat:.8,dog:1,shoes:.5,flowers:.6}},
+  asan:{dens:.95,mix:{bins:.6,pallets:.9,veg:3.6,porters:1.8,flowers:1.8,lottery:.9,cow:.9,chat:.7,rickshaw:.7,blanket:.4}},
+  putali:{dens:.9,mix:{bins:.8,pavers:.7,bikes:4,chat:1.6,momo:1.2,students:2.4,tea:.8,fruit:.7}},
+  bandh:{dens:.7,mix:{bins:1,pavers:.9,idlers:2.4,carrom:2,dog:2.2}},
   dharahara:{dens:.75,mix:{bikes:1.4,thela:1.2,shoes:1.2,balloon:.9,chat:1.4,fruit:1}},
-  foot:{dens:.85,mix:{bikes:2,fruit:1.6,tea:1.4,gas:.7,cow:.8,chat:1,thela:1}},
-  kalanki:{dens:.9,mix:{thela:2.4,luggage:2.6,tea:1.6,bikes:1.8,momo:.9,cow:.7}},
-  samakhusi:{dens:.85,mix:{bikes:2,carrom:1.3,dog:1.8,momo:1.5,water:1.2,gas:.8,tea:.8}},
-  thamel:{dens:.85,mix:{momo:2,bikes:2,dog:1,rickshaw:1.2,trek:1,chat:.9}},
+  foot:{dens:.85,mix:{bins:.7,pavers:.6,bikes:2,fruit:1.6,tea:1.4,gas:.7,cow:.8,chat:1,thela:1}},
+  kalanki:{dens:.9,mix:{pallets:1.2,pavers:1.4,bins:.8,thela:2.4,luggage:2.6,tea:1.6,bikes:1.8,momo:.9,cow:.7}},
+  samakhusi:{dens:.85,mix:{bins:.9,pavers:1,pallets:.5,bikes:2,carrom:1.3,dog:1.8,momo:1.5,water:1.2,gas:.8,tea:.8}},
+  thamel:{dens:.85,mix:{bins:.9,momo:2,bikes:2,dog:1,rickshaw:1.2,trek:1,chat:.9}},
   boudha:{dens:.7,mix:{flowers:1.2,tea:1.2,trek:1.2,dog:1.4,blanket:1.4}},
 };
 /** Fills the free pavement of a slot just built (its houses are still in HB). */
@@ -114,10 +154,10 @@ function stairSlot(s,k){
 function ghatSlot(s,k){
   const z1=s.c, z0=s.c-s.len, T=[0xb0a590,0xa3987f,0x978c74,0x8a8069]; if(s.side>0){tFront(-.7,z0,z1,.25,1.35,'bricks',hcol(0xb8ab94),2); hUp(-3.4,-.65,z0,z1,1.35,'concrete',STONE); tFront(-3.4,z0,z1,1.35,2.8,'bricks',hcol(0xa89c86),2); hillBank(k,-3.4,z0,z1,2.8); for(let i=0;i<3;i++) tree(k,hX(-4.5-i*1.8),3.2+i*.5,rand(z0+.7,z1-.7),rand(1.6,2.4));
     if(s.index%3===1) shikhara(k,-2.1,s.c-s.len/2,.42,0xe8e2d4); else if(s.index%3===2) chaitya(k,hX(-1.9),1.35,s.c-s.len/2,1.0); return;}
-  for(let i=0;i<4;i++) hUp(-.85*(i+1),-.85*i,z0,z1,.25-.36*i,'concrete',hcol(T[i])); hUp(-15,-3.4,z0,z1,-1.25,'white',hcol(0x41606a)); for(let i=0;i<3;i++){const v=rand(-14,-5), l=rand(1.2,3); hUp(v-.05,v+.05,rand(z0,z1-l),rand(z0,z1-l)+l,-1.24,'white',hcol(0x86a0a4));}
+  for(let i=0;i<4;i++) hUp(-.85*(i+1),-.85*i,z0,z1,.25-.36*i,'concrete',hcol(T[i])); hUp(-15,-3.4,z0,z1,-1.5,'gravel',hcol(0x6c7468));   // the river itself: bagmatiGhats (06i-rivers.js)
   for(let i=0;i<5;i++){const v=-14.6-.8*i, y=-1.25+.42*i; hFront(v,HB.o>0?z1:z0,HB.o>0?z0:z1,y,y+.42,'concrete',hcol(T[i%4]),null); hUp(v-.8,v,z0,z1,y+.42,'concrete',hcol(T[(i+1)%4]));} hUp(-26,-18.6,z0,z1,.85,'concrete',STONE2);
   const r=s.index%4, zc=(z0+z1)/2, H={kind:'newar',W:s.len-.2,zn:z1-.1,zf:z0+.1,shop:false,bare:false,tint:pick(PAINT.brick),accent:0xf4efe4,green:0,washP:0,litP:.6,back:21,fl:3,gh:2.75,fh:2.3,z:m=>HB.o>0?z1-.1-m:z0+.1+m,wash:false};
-  if(r===0){tFront(-20.5,z0,z1,.85,4.4,'rArcade',hcol(0xe9e2d2),2.4,[255,180,90]); hBox(-20.5,-20.2,4.3,4.7,z0,z1,'white',hcol(0xe9e2d2),true); for(const z of [z0+1.6,z1-1.6]) k.add(gHemi,0xe9e2d2,hX(-22),4.6,z,1.1,1,1.1);} else if(r===2){newarTemple(k,-22,zc,1.5,{steps:2,sh:.3,roofs:2,h:2.2,gold:1,reach:1.1}); for(let i=0;i<3;i++) k.sph(rand(1,1.7),LEAFY[i],hX(-25),2.6,z0+1+i*2,6);} else houseNewar(H,k);
+  if(r===0){tFront(-20.5,z0,z1,.85,4.4,'rArcade',hcol(0xe9e2d2),2.4,[255,180,90]); hBox(-20.5,-20.2,4.3,4.7,z0,z1,'white',hcol(0xe9e2d2),true); for(const z of [z0+1.6,z1-1.6]) k.add(gHemi,0xe9e2d2,hX(-22),4.6,z,1.1,1,1.1);} else if(r===2){newarTemple(k,-22,zc,1.5,{steps:2,sh:.3,roofs:2,h:2.2,gold:1,reach:1.1}); for(let i=0;i<3;i++) k.leaf(rand(1,1.7),LEAFY[i],hX(-25),2.6,z0+1+i*2,6);} else houseNewar(H,k);
 }
 function squareSlot(s,k,sid){
   const z1=s.c, z0=s.c-s.len, palace=sid==='patan'&&s.side<0, i=s.index;

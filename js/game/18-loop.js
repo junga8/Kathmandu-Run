@@ -14,20 +14,19 @@ function updateCamera(dt,t){
     if(side){const D=1.12/(0.8*th); tx=lx=-((b.left/innerWidth)-1)*D*th*camera.aspect; ty=1.15; tz=D; ly=0.9; lz=0;}
     else{const f=clamp(b.top/innerHeight,0.2,0.9), D=1.1*1.2/(f*th), a=Math.atan((1-f)*th);   // 1.1 m: half the runner with an arm raised; a: look down so they sit in the top band
       tx=0;ty=1.0;tz=D;lx=0;ly=1.0-D*Math.tan(a);lz=0;}}
-  if(state==='intro'){if(introT<1.3){tx=0.3;ty=1.7;tz=3.4;lx=0;ly=1.0;lz=0;kk=4;}else kk=3;}
+  if(state==='intro'){if(introT<introHold){tx=0.3;ty=1.7;tz=3.4;lx=0;ly=1.0;lz=0;kk=4;}else kk=3;}
   if(state==='dying'||state==='over'){ty=3.4;tz=6.2;ly=0.8;lz=-2;}
   if(levelWon){tx=0.2;ty=1.6;tz=4.2;lx=0;ly=1.0;lz=0;kk=3;}   // celebrate at the finish arch
   if(levelWon&&curLevel&&curLevel.mech==='dharahara'){tx=0;ty=3.3;tz=5;lx=0;ly=8;lz=-60;kk=1.2;}   // ...or take in the valley from the tower
-  if(PW.kite>0) ty+=1.0;
   if(underBridge&&state==='play') ty=Math.min(ty,4.7);   // duck under Kalanki's footbridge and the New Road gate
-  if(PW.dalbhat>0&&state==='play'){ty+=0.7;tz+=0.6;}
+  if(PW.dalbhat>0&&state==='play'){ty+=0.3;tz+=0.4;}
   ly+=upF*1.2;
   const k=damp(kk,dt);
   camera.position.x+=(tx-camera.position.x)*k; camera.position.y+=(ty-camera.position.y)*k; camera.position.z+=(tz-camera.position.z)*k;
   camLook.x+=(lx-camLook.x)*k; camLook.y+=(ly-camLook.y)*k; camLook.z+=(lz-camLook.z)*k;
   if(shakeT>0){shakeT-=dt;const s=shakeT*0.6;camera.position.x+=rand(-s,s);camera.position.y+=rand(-s,s);}
   camera.lookAt(camLook);
-  frontLight.position.set(0.5,1.6,2.4); frontLight.intensity=(sel||(state==='intro'&&introT<1.3))?0.8:0;
+  frontLight.position.set(0.5,1.6,2.4); frontLight.intensity=(sel||(state==='intro'&&introT<introHold))?0.8:0;
   const fovT=baseFov+(PW.chiya>0?9:0)-(sel?14:0)+(state==='play'?clamp((speed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1.3)*6:0);   // wider at speed
   if(Math.abs(camera.fov-fovT)>0.05){camera.fov+=(fovT-camera.fov)*damp(4,dt);camera.updateProjectionMatrix();}
 }
@@ -79,7 +78,8 @@ function frame(now){
     if(state==='play'){hudAcc+=dt;if(hudAcc>=0.1){updateHUD(hudAcc);hudAcc=0;}}   // DOM updates 10× a second
     updateOverlays(dt);
   }
-  renderer.render(scene,camera);
+  if(state==='dying'&&dieT>SELFIE_AT&&!selfiePic&&R&&R.selfie) snapSelfie();
+  updateBend(dt); bendCamera(); renderer.render(scene,camera);
   }catch(e){recoverFromError(e);}
 }
 /** A bug must never freeze the game or lose progress: bank the run so far, save, and go back to the title.
@@ -105,14 +105,14 @@ function updateDebug(rawDt){
     dbg.textContent=`${(dbgFrames/dbgT).toFixed(0)} fps · worst ${(dbgWorst*1000).toFixed(0)} ms\n${i.calls} draw calls · ${(i.triangles/1000).toFixed(0)}k tris\nres ${+pr.toFixed(2)}× · low ${+dbgResMin.toFixed(2)}× · screen ${+(window.devicePixelRatio||1).toFixed(2)}×\n${cv.width}×${cv.height} px · smoothing ${aa?'on':'off'}${SAVE.set.saver?' · battery saver':''}`;
     window.__kdStats={fps:dbgFrames/dbgT,worstMs:dbgWorst*1000,calls:i.calls,tris:i.triangles,res:pr,resMin:dbgResMin,dpr:window.devicePixelRatio||1,aa};dbgT=0;dbgFrames=0;dbgWorst=0;}
 }
-if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get lives(){return lives;},get uiScreen(){return screen;},
-  P,PW,SAVE,activeObs,start:startGame,activatePower,chit:k=>openChit(k||pickPowerType()),startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
-  fest:t=>{fest={type:t,t:0,dur:26};quip(t);},zone:z=>{const i=TOUR.findIndex(S=>Z[S.zone]===z);zoneOrigin=dist-TSTART[i]-1;resetTrack();nextRowD=dist+40;},
-  stage:i=>{zoneOrigin=dist-TSTART[i]-1;resetTrack();nextRowD=dist+40;}, get stageNow(){return stageAt(dist);}, get stageName(){return stageInfo(stageAt(dist)).name;},
+if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get flow(){return flowD;},get uiScreen(){return screen;},
+  P,PW,SAVE,activeObs,start:startGame,activatePower,box:k=>popBox(null,k||pickPowerType()),startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
+  fest:t=>{fest={type:t,t:0,dur:26};tell(t);},zone:z=>{zoneOrigin=dist-legOf(TOUR.findIndex(S=>Z[S.zone]===z)).start-1;resetTrack();nextRowD=dist+40;},
+  stage:i=>{zoneOrigin=dist-legOf(i).start-1;resetTrack();clearObstacles();clearMomos();nextRowD=dist+40;}, get stageNow(){return stageAt(dist);}, get stageName(){return stageInfo(stageAt(dist)).name;},
   level:id=>startLevel(id),
-  piece:()=>{nextPieceD=0;nextRowD=dist+42;}, at:f=>{const i=stageAt(dist);zoneOrigin=dist-TSTART[i]-TOUR[i].len*f;resetTrack();nextRowD=dist+40;}, get climb(){return climbF;},
+  piece:()=>{nextPieceD=0;nextRowD=dist+42;}, at:f=>{const q=legAt(dist);zoneOrigin=dist-q.start-(q.end-q.start)*f;resetTrack();nextRowD=dist+40;}, get climb(){return climbF;},
   thief:()=>spawnThief(), show:n=>show(n),
-  get mode(){return mode;}, get won(){return levelWon;}, next:()=>{const i=(stageAt(dist)+1)%TOUR.length;zoneOrigin=dist-TSTART[i]+15;resetTrack();nextRowD=dist+40;},
+  get mode(){return mode;}, get won(){return levelWon;}, next:()=>{zoneOrigin=dist-legAfter(legAt(dist)).start+15;resetTrack();nextRowD=dist+40;},
   get tut(){return {on:tutorial,step:tutStep,rel:tutAt-dist,lane:P.lane,tries:tutTries};},
   key:(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}))};
 
@@ -121,8 +121,8 @@ const loadBar=$('loadBar');
 /** Builds one of every obstacle and pickup and compiles every shader while the loader is up,
  *  so nothing stalls the first time it appears in a run. */
 function prewarmSteps(){
-  return [...Object.keys(OBS).map(t=>()=>spawnObs(t,1,dist+30)),
-    ...Object.keys(PU_INFO).concat('marigold','juju','topi','achar','chit').map(t=>()=>spawnPickup(t,1,dist+32)),
+  return [...Object.keys(OBS).filter(t=>t!=='cow'||herdReady()).map(t=>()=>spawnObs(t,1,dist+30)),
+    ...Object.keys(PU_INFO).concat('marigold','achar','box').map(t=>()=>spawnPickup(t,1,dist+32)),
     ()=>{const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}}); renderer.compile(scene,camera); for(const o of hidden) o.visible=false;},
     ()=>{clearObstacles(); clearPickups();}];
 }

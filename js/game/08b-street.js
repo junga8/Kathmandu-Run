@@ -32,15 +32,32 @@ function compactSplit(id){
     c.setIndex(Array.from(I,i=>map.get(i))); return c;});
   return _compact[id]={geos:out,top:sp.top,piv:sp.piv};
 }
+/** The street dogs' run (the owner's pick, 16 Dec 2026): "Leopard Animation Run" by GremorySaiyan (CC BY 4.0), read as a gait for a
+ *  body on four stiff legs (node tools/anipet.mjs leopard.glb legs): per frame, each leg's angle from straight down (+ forward;
+ *  front left, front right, hind left, hind right) and its length against its longest, the back's tip (+ front up) and the hips' bob
+ *  (a fraction of their height). Motion only. */
+const LEOPARD={"n":12,"T":0.567,"legs":[[[0.484,0.904],[1.264,0.878],[-0.848,0.875],[-0.665,0.989]],[[-0.039,0.88],[0.889,0.933],[-0.583,0.905],[-0.319,0.827]],[[-0.375,0.961],[0.449,0.881],[-0.239,0.868],[0.161,0.701]],[[-0.584,0.996],[-0.061,0.908],[0.161,0.772],[0.634,0.69]],[[-0.799,1],[-0.401,1],[0.528,0.688],[0.977,0.705]],[[-0.781,0.965],[-0.542,0.978],[0.739,0.671],[0.97,0.736]],[[-0.448,0.787],[-0.6,0.891],[0.817,0.707],[0.658,0.755]],[[0.14,0.515],[-0.543,0.759],[0.767,0.746],[0.123,0.746]],[[0.981,0.389],[-0.234,0.621],[0.444,0.738],[-0.463,0.866]],[[1.569,0.479],[0.398,0.535],[-0.114,0.799],[-0.747,0.977]],[[1.543,0.74],[1.26,0.544],[-0.521,0.946],[-0.86,0.994]],[[1.246,0.884],[1.764,0.602],[-0.67,1],[-0.859,1]]],"tip":[-0.197,-0.236,-0.228,-0.113,0.056,0.182,0.219,0.201,0.15,0.072,-0.017,-0.09],"bob":[0.185,0.234,0.241,0.15,0.02,-0.065,-0.12,-0.176,-0.202,-0.166,-0.093,-0.008]};
+const _run={a:[0,0,0,0],l:[0,0,0,0],tip:0,y:0};
+/** The leopard's run at phase p (0..1 loops) on a dog whose legs are `top` long: k scales the swing (a dog reaches less than a big cat,
+ *  a basset less again). y lifts the body so that no paw goes into the road (the leopard's own bob, kept when it lifts them all off). */
+function leopardRun(p,k,top){
+  const R=LEOPARD, F=R.n, f=(p-Math.floor(p))*F, i=Math.floor(f)%F, j=(i+1)%F, u=f-Math.floor(f), A=R.legs[i], B=R.legs[j], o=_run;
+  o.tip=k*lerp(R.tip[i],R.tip[j],u); let y=0.6*k*lerp(R.bob[i],R.bob[j],u)*top, low=9; const c=Math.cos(o.tip), s=Math.sin(o.tip);
+  for(let q=0;q<4;q++){const a=k*lerp(A[q][0],B[q][0],u), l=1-(1-lerp(A[q][1],B[q][1],u))*Math.min(1,k*1.1), z=(q<2?-1:1)*0.3*top;   // (front paws ahead of the middle)
+    o.a[q]=a; o.l[q]=l; const py=top-top*l*Math.cos(a), pz=z-top*l*Math.sin(a); low=Math.min(low,py*c-pz*s);}
+  o.y=y+Math.max(0,-(low+y)); return o;
+}
+/** A walkingModel group (or the chase pack's dog) set to the leopard's run at phase p; k as above. */
+function runLike(w,p,k){const top=w.legs[0].position.y, o=leopardRun(p,k,top); for(let q=0;q<4;q++){w.legs[q].rotation.x=o.a[q]; w.legs[q].scale.y=o.l[q];} w.body.rotation.x=o.tip; w.body.position.y=o.y;}
 function gaitFrames(id,fit,legFrac,at,N,stride){
   if(!walkingModel(id,fit,legFrac)) return null; const sp=compactSplit(id); if(!sp) return null;
-  const M=new THREE.Matrix4(), B=new THREE.Matrix4(), L=new THREE.Matrix4(), T=new THREE.Matrix4(), R=new THREE.Matrix4();
+  const M=new THREE.Matrix4(), B=new THREE.Matrix4(), L=new THREE.Matrix4(), T=new THREE.Matrix4(), R=new THREE.Matrix4(), S=new THREE.Matrix4();
   return Array.from({length:N},(_,f)=>{const parts=[];
     for(const [x,z,ry,sc,off] of at){
-      const p=f/N*Math.PI*2+(off||0), s=Math.sin(p), ang=[s,-s,-s,s].map(v=>v*stride);
-      _e.set(0,ry,0); _q.setFromEuler(_e); M.compose(_v.set(x,0,z),_q,_s.set(sc,sc,sc)); B.copy(M).multiply(T.makeTranslation(0,Math.abs(Math.cos(p))*stride*0.08,0));
+      const o=leopardRun(f/N+(off||0)/(Math.PI*2),stride/0.6*0.7,sp.top);
+      _e.set(0,ry,0); _q.setFromEuler(_e); M.compose(_v.set(x,0,z),_q,_s.set(sc,sc,sc)); B.copy(M).multiply(T.makeTranslation(0,o.y,0)).multiply(R.makeRotationX(o.tip));
       parts.push({g:sp.geos[4],c:null,m:B.clone()});
-      for(let q=0;q<4;q++){const [px,pz]=sp.piv[q]; L.copy(B).multiply(T.makeTranslation(px,sp.top,pz)).multiply(R.makeRotationX(ang[q])).multiply(T.makeTranslation(-px,-sp.top,-pz)); parts.push({g:sp.geos[q],c:null,m:L.clone()});}
+      for(let q=0;q<4;q++){const [px,pz]=sp.piv[q]; L.copy(B).multiply(T.makeTranslation(px,sp.top,pz)).multiply(R.makeRotationX(o.a[q])).multiply(S.makeScale(1,o.l[q],1)).multiply(T.makeTranslation(-px,-sp.top,-pz)); parts.push({g:sp.geos[q],c:null,m:L.clone()});}
     }
     return mergeParts(parts);});
 }
@@ -175,9 +192,9 @@ const PAIR_AT=[[-0.38,0.25,DOG_RY+0.08,1,0],[0.32,-0.3,DOG_RY-0.06,0.92,2.2]];
 function pickBreed(){const ok=BREEDS.filter(b=>MODELS[b[0]]); return ok.length&&Math.random()<0.45?pick(ok):null;}
 function buildDogPair(){
   const br=pickBreed();
-  if(br){const [id,fit,lf,st]=br, fr=_breedPairs[id]||(_breedPairs[id]=gaitFrames(id,fit,lf,PAIR_AT,6,st));
+  if(br){const [id,fit,lf,st]=br, fr=_breedPairs[id]||(_breedPairs[id]=gaitFrames(id,fit,lf,PAIR_AT,12,st));
     if(fr){const g=new THREE.Group(), a=new THREE.Mesh(fr[0],MODELS[id].mat); g.add(a); g.userData.dog=a; g.userData.frames=fr; g.userData.anim=animDogPair; return g;}}
-  _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,PAIR_AT,6,0.6); if(!_dogFrames) return null;
+  _dogFrames=_dogFrames||gaitFrames('dog',DOG_FIT,0.34,PAIR_AT,12,0.6); if(!_dogFrames) return null;
   const g=new THREE.Group(), a=new THREE.Mesh(_dogFrames[0],tintMat('dog',pick(DOG_TINTS))); g.add(a);
   const e=new THREE.Mesh(dogEyesGeo(),DOG_EYE_MAT); e.visible=false; a.add(e);
   g.userData.dog=a; g.userData.frames=_dogFrames; g.userData.eyes=e; g.userData.anim=animDogPair; return g;
@@ -228,8 +245,8 @@ let _paveDog=null;
 function walker(frames,tint,id){const g=new THREE.Group(), m=new THREE.Mesh(frames[0],tintMat(id,tint)); g.add(m);
   g.userData.anim=(o)=>{const f=Math.floor(((o.d*0.9+o.ph*3)%1+1)%1*frames.length); if(m.geometry!==frames[f]) m.geometry=frames[f];}; return g;}
 function buildPaveDog(){const br=pickBreed();
-  if(br){const [id,fit,lf,st]=br, fr=_breedOnes[id]||(_breedOnes[id]=gaitFrames(id,fit,lf,[[0,0,DOG_RY,1.15,0]],6,st)); if(fr) return walker(fr,0xffffff,id);}
-  _paveDog=_paveDog||gaitFrames('dog',DOG_FIT,0.34,[[0,0,DOG_RY,1.15,0]],6,0.6); return _paveDog?walker(_paveDog,pick(DOG_TINTS),'dog'):buildScooters();}
+  if(br){const [id,fit,lf,st]=br, fr=_breedOnes[id]||(_breedOnes[id]=gaitFrames(id,fit,lf,[[0,0,DOG_RY,1.15,0]],12,st)); if(fr) return walker(fr,0xffffff,id);}
+  _paveDog=_paveDog||gaitFrames('dog',DOG_FIT,0.34,[[0,0,DOG_RY,1.15,0]],12,0.6); return _paveDog?walker(_paveDog,pick(DOG_TINTS),'dog'):buildScooters();}
 
 /* ---- People moving to real motion capture (MOVES, 08a-moves.js) on the Raju rig: one skinned mesh each, keyframes blended live ---- */
 const _moveQ={}, _lookCols={};

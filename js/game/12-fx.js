@@ -17,8 +17,8 @@ const puffMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:tr
   uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null}}]),
   vertexShader:`attribute vec3 iPos; attribute vec3 iCol; attribute vec2 iSA; varying vec2 vUv; varying vec4 vCol;
     #include <fog_pars_vertex>
-    void main(){ vUv=uv; vCol=vec4(iCol,iSA.y); vec4 mvPosition=modelViewMatrix*vec4(iPos,1.0); mvPosition.xy+=position.xy*iSA.x;
-      gl_Position=projectionMatrix*mvPosition;
+    void main(){ vUv=uv; vCol=vec4(iCol,iSA.y); vec4 mvPosition=modelViewMatrix*vec4(iPos,1.0); ${BEND_GLSL} mvPosition.xy+=position.xy*iSA.x;
+      gl_Position=projectionMatrix*mvPosition; ${UNBEND_GLSL}
       #include <fog_vertex>
     }`,
   fragmentShader:`uniform sampler2D map; varying vec2 vUv; varying vec4 vCol;
@@ -179,12 +179,12 @@ function updateWalkers(dt,t){
 }
 
 /* ---------- contact shadows: a soft dark patch on the ground under every obstacle, vehicle, animal, the dogs and dancers on the
-   pavement and the chasing monkeys, so nothing floats. One instanced mesh: one draw call for all of them. ---------- */
-const SHADOW_MAX=72, NO_SHADOW=new Set(['wires','laundry','flyers','puddle','teargas','pothole','manhole','wheels','arrow','gate','bandh','nybanner','spring','dhara']);
+   pavement, the chasing monkeys, and everybody and everything on the pavement (Kit.shade), so nothing floats. One instanced mesh: one draw call for all of them. ---------- */
+const SHADOW_MAX=460, NO_SHADOW=new Set(['wires','laundry','flyers','puddle','teargas','pothole','manhole','wheels','arrow','gate','bandh','nybanner','spring','dhara']);
 const shadowIM=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),
-  new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:0.85,polygonOffset:true,polygonOffsetFactor:-2}),SHADOW_MAX);
+  new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:0.95,polygonOffset:true,polygonOffsetFactor:-2}),SHADOW_MAX);
 shadowIM.frustumCulled=false; shadowIM.renderOrder=1; scene.add(shadowIM);
-const _sm=new THREE.Matrix4(), _sp=new THREE.Vector3(), _sq=new THREE.Quaternion(), _ss=new THREE.Vector3(), _sl=new THREE.Matrix4();
+const SHADE_FAR=COARSE?48:75, _sm=new THREE.Matrix4(), _sp=new THREE.Vector3(), _sq=new THREE.Quaternion(), _ss=new THREE.Vector3(), _sl=new THREE.Matrix4();
 function updateShadows(){
   let n=0; world.updateMatrixWorld();
   for(const o of activeObs){
@@ -197,5 +197,9 @@ function updateShadows(){
     shadowIM.setMatrixAt(n++,_sm);
   }
   for(const k of monkeys){ if(n>=SHADOW_MAX||!k.g.visible) continue; _sm.compose(_sp.set(k.g.position.x,0.03,k.g.position.z),_sq.identity(),_ss.set(0.9,1,1.1)); shadowIM.setMatrixAt(n++,_sm); }
+  const put=(g,list)=>{const x0=g.position.x, z0=g.position.z; for(const q of list){const z=z0+q[2]; if(z>6||z<-SHADE_FAR) continue; if(n>=SHADOW_MAX) return;
+    _sl.compose(_sp.set(x0+q[0],g.position.y+q[1],z),_sq.identity(),_ss.set(q[3],1,q[4])); _sm.multiplyMatrices(world.matrixWorld,_sl); shadowIM.setMatrixAt(n++,_sm);}};
+  for(const s of slots) if(s.shades&&s.g.position.z>-SHADE_FAR-6) put(s.g,s.shades);
+  for(const L of LANDMARKS) if(L.g&&L.g.visible&&L.shades) put(L.g,L.shades);
   shadowIM.count=n; shadowIM.instanceMatrix.needsUpdate=true;
 }

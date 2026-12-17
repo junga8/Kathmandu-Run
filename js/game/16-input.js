@@ -6,10 +6,9 @@
 /** Starts an eased lane change (see updatePlayer). */
 function setLane(l){P.fromLane=P.lane;P.lane=l;P.laneFromX=P.x;P.laneT=0;}
 function moveLane(dir){const nl=P.lane+dir;if(nl<0||nl>2)return;setLane(nl);Snd.whoosh();tutFlag('lane');if(P.grounded&&P.y<0.1)dustPuff(P.x,3,0.15);}
-const jumpMult=()=>PW.dalbhat>0?DALBHAT_JUMP:1;
-function doJump(){if(PW.kite>0)return;tutFlag('jump');if(KDCore.requestJump(P,JUMPCFG,jumpMult())){P.sliding=0;P.sqV+=5;Snd.jump();}}
+function doJump(){tutFlag('jump');if(KDCore.requestJump(P,JUMPCFG,1)){P.sliding=0;P.sqV+=5;Snd.jump();}}
 function releaseJump(){KDCore.releaseJump(P,JUMPCFG);}
-function doSlide(){if(PW.kite>0)return;tutFlag('slide');if(!P.grounded)P.vy=Math.min(P.vy,-20);if(P.sliding<=0)Snd.slide();P.sliding=0.75;}
+function doSlide(){tutFlag('slide');if(!P.grounded)P.vy=Math.min(P.vy,-20);if(P.sliding<=0)Snd.slide();P.sliding=0.75;}
 function handleAction(a){
   if(state==='intro'){skipIntro();return;}
   if(state!=='play')return;
@@ -28,11 +27,11 @@ addEventListener('keydown',e=>{
   if(state==='title'){
     if(k==='Escape'){goBack();return;}
     if(onControl&&(k==='Enter'||k===' '||e.target.type==='range')) return;
-    if(k==='Enter'){if(screen==='title'||screen==='select')startEndless(); else if(screen==='map'&&stageOpen(mapSel))startEndless(mapSel);}
+    if(k==='Enter'){if(screen==='title'||screen==='select')startAnywhere(); else if(screen==='map'&&stageOpen(mapSel))startEndless(mapSel);}
     const step=dir==='left'?-1:dir==='right'?1:0;
     if(step&&screen==='select')cycleRunner(step); if(step&&screen==='map')pickPlace((mapSel+step+TOUR.length)%TOUR.length);
     return;}
-  if(state==='over'){if(onControl)return; if(k==='Enter'&&overT>0.8)startGame(); if(k==='Escape')toTitle(); return;}
+  if(state==='over'){if(onControl)return; if(k==='Enter'&&overT>0.8)runAgain(); if(k==='Escape')toTitle(); return;}
   if(state==='paused'){if(k==='Enter'&&!onControl&&resumeT<=0)togglePause();return;}
   if(e.repeat) return;
   if(dir) handleAction(dir);

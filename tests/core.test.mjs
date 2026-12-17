@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  chitWeights, mulberry32, makeRand,
+  boxWeights, mulberry32, makeRand,
   JUMP, apexHeight, createBody, requestJump, releaseJump, stepVertical,
   classifyHit, overlapX, overlapD, overlapY, rampHeight,
-  tickTimers, createCombo, comboHit, comboReset, grantLives,
+  tickTimers, createCombo, comboHit, comboReset, flowMult, planRound, planQuarters, alike,
   MOMO_TYPES, rollMomoType, momoPoints, nextStreak, crossedMultiple,
   SAVE_KEY, BACKUP_KEY, CORRUPT_KEY, defaults, migrate, loadSave, writeSave,
   planRow, planSetPiece, checkPassable, LEN, PASS, DRIVES, TRAFFIC, PLACE_TRAFFIC, driveStart, planLevelPiece, levelStars, levelUnlocked,
-  WARDROBE, outfitKey, outfitOf, FEST_SEASONS, festivalOn,
+  WARDROBE, outfitKey, outfitOf, FEST_SEASONS, festivalOn, CLOTHES, FOR_MEN, FOR_WOMEN, suits, wearing,
 } from '../js/core/index.js';
 
 const DT = 1 / 120;
@@ -125,8 +125,46 @@ test('smash combo climbs x2..x8 and resets', () => {
   comboReset(c); assert.equal(c.mult, 1); assert.equal(c.n, 0);
 });
 
-test('extra lives are capped', () => {
-  assert.equal(grantLives(0, 2), 2); assert.equal(grantLives(4, 2), 5); assert.equal(grantLives(5, 2, 5), 5);
+test('the shield never runs out by itself, and clean running multiplies the score', () => {
+  const t = { shield: Infinity, chiya: 6 };
+  for (let i = 0; i < 1000; i++) tickTimers(t, 1);
+  assert.equal(t.shield, Infinity); assert.equal(t.chiya, 0);
+  assert.equal(flowMult(0), 1); assert.equal(flowMult(400), 2); assert.equal(flowMult(99999), 5);
+});
+
+// ---------------------------------------------------------------- the way through the city
+const CITY = [['start', 'thamel', 0.13], ['asan', 'asan', 0.2, ['old']], ['putali', 'newroad', 0.28], ['bandh', 'newroad', 0.31], ['basantapur', 'basantapur', 0.34, ['square']], ['patan', 'patan', 0.4, ['square', 'old']],
+  ['kalanki', 'ring', 0.46, ['ring']], ['swayambhu', 'swayambhu', 0.54, ['hill']], ['raniban', 'raniban', 0.57, ['hill', 'ring']], ['pashupati', 'pashupati', 0.625], ['dharahara', 'newroad', 0.665], ['samakhusi', 'thamel', 0.7], ['boudha', 'boudha', 0.76], ['thamel', 'thamel', 0.82]]
+  .map(([id, zone, tod, like]) => ({ id, zone, tod, like, hard: id === 'kalanki' || id === 'samakhusi' }));
+test('every round of the city visits each place once, in a new order, from morning to night', () => {
+  const r = mulberry32(77), seen = new Set(); let twins = 0, hard = 0;
+  for (let i = 0; i < 400; i++) {
+    const w = planRound(CITY, {}, r), ids = w.map((q) => CITY[q.i].id);
+    assert.equal(ids.length, 14); assert.equal(new Set(ids).size, 14); assert.equal(ids[0], 'start'); assert.equal(ids[13], 'thamel');
+    for (let k = 1; k < w.length; k++) { assert.ok(w[k].tod > w[k - 1].tod, 'the day never goes back'); if (alike(CITY[w[k - 1].i], CITY[w[k].i])) twins++; }
+    if (CITY[w[1].i].hard) hard++; seen.add(ids.join());
+  }
+  assert.ok(seen.size > 390, `only ${seen.size} different ways`); assert.equal(twins, 0, 'two places alike in a row'); assert.equal(hard, 0);
+  assert.deepEqual(planRound(CITY, { classic: true }, r).map((q) => q.i), CITY.map((_, i) => i));
+});
+test('a round can start from any place; one that starts from Thamel at night goes straight on to the dawn', () => {
+  const r = mulberry32(78);
+  for (const c of CITY.slice(1, -1)) { const w = planRound(CITY, { first: c.id }, r), ids = w.map((q) => CITY[q.i].id); assert.equal(ids[0], c.id); assert.equal(ids.at(-1), 'thamel'); assert.equal(ids.length, 13); assert.equal(new Set(ids).size, 13); assert.equal(w[0].tod, 0.13); }
+  assert.deepEqual(planRound(CITY, { first: 'thamel' }, r), [{ i: 13, tod: 0.82 }]);
+  let same = 0; for (let i = 0; i < 300; i++) if (CITY[planRound(CITY, { avoid: 'asan' }, r)[1].i].id === 'asan') same++; assert.equal(same, 0);
+});
+test('quarters stay inside their place, never overlap, and a roof keeps clear of every landmark', () => {
+  const r = mulberry32(79), pool = [{ id: 'a', len: 120 }, { id: 'b', len: 110 }, { id: 'c', len: 130 }, { id: 'p', len: 48, cover: true }, { id: 'u', len: 84, cover: true }];
+  const side = [[190, 211], [363, 381], [447, 477]], over = [[168, 172]], used = new Set(); let roofs = 0;
+  for (let i = 0; i < 500; i++) {
+    const qs = planQuarters(pool, { from: 26, to: 710, n: 3, side, over }, r); let end = 0;
+    for (const { q, a, b } of qs) {
+      assert.ok(a >= Math.max(26, end) && b <= 710); end = b; used.add(q.id);
+      const hits = (list) => list.some(([x, y]) => b > x && a < y); assert.ok(!hits(over)); if (q.cover) { roofs++; assert.ok(!hits(side)); assert.equal(b - a, q.len); }
+    }
+    assert.ok(qs.filter((x) => x.q.cover).length <= 1); assert.ok(qs.length >= 2, 'too few'); assert.equal(new Set(qs.map((x) => x.q.id)).size, qs.length);
+  }
+  assert.equal(used.size, 5); assert.ok(roofs > 100);
 });
 
 // ---------------------------------------------------------------- scoring
@@ -144,7 +182,7 @@ const memStore = (init = {}) => { const m = { ...init }; return { get: (k, d) =>
 
 test('a v2 save migrates to v3 without losing progress', () => {
   const v2 = {
-    best: 4210, bank: 380, runner: 'boksi', outfit: 'dashain', owned: ['classic', 'dashain', 'pet'], pet: true, selfie: false, tut: true, bill: 7,
+    best: 4210, bank: 380, runner: 'boksi', outfit: 'dashain', owned: ['classic', 'dashain', 'pet'], pet: true, tut: true, bill: 7,
     missions: { prog: { dogs10: 4, gold3: 1 }, done: ['run500', 'cut'] },
     set: { music: false, sfx: true, dev: true, saver: false, haptics: true },
   };
@@ -161,10 +199,18 @@ test('a v2 save migrates to v3 without losing progress', () => {
 });
 
 test('every runner has a wardrobe: a free classic and priced outfits', () => {
-  for (const r of ['majid', 'hero', 'biralo', 'shila', 'lama', 'guddu', 'baloon']) {
+  for (const r of ['majid', 'hero', 'biralo', 'shila', 'guddu', 'baloon']) {
     const W = WARDROBE[r]; assert.ok(W && W.classic, r); assert.equal(W.classic.price, 0);
     for (const id of Object.keys(W)) { assert.equal(typeof W[id].name, 'string'); assert.ok(W[id].price >= 0); assert.equal(typeof W[id].look, 'object'); }
   }
+});
+
+test('the men\'s and women\'s clothes go to the runners they were picked for, and a dress leaves no jeans under it', () => {
+  const men = ['majid', 'hero'], women = ['shila', 'biralo'], on = (r, o, c) => suits(r, o, c);
+  for (const c of [...FOR_MEN, ...FOR_WOMEN]) { assert.ok(CLOTHES[c], c); for (const r of men) assert.equal(on(r, r === 'hero' ? 'fedora' : 'classic', c), FOR_MEN.includes(c), `${r} ${c}`); for (const r of women) assert.equal(on(r, 'classic', c), FOR_WOMEN.includes(c), `${r} ${c}`); }
+  for (const r of [...men, ...women, 'baloon']) assert.ok(on(r, 'classic', 'trail'), r);
+  const s = { owned: ['classic', 'wear:dragon', 'wear:winter', 'wear:jeans'], wear: { shila: { top: 'dragon', legs: 'jeans' } }, outfits: {} };
+  assert.deepEqual(wearing(s, 'shila'), { top: 'dragon' }); s.wear.shila.top = 'winter'; assert.deepEqual(wearing(s, 'shila'), { top: 'winter', legs: 'jeans' });
 });
 
 test('outfits bought before wardrobes are paid back: the shared ones are all withdrawn', () => {
@@ -224,7 +270,7 @@ function ctx(R, d, overrides = {}) {
   return {
     d, run: R.rand(0, 6000), diff: (runSpeed - 14) / 20, runSpeed, dist: d - R.rand(120, 150), bonus: R.r() < 0.1,
     rush: R.r() < 0.15, indra: R.r() < 0.1, rainy: R.r() < 0.15, tihar: R.r() < 0.1,
-    bikeBlock: [-1e9, -1e9, -1e9], maskDue: R.r() < 0.1, powerDue: R.r() < 0.2, ...overrides,
+    bikeBlock: [-1e9, -1e9, -1e9], powerDue: R.r() < 0.2, ...overrides,
   };
 }
 
@@ -240,6 +286,32 @@ test('10,000 generated rows each leave a way through', () => {
     assert.ok(plan.next > d + plan.rowLen + 16, 'rows keep a reaction gap');
     d = plan.next;
   }
+});
+
+test('a cow charges only late in a run (or once you beat your best), never two close together, always with a way through', () => {
+  const R = makeRand(mulberry32(4242));
+  let d = 100, cows = 0, early = 0, lastCow = -1e9;
+  const bikeBlock = [-1e9, -1e9, -1e9], paths = [];
+  for (let i = 0; i < 20000; i++) {
+    const record = R.r() < 0.3, c = ctx(R, d, { bikeBlock, cowOK: true, record, lastCow: lastCow });
+    const plan = planRow(c, R);
+    for (const it of plan.items) {
+      if (it.k !== 'obs' && it.k !== 'obsC') continue;
+      const at = it.k === 'obs' ? it.front : it.center;
+      for (const p of paths) assert.ok(!(it.lane === p.lane && at > p.a && at < p.b), `row ${i}: a ${it.type} in the path of a charging cow`);
+      if (it.type !== 'cow') continue;
+      cows++; assert.equal(it.k, 'obsC'); assert.ok(it.center > it.meet, 'she starts up the road and comes towards you');
+      assert.ok(c.diff >= 0.5 || (record && c.diff >= 0.25), `row ${i}: a cow at diff ${c.diff.toFixed(2)}`); if (c.diff < 0.5) early++;
+      assert.ok(c.run > 300 && !c.bonus && !c.rush && !c.bandh, `row ${i}: a cow where none belongs`);
+      assert.ok(it.meet - lastCow > 420, `row ${i}: two cows ${(it.meet - lastCow).toFixed(0)} m apart`); lastCow = it.meet;
+      paths.push({ lane: it.lane, a: it.meet + LEN.cow, b: it.center + LEN.cow });
+    }
+    const res = checkPassable(plan.items);
+    assert.ok(res.ok, `row ${i} at d=${d.toFixed(1)} blocked at ${res.at}: ${JSON.stringify(plan.items)}`);
+    d = plan.next;
+  }
+  assert.ok(cows > 100 && early > 5, `${cows} cows, ${early} early ones`);
+  for (const mix of Object.keys(TRAFFIC)) assert.ok(TRAFFIC[mix].cow >= 0, mix);
 });
 
 test('a bandh road has no traffic or stalls, and every row still leaves a way through', () => {
@@ -384,19 +456,13 @@ test('pagoda roofs chain across jumpable gaps, but not long ones', () => {
   assert.ok(!checkPassable(wall(6)).ok);
 });
 
-test('a Lucky Chit helps whoever is struggling', () => {
-  const base = { shield: 3, chiya: 2, magnet: 3, kite: 1.4, mask: 0, dalbhat: 0 };
-  const share = (w, ks) => ks.reduce((a, k) => a + w[k], 0) / Object.values(w).reduce((a, b) => a + b, 0);
-  const help = ['juju', 'topi', 'shield'];
-  const low = chitWeights(base, { lives: 0 }), mid = chitWeights(base, { lives: 2 }), chased = chitWeights(base, { lives: 2, chase: 0.8 });
-  assert.ok(share(low, help) > share(mid, help) + 0.2, 'last life: lives and shields come up far more');
-  assert.ok(share(chased, help) > share(mid, help) + 0.2, 'monkeys close: same');
-  const full = chitWeights(base, { lives: 5 });
-  assert.equal(full.juju + full.topi, 0, 'no lives at the cap');
-  assert.ok(full.kite > base.kite, 'cruising: more kites');
-  assert.equal(mid.dalbhat, 0, 'no Dal Bhat jackpot while one is too recent');
-  assert.ok(chitWeights(base, { lives: 2, dalbhatOk: true }).dalbhat > 0);
-  assert.equal(base.kite, 1.4, 'the base weights are not changed');
+test('a Mystery Box never wastes itself on a shield you have, and brings one when the monkeys are close', () => {
+  const base = { shield: 3, chiya: 2, magnet: 3 }, share = (w, k) => w[k] / Object.values(w).reduce((a, b) => a + b, 0);
+  const calm = boxWeights(base), chased = boxWeights(base, { chase: 0.8 }), safe = boxWeights(base, { shielded: true, chase: 0.8 });
+  assert.equal(safe.shield, 0); assert.ok(share(chased, 'shield') > share(calm, 'shield') + 0.1);
+  assert.equal(calm.dalbhat, 0, 'no Dal Bhat while one is too recent'); assert.ok(boxWeights(base, { dalbhatOk: true }).dalbhat > 0);
+  assert.ok(share(boxWeights(base, { overdue: true }), 'dalbhat') > 0.2, 'overdue: much likelier');
+  assert.deepEqual(Object.keys(calm).sort(), ['achar', 'chiya', 'dalbhat', 'magnet', 'shield'], 'no lives, masks or kites in the box'); assert.equal(base.shield, 3);
 });
 
 test('Raju is gone: every outfit bought for him is paid back, once', () => {

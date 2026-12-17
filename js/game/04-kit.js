@@ -11,6 +11,29 @@ const gCyl=(rt,rb,seg)=>geo(`cy${rt}_${rb}_${seg}`,()=>new THREE.CylinderGeometr
 const gSph=seg=>geo('sp'+seg,()=>new THREE.SphereGeometry(1,seg,Math.max(4,Math.round(seg*0.7))));
 const gCone=seg=>geo('co'+seg,()=>new THREE.ConeGeometry(1,1,seg));
 const gTor=(r,t)=>geo(`to${r}_${t}`,()=>new THREE.TorusGeometry(r,t,6,18));
+/** Clumps of leaves: balls pulled about so that their outline is ragged, mapped to take the sheet's 'leaf' picture. */
+const [G_LEAF,G_BUSH]=[true,false].map(big=>[0,1,2].map(n=>{const g=new THREE.SphereGeometry(1,7,5), S=g.attributes.position, J=g.index.array, h=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719+n*4.1)*43758.5453; return s-Math.floor(s);}, P=[],N=[],U=[],I=[],seen={};
+  for(let t=0;t<J.length;t+=3){const v=[0,1,2].map(q=>[S.getX(J[t+q]),S.getY(J[t+q]),S.getZ(J[t+q])]), m=[0,1,2].map(k=>Math.abs(v[0][k]+v[1][k]+v[2][k])), ax=m[1]>=m[0]*.9&&m[1]>=m[2]*.9?1:m[0]>m[2]?0:2;   // each face is mapped flat from the side it looks to, so no leaf is stretched
+    for(const [x,y,z] of v){const r=c=>Math.round(c*50), key=[r(x),r(y),r(z),ax].join(); if(seen[key]===undefined){seen[key]=P.length/3; const k=.8+.42*h(r(x),r(y),r(z)); P.push(x*k,y*k,z*k); N.push(x,y,z); const [p,q]=ax===1?[x,z]:ax===0?[z,y]:[x,y]; U.push(.5+.46*p,.5+.46*q);} I.push(seen[key]);}}
+  if(big) for(let i=0;i<48;i++){   // sprigs standing out all over it, so that the outline is leaves and not a ball
+    const y=1-2*(i+.5)/48, a=i*2.39996+n, q=Math.sqrt(1-y*y), x=Math.cos(a)*q, z=Math.sin(a)*q, r=.8+.42*h(Math.round(x*50),Math.round(y*50),Math.round(z*50))*.6, t=h(i,n,3)*6.283, e=Math.abs(y)<.9?[-z/q,0,x/q]:[1,0,0], f=[y*e[2]-z*e[1],z*e[0]-x*e[2],x*e[1]-y*e[0]];
+    const d=[0,1,2].map(k=>e[k]*Math.cos(t)+f[k]*Math.sin(t)), w=.14+.07*h(i,n,5), L=.2+.16*h(i,n,7), s=(h(i,n,9)-.5)*.3, u0=.08+.6*h(i,n,11), v0=.08+.6*h(i,n,13), b=P.length/3, c=[x,y,z];
+    for(const [p,o,u,v] of [[-w,-.1,0,0],[w,-.1,.2,0],[s,L,.1,.22]]){for(let k=0;k<3;k++) P.push(c[k]*(r+o)+d[k]*p); N.push(x,y,z); U.push(u0+u,v0+v);} I.push(b,b+1,b+2,b,b+2,b+1);}
+  const out=new THREE.BufferGeometry(); out.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); out.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); out.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); out.setIndex(I); return out;}));
+/** The crown of a chir pine 1 m tall to its fork and about 2.6 m across: whorls of branches, each ending in a star of long needles. Three of them. */
+const G_PINE=[0,1,2].map(n=>{const P=[],N=[],U=[],I=[]; let s=n*977+11; const R=()=>{s=(s*16807)%2147483647; return s/2147483647;};
+  const tri=(a,b,c,m,u,v)=>{const k=P.length/3; for(const [p,x,y] of [[a,0,0],[b,.06,0],[c,.03,.3]]){P.push(...p); N.push(...m); U.push(u+x,v+y);} I.push(k,k+1,k+2,k,k+2,k+1);};
+  const star=(x,y,z,dx,dy,dz,r)=>{for(let i=0;i<9;i++){const h=1-2*(i+.5)/9, a=i*2.39996+R()*.5, q=Math.sqrt(1-h*h); let vx=Math.cos(a)*q+dx*.75, vy=h+dy*.75+.12, vz=Math.sin(a)*q+dz*.75; const l=Math.hypot(vx,vy,vz)||1; vx/=l; vy/=l; vz/=l;
+    const L=r*(.8+.45*R()), w=r*.17, e=Math.hypot(vx,vz)||1, px=-vz/e*w, pz=vx/e*w; tri([x-px,y,z-pz],[x+px,y,z+pz],[x+vx*L,y+vy*L-.06*L,z+vz*L],[vx*.6,Math.max(.15,vy*.6+.45),vz*.6],.05+.8*R(),.05+.6*R());}};
+  for(let w=0;w<6;w++){const t=w/5, y=2.35+t*2.35, m=w<5?5-(w>>1):1, a0=R()*6.283, Lw=w<5?(.62+.5*Math.sin(Math.min(1,t*1.1+.35)*2.4))*(1.12-.6*t):0;
+    for(let i=0;i<m;i++){const a=a0+i/m*6.283+(R()-.5)*.5, c=Math.cos(a), q=Math.sin(a), L=Lw*(.8+.4*R()), up=.12+.3*t; if(w<5){star(c*L,y+L*up,q*L,c,.25,q,.5-.1*t); if(w<4) star(c*L*.5,y+L*up*.5+.08,q*L*.5,c*.4,.5,q*.4,.4);} else star(0,y+.12,0,0,1,0,.5);}}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); return g;});
+/** The cover of Kit.awning, 1 x 1: eight strips of cloth, every other one in G_AWN[0] and G_AWN[1], seen from above and from below. */
+const G_AWN=[0,1].map(odd=>{const P=[],N=[],U=[],I=[], n=8, sag=(x,u)=>-.055*Math.sin(x*Math.PI)-.02*Math.abs(Math.sin(u*n*Math.PI/2));
+  const q=(a,b,c,d,nx,ny)=>{for(const s of [1,-1]){const k=P.length/3; for(const [v,uu,vv] of [[a,0,0],[b,1,0],[c,1,1],[d,0,1]]){P.push(...v); N.push(nx*s,ny*s,0); U.push(.02+.96*uu,.02+.96*vv);} I.push(...(s>0?[k,k+1,k+2,k,k+2,k+3]:[k,k+2,k+1,k,k+3,k+2]));}};
+  for(let i=odd;i<n;i+=2){const a=i/n, b=(i+1)/n, A=.5-a, B=.5-b; for(const [x,y] of [[0,.5],[.5,1]]) q([x,sag(x,a),A],[y,sag(y,a),A],[y,sag(y,b),B],[x,sag(x,b),B],.1,1);
+    const t=sag(1,a), v=sag(1,b); q([1,t-.17,A],[1.01,t-.22,(A+B)/2],[1.01,(t+v)/2,(A+B)/2],[1,t,A],1,.15); q([1.01,t-.22,(A+B)/2],[1,v-.17,B],[1,v,B],[1.01,(t+v)/2,(A+B)/2],1,.15);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); return g;});
 const gHemi=geo('hemi',()=>new THREE.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2));
 const _e=new THREE.Euler(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_t=new THREE.Vector3();
 const X_AXIS=new THREE.Vector3(1,0,0);
@@ -32,15 +55,24 @@ function mergeParts(parts){
   g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); return g;
 }
 class Kit{
-  constructor(){this.parts=[];}
+  constructor(){this.parts=[]; this.parts.shades=[];}
+  /** A soft shadow on the ground at (x,y,z), w across the pavement and l along it: drawn with all the others in one go (updateShadows). */
+  shade(x,y,z,w,l=w){this.parts.shades.push([x,y+.025,z,w,l]); return this;}
   add(g,c,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){const m=new THREE.Matrix4();_e.set(rx,ry,rz);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sx,sy,sz));this.parts.push({g,c,m});return this;}
   box(w,h,d,c,x,y,z,rx,ry,rz){return this.add(G_BOX,c,x,y,z,w,h,d,rx,ry,rz);}
   cyl(r,h,c,x,y,z,seg=10,rx,ry,rz,rb=1){return this.add(gCyl(1,rb,seg),c,x,y,z,r,h,r,rx,ry,rz);}
   sph(r,c,x,y,z,seg=8,sx=1,sy=1,sz=1){return this.add(gSph(seg),c,x,y,z,r*sx,r*sy,r*sz);}
+  /** Leaves: as sph, but a ragged clump with leaves painted on it. */
+  leaf(r,c,x,y,z,seg=0,sx=1,sy=1,sz=1){const n=this.parts.length; this.add((r*sx>.3?G_LEAF:G_BUSH)[n%3],c,x,y,z,r*1.1*sx,r*1.1*sy,r*1.1*sz,0,n*2.4,0); this.parts[n].cell='leaf'; return this;}
+  /** Gives the part just added a picture from the house sheet (a cell's name): k.box(...).as('planks'). Seen only in meshes of the street's own material. */
+  as(cell){this.parts[this.parts.length-1].cell=cell; return this;}
+  /** A cloth cover over a stall or a shop: striped (col and col2) or plain, sagging between its ribs, with a hanging edge. From x0 (the wall) to x1, w wide, dropping by `fall`. */
+  awning(x0,x1,y,z,w,col,col2,fall=.22){const m=new THREE.Matrix4().set(x1-x0,0,0,x0, -fall,1,0,y, 0,0,w,z, 0,0,0,1), f=x1<x0; for(let i=0;i<2;i++) this.parts.push({g:G_AWN[i],c:i?col2||col:col,m,cell:'tarp',turn:f}); return this;}
   cone(r,h,c,x,y,z,seg=8,rx,ry,rz){return this.add(gCone(seg),c,x,y,z,r,h,r,rx,ry,rz);}
   tor(r,t,c,x,y,z,rx,ry,rz){return this.add(gTor(r,t),c,x,y,z,1,1,1,rx,ry,rz);}
   // a Sketchfab model (see 04b-models.js) merged in with its own colours; false when it is not available
-  model(id,fit,x,y,z,ry=0,sc=1){const g=modelGeo(id,fit);if(!g)return false;const m=new THREE.Matrix4();_e.set(0,ry,0);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc));this.parts.push({g,c:null,m});return true;}
+  model(id,fit,x,y,z,ry=0,sc=1){const g=modelGeo(id,fit);if(!g)return false;const m=new THREE.Matrix4();_e.set(0,ry,0);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc));this.parts.push({g,c:null,m,cell:MODEL_CELL[id]});
+    if(!g.boundingBox) g.computeBoundingBox(); const a=g.boundingBox.min, b=g.boundingBox.max, c=Math.abs(Math.cos(ry)), s=Math.abs(Math.sin(ry)), W=(b.x-a.x)*sc, D=(b.z-a.z)*sc, w=W*c+D*s, l=W*s+D*c, H=(b.y-a.y)*sc; if(a.y<.1&&H>.35&&H<3.4&&w<3.4&&l<5&&w>.3){const X=(a.x+b.x)/2*sc, Z=(a.z+b.z)/2*sc; this.shade(x+X*Math.cos(ry)+Z*Math.sin(ry),y,z-X*Math.sin(ry)+Z*Math.cos(ry),w*1.35+.15,l*1.35+.15);} return true;}
   // the same for a geometry of your own (a model in other colours: modelPaint)
   copy(g,x,y,z,ry=0,sc=1){if(!g)return false;const m=new THREE.Matrix4();_e.set(0,ry,0);_q.setFromEuler(_e);m.compose(_v.set(x,y,z),_q,_s.set(sc,sc,sc));this.parts.push({g,c:null,m});return true;}
   build(mat){return new THREE.Mesh(mergeParts(this.parts),mat||VC);}
@@ -84,6 +116,9 @@ function pplFigs(){
   for(let t=0;t<I.count;t+=3){const a=I.getX(t), f=out[Math.round(C[a*3+1]*255/20)]; if(!f) continue;
     for(let j=0;j<3;j++){const v=I.getX(t+j), y=P.getY(v); f.p.push(P.getX(v),y,P.getZ(v)); f.n.push(N.getX(v),N.getY(v),N.getZ(v)); f.r.push(Math.round(C[v*3]*255/20));
       if(y>0.9){f.head[0]+=P.getX(v);f.head[1]+=P.getZ(v);f.head[3]++;} if(y>f.top) f.top=y;}}
+  for(const f of out){const by=new Map(), K=i=>f.r[i]+':'+Math.round(f.p[i*3]*400)+','+Math.round(f.p[i*3+1]*400)+','+Math.round(f.p[i*3+2]*400), src=f.n.slice();   // round shoulders, backs and skirts: a corner takes the mean of the faces meeting there (not across a sharp edge)
+    for(let i=0;i<f.r.length;i++){const k=K(i); if(!by.has(k)) by.set(k,[]); by.get(k).push(i);}
+    for(const L of by.values()) for(const i of L){let x=0,y=0,z=0; for(const j of L) if(src[i*3]*src[j*3]+src[i*3+1]*src[j*3+1]+src[i*3+2]*src[j*3+2]>.35){x+=src[j*3]; y+=src[j*3+1]; z+=src[j*3+2];} const l=Math.hypot(x,y,z)||1; f.n[i*3]=x/l; f.n[i*3+1]=y/l; f.n[i*3+2]=z/l;}}
   _ppl=out.map(f=>{const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(f.p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(f.n,3));
     const r=new Uint8Array(f.r), keep=[]; for(let i=0;i<r.length;i+=3) if(r[i]<6) keep.push(i,i+1,i+2);
     return {g,r,noArm:new THREE.BufferAttribute(new Uint16Array(keep),1),hx:f.head[0]/f.head[3],hz:f.head[1]/f.head[3],top:f.top};});
@@ -126,7 +161,7 @@ function person(k,x,y,z,cloth,opts){
     else if(fig===1) bottom=_pc.set(cloth).multiplyScalar(0.62).getHex();             // a sari: the same cloth, darker border
     else if(topi&&!opts.noArm&&Math.random()<0.4){top=DAURA; bottom=LABEDA;}
     else bottom=pick(TROUSERS);
-    const f=_ppl[fig], m=new THREE.Matrix4(); _e.set(0,opts.ry||0,0); _q.setFromEuler(_e); m.compose(_v.set(x,y,z),_q,_s.set(h,h,h));
+    const f=_ppl[fig], m=new THREE.Matrix4(); _e.set(0,opts.ry||0,0); _q.setFromEuler(_e); m.compose(_v.set(x,y,z),_q,_s.set(h,h,h)); if(k.shade) k.shade(x,y,z,.62*h,.62*h);
     k.parts.push({g:personGeo(fig,[sk,hair,top,bottom,0x2b2018],opts.noArm),c:null,m});
     if(opts.mask!==undefined?opts.mask:Math.random()<personMaskP){   // a cloth or surgical face mask against the dust
       const ry=opts.ry||0, lx=f.hx*h, lz=(f.hz-0.01)*h, cs=Math.cos(ry), sn=Math.sin(ry);   // a band round the lower face: reads from any side

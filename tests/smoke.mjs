@@ -89,7 +89,7 @@ try {
   LOG(`✓ ${'tutorial (real key presses)'.padEnd(26)} ${JSON.stringify(tut)}`);
   if (!tut || !tut.done || !tut.saved || tut.state !== 'play') errors.push('tutorial did not complete: ' + JSON.stringify(tut));
   const steps = [
-    ['Sketchfab models', `for(let i=0;i<300&&!lateModelsDone;i++) await new Promise(r=>setTimeout(r,100)); const n=Object.keys(MODELS).length; const miss=MODEL_CREDITS.filter(c=>!c.id.startsWith('move-')&&!c.id.startsWith('tex-')&&!(c.ids||[c.id]).every(i=>MODELS[i])).map(c=>c.id).concat(MODELS.topip?[]:['topip']); if(miss.length) throw new Error(n+' models loaded, missing: '+miss.join(','));
+    ['Sketchfab models', `for(let i=0;i<300&&!lateModelsDone;i++) await new Promise(r=>setTimeout(r,100)); const n=Object.keys(MODELS).length; const miss=MODEL_CREDITS.filter(c=>!c.id.startsWith('move-')&&!c.id.startsWith('tex-')&&!c.id.startsWith('wear-')&&!(c.ids||[c.id]).every(i=>MODELS[i])).map(c=>c.id).concat(MODELS.topip?[]:['topip']); if(miss.length) throw new Error(n+' models loaded, missing: '+miss.join(','));
       const rs=Math.random; try{ for(const r of [0.1,0.5,0.9]){ Math.random=()=>r; buildTempo(); buildSajha(); buildStall(); buildWheels(); buildGate(); buildChaitya(); for(const z of Object.values(Z)) for(let i=0;i<8;i++) buildDecor(z,new THREE.Group(),i%2?1:-1,i); } } finally { Math.random=rs; }
       if(!monkeys.every(m=>m.sync)) throw new Error('monkeys are not the skinned model');
       const keep=[SAVE.runner,SAVE.owned.slice(),{...SAVE.outfits}]; try{ for(const r of Object.keys(RUNNERS)) for(const o of Object.keys(WARDROBE[r])){ SAVE.runner=r; SAVE.owned.push(KDCore.outfitKey(r,o)); SAVE.outfits[r]=o; rebuildRunner(); poseRunner(0.1,1); } } finally { [SAVE.runner,SAVE.owned,SAVE.outfits]=keep; rebuildRunner(); }
@@ -103,8 +103,9 @@ try {
         show('title'); await wait(500); __kd.skipTut(); document.getElementById('btnPlay').click(); for(let i=0;i<200&&state!=='play';i++) await wait(100); await wait(1500); togglePause(); await wait(500); document.getElementById('btnMenu1').click(); await wait(1500); } SAVE.runner=keep; rebuildRunner(); __kd.state`, null],
     ['start a run as Pablo', `SAVE.runner='majid'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
-    ['Lucky Chit', `__kd.PW.kite=0; __kd.chit('kite'); for(let i=0;i<100&&!(__kd.PW.kite>0);i++) await new Promise(r=>setTimeout(r,100)); if(!(__kd.PW.kite>0)) throw new Error('the chit did not pay out'); __kd.chit(); ${wait(0.3)}; __kd.chit(); ${wait(2.6)}; __kd.state`, 'chit'],
-    ['every power-up', `for(const t of ['shield','chiya','magnet','topi','kite','mask','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
+    ['Mystery Box', `for(const k of Object.keys(PW)) PW[k]=0; __kd.box('magnet'); if(PW.magnet>0) throw new Error('paid out before it opened'); for(let i=0;i<100&&!(PW.magnet>0);i++) await new Promise(r=>setTimeout(r,100)); if(!(PW.magnet>0)) throw new Error('the box did not pay out');
+      spawnPickup('box',1,dist+14); for(const k of [null,'achar','dalbhat']){ __kd.box(k); ${wait(0.5)}; } ${wait(1.4)}; __kd.state`, 'box'],
+    ['every power-up', `for(const t of ['shield','chiya','magnet','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
     ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],
     ['a bandh: protest, riot police, tear gas', `clearObstacles(); ev=null; __kd.startEvent('andolan'); const want=['bandh','crowd','riot','teargas'];
       for(let i=0;i<200&&!want.every(t=>activeObs.some(o=>o.active&&o.type===t));i++){ ${wait(0.05)}; }
@@ -127,7 +128,7 @@ try {
     ['every festival', `for(const t of ['dashain','tihar','holi','indra','shivaratri','losar','newyear']){ __kd.fest(t); ${wait(2)}; } __kd.state`, 'festivals'],
     ['every place on the tour', `for(let i=0;i<TOUR.length;i++){ __kd.stage(i); ${wait(1.2)}; if(__kd.stageNow!==i) throw new Error('stage '+i+' is '+__kd.stageNow); } __kd.state`, 'places'],
     // up to 40 s: frames are capped at 0.05 s, so at ~2 fps in software rendering 15 m of running takes a while
-    ['carries on to the next place', `__kd.stage(2); ${wait(1)}; const s0=__kd.stageNow, sc=score; __kd.next(); for(let i=0;i<400&&__kd.stageNow===s0;i++){ ${wait(0.1)}; } if(__kd.stageNow!==s0+1) throw new Error('did not move on: '+__kd.stageNow); if(score<sc) throw new Error('score was reset'); __kd.state`, 'next-place'],
+    ['carries on to the next place', `__kd.stage(2); ${wait(1)}; const s0=__kd.stageNow, nx=legAfter(legAt(dist)).i, sc=score; __kd.next(); for(let i=0;i<400&&__kd.stageNow===s0;i++){ ${wait(0.1)}; } if(__kd.stageNow!==nx||nx===s0) throw new Error('did not move on: '+__kd.stageNow); if(score<sc) throw new Error('score was reset'); __kd.state`, 'next-place'],
     ['Thamel at night: blackouts', `__kd.stage(TOUR.findIndex(s=>s.id==='thamel')); ${wait(7)}; __kd.state`, 'tour-thamel'],
     ['Kalanki jam', `__kd.stage(6); ${wait(1)}; __kd.piece(); ${wait(3)}; __kd.state`, 'tour-kalanki'],
     ['Swayambhu thieves', `__kd.stage(7); ${wait(1)}; __kd.thief(); __kd.piece(); ${wait(3)}; __kd.state`, 'tour-swayambhu'],
@@ -140,14 +141,19 @@ try {
     ['Maitighar bandh: shutters down, cricket, tyres, protest', `__kd.stage(3); ${wait(1)}; __kd.piece(); ${wait(2.2)}; __kd.piece(); ${wait(2.2)};
       if(!slots.some(s=>s.nk==='shut')) throw new Error('shops are open on a bandh day'); clearObstacles(); __kd.state`, 'tour-bandh'],
     ['Dharahara climb', `__kd.stage(TOUR.findIndex(s=>s.id==='dharahara')); ${wait(1)}; __kd.at(0.66); for(let i=0;i<120&&__kd.climb<0.5;i++){ ${wait(0.1)}; } if(__kd.climb<0.5) throw new Error('no climb'); __kd.state`, 'tour-climb'],
-    ['up a ramp onto a bus (no god)', `clearObstacles(); nextRowD=Infinity; __kd.ungod(); lives=0; P.lane=1; P.laneT=1; P.laneFromX=0; monkeyGap=20; chaseClose=0;
+    ['up a ramp onto a bus (no god)', `clearObstacles(); nextRowD=Infinity; __kd.ungod(); for(const k in PW) PW[k]=0; P.lane=1; P.laneT=1; P.laneFromX=0; monkeyGap=20; chaseClose=0;
       const end=dist+25+4+5.4; spawnAt('ramp',1,dist+25); spawnAt('microbus',1,dist+29); let top=0; for(let i=0;i<400&&__kd.state==='play'&&dist<end;i++){ ${wait(0.05)}; top=Math.max(top,P.y); }
       if(__kd.state!=='play') throw new Error('died on the ramp'); if(top<2.2) throw new Error('never reached the roof: '+top); __kd.god(); nextRowD=dist+40; __kd.state`, 'ramp'],
     ['start from a place', `__kd.level('patan'); ${untilPlay}; __kd.god(); if(__kd.stageNow!==TOUR.findIndex(S=>S.id==='patan')) throw new Error('started at '+__kd.stageNow); ${wait(1)}; __kd.state`, 'start-patan'],
     ['settings with volume sliders', `__kd.show('settings'); ${wait(0.8)}; __kd.state`, 'settings'],
     ['the title', `__kd.show('title'); ${wait(1)}; __kd.state`, 'title'],
     ['the Places map', `__kd.show('map'); ${wait(1)}; __kd.state`, 'map'],
-    ['lose a life, then the run', `__kd.start(); ${untilPlay}; __kd.activatePower('dalbhat'); ${wait(0.8)}; __kd.die('crash'); ${wait(0.6)}; if(__kd.lives!==1) throw new Error('expected 1 life left, got '+__kd.lives); __kd.ungod(); for(let i=0;i<6&&__kd.state==='play';i++){ __kd.die('crash'); ${wait(0.3)}; } for(let i=0;i<40&&__kd.state!=='over';i++){ ${wait(0.25)}; } __kd.state`, 'results'],
+    ['every quarter of every place', `__kd.start(); ${untilPlay}; __kd.god(); for(let i=0;i<TOUR.length;i++){ const id=TOUR[i].id, all=QUARTERS[id]; if(!all) continue; for(const q of all){ const leg=legOf(i); leg.qs=null; QUARTERS[id]=[q]; const got=quartersOf(leg); QUARTERS[id]=all; if(!got.length) throw new Error('no room for '+q.n); zoneOrigin=dist-leg.start-got[0].a-4; resetTrack(); clearObstacles(); nextRowD=Infinity; ${wait(0.25)}; if(quarterAt(dist).q!==q) throw new Error('not in '+q.n); if(!bays.some(b=>b.g.visible)) throw new Error('nothing hung up in '+q.n); } } __kd.state`, 'quarters'],
+    ['a new way through the city each run', `const way=()=>ROUTE.slice(0,5).map(q=>TOUR[q.i].id).join(); const ways=new Set(); SAVE.tut=true; for(let i=0;i<6;i++){ __kd.start(); ways.add(way()); } if(ways.size<4) throw new Error('the same way again: '+[...ways]); if(ROUTE[0].i!==startStage) throw new Error('did not start where asked'); ${untilPlay}; __kd.state`, null],
+    ['the shield takes one hit', `clearObstacles(); clearPickups(); nextRowD=Infinity; nextPowerD=Infinity; __kd.ungod(); for(const k in PW) PW[k]=0; grace=0; monkeyGap=20; chaseClose=0; P.lane=1; P.laneT=1; P.laneFromX=0; __kd.activatePower('shield'); ${wait(1)};
+      spawnObs('tempo',1,dist+16); for(let i=0;i<200&&PW.shield>0;i++){ ${wait(0.05)}; } if(PW.shield>0) throw new Error('nothing hit'); if(__kd.state!=='play') throw new Error('the shield did not hold: '+__kd.state); __kd.state`, null],
+    ['Chiya Rush: one touch ends the run', `clearObstacles(); ${wait(3)}; nextRowD=Infinity; grace=0; monkeyGap=20; chaseClose=0; P.lane=1; P.laneT=1; P.laneFromX=0; P.x=0; __kd.activatePower('chiya'); const before=PW.chiya; if(!(before>5.5&&before<=6.01)) throw new Error('lasts '+before);
+      spawnObs('pothole',1,dist+16); for(let i=0;i<120&&__kd.state==='play';i++){ ${wait(0.05)}; } for(let i=0;i<40&&__kd.state!=='over';i++){ ${wait(0.25)}; } if(__kd.state!=='over') throw new Error('still running: '+__kd.state); __kd.state`, 'results'],
   ];
   for (const [name, code, shotName] of steps) {
     const state = await ev(`(async()=>{ ${code.replace(/([;}])\s*__kd\.state$/, "$1 return __kd.state")} })()`);

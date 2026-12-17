@@ -11,7 +11,8 @@ function buildTempo(){return buildTempoKit();}
 let TAXI_SIGN=null, TAXI_PLATE=null;
 function buildTaxi(){
   if(!MODELS.maruti) return buildTempoKit();
-  const g=mkModel((k,gk)=>{k.model('maruti',{len:3.3,ry:-Math.PI/2},0,0,0); k.box(0.62,0.05,0.2,0x222222,0,1.44,-0.1);});
+  const g=mkModel((k,gk)=>{k.model('maruti',{len:3.3,ry:Math.PI/2},0,0,0); k.box(0.62,0.05,0.2,0x222222,0,1.44,-0.1);
+    for(const x of [-0.5,0.5]) gk.box(0.24,0.12,0.04,0xfff3b0,x,0.66,1.64);});
   TAXI_SIGN=TAXI_SIGN||signMat('TAXI','#ffd400','#111111',128,48); TAXI_PLATE=TAXI_PLATE||signMat('बा १ ज ४२७१','#111111','#ffffff',192,48);
   const s=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.2,0.16),TAXI_SIGN); s.position.set(0,1.56,-0.1); g.add(s);
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.11),TAXI_PLATE); pl.position.set(0,0.42,1.67); g.add(pl);
@@ -58,7 +59,7 @@ const routeMats={};
 function buildBus(){
   if(!MODELS.hiace) return buildBusKit();
   const stripe=pick([0x1f6fb2,0x1f8a4c,0xc8102e,0x1f6fb2]);
-  const g=mkModel((k,gk)=>{k.model('hiace',{len:5.3,w:1.9,h:2.2,stretch:true},0,0,0,Math.PI);
+  const g=mkModel((k,gk)=>{k.model('hiace',{len:5.3,w:1.9,h:2.2,stretch:true},0,0,0,0);   // bonnet to you, like all the traffic you meet
     for(const x of [-0.965,0.965]) k.box(0.02,0.13,4.2,stripe,x,0.98,-0.2);
     for(const x of [-0.7,0.7]) k.box(0.05,0.06,3.6,0x2a2a2a,x,2.26,-0.5);
     k.box(1.45,0.05,0.05,0x2a2a2a,0,2.26,1.3); k.box(1.45,0.05,0.05,0x2a2a2a,0,2.26,-2.3);
@@ -136,6 +137,35 @@ function buildWires(){   // sagging cables to slide under; a string of prayer fl
   const coil=mkModel(k=>{for(const dz of [-0.06,0,0.06]) cableParts(k,new THREE.Vector3(-4.4,2.1,dz),new THREE.Vector3(4.4,2.1,-dz),0.72,0.045,0x101010);   // a thick bundle of cables
     for(const x of [-2.6,-1.1,1.6,3.0]){const y=2.1-0.72*4*((x+4.4)/8.8)*(1-(x+4.4)/8.8); k.tor(0.16,0.022,0x141414,x,y-0.16,0,0,Math.PI/2,0);}});   // and coils of spare cable hanging off it
   g.add(flags,coil); g.userData.flags=flags; g.userData.coil=coil; return g;}
+/** A cow charging down a lane at you, late in a run (KDCore.planRow): one of the street's cows (06d-street.js) at a gallop, head
+ *  down, tail up, horns coming up as she reaches you. Her legs follow the leopard's run (LEOPARD, 08b-street.js), as the street
+ *  dogs' do; the model has no run of its own. She is never smashed or hurt: under Dal Bhat Power or a shield she swerves past
+ *  (SPARE, 17-flow.js). If she is what stops you, she tosses her head once (the model's own Attack2) and stands there chewing. */
+const COW_LEGS=[['lfl1','lfl2'],['lfr1','lfr2'],['lbl1','lbl2'],['lbr1','lbr2']];
+function buildCow(){
+  const c=makeCow(1), g=new THREE.Group(), n=cowParts().names, at=x=>n.indexOf(x);   // always the brown-and-white coat (owner's pick)
+  c.g.rotation.y=Math.PI; g.add(c.g); c.shade=dogShadow(g,0.8,2.0); c.ph=0; c.still=false;   // she faces you
+  c.ix={legs:COW_LEGS.map(([a,b])=>[at(a),at(b)]),root:at('_rootJoint'),neck:at('neck2'),head:at('head'),tail:at('tail0')};
+  g.userData.anim=(o,t,dt)=>chargeCow(c,o,dt); return g;
+}
+const _xq=new THREE.Quaternion(), _X=new THREE.Vector3(1,0,0);
+const turnX=(b,a)=>b.quaternion.multiply(_xq.setFromAxisAngle(_X,a));
+function chargeCow(c,o,dt){
+  const B=c.b, ix=c.ix, still=o.butt||state==='dying'||state==='over';
+  if(still!==c.still){c.still=still; c.ph=0;}
+  if(still){const T=herdClip.toss, I=herdClip.idle, t=c.ph+=dt;   // she stops: the one that caught you tosses her head, then they just stand
+    if(o.butt&&t<T.T) B.forEach((b,k)=>clipPose(T,t/T.T*0.999,k,b.quaternion,b.position,c.rest[k]));
+    else B.forEach((b,k)=>clipPose(I,t/I.T,k,b.quaternion,b.position,c.rest[k]));
+    return;}
+  c.ph+=dt/0.6; const r=leopardRun(c.ph,0.75,0.72), w=Math.PI*2*c.ph, near=clamp(1-(o.d-dist-1.5)/6,0,1);
+  B.forEach((b,k)=>{b.quaternion.set(0,0,0,1); b.position.copy(c.rest[k]);});
+  for(let q=0;q<4;q++){const bend=Math.min(2*Math.acos(clamp(r.l[q],0.35,1)),q<2?1.5:0.9), s=q<2?1:-1, [u,v]=ix.legs[q];   // knees: the forelegs fold back, the hind legs at the hock (less: a cow's hock doesn't fold flat)
+    turnX(B[u],r.a[q]+s*bend/2); turnX(B[v],-s*bend);}
+  turnX(B[ix.root],r.tip); B[ix.root].position.y+=r.y;
+  turnX(B[ix.neck],-0.32+0.07*Math.sin(w)+0.75*near*near); turnX(B[ix.head],0.12);   // head low, then up at you
+  turnX(B[ix.tail],-0.95+0.18*Math.sin(w*2));
+  c.shade(0);
+}
 function buildBike(){return mkModel((k,gk)=>{const bc=pick([0xe8202a,0x1e4fd8,0x1d1d1d,0x2e7d32]);
   if(!k.model('scooter',{len:1.95},0,0,0,SCOOTER_RY)){
   for(const z of [-0.65,0.65]) k.cyl(0.33,0.12,0x111111,0,0.33,z,12,0,0,Math.PI/2);
@@ -326,6 +356,33 @@ function buildPagoda(){ // a Newari house with a tiled roof: a platform at 2.3 m
 function buildSteps(){return mkModel(k=>{ // stone temple steps up onto the roofs (a ramp)
   for(let i=0;i<8;i++){const h=(i+1)*2.3/8;k.box(1.7,h,0.5,i%2?0x9a9283:0x8d8476,0,h/2,1.75-i*0.5);}
   for(const x of [-0.95,0.95]){k.box(0.25,0.8,0.6,0x8d8476,x,0.4,1.8);k.sph(0.22,0xd4a72c,x,0.95,1.8,6);}});}   // little lion guardians
+// ---- the market in the road: crates, marigolds, jerry cans, a rickshaw, a fruit cart ----
+/** Wooden crates of vegetables just off the truck, a doko leaning on them. */
+function buildCrates(){return mkModel(k=>{
+  const V=[[0xe8ead8,0x7da04a],[0xc8382a,0xd8492c],[0xe8842a,0xf0962f],[0x6a9a3a,0x84b04a],[0x6b3a6e,0x7d477f]];
+  const crate=(x,y,z,c,ry=0)=>{const W=0.62,D=0.48,H=0.3; k.box(W,0.04,D,0x8a6238,x,y+0.02,z,0,ry,0); const C=Math.cos(ry),S=Math.sin(ry), at=(a,b)=>[x+a*C+b*S,z-a*S+b*C];
+    for(const h of [0.1,0.23]){for(const s of [-1,1]){let [a,b]=at(0,s*D/2); k.box(W,0.09,0.03,0xb98a52,a,y+h,b,0,ry,0); [a,b]=at(s*W/2,0); k.box(0.03,0.09,D,0xa87a44,a,y+h,b,0,ry,0);}}
+    for(let i=0;i<3;i++) for(let j=0;j<2;j++){const [a,b]=at(-0.2+i*0.2,-0.11+j*0.22); k.sph(0.125,c[(i+j)%2],a,y+H-0.02,b,6);}};
+  crate(-0.5,0,0.08,V[0],0.06); crate(0.2,0,-0.04,V[1],-0.08); crate(-0.2,0.31,0.04,pick(V),0.1);
+  k.cyl(0.27,0.5,0xb08a52,0.68,0.25,0.12,9,0,0,-0.1,1.35); for(let i=0;i<5;i++) k.sph(0.12,V[3][i%2],0.68+Math.cos(i*1.26)*0.14,0.53,0.12+Math.sin(i*1.26)*0.14,6);});}
+/** A flower seller's mat: round baskets heaped with marigolds, garlands laid out in rows. */
+function buildFlowers(){return mkModel(k=>{
+  const M=[0xff8c00,0xffb61c,0xff6f00,0xc8102e,0xfff0d0];
+  k.box(1.6,0.03,1.4,0x2f5f9a,0,0.015,0); k.box(1.4,0.034,1.2,0x3a6fae,0,0.018,0);
+  [[-0.5,-0.28,0],[0.02,-0.3,1],[0.52,-0.26,3],[-0.28,0.22,2]].forEach(([x,z,c],i)=>{k.cyl(0.25,0.2,0xa97c44,x,0.13,z,10,0,0,0,1.15); for(let j=0;j<9;j++){const a=j*2.4, r=j?0.07+0.1*((j*7)%3)/2:0; k.sph(0.095,j%4===3?M[(c+1)%5]:M[c],x+Math.cos(a)*r,0.3+(j?0:0.09)-r*0.2,z+Math.sin(a)*r,6);}});
+  for(let r=0;r<3;r++) for(let i=0;i<7;i++) k.sph(0.05,i%2?M[r]:M[(r+1)%3],0.1+i*0.085,0.07,0.14+r*0.18,5);
+  k.cyl(0.11,0.22,0xb87333,-0.62,0.13,0.5,8,0,0,0,1.2);});}
+/** The morning queue for water: jerry cans and a brass gagro standing in line while their owners chat. */
+function buildCans(){return mkModel(k=>{
+  const C=[0xe9c23a,0x2f6fb0,0xe8e6da,0x3f8a55,0xd86a2a];
+  for(let i=0;i<5;i++){const x=-0.72+i*0.36, z=(i%2?0.1:-0.08), c=C[i%5]; if(i===3){k.sph(0.19,0xc98a2c,x,0.2,z,9,1,0.95,1); k.cyl(0.08,0.14,0xb87a24,x,0.4,z,9,0,0,0,0.8); k.cyl(0.13,0.04,0xd9a040,x,0.48,z,9); continue;}
+    k.box(0.25,0.46,0.34,c,x,0.23,z); k.box(0.2,0.05,0.28,c,x,0.48,z); k.cyl(0.045,0.07,0x1c1c1c,x,0.55,z-0.1,7); k.box(0.05,0.05,0.16,c,x,0.55,z+0.05);}
+  for(let i=0;i<3;i++){const x=-0.5+i*0.5; k.box(0.22,0.4,0.3,C[(i+2)%5],x,0.2,-0.42,0,0.15*(i-1),0); k.cyl(0.045,0.06,0x1c1c1c,x,0.43,-0.5,7);}
+  k.add(gCyl(1,1,14),0x5b7a88,0.1,0.012,0.35,0.7,0.02,0.36);});}
+/** A cycle rickshaw waiting for a fare, its hood up. */
+function buildRickshaw(){return modelGroup('cycle',{len:2.5,h:1.95,w:1.5,stretch:true,ry:Math.PI})||buildTempoKit();}
+/** A fruit seller's wooden handcart, piled high. */
+function buildThela(){return modelGroup('fruit',{w:1.75})||buildCart();}
 const OBS={
   tempo:{len:3.3,hw:0.85,y1:2.0,top:2.0,platform:true,vel:4,drives:true,build:buildTempo,sound:'tempo'},
   taxi:{len:3.3,hw:0.85,y1:1.5,top:1.5,platform:true,vel:4,drives:true,build:buildTaxi,sound:'tempo'},
@@ -335,10 +392,16 @@ const OBS={
   cart:{len:1.6,hw:0.85,y1:1.0,build:buildCart},
   stall:{len:1.3,hw:0.9,y1:1.2,build:buildStall,steam:true},
   bricks:{len:1.4,hw:0.85,y1:0.85,build:buildBricks},
+  crates:{len:1.4,hw:0.9,y1:0.8,build:buildCrates},
+  flowers:{len:1.6,hw:0.85,y1:0.5,build:buildFlowers},
+  cans:{len:1.2,hw:0.9,y1:0.6,build:buildCans},
+  rickshaw:{len:2.6,hw:0.8,y1:1.9,build:buildRickshaw},
+  thela:{len:1.9,hw:0.9,y1:1.5,build:buildThela},
   pothole:{len:1.6,hw:0.8,y1:0.15,stumble:true,build:buildPothole},
   puddle:{len:2.0,hw:0.9,y1:0.2,slow:true,build:buildPuddle},
   wires:{len:0.8,hw:3.8,y0:1.05,y1:3.6,full:true,build:buildWires},
   bike:{len:2.0,hw:0.6,y1:1.75,vel:7,build:buildBike,sound:'bike'},
+  cow:{len:2.2,hw:0.6,y1:1.75,vel:7,build:buildCow,sound:'cow'},   // only once her model is here (rowCtx.cowOK)
   barrier:{len:0.5,hw:0.95,y1:1.75,build:buildBarrier},
   officer:{len:1.2,hw:0,decor:true,build:buildOfficer},
   chariot:{len:4.4,hw:1.05,y1:7,vel:3.2,build:buildChariot,sound:'drum'},
@@ -379,7 +442,7 @@ function spawnObs(type,lane,dCenter,xOverride){
   const def=OBS[type],pool=pools[type]||(pools[type]=[]);
   let o=pool.find(p=>!p.active);
   if(!o){o={type,def,mesh:def.build(),active:false};pool.push(o);world.add(o.mesh);}
-  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,aside:0,asideT:0,vel:def.vel||0,vault:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0,nearT:0,nearDone:false,touched:false});
+  Object.assign(o,{active:true,lane,x:xOverride!==undefined?xOverride:(def.full?0:LANES[lane]),d:dCenter,len:def.len,prevX:false,prevD:false,ignore:false,aside:0,asideT:0,vel:def.vel||0,vault:false,alerted:false,passed:false,roof:false,used:false,cued:false,lurch:false,lurchS:0,lurchT:0,lurchAt:0,y0:def.y0||0,to:lane,ph:0,nearT:0,nearDone:false,touched:false,butt:false});
   o.mesh.visible=true; if(o.mesh.userData.flags){const f=flagPlace(dCenter); o.mesh.userData.flags.visible=f; o.mesh.userData.coil.visible=!f;}
   o.mesh.position.set(o.x,0,-(o.d-dist)); o.mesh.rotation.set(0,(type==='pothole'||type==='bricks'||type==='puddle')?rand(-.3,.3):0,0);
   activeObs.push(o); return o;
@@ -400,13 +463,10 @@ function clearObstacles(){for(const o of activeObs)releaseObs(o);activeObs.lengt
 
 // The pet puppy and the chasing street dogs (built in 07-runner.js before the models' helpers existed) switch to the
 // dog model here, keeping the same controls (g, legs, tail).
-const PUP_RY=Math.PI;   // Puffy's model faces +z, so it is turned to run ahead
 (function(){
   if(!MODELS.dog) return;
   const swap=(d,tint,sc)=>{const w=streetDog(tint); if(!w) return; scene.remove(d.g);   // the model faces -z: running ahead with the runner
-    const g=new THREE.Group(); g.add(w); g.scale.setScalar(sc); g.visible=false; scene.add(g); d.g=g; d.legs=w.userData.walk.legs; d.tail=new THREE.Group();};
-  const dogM=MODELS.puffy&&walkingModel('puffy',{h:0.72},0.3);   // Puffy, the black-and-white pup (owner's pick, 15 Dec 2026)
-  if(dogM){scene.remove(pup.g); const g=new THREE.Group(); dogM.rotation.y=PUP_RY; g.add(dogM);   // just Puffy as he is: no mala or tika (the owner's call)
-    g.visible=false; scene.add(g); pup.g=g; pup.legs=dogM.userData.walk.legs; pup.tail=new THREE.Group();}
+    const g=new THREE.Group(); g.add(w); g.scale.setScalar(sc); g.visible=false; scene.add(g); d.g=g; d.legs=w.userData.walk.legs; d.body=w.userData.walk.body; d.tail=new THREE.Group();};
+  const D=labDog(); if(D){scene.remove(pup.g); scene.add(D.g); Object.assign(pup,D);}   // the Labrador who runs with you (07-runner.js)
   else swap(pup,0xffffff,1.0); chaseDogs.forEach((d,i)=>swap(d,DOG_TINTS[1+i%3],[1.2,1.1,1.0][i]));
 })();

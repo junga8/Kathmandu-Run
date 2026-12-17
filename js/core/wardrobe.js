@@ -21,9 +21,6 @@ export const WARDROBE = {
     classic: { name: 'Catsuit', price: 0, look: { orig: true } },
     jacket: { name: 'Leather Jacket', price: 300, look: { orig: true, jacket: 'biralo_jacket' } },   // a Sketchfab jacket fitted to her body and skeleton (credits in js/game/04b-models.js)
   },
-  lama: {   // Lama Dai, the warrior monk (owner, 14 Dec 2026): his maker's own look, nothing changed
-    classic: { name: 'Warrior Monk', price: 0, look: { orig: true } },
-  },
   shila: {   // the owner's runner (14 Dec 2026): a girl in a kurta who replaced the first Shila, a saree model
     classic: { name: 'Yellow Kurta', price: 0, look: { orig: true } },
   },
@@ -34,6 +31,67 @@ export const WARDROBE = {
     classic: { name: 'Dhaka Vest', price: 0, look: { orig: true } },
   },
 };
+
+// ---- the shared wardrobe (the owner's idea, 15 Dec 2026): clothes and things anyone can put on over their own outfit.
+// Bought once, worn by everybody they suit. One thing per place: a top, legwear, a hat, something at the belt.
+// top and legs are garments tailored to each body (tools/garments.mjs writes one small file per garment and body);
+// hats and the khukuri are plain models, placed by each body's own measurements (07-runner.js).
+// A move is a dance or a taunt they do on the runner screen, before a run and at a finish (js/game/08a-moves.js).
+export const SLOTS = { top: 'Jackets', legs: 'Jeans', head: 'Hats', feet: 'Shoes', belt: 'Belt', hand: 'In hand', move: 'Moves' };
+export const CLOTHES = {
+  field: { slot: 'top', name: 'Field Jacket', price: 250 },
+  denim: { slot: 'top', name: 'Denim Jacket', price: 300 },
+  // the owner's second lot (16 Dec 2026). whole: a dress, which goes on without jeans under it
+  plaid: { slot: 'top', name: 'Checked Jacket', price: 300 },
+  hoodie: { slot: 'top', name: 'Short-Sleeve Hoodie', price: 250 },
+  leopard: { slot: 'top', name: 'Leopard Dress & Fur', price: 500, whole: true },
+  dragon: { slot: 'top', name: 'Red Dragon Dress', price: 400, whole: true },
+  winter: { slot: 'top', name: 'Brown Winter Coat', price: 400 },
+  baggy: { slot: 'legs', name: 'Baggy Jeans', price: 250 },
+  jeans: { slot: 'legs', name: 'Belted Jeans', price: 200 },
+  beanie: { slot: 'head', name: 'Grey Beanie', price: 120 },
+  ribbed: { slot: 'head', name: 'Orange Beanie', price: 120 },
+  topi: { slot: 'head', name: 'Dhaka Topi', price: 150 },
+  balaclava: { slot: 'head', name: 'Balaclava', price: 150 },   // only for the runners the owner picked (16 Dec 2026): see FITS
+  snapback: { slot: 'head', name: 'Snapback Cap', price: 150 },   // everyone but Biralo Didi (owner's pick, 16 Dec 2026)
+  vans: { slot: 'feet', name: 'Blue Skate Shoes', price: 200 },   // for everyone (owner's pick, 16 Dec 2026)
+  paddy: { slot: 'head', name: 'Suede Flat Cap', price: 180 },
+  trail: { slot: 'feet', name: 'Trail Runners', price: 250 },   // for everyone
+  airlow: { slot: 'feet', name: 'Grey Low-Tops', price: 400, local: true },   // for everyone, but its maker allows no commercial use: it stays on this computer
+  whites: { slot: 'feet', name: 'White Sneakers', price: 250 },
+  jewel: { slot: 'feet', name: 'Gold Strap Heels', price: 350 },
+  redheel: { slot: 'feet', name: 'Red Platform Heels', price: 350 },
+  khukuri: { slot: 'belt', name: 'Khukuri', price: 200 },
+  selfie: { slot: 'hand', name: 'Selfie Stick', price: 250 },
+  hiphop: { slot: 'move', name: 'Hip Hop Dance', price: 400 },
+  taunt: { slot: 'move', name: 'Bring It On', price: 150 },
+  gesture: { slot: 'move', name: 'Come and Get Me', price: 150 },
+  neener: { slot: 'move', name: 'Neener Neener', price: 150, local: true },   // these five: a pack for non-commercial use only, so they too stay on this computer
+  shoulder: { slot: 'move', name: 'Shoulder Brush', price: 150, local: true },
+  boxer: { slot: 'move', name: "Boxer's Pride", price: 150, local: true },
+  cutit: { slot: 'move', name: 'Cut It Out', price: 150, local: true },
+  cantsee: { slot: 'move', name: "You Can't See Me", price: 150, local: true },
+};
+export const MOVES = Object.keys(CLOTHES).filter((c) => CLOTHES[c].slot === 'move');
+/** Which clothes suit which runner (checked by eye, one by one). `not`: ones an outfit of theirs doesn't go with. Moves are for everyone, unless `moves` lists the only ones they can do. */
+export const FOR_MEN = ['plaid', 'hoodie', 'paddy', 'whites'], FOR_WOMEN = ['leopard', 'dragon', 'winter', 'jewel', 'redheel'];   // (the owner's lists, 16 Dec 2026)
+const PICKED = ['balaclava', ...FOR_MEN, ...FOR_WOMEN];   // things only some runners get, named one by one below
+const ALL = Object.keys(CLOTHES).filter((c) => !PICKED.includes(c));
+export const FITS = {
+  majid: { wear: [...ALL, ...FOR_MEN] }, shila: { wear: [...ALL, ...FOR_WOMEN] }, biralo: { wear: [...ALL.filter((c) => c !== 'snapback'), ...FOR_WOMEN] },
+  hero: { wear: [...ALL, ...FOR_MEN], not: { classic: ['field', 'denim', 'plaid', 'hoodie', 'baggy', 'jeans', 'topi', 'khukuri'] } },   // his daura suruwal has its own skirt, sash and topi
+  baloon: { wear: ['beanie', 'ribbed', 'topi', 'snapback', 'paddy', 'vans', 'trail', 'airlow', 'whites'], moves: ['hiphop'] },   // (the scan's hands are joined, so only his feet can dance)
+  guddu: { wear: ['balaclava'], moves: [] },   // he never gets off the scooter; the balaclava goes over his head as he rides
+};
+export const clothesKey = (c) => 'wear:' + c;
+export const suits = (runner, outfit, c) => { const f = FITS[runner]; return !!(f && CLOTHES[c] && (CLOTHES[c].slot === 'move' ? f.moves || MOVES : f.wear).includes(c) && !((f.not || {})[outfit] || []).includes(c)); };
+/** What a runner has on over their outfit: { top, legs, head, belt }, only things that are owned and suit them. */
+export function wearing(s, runner, outfit = outfitOf(s, runner)) {
+  const on = {}, w = (s.wear && s.wear[runner]) || {};
+  for (const slot of Object.keys(SLOTS)) { const c = w[slot]; if (c && CLOTHES[c] && CLOTHES[c].slot === slot && s.owned.includes(clothesKey(c)) && suits(runner, outfit, c)) on[slot] = c; }
+  if (on.top && CLOTHES[on.top].whole) delete on.legs;
+  return on;
+}
 
 /** What an outfit is called in `save.owned`. Classic is everyone's and needs no key of its own. */
 export const outfitKey = (runner, id) => (id === 'classic' ? 'classic' : `${runner}:${id}`);
@@ -63,6 +121,9 @@ function refundRetired(s) {
 }
 export function migrateWardrobe(s, raw) {
   refundRetired(s);
+  const stick = s.owned.indexOf('selfie'); if (stick >= 0) s.owned[stick] = clothesKey('selfie');   // the Selfie Stick used to be an extra only Pablo carried
+  s.wear = {}; if (raw && raw.wear && typeof raw.wear === 'object') for (const r of Object.keys(raw.wear)) if (raw.wear[r] && typeof raw.wear[r] === 'object') { const w = {}; for (const k of Object.keys(SLOTS)) if (typeof raw.wear[r][k] === 'string') w[k] = raw.wear[r][k]; s.wear[r] = w; }
+  if (stick >= 0 && raw && raw.selfie) (s.wear.majid = s.wear.majid || {}).hand = 'selfie';
   s.outfits = {};
   if (raw && raw.outfits && typeof raw.outfits === 'object') {
     for (const r of Object.keys(raw.outfits)) if (typeof raw.outfits[r] === 'string') s.outfits[r] = raw.outfits[r];

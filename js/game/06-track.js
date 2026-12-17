@@ -3,7 +3,7 @@
 /* =====================================================================
    6. TRACK — recycled road tiles, roadside buildings, overheads
    ===================================================================== */
-const ROAD_GEO=new THREE.PlaneGeometry(7.2,TILE_LEN);
+const ROAD_GEO=new THREE.PlaneGeometry(7.2,TILE_LEN,1,6);   // in short lengths, so that the road can follow a bend (02-scene.js)
 const roadMats=ZONES.map(z=>new THREE.MeshPhongMaterial({map:roadTex[z.road],color:z.roadTint,shininess:6,specular:0x111111}));
 const swMats=ZONES.map(z=>new THREE.MeshPhongMaterial({map:swTex,color:z.sw,shininess:4,specular:0x0a0a0a}));
 const curbMat=lam(0x8c857a);
@@ -17,11 +17,13 @@ function boxesGeo(src,places){
   for(const p of parts){for(const i of p.index.array) idx.push(i+base); base+=p.attributes.position.count;}
   out.setIndex(idx); out.computeBoundingSphere(); return out;
 }
-const TILE_SW_GEO=boxesGeo(G_BOX,[[-4.8,0.125,0,2.4,0.25,TILE_LEN],[4.8,0.125,0,2.4,0.25,TILE_LEN]]);
+/** A long box cut across every few metres. */
+const LONG_BOX=new THREE.BoxGeometry(1,1,1,1,1,6);
+const TILE_SW_GEO=boxesGeo(LONG_BOX,[[-4.8,0.125,0,2.4,0.25,TILE_LEN],[4.8,0.125,0,2.4,0.25,TILE_LEN]]);
 /** The durbar squares have no pavement: their paving runs from the kerb right out to the old houses, 32 m either side. */
-const PLAZA_GEO=(()=>{const P=[],U=[],I=[]; for(const s of [-1,1]){const b=P.length/3, l=s<0?-32.4:3.6, r=s<0?-3.6:32.4; P.push(l,.25,TILE_LEN/2, r,.25,TILE_LEN/2, r,.25,-TILE_LEN/2, l,.25,-TILE_LEN/2); U.push(0,0,4,0,4,1,0,1); I.push(b,b+1,b+2,b,b+2,b+3);}
+const PLAZA_GEO=(()=>{const P=[],U=[],I=[]; for(const s of [-1,1])for(let j=0;j<6;j++){const b=P.length/3, l=s<0?-32.4:3.6, r=s<0?-3.6:32.4, z0=TILE_LEN*(.5-j/6), z1=z0-TILE_LEN/6; P.push(l,.25,z0, r,.25,z0, r,.25,z1, l,.25,z1); U.push(0,j/6,4,j/6,4,(j+1)/6,0,(j+1)/6); I.push(b,b+1,b+2,b,b+2,b+3);}
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeBoundingSphere(); return g;})();
-const TILE_CURB_GEO=boxesGeo(G_BOX,[[-3.62,0.15,0,0.16,0.3,TILE_LEN],[3.62,0.15,0,0.16,0.3,TILE_LEN]]);
+const TILE_CURB_GEO=boxesGeo(LONG_BOX,[[-3.62,0.15,0,0.16,0.3,TILE_LEN],[3.62,0.15,0,0.16,0.3,TILE_LEN]]);
 for(let i=0;i<N_TILES;i++){
   const g=new THREE.Group(); world.add(g);
   const road=new THREE.Mesh(ROAD_GEO,roadMats[0]); road.rotation.x=-Math.PI/2; g.add(road);
@@ -48,7 +50,7 @@ function decalGeo(key){
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
   g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3)); g.setIndex(I); g.computeBoundingSphere(); return g;
 }
-function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2);t.road.material=roadMats[z];
+function placeTile(t,d){t.d=d;const z=zoneAt(d+TILE_LEN/2), pq=quarterAt(d+TILE_LEN/2);t.road.material=roadMats[pq&&pq.q.road?Z[pq.q.road]:z];   // a quarter may have its own paving
   const key=ZONES[z].key, m=DECAL_MATS[key], open=key==='basantapur'||key==='patan'; t.sw.geometry=open?PLAZA_GEO:TILE_SW_GEO; t.sw.material=open?roadMats[z]:swMats[z]; t.dec.visible=!!m;
   if(m){t.dec.geometry.dispose(); t.dec.geometry=decalGeo(key); t.dec.material=m;}
 }
@@ -58,18 +60,18 @@ function miniMonkey(k,x,y,z,o){k.sph(0.18,0x7d6248,x,y+0.2,z,8,1,1.2,1);k.sph(0.
 const LEAF=[0x3d5c2c,0x4a6b34,0x55773b,0x36522a,0x5f8043];   // dusty city green
 /** A street tree: a leaning trunk that forks, and a loose crown of leaf clumps, lighter where the sun reaches. */
 function tree(k,x,y,z,s=1){
-  const a=rand(0,6.28), lx=Math.cos(a)*0.18*s, lz=Math.sin(a)*0.18*s; k.cyl(0.1*s,1.5*s,0x6a5544,x+lx*0.4,y+0.75*s,z+lz*0.4,6,lz*0.2,0,-lx*0.2,1.45); for(const d of [-1,1]) k.cyl(0.05*s,0.9*s,0x6a5544,x+lx+d*0.2*s,y+1.75*s,z+lz,5,0,0,-d*0.5);
-  for(let i=0;i<7;i++){const b=a+i*2.4, r=i?rand(0.45,0.72)*s:0, h=i===0?2.95:rand(1.95,2.75), c=h>2.5?LEAF[randi(2,4)]:LEAF[randi(0,2)]; k.sph(rand(0.46,0.62)*s,c,x+lx+Math.cos(b)*r,y+h*s,z+lz+Math.sin(b)*r,6,1.08,0.8,1.08);}
+  k.shade(x,y,z,2.3*s); const a=rand(0,6.28), lx=Math.cos(a)*0.18*s, lz=Math.sin(a)*0.18*s; k.cyl(0.1*s,1.5*s,0x6a5544,x+lx*0.4,y+0.75*s,z+lz*0.4,6,lz*0.2,0,-lx*0.2,1.45); for(const d of [-1,1]) k.cyl(0.05*s,0.9*s,0x6a5544,x+lx+d*0.2*s,y+1.75*s,z+lz,5,0,0,-d*0.5);
+  for(let i=0;i<7;i++){const b=a+i*2.4, r=i?rand(0.45,0.72)*s:0, h=i===0?2.95:rand(1.95,2.75), c=h>2.5?LEAF[randi(2,4)]:LEAF[randi(0,2)]; k.leaf(rand(0.46,0.62)*s,c,x+lx+Math.cos(b)*r,y+h*s,z+lz+Math.sin(b)*r,6,1.08,0.8,1.08);}
 }
+const PINE=[0x53703c,0x496636,0x5d7844,0x425c32];
 /** Chir pine, the pine of the Nagarjun forest: a long bare trunk and an open, light-green crown. */
-function pine(k,x,y,z,s=1){k.cyl(0.11*s,3.0*s,0x5a4030,x,y+1.5*s,z,5); k.cone(0.95*s,1.7*s,0x4e7a3a,x,y+3.4*s,z,7); k.cone(0.7*s,1.4*s,0x5a8a42,x,y+4.3*s,z,7); k.sph(0.55*s,0x4a7436,x+0.3*s,y+3.0*s,z,5,1,0.6,1);}
-/** Textured models (the Sketchfab trees with see-through needles and leaves, the scanned stone wall), placed while one slot
- *  is built and added as one mesh per model at the end of buildDecor; the hand-built pine(), tree() and a plain wall stand
- *  in until the models arrive. */
-let slotModels=null, slotPine='pine1', slotBroad='broadleaf1';   // one pine and one broadleaf kind per slot: at most two draw calls
-function pineAt(k,x,y,z,s=1){if(slotModels&&MODELS.pine1){slotModels.push([slotPine,x,y,z,rand(0,6.28),s]); return;} pine(k,x,y,z,s);}
-function broadleafAt(k,x,y,z,s=1){if(slotModels&&MODELS.broadleaf1){slotModels.push([slotBroad,x,y,z,rand(0,6.28),s]); return;} tree(k,x,y,z,s);}
-const SLOT_FIT={stonewall:{len:7.8,h:1.0,w:0.9,stretch:true},pine1:{h:6.2},pine2:{h:7.4},pine3:{h:5.4},broadleaf1:{h:5.6},broadleaf2:{h:6.4},broadleaf3:{h:5.0}};
+function pine(k,x,y,z,s=1){k.cyl(0.075*s,4.8*s,0xe0bfa0,x,y+2.4*s,z,6,0,0,0,2).as('bark'); k.add(G_PINE[randi(0,2)],pick(PINE),x,y,z,s*1.15,s,s*1.15,0,rand(0,6.28),0).as('leaf'); if(k.shade) k.shade(x,y,z,1.9*s);}
+/** Textured models (the scanned stone wall), placed while one slot is built and added as one mesh per model at the end of
+ *  buildDecor; a plain wall stands in until the model arrives. */
+let slotModels=null;
+function pineAt(k,x,y,z,s=1){pine(k,x,y,z,s*1.12);}
+function broadleafAt(k,x,y,z,s=1){tree(k,x,y,z,s*1.8);}
+const SLOT_FIT={stonewall:{len:7.8,h:1.0,w:0.9,stretch:true}};
 /** The dry-stone retaining wall below a hillside, its face on the building line: a real dry-stone wall (the Los Hitos scan,
  *  baked to a light relief and a photo texture), else a plain grey one. */
 function stoneWall(k,fx,o,z=0){
@@ -83,7 +85,7 @@ function addSlotModels(grp){
 }
 /** The green hillside where Raniban road has no house: a stone retaining wall, the slope rising away, pines and a broadleaf tree. */
 function hillside(k,side,fx,o,n,L=7.8){   // L: the slot's length (longer for the bus bay)
-  for(const z of L>7.8?[-(L-7.8)/2,(L-7.8)/2]:[0]) stoneWall(k,fx,o,z); k.box(6,1.0,L,0x6b7a3a,0,0.5,0); k.box(4.2,2.4,L,0x5f7436,side*0.9,1.2,0);
+  for(const z of L>7.8?[-(L-7.8)/2,(L-7.8)/2]:[0]) stoneWall(k,fx,o,z); for(const z of [-L/4,L/4]){k.box(6,1.0,L/2,0xb4c474,0,0.5,z).as('grass'); k.box(4.2,2.4,L/2,0xa4b86a,side*0.9,1.2,z).as('grass');} for(let j=0;j<4;j++) k.leaf(rand(.22,.42),LEAF[randi(0,4)],side*rand(-2.6,-1.3),1.1,rand(-L/2+.4,L/2-.4),0,1.2,.8,1.2);
   for(let j=0;j<n;j++){const px=rand(-1.6,2.6); pineAt(k,side*px,px>-1.1?2.4:1.0,rand(-L/2+0.6,L/2-0.6),rand(0.85,1.35));}
   broadleafAt(k,side*rand(-1,2),1.0,rand(-L/2+0.9,L/2-0.9),rand(0.9,1.2));
 }
@@ -103,7 +105,7 @@ function busStop(grp,k,fx,o,SW,put){
   const X=d=>fx+o*d, zc=2.15, POST=0x2e5a4a, ry=o>0?-Math.PI/2:Math.PI/2;
   if(!(put&&shelter(put,X(0.7),SW,zc,o))){   // else the tin-roofed one
     for(const pz of [0.6,3.7]){k.box(0.08,2.25,0.08,POST,X(1.0),SW+1.12,pz); k.box(0.08,2.45,0.08,POST,X(0.08),SW+1.22,pz);}
-    k.box(1.3,0.05,3.35,0x9aa3a8,X(0.55),SW+2.35,zc,0,0,-0.16*o); k.box(0.04,0.14,3.35,POST,X(1.18),SW+2.22,zc);}   // tin roof, sloping to the road
+    k.box(1.3,0.05,3.35,0xb4bcc0,X(0.55),SW+2.35,zc,0,0,-0.16*o).as('cgirust'); k.box(0.04,0.14,3.35,POST,X(1.18),SW+2.22,zc);}   // tin roof, sloping to the road
   k.box(0.42,0.06,2.6,0x2e6b8a,X(0.32),SW+0.46,zc); k.box(0.06,0.34,2.6,0x2e6b8a,X(0.1),SW+0.72,zc);   // a steel bench and its back rail
   for(const pz of [1.0,3.3]) k.box(0.36,0.44,0.05,0x3a3a3a,X(0.32),SW+0.22,pz);
   // the stand's name on a board on two tall posts at its near end, turned to face the oncoming runner
@@ -123,6 +125,7 @@ function busStop(grp,k,fx,o,SW,put){
 function ringStop(grp,k,fx,o,SW,put){
   const X=d=>fx+o*d, ry=o>0?-Math.PI/2:Math.PI/2;
   if(!shelter(put,X(0.7),SW,0.4,o)) return false;
+  for(let i=0;i<3;i++) k.box(7,.06,3,i%2?0x9a9080:0xa1978a,X(-3.4),.2,-3+i*3); for(let i=0;i<3;i++) k.leaf(rand(.5,.9),[0x4a6b34,0x55773b,0x3d5c2c][i],X(-1.6-i*1.3),.6,-2.6+i*2.3);   // the open ground behind it
   k.box(0.05,1.06,3.1,0xf4f4f4,X(1.4),SW+3.15,0.4); addSign(grp,'micro',X(1.44),SW+3.15,0.4,o); grp.userData.sign.scale.y=1.19; grp.userData.sign.updateMatrix();   // the board's 3:1, like Raniban's
   person(k,X(0.45),SW+0.3,rand(-0.4,1.2),pick(CLOTH),{h:1.25,ry});   // sitting in the shelter
   for(let j=randi(2,4);j>0;j--) person(k,X(rand(1.3,2.0)),SW,rand(-1.6,2.4),pick(CLOTH),{ry:pick([ry,0,Math.PI]),pack:Math.random()<0.4?pick(PACKS):undefined});
@@ -131,23 +134,21 @@ function ringStop(grp,k,fx,o,SW,put){
 }
 /** Nursery Chowk: an open nursery yard where a house would stand. A raised brick bed of flowers in bloom (Sketchfab's
  *  garden set), stepped shelves of potted plants under a green shade net, saplings in black bags, marigolds along the
- *  pavement, a gardener, and the chowk's name on a board that faces the runner. */
-function nurseryYard(grp,k,fx,o,SW){
+ *  pavement, and a gardener. */
+function nurseryYard(k,fx,o,SW){
   const X=d=>fx+o*d, NET=0x1f4a2a, POLE=0x5a4a3a;
   k.box(4.2,0.06,7.6,0x6e5a44,X(-2.0),SW+0.03,0);                                     // the yard: packed earth
-  k.box(2.0,1.3,7.8,0x5f7436,X(-5.0),0.65,0); for(let j=0;j<2;j++) pineAt(k,X(-5.2),1.3,rand(-3,3),rand(0.9,1.2));   // the hill behind
+  k.box(2.0,1.3,7.8,0xa4b86a,X(-5.0),0.65,0).as('grass'); for(let j=0;j<2;j++) pineAt(k,X(-5.2),1.3,rand(-3,3),rand(0.9,1.2));   // the hill behind
   if(MODELS.garden){k.box(2.3,0.3,2.3,0x9a4a2b,X(-1.6),SW+0.15,-1.4); k.box(2.16,0.04,2.16,0x4a3626,X(-1.6),SW+0.31,-1.4); k.model('garden',{w:2.1},X(-1.6),SW+0.32,-1.4,rand(0,6.28));}
   for(const [d,z] of [[-3.6,-3.5],[-3.6,3.5],[0.15,-3.5],[0.15,3.5]]) k.box(0.07,2.6,0.07,POLE,X(d),SW+1.3,z);
   k.box(3.8,0.025,7.1,NET,X(-1.72),SW+2.6,0);                                          // the shade net
   for(let i=0;i<3;i++){const d=-3.3+i*0.42, y=SW+0.3+i*0.32; k.box(0.4,0.06,3.0,0x8a6a4a,X(d),y,1.7);   // stepped plant shelves
     for(let z=0.35;z<3.1;z+=0.3){const r=rand(0.09,0.13); k.cyl(r,r*1.3,pick([0xa0522d,0x8b4a2b,0x2a2a2a]),X(d),y+0.03+r*0.65,z,7,0,0,0,0.75);
-      if(Math.random()<0.5){k.sph(r*1.15,0x3c7f33,X(d),y+r*1.9,z,6); k.sph(r*0.45,pick([0xff8c00,0xffb000,0xe91e63,0xffffff]),X(d),y+r*2.5,z,5);} else k.cone(r*0.9,r*3.6,0x2f6b2a,X(d),y+r*3.0,z,6);}}
+      if(Math.random()<0.5){k.leaf(r*1.15,0x3c7f33,X(d),y+r*1.9,z,6); k.sph(r*0.45,pick([0xff8c00,0xffb000,0xe91e63,0xffffff]),X(d),y+r*2.5,z,5);} else k.cone(r*0.9,r*3.6,0x2f6b2a,X(d),y+r*3.0,z,6);}}
   for(let i=0;i<7;i++){const d=rand(-1.2,-0.2), z=rand(0.6,3.2); k.cyl(0.11,0.24,0x1c1c1c,X(d),SW+0.12,z,7); k.cone(0.16,rand(0.7,1.1),0x3f7a34,X(d),SW+0.7,z,6);}   // saplings in black bags
-  for(let z=-3.3;z<3.4;z+=0.45){const r=rand(0.12,0.17); k.cyl(r,r*1.4,0xa0522d,X(1.2),SW+r*0.7,z,8,0,0,0,0.75); k.sph(r*1.15,0x3c7f33,X(1.2),SW+r*1.7,z,6);   // marigolds along the pavement
+  for(let z=-3.3;z<3.4;z+=0.45){const r=rand(0.12,0.17); k.cyl(r,r*1.4,0xa0522d,X(1.2),SW+r*0.7,z,8,0,0,0,0.75); k.leaf(r*1.15,0x3c7f33,X(1.2),SW+r*1.7,z,6);   // marigolds along the pavement
     for(let j=0;j<3;j++) k.sph(r*0.38,pick([0xff8c00,0xffb000,0xff6f00]),X(1.2)+rand(-r,r),SW+r*2.25,z+rand(-r,r),5);}
   person(k,X(-0.4),SW,-0.2,pick(CLOTH),{ry:o>0?Math.PI/2:-Math.PI/2}); if(Math.random()<0.6) person(k,X(0.6),SW,-2.6,pick(CLOTH),{woman:true,ry:Math.PI});
-  for(const d of [-1.55,3.25]) k.box(0.1,SW+4.4,0.1,POLE,X(d),(SW+4.4)/2,-3.8);           // the chowk's name board, at the yard's far end, facing the runner
-  k.box(4.86,1.62,0.05,0xf4f4f4,X(0.85),SW+3.75,-3.83); addSign(grp,'nchowk',X(0.85),SW+3.75,-3.79,o,true,0);
 }
 function dhungeDhara(k,fx,o,SW,spouts){
   const X=d=>fx+o*d, n=spouts||1;
@@ -164,7 +165,7 @@ function addSign(grp,set,x,y,z,o,big,ry){const s=new THREE.Mesh(big?SIGN_GEO_BIG
 // Face masks are common in Kathmandu, most of all on the dusty main roads
 const MASK_P={newroad:0.4,ring:0.5,asan:0.25,thamel:0.2,patan:0.15,basantapur:0.15};
 function buildDecor(zi,grp,side,idx){
-  const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={}; slotModels=[]; slotPine='pine'+randi(1,3); slotBroad='broadleaf'+randi(1,3);
+  const k=new Kit(),gk=new Kit(),fx=-side*3,o=-side,SW=0.25,key=ZONES[zi].key; grp.userData={}; slotModels=[];
   personMaskP=MASK_P[key]||0.1;
   // a photo-scanned model standing in the slot (own material, so not merged into the kit); false if it has not loaded
   const put=(id,fit,x,y,z,ry=0)=>{const m=MODELS[id]&&modelMesh(id,fit); if(!m) return false; m.position.set(x,y,z); m.rotation.y=ry; grp.add(m); return m;};
@@ -173,7 +174,7 @@ function buildDecor(zi,grp,side,idx){
     for(let i=0;i<n;i++) put('bmask',{h:0.44},x+o*0.07,SW+0.92+(i%2)*0.56,z+(Math.floor(i/2)-(cols-1)/2)*0.52,o*Math.PI/2);};
   if(key==='thamel'){
     k.box(0.1,2.1,3.4,0x2a1e18,fx+o*0.05,SW+1.05,0);
-    k.box(1.1,0.08,3.8,pick(BRIGHT),fx+o*0.55,SW+2.55,0,0,0,-0.25*o);
+    k.awning(fx+o*.02,fx+o*1.15,SW+2.72,0,3.8,pick(BRIGHT),idx%2?0xf2e8d4:0,.3);
     grp.userData.shop={fx,o,SW};   // the goods follow the sign, so they are added in configureSlot (06b-shops.js)
     addSign(grp,'thamel',fx+o*0.07,SW+3.05,0,o);
     if(idx%3===1) masks(fx+o*0.1,2.35,2);   // a curio shop's Bhairav masks beside the door
@@ -182,12 +183,12 @@ function buildDecor(zi,grp,side,idx){
     k.box(0.1,2.1,3.6,0x2a1e18,fx+o*0.05,SW+1.05,0);
     if(!(idx%4===3&&k.model('chiya',{w:2.0,h:2.5,ry:o*Math.PI/2},fx+o*1.1,SW,0))) grp.userData.shop={fx,o,SW,kinds:ASAN_KINDS};   // goods picked as the slot is placed (06b-shops.js)
     for(const pz of [-2.1,2.1]){k.sph(0.24,0xd4a72c,fx+o*0.4,SW+0.24,pz,10);k.cyl(0.09,0.14,0xc8951c,fx+o*0.4,SW+0.52,pz,8);}
-    k.box(1.8,0.05,3.4,pick([0xe8202a,0x1e4fd8,0xffd400,0x19c37d]),fx+o*1.1,SW+2.4,0,0,0,-0.12*o);
+    k.awning(fx+o*.2,fx+o*2.0,SW+2.56,0,3.4,pick([0xd8353a,0x2f62c8,0xeec23a,0x2fa56c,0xe8822a]),idx%3===1?0xf4ead6:0,.24);
     if(idx%8!==6) for(const pz of [-1.6,1.6]) k.box(0.06,2.4,0.06,0x5a3a1a,fx+o*1.9,SW+1.2,pz);   // no awning posts where the stupa stands
     for(let j=0;j<2;j++) person(k,fx+o*rand(1.9,2.3),SW,rand(0.5,2.3),pick(CLOTH));
     if(idx%8===6) chaitya(k,fx+o*1.4,SW,-2.7,1.2,idx%16===6?0xb0a898:0xe6e0d2);   // the old city's votive stupas
   } else if(key==='newroad'){
-    k.box(0.1,2.3,3.8,0x8fb8d0,fx+o*0.05,SW+1.15,0); k.box(0.12,0.12,3.9,0xc0c0c0,fx+o*0.07,SW+2.3,0);
+    for(const gz of [-1.27,0,1.27]) k.box(0.1,2.3,1.27,0xe6eef2,fx+o*0.05,SW+1.15,gz).as('glass'); k.box(0.12,0.12,3.9,0xc0c0c0,fx+o*0.07,SW+2.3,0);
     grp.userData.shop={fx,o,SW};   // goods follow the sign (06b-shops.js)
     for(let zz=-3.4;zz<=3.41;zz+=1.7) k.box(0.06,0.9,0.06,0x9e9e9e,fx+o*2.25,SW+0.45,zz);
     k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.9,0); k.box(0.06,0.06,7.4,0xbdbdbd,fx+o*2.25,SW+0.5,0);
@@ -257,24 +258,14 @@ function buildDecor(zi,grp,side,idx){
       k.box(0.22,0.2,0.22,0xd4a72c,cx,SW+0.9,cz);k.cone(0.12,0.45,0xd4a72c,cx,SW+1.2,cz,6);gk.sph(0.05,0xffb020,cx+o*0.38,SW+0.15,cz,5);}
   } else if(key==='raniban'){   // the hill road from Dhungedhara to Tin Dhara (owner's guide, 14 Dec 2026)
     const v=idx%8;
-    if(v===3&&side<0){   // a small Krishna temple in the shikhara style on a paved court, its bell at the gate, marigold and incense sellers (scenery: never smashed)
+    if(v===3&&side<0){ grp.userData.once=['krishna',520];   // a small Krishna temple in the shikhara style on a paved court, its bell at the gate, marigold and incense sellers (scenery: never smashed)
       grp.userData.open=true; k.box(5.8,0.3,7.6,0x9a9283,0,0.15,0); shikharaParts(k,0.62,-side*0.4,0);
       for(const pz of [-2.3,-1.5]) k.box(0.08,1.9,0.08,0x3b2314,fx+o*0.9,SW+0.95,pz);
       k.box(0.1,0.1,0.95,0x3b2314,fx+o*0.9,SW+1.9,-1.9); if(!k.model('bell',{h:0.4},fx+o*0.9,SW+1.45,-1.9)) k.sph(0.18,0xc8951c,fx+o*0.9,SW+1.6,-1.9,8);
       k.box(0.6,0.7,1.0,0x6b4220,fx+o*1.6,SW+0.35,1.8); for(let i=0;i<6;i++) k.sph(0.08,i%2?0xff8c00:0xffc107,fx+o*1.6+rand(-.2,.2),SW+0.78,1.8+rand(-.4,.4),5);
       visitor(k,fx+o*1.4,SW,0.6,o>0?-Math.PI/2:Math.PI/2,'devotee'); if(Math.random()<0.6) visitor(k,fx+o*2.0,SW,-0.6,pick([0,Math.PI]),'local');
       grp.userData.emit=new THREE.Vector3(fx+o*0.9,1.3,0);
-    } else if(v===3){   // a red gumba behind its compound wall: prayer wheels set in the wall, a gilded gate, a monk
-      grp.userData.open=true; const RED=0x9b2226;
-      k.box(0.4,2.3,7.6,RED,fx-o*0.2,1.15,0); k.box(0.44,0.22,7.6,0xf4f1e8,fx-o*0.2,2.4,0); k.box(0.46,0.12,7.6,0x3a2a6a,fx-o*0.2,2.55,0);
-      for(const pz of [-0.7,0.7]) k.box(0.5,3.0,0.4,RED,fx+o*0.05,1.5,pz); k.box(0.6,0.3,1.9,0xd4a72c,fx+o*0.05,3.1,0); k.box(0.42,2.2,1.0,0x5a1a1a,fx-o*0.15,1.1,0);
-      k.box(0.55,0.08,2.6,0x7a1f1f,fx+o*0.25,SW+1.65,-2.3); k.box(0.55,0.08,2.6,0x7a1f1f,fx+o*0.25,SW+1.65,2.3);
-      for(const pz of [-3.2,-2.7,-2.2,-1.7,1.7,2.2,2.7,3.2]){k.cyl(0.14,0.42,0xd4a72c,fx+o*0.18,SW+1.15,pz,10); k.cyl(0.03,0.62,0x3b2314,fx+o*0.18,SW+1.15,pz,4);}
-      k.box(5,5.2,5.8,0xa4282c,0,2.6,0); k.box(5.4,0.35,6.2,0x7a1f1f,0,5.35,0); k.box(5.1,0.4,5.9,0xf4f1e8,0,4.7,0);
-      for(const wz of [-1.8,0,1.8]){k.box(0.06,1.1,0.9,0xf4f1e8,fx-o*0.48,3.3,wz); k.box(0.07,0.9,0.7,0x1c1c1c,fx-o*0.47,3.3,wz);}
-      for(const cz of [-2.6,2.6]) k.cyl(0.14,0.8,0xd4a72c,fx-o*0.6,5.9,cz,8); k.cyl(0.35,0.08,0xd4a72c,0,5.65,0,10,Math.PI/2,0,0);
-      visitor(k,fx+o*1.3,SW,rand(-1.2,1.2),pick([0,Math.PI]),'monk'); grp.userData.emit=new THREE.Vector3(fx+o*0.4,1.6,0);
-    } else if(v===5&&side>0){   // a school gate: pillars and a board, children in winter uniform with bags, a yellow school van at the kerb
+    } else if(v===5&&side>0){ grp.userData.once=['school',620];   // a school gate: pillars and a board, children in winter uniform with bags, a yellow school van at the kerb
       grp.userData.open=true;
       for(const pz of [-2.6,2.6]) k.box(0.3,1.4,2.4,0xe8e0d0,fx-o*0.15,0.7,pz); for(const pz of [-1.4,1.4]) k.box(0.45,3.3,0.45,0xd8cfc0,fx+o*0.02,1.65,pz);
       k.box(0.3,0.25,3.2,0x1e4fd8,fx+o*0.02,3.35,0); addSign(grp,'school',fx+o*0.2,SW+2.75,0,o);
@@ -284,36 +275,36 @@ function buildDecor(zi,grp,side,idx){
       for(let j=randi(3,5);j>0;j--) person(k,fx+o*rand(0.5,1.2),SW,rand(0.2,3.2),pick(tops),{h:rand(1.0,1.35),bottom:pick([0x23305e,0x4a4a52]),pack:pick(PACKS),mask:false,ry:pick([0,Math.PI,o*Math.PI/2])});
       const vx=fx+o*1.6, vz=-2.0, Y=0xf2c200; k.box(1.55,1.35,3.6,Y,vx,SW+0.92,vz); k.box(1.57,0.42,3.0,0x2a3a4a,vx,SW+1.3,vz-0.05); k.box(1.57,0.1,3.62,0x1c1c1c,vx,SW+0.62,vz);
       k.box(1.5,0.5,0.05,0x2a3a4a,vx,SW+1.25,vz-1.81); for(const dz of [-1.2,1.2]) for(const dx of [-0.7,0.7]) k.cyl(0.3,0.2,0x1c1c1c,vx+dx,SW+0.3,vz+dz,10,0,0,Math.PI/2);
-    } else if(v===5&&busBaySlot(side,idx)&&MODELS.cbus){   // the bay just past the micro stand: a city bus at the head of the queue
+    } else if(v===5&&busBaySlot(side,idx)&&MODELS.cbus){ grp.userData.once=['bay',620];   // the bay just past the micro stand: a city bus at the head of the queue
       grp.userData.open=true; hillside(k,side,fx,o,randi(4,6),BUS_BAY); busBay(put,fx,o,SW);
-    } else if(v===4&&side<0&&idx<16){   // the micro stand, just past the Radha Krishna temple (owner's guide, 15 Dec 2026): a shelter cut into the hillside, a bench, people waiting, a microbus pulled in at the kerb
+    } else if(v===4&&side<0&&idx<16){ grp.userData.once=['micro',620];   // the micro stand, just past the Radha Krishna temple (owner's guide, 15 Dec 2026): a shelter cut into the hillside, a bench, people waiting, a microbus pulled in at the kerb
       grp.userData.open=true; hillside(k,side,fx,o,randi(2,3)); busStop(grp,k,fx,o,SW,put);
     } else if((v===5&&side<0)||(v===6&&side<0)||(v===7&&side>0)){   // a gap between the houses: the green hillside
       grp.userData.open=true; hillside(k,side,fx,o,randi(3,5));
       if(Math.random()<0.4&&MODELS.dog) k.model('dog',{len:0.85},fx+o*1.6,SW,rand(-2,2),rand(0,6));   // a street dog asleep on the warm pavement
-    } else if(v===2&&side>0){   // Nursery Chowk: a nursery yard in the gap between the houses
-      grp.userData.open=true; nurseryYard(grp,k,fx,o,SW);
-    } else if(v===7){   // a dhunge dhara below a house: the water spouts the chowk is named after
+    } else if(v===2&&side>0){   // a nursery yard in the gap between the houses (the chowk itself is in 06g-home.js)
+      grp.userData.open=true; grp.userData.once=['nursery',520]; nurseryYard(k,fx,o,SW);
+    } else if(v===7){ grp.userData.once=['dhara',520];   // a dhunge dhara below a house: the water spouts the chowk is named after
       dhungeDhara(k,fx,o,SW,1);
     } else if(v===1){   // a family house behind its gate: a painted metal gate, pots of flowers on the wall, a scooter
       k.box(0.25,1.5,7.6,0xe0d8c8,fx+o*0.12,SW+0.75,0); k.box(0.08,1.6,2.0,pick([0x2e5a7a,0x2e6b4a,0x7a1f1f]),fx+o*0.14,SW+0.8,0);
-      for(const pz of [-3.0,-2.0,2.0,3.0]){k.cyl(0.14,0.22,0xa0522d,fx+o*0.12,SW+1.62,pz,7); k.sph(0.16,0x3c7f33,fx+o*0.12,SW+1.82,pz,6); k.sph(0.06,0xff8c00,fx+o*0.12,SW+1.95,pz,5);}
+      for(const pz of [-3.0,-2.0,2.0,3.0]){k.cyl(0.14,0.22,0xa0522d,fx+o*0.12,SW+1.62,pz,7); k.leaf(0.16,0x3c7f33,fx+o*0.12,SW+1.82,pz,6); k.sph(0.06,0xff8c00,fx+o*0.12,SW+1.95,pz,5);}
       if(!k.model('scooter',{len:1.7,ry:Math.PI},fx+o*1.4,SW,-2.4)) bicycle(k,fx+o*1.4,SW,-2.4,0x1e4fd8);
       person(k,fx+o*rand(1.2,2.0),SW,rand(0.5,2.5),pick(CLOTH));
     } else {   // a shop below a house, its trade on the board; the goods match the sign (06b-shops.js)
-      k.box(0.1,2.1,3.4,0x2a1e18,fx+o*0.05,SW+1.05,0); k.box(1.0,0.05,3.7,pick([0x8a8f94,0x2e5a7a,0x9a9a9a]),fx+o*0.55,SW+2.48,0,0,0,-0.18*o);
+      k.box(0.1,2.1,3.4,0x2a1e18,fx+o*0.05,SW+1.05,0); k.box(1.0,0.05,3.7,pick([0xb0b6ba,0x5a86a6,0xc0b8ac]),fx+o*0.55,SW+2.48,0,0,0,-0.18*o).as('cgirust');
       grp.userData.shop={fx,o,SW}; addSign(grp,'raniban',fx+o*0.07,SW+2.95,0,o);
       if(Math.random()<0.5) person(k,fx+o*rand(1.6,2.2),SW,rand(-2.4,2.4),pick(CLOTH));
     }
   } else if(key==='nagarjun'){   // Tin Dhara and the edge of the Nagarjun forest: no more houses, pines and broadleaf trees above a dry-stone wall
     grp.userData.open=true; const v=idx%8;
     if(v===4&&side>0){   // Tin Dhara: three stone spouts in the wall, people queuing with jerry cans and water pots
-      stoneWall(k,fx,o); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0); for(let j=0;j<3;j++) pineAt(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
+      stoneWall(k,fx,o); k.box(6,1.0,7.8,0xb4c474,0,0.5,0).as('grass'); for(let j=0;j<3;j++) pineAt(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
       dhungeDhara(k,fx,o,SW,3); visitor(k,fx+o*2.2,SW,-2.4,0,'child'); person(k,fx+o*2.25,SW,-0.6,pick(CLOTH),{woman:true});
     } else if(v===2&&side<0){   // a chautari: a stone resting platform round a big pipal tree, people sitting in its shade
-      stoneWall(k,fx,o); k.box(6,1.0,7.8,0x6b7a3a,0,0.5,0);
+      stoneWall(k,fx,o); k.box(6,1.0,7.8,0xb4c474,0,0.5,0).as('grass');
       k.box(2.6,0.55,2.6,0x8a8174,fx+o*1.2,SW+0.27,0); k.box(2.7,0.08,2.7,0x9a9283,fx+o*1.2,SW+0.58,0);
-      k.cyl(0.35,3.6,0x6a5440,fx+o*1.2,SW+2.3,0,7); for(const [dx,dy,dz,r] of [[0,5.0,0,2.1],[0.8,4.4,1.0,1.5],[-0.7,4.6,-1.1,1.6]]) k.sph(r,0x3f7a34,fx+o*(1.2+dx),SW+dy,dz,7,1,0.75,1);
+      k.cyl(0.35,3.6,0x6a5440,fx+o*1.2,SW+2.3,0,7); for(const [dx,dy,dz,r] of [[0,5.0,0,2.1],[0.8,4.4,1.0,1.5],[-0.7,4.6,-1.1,1.6]]) k.leaf(r,0x3f7a34,fx+o*(1.2+dx),SW+dy,dz,7,1,0.75,1);
       for(const pz of [-0.9,0.8]) person(k,fx+o*1.9,SW+0.58,pz,pick(CLOTH),{h:1.2,ry:o>0?-Math.PI/2:Math.PI/2});
     } else{
       hillside(k,side,fx,o,randi(4,6));
@@ -334,7 +325,7 @@ function buildDecor(zi,grp,side,idx){
     if(!stop&&idx%3!==1){const bx=fx+o*1.75, bz=-2.2, n=randi(2,4); for(let r=0;r<n;r++) for(let c=0;c<3;c++) k.box(r%2?.9:.28,.2,r%2?.28:.9,[0xa85238,0x9a4630,0xb35c40][(r+c)%3],bx+(r%2?0:(c-1)*.3),SW+.1+r*.205,bz+(r%2?(c-1)*.3:0)); if(idx%2) k.cone(.75,.5,0xb5a78c,bx-o*.1,SW+.25,bz+1.5,9);}   // bricks and sand for the floor that will be built one day
     grp.userData.dust=true;
   }
-  grp.userData.kit=k.parts;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
+  grp.userData.kit=k.parts; grp.userData.shades=k.parts.shades;   // merged with the slot's roof and tank into one mesh each time the slot is placed (configureSlot)
   if(gk.parts.length) grp.add(grp.userData.glow=gk.build(VC_GLOW));
   addSlotModels(grp); slotModels=null;
   personMaskP=0.12;
@@ -424,14 +415,23 @@ function bankModel(){
   const k=new Kit(); k.box(BANK.depth+1.2,0.25,BANK.w+1.5,0xcfc6b6,0,0.125,0);   // its paved forecourt, level with the pavement
   BANK.g=new THREE.Group(); BANK.g.add(m,k.build(VC)); BANK.g.visible=false; world.add(BANK.g); return BANK.g;
 }
+/* The big pieces of Raniban's street (school, micro stand, nursery...) come round with their slot every 170 m or less.
+   Shown every time they made the road look like a loop, so each is shown once in so many metres (userData.once: [name, m])
+   and an ordinary house stands there the other times. */
+const ONCE={};
+function onceUsed(s,zi,d){
+  const q=s.zg[zi]&&s.zg[zi].userData.once; if(!q) return false; const [id,far]=q, with_=id==='bay'&&d-ONCE.micro<24;   // the bus waits in the bay just past the stand it belongs to
+  if(ONCE[id]!==undefined&&d-ONCE[id]<far||id==='bay'&&!with_||!with_&&Math.abs(d-ONCE.any)<52||landmarkGap(s.side,d).R<38) return true;   // never two close together, nor in front of a landmark
+  ONCE[id]=ONCE.any=d; return false;}
 function configureSlot(s,d){
   s.d=d; planSlot(s,d); let z=zoneAt(d+s.len/2);
-  if(ZONES[z].key==='raniban'&&busBaySlot(s.side,s.index)&&MODELS.cbus){s.len=BUS_BAY; s.c=BUS_BAY/2; z=zoneAt(d+s.len/2);}   // room for the bus at the micro stand
-  const key=ZONES[z].key; s.zone=z;
   const empty=!!s.lm||s.tight;   // a landmark's own stretch of the street, or a sliver of a slot: no shop, no people
+  if(!empty) ensureDecor(s,z); const used=!empty&&onceUsed(s,z,d);
+  if(!empty&&!used&&ZONES[z].key==='raniban'&&busBaySlot(s.side,s.index)&&MODELS.cbus){s.len=BUS_BAY; s.c=BUS_BAY/2; z=zoneAt(d+s.len/2);}   // room for the bus at the micro stand
+  const key=ZONES[z].key; s.zone=z;
   if(!empty) ensureDecor(s,z);
-  for(let i=0;i<s.zg.length;i++) if(s.zg[i]) s.zg[i].visible=i===z&&!empty;
-  const ud=empty?{kit:[]}:s.zg[z].userData;
+  for(let i=0;i<s.zg.length;i++) if(s.zg[i]) s.zg[i].visible=i===z&&!empty&&!used;
+  const ud=empty||used?{kit:[]}:s.zg[z].userData;
   if(ud.sign) ud.sign.material=pick(SIGN_MATS[ud.signSet]);
   // Thamel at night (the tour's last stage): many shops are shuttered, the rest are bars, dohori, sekuwa and momo
   let nk=null, neon=0;
@@ -450,14 +450,16 @@ function configureSlot(s,d){
   let showB=s.lm?false:key==='boudha'?s.side<0:key==='ring'?Math.random()<0.8:key==='raniban'?!ud.open:!!STREET[sid]||!!SQUARES[sid];   // the right side of the kora is open to the stupa (13-lighting.js)
   const bs=key==='newroad'&&s.side===BANK.side&&bankSpan(s.d+s.len/2), atBank=bs&&s.d<bs[1]&&s.d+s.len>bs[0]&&bankModel();
   if(atBank){BANK.d=bs[0]; showB=false; if(s.zg[z]) s.zg[z].visible=false; nk='shut';}   // cleared for the bank: no building, no shop
-  const k=new Kit(), done=atBank||empty?[]:[bandh&&ud.vendor?ud.quiet||(ud.quiet=mergeParts(ud.kit.filter((p,i)=>i<ud.vendor[0]||i>=ud.vendor[1]))):ud.whole||(ud.whole=mergeParts(ud.kit))];   // the place's own things never change, so they are joined up once
+  const k=new Kit(), done=atBank||empty?[]:[bandh&&ud.vendor?ud.quiet||(ud.quiet=partsGeometry(ud.kit.filter((p,i)=>i<ud.vendor[0]||i>=ud.vendor[1]))):ud.whole||(ud.whole=partsGeometry(ud.kit))];   // the place's own things never change, so they are joined up once
   if(ud.glow) ud.glow.visible=!bandh&&!atBank;
   const gk=new Kit();
+  if(ud.shop&&!atBank) k.shade(ud.shop.fx+ud.shop.o*.5,ud.shop.SW,0,2.3,5);   // the dark foot of the shop front
   if(ud.shop&&!atBank) shopGoods(k,nk||(ud.shop.kinds?pick(ud.shop.kinds):SIGN_KIND.get(ud.sign.material)),ud.shop,nk?gk:null,neon);
   s.signs=buildHouses(s,k,showB?sid:'',!!ud.shop&&!atBank);
-  if(showB&&!empty) streetLife(s,k,sid);
-  if(!atBank) streetCables(s,k,sid,!!s.lm);
+  herdFree(s); if(showB&&!empty){streetLife(s,k,sid); herdPlace(s,k);}
+  if(!atBank&&s.lm!==ROOFED) streetCables(s,k,sid,!!s.lm);
   if(ud.sign&&!atBank){const q=ud.sign, p=q.geometry.parameters; s.signs.push({m:q.material,w:p.width,h:p.height,x:q.position.x,y:q.position.y,z:q.position.z,ry:q.rotation.y});}
+  s.shades=k.parts.shades.concat(atBank||empty||!ud.shades?[]:ud.shades);
   s.vc.geometry.dispose(); s.vc.geometry=slotGeometry(done.filter(g=>g.index&&g.index.count),k.parts); s.vc.visible=s.vc.geometry.index.count>0;
   s.glow.geometry.dispose(); s.glow.geometry=gk.parts.length?mergeParts(gk.parts):new THREE.BufferGeometry(); s.glow.visible=gk.parts.length>0;
   if(empty||atBank) s.nk='shut';   // nothing here to stand a butter lamp on
@@ -516,12 +518,14 @@ function flagPlace(d){return FLAG_PLACES.has(TOUR[stageAt(d)].id);}
 function placeOverhead(o,d){
   o.d=d; const key=ZONES[zoneAt(d)].key, tihar=fest&&fest.type==='tihar', fp=flagPlace(d);
   o.fl.geometry=tihar?pick(MARI_GEOS):o.flagGeo; o.fl.material=tihar?FLAG_MAT:LUNGTA_MAT;   // marigold garlands are plain vertex colour
+  if(quarterAt(d)){o.fl.visible=!!tihar; o.wires.visible=false; o.g.position.y=6.9; return;}   // a quarter is dressed in its own way (06f-quarters.js)
   const flagP=key==='thamel'?0.75:key==='raniban'?0.4:key==='nagarjun'?0.5:key==='ring'?0.1:1, wireP=key==='thamel'||key==='raniban'||key==='ring'?0.45:key==='nagarjun'?0:0.3;   // most of the tangle runs along the kerb (streetCables)
   o.fl.visible=tihar||(fp&&(fest&&fest.type==='losar'||Math.random()<flagP));   // at Losar every string of flags is up; Tihar marigold garlands go up everywhere
   o.wires.visible=!NO_WIRES.has(key)&&Math.random()<(fp?wireP:.6);
   o.g.position.y=rand(5.6,6.9); o.g.rotation.y=rand(-0.12,0.12);
 }
 function resetTrack(){
+  for(const q in ONCE) delete ONCE[q];
   BANK.d=-1e9;
   tiles.forEach((t,i)=>placeTile(t,dist-TILE_LEN+i*TILE_LEN));
   nextSlotD[0]=nextSlotD[1]=dist-14;
@@ -535,9 +539,10 @@ function updateTrack(t){
     if(s.d+s.len<dist-14){const si=s.side<0?0:1;configureSlot(s,nextSlotD[si]);nextSlotD[si]+=s.len;}
     s.g.position.set(s.side*9,0,-(s.d+s.c-dist));
     if(s.waver){const w=s.waver,near=(s.d+s.c-dist)<26;w.arm.rotation.z=near?2.5+Math.sin(t*9+w.ph)*0.4:0.1;}
+    if(s.cows) herdMove(s,t);
     if(s.club){const c=s.club, near=(s.d-dist)<40; c.ball.rotation.y=t*1.3;   // dancers (15k triangles each) only when you are close enough to see them
       for(let j=0;j<c.ds.length;j++){const p=c.ds[j]; p.visible=near; if(near) p.userData.play(t/2.37+c.ph+j*0.37);}}
   }
-  updateSights(); updateSignInstances(); updateCandles();
+  updateSights(); updateQuarters(); updateSignInstances(); updateCandles();
   for(const o of overheads){if(o.d<dist-10){placeOverhead(o,nextOverD);nextOverD+=rand(16,26);}o.g.position.z=-(o.d-dist);o.fl.rotation.x=Math.sin(t*1.7+o.phase)*0.14;}
 }

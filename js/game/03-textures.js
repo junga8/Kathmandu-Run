@@ -173,7 +173,6 @@ const SIGN_SETS={
   school:[['विद्यालय · SCHOOL','#1e4fd8','#ffffff']],
   // Raniban's two landmarks (owner's guide): the microbus stand and Nursery Chowk, on boards that face the runner
   micro:[['माइक्रोबस बिसौनी · MICRO STATION','#1e4fd8','#ffffff']],
-  nchowk:[['नर्सरी चोक · NURSERY CHOWK','#2e7d32','#ffffff']],
   // Thamel after dark: what stays open (bars, dohori, sekuwa and momo), lettered like neon on a dark board
   thamelNight:[['LIVE MUSIC','#12061c','#ff3df0'],['HAPPY HOUR','#04121c','#3de8ff'],['ROOFTOP BAR','#140a02','#ffb020'],['दोहोरी साँझ','#1c0404','#ff4848'],
     ['सेकुवा कर्नर','#1c0a02','#ff7a1a'],['MOMO & THUKPA','#1c0606','#ffd400'],['DJ NIGHT','#0a0618','#7cff4a']],
@@ -195,7 +194,7 @@ const SIGN_SETS={
   lane:[['सुन चाँदी पसल','#3b0f14','#ffd400'],['WATCH CENTRE','#161616','#e8c87a'],['SHOE CENTRE','#b01c24','#ffffff'],['OPTICALS','#0a6a7a','#ffffff'],['CAMERA REPAIR','#222222','#ffd400'],['TEA & SPICES','#2e5a2e','#f4e8b0'],['SOUVENIRS','#8a4a1a','#fff2c8']],
 };
 /** Each kind of board's size in the sheet, in pixels: shop fronts 244 x 72, upper-floor boards 196 x 52, hanging boards 112 x 141. */
-const SIGN_PX={ring:[328,110],micro:[330,110],nchowk:[330,110],wall:[232,141],blade:[112,141],bladeNight:[112,141],bladeCity:[112,141],study:[196,52],asan:[196,52],suburb:[196,52],kora:[196,52],lane:[196,52]};
+const SIGN_PX={ring:[328,110],micro:[330,110],wall:[232,141],blade:[112,141],bladeNight:[112,141],bladeCity:[112,141],study:[196,52],asan:[196,52],suburb:[196,52],kora:[196,52],lane:[196,52]};
 const NEON_SIGN_MATS=[], NEON_COL=new Map(), SIGN_OFF=new Map();   // night signs glow brighter than day ones, and go dark in a power cut
 /* Shop signs are all painted into one texture (an atlas) and drawn as instances, three draw calls for every sign on
    the street (see SIGN_INST in 06-track.js). SIGN_MATS[set][i] is a key that stands for one sign: SIGN_RECT says where

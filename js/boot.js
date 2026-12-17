@@ -22,8 +22,8 @@
       navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
     }
   };
-  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '05b-houses', '06-track', '06b-shops', '06c-landmarks', '06d-street', '06e-landmarks', '07-runner', '08-monkeys', '08a-moves', '08b-street',
-    '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '17b-levels', '18-loop'];
+  var GAME = ['01-base', '02-scene', '03-textures', '04-kit', '04b-models', '05-sky', '05b-houses', '06-track', '06b-shops', '06c-landmarks', '06d-street', '06e-landmarks', '06f-quarters', '06g-home', '06h-water', '06i-rivers', '07-runner', '08-monkeys', '08a-moves', '08b-street',
+    '09-obstacles', '10-momos', '11-powerups', '12-fx', '13-lighting', '14-audio', '15-ui', '16-input', '17-flow', '17b-levels', '17c-selfie', '18-loop'];
   // Every script carries the page's version (?v= on this file's tag in index.html, the same number as CACHE in sw.js),
   // so a phone that still holds an older release can never run old scripts in a new page, or the other way round.
   var V = (/\?v=\w+/.exec((document.currentScript || {}).src) || [''])[0];
@@ -47,20 +47,23 @@
 
   // Sketchfab models (CC-BY, see js/game/04b-models.js). Fetched alongside the core; a model that fails
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
-  var MODEL_IDS = ['dhara', 'stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'rajulo', 'topi', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'puffy', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'lama', 'guddu', 'baloon', 'pine1', 'pine2', 'pine3', 'broadleaf1', 'broadleaf2', 'broadleaf3', 'garden', 'stonewall',
-    'singha', 'dzong', 'shikhar', 'horse', 'masjid', 'pinge', 'gbuddha', 'pavilion', 'lion', 'chaitya2', 'ganesh', 'kothi', 'cycle', 'gai', 'bike', 'fruit', 'pigeon', 'crow', 'atr'];
-  var MODEL_TEX = { bank: 1, puffy: 1, cbus: 1, stop3: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
-    pine1: 'pine.png', pine2: 'pine.png', pine3: 'pine.png', broadleaf1: 'broadleaf.png', broadleaf2: 'broadleaf.png', broadleaf3: 'broadleaf.png', stonewall: 1 };   // a name: a shared texture (PNG: see-through leaves)
+  var MODEL_IDS = ['dhara', 'stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'rajulo', 'topi', 'beanie', 'beanie2', 'balaclava', 'snapback', 'vans', 'trail', 'whites', 'jewel', 'redheel', 'paddy', 'khukuri', 'selfie', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'labdog', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'guddu', 'baloon', 'garden', 'stonewall',
+    'singha', 'dzong', 'shikhar', 'horse', 'masjid', 'pinge', 'gbuddha', 'hiti', 'pavilion', 'lion', 'chaitya2', 'ganesh', 'kothi', 'cycle', 'gaiya', 'bike', 'fruit', 'pigeon', 'crow', 'atr',
+    'archbridge', 'redbridge', 'plankbridge', 'pier', 'villa', 'steps', 'column', 'irondoor', 'armydoor', 'tcan', 'pallet', 'paverpile'];
+  var MODEL_TEX = { archbridge: 1, bank: 1, labdog: 1, cbus: 1, stop3: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
+    stonewall: 1 };   // a name instead of 1: a texture shared with other models
   window.KD_MODEL_DATA = {};
   // Extra runners kept only on this computer: local/runners.json (git-ignored, so never published). Read only when the
-  // game is opened from localhost; the public site never asks for it. Used in js/game/07-runner.js.
+  // game is opened from localhost; the public site never asks for it. Used in js/game/07-runner.js. `runs` in it: captured runs whose licence keeps them here too.
   var LOCAL = window.KD_LOCAL = {};
   var localRunners = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? Promise.resolve() :
-    fetch('local/runners.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { for (var k in j) LOCAL[k] = j[k]; }).catch(function () {});
+    fetch('local/runners.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { window.KD_RUNS = j.runs; delete j.runs; for (var k in j) LOCAL[k] = j[k]; }).catch(function () {});
+  var WEAR_PIC = { plaid: 1, leopard: 1, dragon: 1, winter: 1 };   // clothes with a fine pattern wear their own picture, one for every body (tools/garments.mjs)
   function loadModel(id) {
-    var buf = fetch((LOCAL[id] ? 'local/' : 'assets/models/') + id + '.kdm').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
-    var img = !MODEL_TEX[id] ? Promise.resolve(null) : new Promise(function (ok, no) {
-      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = 'assets/models/' + (typeof MODEL_TEX[id] === 'string' ? MODEL_TEX[id] : id + '.jpg');
+    var worn = /wear\/([a-z]+)-/.exec(id), tex = worn ? (WEAR_PIC[worn[1]] ? 'wear/' + worn[1] + '.jpg' : 0) : MODEL_TEX[id];
+    var buf = fetch((id.indexOf('/') > 0 ? id : (LOCAL[id] ? 'local/' : 'assets/models/') + id) + '.kdm').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    var img = !tex ? Promise.resolve(null) : new Promise(function (ok, no) {
+      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = 'assets/models/' + (typeof tex === 'string' ? tex : id + '.jpg');
     });
     return Promise.all([buf, img]).then(function (r) { window.KD_MODEL_DATA[id] = { buf: r[0], img: r[1] }; }).catch(function () {});
   }
@@ -68,10 +71,10 @@
     MODEL_IDS = MODEL_IDS.concat(Object.keys(LOCAL));
     // First wave: models the game reads while starting up (runners, chasing monkeys and dogs, the pet).
     // Everything else (temples, vehicles, animals) loads after the title is up: see loadLateModels() in 04b-models.js.
-    var FIRST = ['topi', 'monkey', 'dog', 'puffy', 'people', 'topip'];
+    var FIRST = ['topi', 'monkey', 'dog', 'labdog', 'people', 'topip'];
     try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
       var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
-      var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', lama: 'lama', guddu: 'guddu', baloon: 'baloon' };   // runners built from a model (Guddu's has no skeleton: he rides)
+      var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', guddu: 'guddu', baloon: 'baloon' };   // runners built from a model (Guddu's has no skeleton: he rides)
       FIRST.push(RIG[saved.runner] || (LOCAL[saved.runner] ? saved.runner : 'majid'));   // new players (and removed runners) start as Majid
       if (saved.runner === 'biralo') FIRST.push('biralo_jacket');   // her leather jacket, so it doesn't pop on late
     } catch (e) { FIRST.push('majid'); }
@@ -86,7 +89,7 @@
   Promise.all([import('./core/index.js' + V), models]).then(function (res) {
     var core = res[0];
     window.KDCore = core;
-    for (var id in LOCAL) core.WARDROBE[id] = { classic: { name: LOCAL[id].outfit, price: 0, look: { orig: true } } };
+    for (var id in LOCAL) { core.WARDROBE[id] = { classic: { name: LOCAL[id].outfit, price: 0, look: { orig: true } } }; core.FITS[id] = LOCAL[id].fits || { wear: [] }; }
     var loaded = 0;
     GAME.forEach(function (name) {
       var s = document.createElement('script');

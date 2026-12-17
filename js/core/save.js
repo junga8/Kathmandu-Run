@@ -21,8 +21,11 @@ const DEFAULTS = {
   best: 0, bank: 0, bill: 1,
   runner: 'majid', outfit: 'classic', owned: ['classic'],   // outfit: the shared outfit of older saves (read only by the migration)
   outfits: {},                                 // each runner's outfit: { hero: 'disco', biralo: 'jacket' } (see wardrobe.js)
-  pet: false, selfie: false, tut: false,
+  wear: {},                                    // shared clothes each runner has on: { majid: { top: 'denim', head: 'beanie' } } (see wardrobe.js)
+  pet: false, lab: false, trot: false, tut: false,   // pet: Puffy runs along; lab: the Labrador puppy does; trot: the street dog
   missions: { prog: {}, done: [] },
+  mixed: false,                                // places unlocked the old way have been carried over (the route is now shuffled)
+  met: {},                                     // how often each tip has been given during a run: { police: 3 } (see TELL in js/game/15-ui.js)
   levels: {},                                  // per-level best: { stars, score, time }
   sights: [],                                  // the city's landmarks you have run past (ids, js/game/06c-landmarks.js)
   set: {
@@ -60,6 +63,7 @@ export function migrate(raw, legacyBest = 0) {
       if (Array.isArray(raw.missions.done)) s.missions.done = raw.missions.done.filter((x) => typeof x === 'string');
     }
     if (raw.levels && typeof raw.levels === 'object') s.levels = { ...raw.levels };
+    if (raw.met && typeof raw.met === 'object') for (const k of Object.keys(raw.met)) if (raw.met[k] > 0) s.met[k] = raw.met[k] | 0;
     if (raw.set && raw.set.keys && typeof raw.set.keys === 'object') {
       for (const a of Object.keys(DEFAULT_KEYS)) {
         const k = raw.set.keys[a];

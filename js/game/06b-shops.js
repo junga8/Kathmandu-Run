@@ -151,9 +151,9 @@ function shopGoods(k,kind,s,gk,neon){
     if(bed){k.box(1.5,0.26,1.5,0x9a4a2b,X(1.0),SW+0.13,bz); k.box(1.38,0.04,1.38,0x4a3626,X(1.0),SW+0.27,bz); k.model('garden',{w:1.36},X(1.0),SW+0.28,bz,rand(0,6.28));}
     for(let i=0;i<(bed?6:10);i++){const px=X(rand(0.35,1.7)), pz=bed?rand(0.25,1.7):rand(-1.7,1.7), r=rand(0.12,0.2), t=Math.random();
       k.cyl(r,r*1.4,pick([0xa0522d,0x8b4a2b,0x2a2a2a]),px,SW+r*0.7,pz,8,0,0,0,0.75);
-      if(t<0.45){k.sph(r*1.2,0x3c7f33,px,SW+r*1.7,pz,6); for(let j=0;j<4;j++) k.sph(r*0.35,pick([0xff8c00,0xffb000,0xff6f00]),px+rand(-r,r),SW+r*2.2,pz+rand(-r,r),5);}   // marigolds
+      if(t<0.45){k.leaf(r*1.2,0x3c7f33,px,SW+r*1.7,pz,6); for(let j=0;j<4;j++) k.sph(r*0.35,pick([0xff8c00,0xffb000,0xff6f00]),px+rand(-r,r),SW+r*2.2,pz+rand(-r,r),5);}   // marigolds
       else if(t<0.7) k.cone(r*0.9,r*4,0x2f6b2a,px,SW+r*3.4,pz,6);
-      else{k.sph(r*1.3,0x4a8a3a,px,SW+r*1.8,pz,6); k.sph(r*0.4,pick([0xe91e63,0xffffff,0xd81b60]),px,SW+r*2.7,pz,5);}}
+      else{k.leaf(r*1.3,0x4a8a3a,px,SW+r*1.8,pz,6); k.sph(r*0.4,pick([0xe91e63,0xffffff,0xd81b60]),px,SW+r*2.7,pz,5);}}
     k.box(1.9,0.03,3.6,0x1f4a2a,X(1.0),SW+2.3,0); for(const z of [-1.7,1.7]) k.box(0.05,2.3,0.05,0x5a4a3a,X(1.9),SW+1.15,z);
   } else if(kind==='dahi'){   // milk and curd: a white counter of clay pots of curd, steel milk cans on the step, a glass-fronted fridge
     k.box(0.5,0.9,1.8,0xe8e8e8,X(0.45),SW+0.45,-0.5);
@@ -211,7 +211,7 @@ function shopGoods(k,kind,s,gk,neon){
     for(let z=-1.6;z<=1.61;z+=0.4) gk.sph(0.04,0xffd890,X(1.0),SW+2.32+Math.cos(z*1.9)*0.05,z,5);
   } else if(kind==='guest'){ // guest house: glass doors, plants in pots, a bench
     k.box(0.05,2.0,1.6,0x6f8fa0,X(0.13),SW+1.0,0); k.box(0.06,2.0,0.05,0x3a3a3a,X(0.14),SW+1.0,0);
-    for(const z of [-1.3,1.3]){k.cyl(0.18,0.34,0xb5562e,X(0.45),SW+0.17,z,8,0,0,0,0.75); k.sph(0.3,0x3c7f33,X(0.45),SW+0.55,z,7);}
+    for(const z of [-1.3,1.3]){k.cyl(0.18,0.34,0xb5562e,X(0.45),SW+0.17,z,8,0,0,0,0.75); k.leaf(0.3,0x3c7f33,X(0.45),SW+0.55,z,7);}
     k.box(0.36,0.06,1.0,0x6b4a2a,X(0.5),SW+0.44,0.0); for(const z of [-0.4,0.4]) k.box(0.3,0.42,0.06,0x5a3e2a,X(0.5),SW+0.21,z);
   }
 }
@@ -220,7 +220,7 @@ function shopGoods(k,kind,s,gk,neon){
 function tyreStall(k,fx,o,SW){
   const X=d=>fx+o*d;
   for(const [x,z] of [[0.3,-1.6],[0.3,1.6],[1.9,-1.6],[1.9,1.6]]) k.box(0.08,2.3,0.08,0x5a4a3a,X(x),SW+1.15,z);
-  k.box(1.9,0.04,3.6,0x8a8f94,X(1.1),SW+2.35,0,0,0,-0.08*o);   // corrugated tin roof
+  k.box(1.9,0.04,3.6,0xb4babe,X(1.1),SW+2.35,0,0,0,-0.08*o).as('cgirust');   // corrugated tin roof
   for(let z=-1.6;z<=1.61;z+=0.2) k.box(1.9,0.03,0.04,0x6e7378,X(1.1),SW+2.38,z,0,0,-0.08*o);
   for(let i=0;i<3;i++){let y=SW; const z=-1.1+i*0.75; for(let j=0;j<randi(3,6);j++){k.cyl(0.32,0.2,0x1c1c1c,X(0.55),y+0.1,z,8); k.cyl(0.18,0.21,0x3a3a3a,X(0.55),y+0.1,z,6); y+=0.2;}}
   for(let z=-0.8;z<=0.81;z+=0.8) k.tor(0.22,0.025,0x2a2a2a,X(0.3),SW+1.75,z,0,Math.PI/2,0);   // inner tubes on a nail

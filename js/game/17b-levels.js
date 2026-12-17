@@ -8,7 +8,7 @@ const LEVELS=[
   {id:'thamel',n:1,name:'Thamel Nights',np:'ठमेल',zone:'thamel',len:1400,tod:0.8,speed:15,playable:true,mech:'blackout',
    desc:'Neon signs, backpacker alleys, and the power keeps cutting out.',tip:'Blackout! Listen: obstacles click on the side they are on.',x:186,y:110},
   {id:'asan',n:2,name:'Asan Bazaar',np:'असन',zone:'asan',len:1400,tod:0.2,speed:15,playable:true,mech:'asan',
-   desc:'A morning market: namlo porters sway across the lanes to the beat of the madal.',tip:'Porters sway on the beat. Wait for the drum, then slip past.',x:240,y:142},
+   desc:'The old market: namlo porters sway across the lanes to the beat of the madal.',tip:'Porters sway on the beat. Wait for the drum, then slip past.',x:240,y:142},
   {id:'putali',n:3,name:'Putalisadak',np:'पुतलीसडक',zone:'newroad',len:1500,tod:0.4,speed:16,playable:true,mech:'putali',
    desc:'Coaching-centre flyers everywhere and shop shutters rolling up and down.',tip:'Shutters roll up and down: run through when open, slide when half way.',x:276,y:112},
   {id:'kalanki',n:4,name:'Kalanki Jam',np:'कलंकी',zone:'ring',len:1600,tod:0.32,speed:16,playable:true,mech:'kalanki',
@@ -16,13 +16,13 @@ const LEVELS=[
   {id:'patan',n:5,name:'Patan Durbar Square',np:'पाटन',zone:'patan',len:1600,tod:0.46,speed:16,playable:true,mech:'patan',
    desc:'Up the temple steps and across the Newari rooftops, with the street below full of stalls.',tip:'Take the stone steps up and run along the rooftops. Jump the gaps!',x:214,y:222},
   {id:'dharahara',n:6,name:'Sundhara & Dharahara',np:'धरहरा',zone:'newroad',len:1600,tod:0.6,speed:16,playable:true,mech:'dharahara',
-   desc:'Stone water spouts to refresh you, then the long climb up the white tower.',tip:'Run through a stone spout\'s spray to get a life back.',x:200,y:178},
+   desc:'Stone water spouts to refresh you, then the long climb up the white tower.',tip:'Run through a stone spout: fresh water is worth 100 points.',x:200,y:178},
   {id:'samakhusi',n:7,name:'Samakhusi Lanes',np:'सामाखुसी',zone:'thamel',len:1600,tod:0.12,speed:17,playable:true,mech:'samakhusi',
    desc:'Washing lines across the lanes, water tanks on stands, and street dogs that chase.',tip:'Slide under the washing lines. Ramps lead up onto the water tanks.',x:184,y:64},
   {id:'swayambhu',n:8,name:'Swayambhu Stairs',np:'स्वयम्भू',zone:'swayambhu',len:1500,tod:0.54,speed:15,playable:true,mech:'swayambhu',
-   desc:'From the jammed road at the foot of the hill, a sunset climb past thieving monkeys, prayer-flag springs and prayer wheels.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
+   desc:'Food stalls, snooker and the three golden Buddhas of Buddha Park along the road under the hill, then the long stairs with their thieving monkeys.',tip:'Bop a thief monkey to get your momos back. Springs bounce you over walls.',x:128,y:102},
   {id:'raniban',n:10,name:'Raniban',np:'रानीबन',zone:'raniban',len:1000,tod:0.57,speed:16,playable:true,mech:'raniban',
-   desc:'Up the hill road from Dhungedhara: past the gumba and the school gates to the stone spouts at Tin Dhara, with forest monkeys at the top.',tip:'Uphill all the way. Prayer wheels speed you up; run through a stone spout for a life back.',x:104,y:72},
+   desc:'Up the hill road from the stone taps of Dhungedhara: the gumba, Nursery Chowk, the army gate with GC Gas across the road, Ichangu Narayan on its hill, and the forest at the top.',tip:'Uphill all the way. Prayer wheels speed you up; stone spouts are worth 100 points.',x:104,y:72},
   {id:'bandh',n:9,name:'Maitighar to Baneshwor',np:'माइतीघर–बानेश्वर',zone:'newroad',len:1600,tod:0.31,speed:16,playable:true,mech:'bandh',
    desc:'A bandh day: every shutter down, no traffic, kids playing cricket in the road, burning tyres and a protest.',tip:'Bandh! Find the gap in the crowd. Tear gas slows you, so keep running.',x:262,y:160},
 ];
@@ -31,7 +31,7 @@ const LV={}; LEVELS.forEach(l=>{LV[l.id]=l;});
 const PLACES={
   start:{name:'Thamel',np:'ठमेल',desc:'Morning in the backpacker lanes. Find your feet before the monkeys catch up.',x:170,y:124},
   basantapur:{name:'Basantapur Durbar Square',np:'बसन्तपुर',desc:'Pagodas, pigeons and Kala Bhairav, with Kasthamandap at the end of the square.',x:222,y:160},
-  pashupati:{name:'Pashupatinath',np:'पशुपतिनाथ',desc:'Evening aarti on the ghats of the Bagmati.',x:282,y:132},
+  pashupati:{name:'Pashupatinath',np:'पशुपतिनाथ',desc:'The ghats of the Bagmati, where lamps are lit every evening.',x:282,y:132},
   boudha:{name:'Boudhanath',np:'बौद्धनाथ',desc:'Butter lamps and prayer wheels around the great stupa.',x:308,y:102},
 };
 // Where each place sits on the Places map (roughly where it is in the valley), its short label, and which side the label goes.
@@ -43,27 +43,34 @@ function stageInfo(i){const S=TOUR[i],L=S.lv?LV[S.lv]:null,P_=PLACES[S.id]||{};
   const M=MAPPOS[S.id]||[200,150,'','b'];
   return {i,id:S.id,lv:L,name:L?L.name:P_.name,np:L?L.np:P_.np,desc:L?L.desc:P_.desc,x:M[0],y:M[1],short:M[2],lp:M[3]};}
 let mode='endless', curLevel=null, finishD=Infinity, lvlMomoTotal=0, lvlMomoGot=0, lvlHits=0, startStage=0, runSights=[];   // runSights: seen for the first time in this run
-let nextPieceD=0, blackoutAtD=0, blackouts=0, thiefT=0, boostT=0, tipT=0, levelWon=false, mapSel=-1, climbF=0, climbing=false, pieceN=0;
-let curStage=-1, genStage=-1, maxStage=0;
+let nextPieceD=0, blackoutAtD=0, thiefT=0, boostT=0, levelWon=false, mapSel=-1, climbF=0, climbing=false, pieceN=0;
+let curStage=-1, genStage=-1;
 /** The level mechanic of the stage at distance d, or null. */
 function levelAt(d){const S=TOUR[stageAt(d)];return S.lv?LV[S.lv]:null;}
 /** You can start a run from any place you have reached before (or the very start). */
-const stageOpen=i=>i===0||!!(SAVE.levels[TOUR[i].id]&&(SAVE.levels[TOUR[i].id].reached||SAVE.levels[TOUR[i].id].stars>=1))||TOUR.slice(i+1).some(S=>SAVE.levels[S.id]&&SAVE.levels[S.id].reached);
+const stageOpen=i=>i===0||!!(SAVE.levels[TOUR[i].id]&&(SAVE.levels[TOUR[i].id].reached||SAVE.levels[TOUR[i].id].stars>=1));
+// before December 2026 the places always came in the same order, so having reached one meant you had passed those before it
+if(!SAVE.mixed){let far=-1; TOUR.forEach((S,i)=>{const r=SAVE.levels[S.id]; if(r&&(r.reached||r.stars>=1)) far=i;}); for(let i=0;i<far;i++){const r=SAVE.levels[TOUR[i].id]||(SAVE.levels[TOUR[i].id]={stars:0,score:0}); r.reached=true;} SAVE.mixed=true;}
 
 function startEndless(i){mode='endless'; startStage=i||0; curLevel=null; levelZone=-1; startGame();}
-function startLevel(id){const i=TOUR.findIndex(S=>S.id===id||S.lv===id); if(i>=0) startEndless(i);}
+/** The Run button: off from one of the places you have already reached, never the same one twice in a row. Pick one under Places to choose. */
+let pinned=false;
+function startAnywhere(){pinned=false; let from=TOUR.map((_,i)=>i).filter(stageOpen); if(from.length>1) from=from.filter(i=>i!==startStage); startEndless(SAVE.tut?pick(from):0);}
+function runAgain(){if(pinned) startGame(); else startAnywhere();}
+function startLevel(id){pinned=true; const i=TOUR.findIndex(S=>S.id===id||S.lv===id); if(i>=0) startEndless(i);}
 
 /** Called from resetRun(): sets up the tour state for a new run. */
 function setupLevelRun(){
-  lvlMomoTotal=0; lvlMomoGot=0; lvlHits=0; boostT=0; thiefT=7; blackouts=0; levelWon=false; climbF=0; climbing=false; pieceN=0;
-  curStage=-1; genStage=stageAt(dist); maxStage=startStage; curLevel=null; finishD=Infinity; nextPieceD=dist+200;
+  lvlMomoTotal=0; lvlMomoGot=0; lvlHits=0; boostT=0; thiefT=7; levelWon=false; climbF=0; climbing=false; pieceN=0;
+  curStage=-1; genStage=stageAt(dist); curLevel=null; finishD=Infinity; nextPieceD=dist+200;
   Snd.base='main'; Snd.setTrack('main');
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
   $('lvlbar').classList.remove('hidden');
-  todT=TOUR[startStage].tod; lvlLabel(startStage);   // the bar names this run's place from the first frame, not the last run's
+  todT=ROUTE[0].tod; lvlLabel(startStage);   // the bar names this run's place from the first frame, not the last run's
 }
-/** The bar at the top: where you are, and the weave fills as you near the next place. */
-function lvlLabel(i){$('lvlNext').textContent=stageInfo(i).short;}
+/** The bar at the top: where you are (the quarter, while you are in one), and the weave fills as you near the next place. */
+let lvlIs=0, lvlIn='';
+function lvlLabel(i,q){const t=q||stageInfo(i).short; lvlIs=i; lvlIn=q||''; $('lvlNext').textContent=t;}
 const gateSigns={};
 /** A torana arch welcomes you to each new place, its name painted on the banner. */
 function welcomeArch(i,d){
@@ -74,27 +81,27 @@ function welcomeArch(i,d){
 function levelGenRow(d){
   const si=stageAt(d), S=TOUR[si], s0=stageStartD(d), L=S.lv?LV[S.lv]:null;
   if(si!==genStage){genStage=si; pieceN=0; nextPieceD=Math.max(d+80,s0+120); if(d-runStart>40) welcomeArch(si,s0+4);}
+  const roof=coverAhead(d-20,170); if(roof){nextPieceD=Math.max(nextPieceD,roof+25); if(L&&d<nextPieceD) return false;}   // no bus roofs or ramps where there is a roof over the road
   if(!L||d<nextPieceD||d>s0+S.len-90) return false;    // pieces never run across into the next place
   let plan=null;
-  if(L.mech==='kalanki'){plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('kalanki',1.8);Snd.conductor();nextPieceD=d+rand(260,330);}
-  else if(L.mech==='bandh'&&pieceN%2===1&&d<s0+S.len-210){pieceN++;plan=KDCore.planSetPiece('andolan',{d0:d,runSpeed,bikeBlock},RNG);quip('andolan',1.8);chantT=0.4;Snd.shutter();nextPieceD=d+rand(190,240);}   // every other piece is the protest itself
+  if(L.mech==='kalanki'){plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);tell('jam');Snd.conductor();nextPieceD=d+rand(260,330);}
+  else if(L.mech==='bandh'&&pieceN%2===1&&d<s0+S.len-210){pieceN++;plan=KDCore.planSetPiece('andolan',{d0:d,runSpeed,bikeBlock},RNG);tell('andolan');chantT=0.4;Snd.shutter();nextPieceD=d+rand(190,240);}   // every other piece is the protest itself
   else if(L.mech==='swayambhu'&&atFoot(d)){   // the foot of the hill: buses and microbuses jammed at the stop, conductors shouting
     if(pieceN++>0||d>s0+S.foot.len-70) return false;
-    plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('swayjam',1.8);Snd.conductor();nextPieceD=s0+S.foot.len+40;}
+    plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);tell('jam');Snd.conductor();nextPieceD=s0+S.foot.len+40;}
   else if(L.mech==='raniban'&&atFoot(d)){   // Dhungedhara Chowk: buses and microbuses jammed at the Ring Road stop
     if(pieceN++>0||d>s0+S.foot.len-70) return false;
-    plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);quip('dhungedhara',1.8);Snd.conductor();nextPieceD=s0+S.foot.len+40;}
+    plan=KDCore.planSetPiece('jam',{d0:d,runSpeed,bikeBlock},RNG);tell('jam');Snd.conductor();nextPieceD=s0+S.foot.len+40;}
   else if(L.mech==='raniban'){   // up the hill: prayer wheels and flag springs by the gumba, stone spouts; then Tin Dhara, the last spout, at the forest edge
     const topD=s0+S.len-S.top.len;
-    if(d>=topD){if(pieceN<0) return false; pieceN=-1; plan=KDCore.planLevelPiece('dhara',{d0:d,runSpeed},RNG); quip('tindhara',1.8); nextPieceD=Infinity;}
-    else{if(pieceN<=1) quip('ukalo',1.8); plan=KDCore.planLevelPiece(['springwall','wheels','dhara'][pieceN++%3],{d0:d,runSpeed},RNG); nextPieceD=Math.min(d+rand(140,190),topD+30);}}
+    if(d>=topD){if(pieceN<0) return false; pieceN=-1; plan=KDCore.planLevelPiece('dhara',{d0:d,runSpeed},RNG); nextPieceD=Infinity;}
+    else{plan=KDCore.planLevelPiece(['springwall','wheels','dhara'][pieceN++%3],{d0:d,runSpeed},RNG); nextPieceD=Math.min(d+rand(140,190),topD+30);}}
   else if(L.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
   else if(LEVEL_PIECES[L.mech]){
     const LP=LEVEL_PIECES[L.mech]; let kind=LP.kinds[pieceN++%LP.kinds.length];
     if(L.mech==='dharahara'&&Math.random()<0.3){kind='sitin'; Snd.chant();}   // now and then a small sit-in at Ratna Park, by Sundhara
     if(L.mech==='dharahara'&&d>s0+S.len*0.6) return false;      // the tower climb is plain running
     plan=KDCore.planLevelPiece(kind,{d0:d,runSpeed},RNG); nextPieceD=d+rand(LP.gap[0],LP.gap[1]);
-    if(kind==='rooftops') quip('rooftops',1.6);
   }
   if(!plan) return false;
   buildPlan(plan.items); nextRowD=plan.next; return true;
@@ -108,43 +115,42 @@ const LEVEL_PIECES={
   bandh:{kinds:['cricket','cricket','tyres','tyres'],gap:[110,150]},   // between protests (levelGenRow), kids' cricket and burning tyres
   samakhusi:{kinds:['laundry','tanks','laundry'],gap:[110,170]},
 };
-/** Arriving in a new place: banner, music, a note that you have been here (so you can start here next time). */
+/** Arriving in a new place: its name, once (not where the run starts: the bar at the top says that), music, a note that you have been here (so you can start here next time). */
 function enterStage(i){
-  const info=stageInfo(i), S=TOUR[i], L=info.lv; curStage=i;
-  if(state==='play'){banner(info.name,info.desc.split(/[,.:]/)[0],2.6);Snd.bell();}
-  Snd.base=L&&TRACKS[L.id]?L.id:'main'; if(PW.dalbhat<=0&&PW.shield<=0) Snd.setTrack(Snd.base);
+  const info=stageInfo(i), S=TOUR[i], L=info.lv, on=curStage>=0; curStage=i;
+  if(state==='play'&&on){say(info.name,{kind:'place',keep:true});Snd.bell();}
+  Snd.base=L&&TRACKS[L.id]?L.id:'main'; if(PW.dalbhat<=0&&maniT<=0) Snd.setTrack(Snd.base);
   const rec=SAVE.levels[S.id]||{stars:0,score:0}; if(!rec.reached){rec.reached=true;SAVE.levels[S.id]=rec;save();}
-  maxStage=Math.max(maxStage,i);
-  if(L){thiefT=6;blackoutAtD=dist+120;climbing=false;if(L.mech!=='blackout'&&state==='play'){hint(L.tip);tipT=4.5;}}
-  if(S.zone==='boudha')mission('boudha'); if(S.id==='kalanki')mission('ring'); if(startStage===0) mission('far',maxStage,true);
+  if(L){thiefT=6;blackoutAtD=dist+120;climbing=false;}
+  if(S.zone==='boudha')mission('boudha'); if(S.id==='kalanki')mission('ring'); mission('far',legAt(dist).n+1,true);
   lvlLabel(i);
 }
-/** You have just run past one of the city's sights (06c-landmarks.js): its name comes up, and it is ticked off on the Places screen. */
+/** You have just run past one of the city's sights (06c-landmarks.js): it is ticked off on the Places screen, and a new one is named on the bill after the run. */
 function seeSight(L){
   if(!SAVE.sights.includes(L.id)){SAVE.sights.push(L.id); runSights.push(L); save();}
-  sightChip(L.name); mission('sights',SAVE.sights.length,true);
+  mission('sights',SAVE.sights.length,true);
 }
 /** Per-frame tour logic: time of day, which place you are in, blackouts, thieves, speed pads, the climb. */
 function updateLevel(dt,t){
   if(state!=='play'&&state!=='intro') return;
   const si=stageAt(dist), S=TOUR[si], L=S.lv?LV[S.lv]:null; curLevel=L;
   if(si!==curStage) enterStage(si);
-  let dd=((S.tod-todT)%1+1)%1; if(dd>0.6) dd=0; todT=(todT+dd*Math.min(1,dt*0.35))%1;   // the day moves on, never back
+  let dd=((legAt(dist).tod-todT)%1+1)%1; if(dd>0.6) dd=0; todT=(todT+dd*Math.min(1,dt*0.35))%1;   // the day moves on, never back
   if(state!=='play') return;
   boostT=Math.max(0,boostT-dt);
-  if(tipT>0){tipT-=dt;if(tipT<=0)hint(null);}
+  {const pq=quarterAt(dist), n=pq?pq.q.n:''; if(n!==lvlIn) lvlLabel(si,n);}
   const s0=stageStartD(dist), prog=clamp((dist-s0)/S.len,0,1);
   const pc=Math.round(prog*200)/2; if(hudCache.lvl!==pc){hudCache.lvl=pc;$('lvlFill').style.width=pc+'%';}
   if(L&&L.mech==='blackout'&&dist>blackoutAtD&&lsTimer<=0&&dist<s0+S.len-120){
     lsTimer=4.5; blackoutAtD=dist+rand(170,230); Snd.powerDown();
-    if(blackouts++===0){quip('ls',2.2);hint(L.tip);tipT=4;}
+    tell('ls');
   }
   if(L&&L.mech==='bandh'){chantT-=dt;if(chantT<=0){chantT=rand(2.6,4);if(dist<s0+S.len-60)Snd.chant();}}   // slogans echo down the empty road
   if(L&&L.mech==='swayambhu'&&!atFoot(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(5.5,9);if(dist<s0+S.len-120)spawnThief();}}
   if(L&&L.mech==='raniban'&&atTop(dist+30)){thiefT-=dt;if(thiefT<=0){thiefT=rand(4,6);if(dist<s0+S.len-70)spawnThief();}}   // monkeys come down from the Nagarjun forest
   updateThieves(dt,t);
   const wantClimb=!!(L&&L.mech==='dharahara'&&prog>0.6&&prog<0.97);
-  if(wantClimb&&!climbing){banner('Dharahara','Up the tower!',2.4);Snd.bell();}
+  if(wantClimb&&!climbing)Snd.bell();
   climbing=wantClimb; climbF+=((climbing?1:0)-climbF)*damp(0.6,dt);
 }
 /** Kalanki: a bus or tempo revs (black smoke) for 0.6 s, then lurches 4 m towards you. */
@@ -164,7 +170,7 @@ function spawnThief(){
   for(let l=0;l<3;l++){let n=0;for(let i=0;i<MAX_MOMOS;i++)if(MM.act[i]&&Math.abs(MM.x[i]-LANES[l])<0.3&&MM.d[i]>dist+15&&MM.d[i]<dist+60)n++;if(n>bestN){bestN=n;best=l;}}
   if(best<0) return;                                             // nothing worth stealing
   Object.assign(th,{on:true,side:Math.random()<0.5?-1:1,d:dist+rand(32,42),lane:best,phase:'cross',t:0,stolen:0});
-  th.x=th.side*4.6; th.m.g.visible=true; Snd.screech(); quip('thief',1.6);
+  th.x=th.side*4.6; th.m.g.visible=true; Snd.screech(); tell('thief');
 }
 function updateThieves(dt,t){
   for(const th of thieves){
@@ -190,7 +196,7 @@ function bopThief(th){
   th.phase='bopped'; th.t=0.8; th.side=th.x<P.x?-1:1;
   earn('thief',25*mult()); mission('thief'); Snd.pop(3); Snd.screech(); burst(th.x,1,th.d,0xd9a07a,12);
   for(let k=0;k<th.stolen;k++) addMomo(dist+5+k*1.4,LANES[P.lane],0.6+Math.sin(k*0.8)*0.5,0,true);
-  if(th.stolen) toast(`Got ${th.stolen} momos back!`);
+  if(th.stolen) gain(`+${th.stolen} momos back`,1.4);
   th.stolen=0;
 }
 
@@ -209,11 +215,10 @@ function updateShutter(o,t,moving){
   if(moving&&o.d-dist<30&&o.d-dist>4&&(p>0.38&&p<0.4||p>0.9&&p<0.92)) Snd.shutter();
 }
 function updateFlyers(o,t){for(const s of o.mesh.userData.sheets){s.m.rotation.x+=0.05*Math.sin(t*3+s.ph);s.m.rotation.y+=0.04;s.m.position.y=s.y+Math.sin(t*4+s.ph)*0.12;s.m.position.x=s.x+Math.sin(t*2.2+s.ph)*0.15;}}
-/** Dhunge dhara: running through the spray refreshes you, giving back a life (or points if you have one). */
+/** Dhunge dhara: running through the spray refreshes you: points, and the clean-run multiplier comes round sooner. */
 function drinkDhara(o){
   Snd.splash(); burst(o.x,1.0,o.d,0x9fd8ff,16); mission('dhara');
-  if(lives<1){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhunge dhara! +1 life');}
-  else{earn('extra',100*mult());Snd.bell();toast('Fresh water! +100');}
+  const pts=100*mult(); flowD+=200; earn('extra',pts); Snd.bell(); gain('+'+pts+' Fresh water',1.2);
 }
 
 // ----- springs, speed pads, pits (called from checkCollisions) -----
@@ -224,7 +229,7 @@ function bounceSpring(o){
 function speedPad(o){boostT=2.2; Snd.bell(); Snd.whoosh(); burst(o.x,0.5,o.d,0xffd23a,10);}
 function fallInPit(o){
   if(invincible()) return;
-  if(PW.shield>0){consumeShield();return;}
+  if(PW.shield>0){consumeShield();return;}   // (the shield carries you over)
   Snd.splash(); burst(o.x,0.2,o.d,0x222222,10); die('pit',o);
 }
 
@@ -256,12 +261,12 @@ function refreshMap(){
 function pickPlace(i){mapSel=i; Snd.whoosh(); refreshMap();}
 function refreshMapCard(){
   const h=stageInfo(mapSel), open=stageOpen(mapSel), here=SIGHTS.filter(L=>L.stageI===mapSel), seen=here.filter(L=>SAVE.sights.includes(L.id)), left=here.filter(L=>!SAVE.sights.includes(L.id));
-  $('mapCard').innerHTML=`<div class="pic${open?'':' no'}" style="background-image:url(assets/places/${h.id}.webp)"><div class="figcap">${escHtml(h.name)}</div></div><div class="txt"><div class="md">${escHtml(h.desc)}</div>`
+  $('mapCard').innerHTML=`<div class="pic${open?'':' no'}" style="background-image:url(assets/places/${h.id}.webp)"><div class="figcap">${escHtml(h.name)}</div></div><div class="txt"><div class="md">${escHtml(h.desc)}</div>${h.lv&&h.lv.tip?`<div class="sub tip">${escHtml(h.lv.tip)}</div>`:''}`
     +(here.length?`<div class="h3">${seen.length===here.length?`You have seen all ${fmt(here.length)} sights here`:`${fmt(seen.length)} of ${fmt(here.length)} sights seen`}</div>
       <div class="flags" aria-hidden="true">${here.map((L,i)=>`<i class="${seen.includes(L)?'':'no'}" style="--c:${FLAG_COL[i%5]}"></i>`).join('')}</div>
       ${seen.map(L=>`<div class="sight"><b>${escHtml(L.name)}</b><div class="sub">${escHtml(L.say||'')}</div></div>`).join('')}
       ${left.length?`<div class="sight"><div class="sub">Still to find: ${left.map(L=>escHtml(L.name)).join(', ')}.</div></div>`:''}`:'')+'</div>';
   $('mapFoot').innerHTML=open?`<button class="btn" id="btnLevelGo">Start in ${escHtml(h.short)}</button>`:'<button class="btn" disabled>Reach it in a run to start here</button>';
-  if(open) $('btnLevelGo').onclick=()=>startEndless(mapSel);
+  if(open) $('btnLevelGo').onclick=()=>{pinned=true; startEndless(mapSel);};
 }
 $('mMap').onclick=()=>{Snd.init();show('map');};

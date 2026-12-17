@@ -117,6 +117,8 @@ const Snd={
   thud(){if(!this.can('thud',0.1))return;const t=this.now(),g=this.g();this.env(g,t,0.004,0.45,0.22);const o=this.osc('sine',190,t,0.25,g);o.frequency.exponentialRampToValueAtTime(60,t+0.2);},
   jump(){if(!this.can('jump',0.08))return;const t=this.now(),g=this.g();this.env(g,t,0.01,0.13,0.14);const o=this.osc('triangle',260,t,0.16,g);o.frequency.exponentialRampToValueAtTime(640,t+0.13);},
   slide(){if(!this.can('slide',0.1))return;const t=this.now(),g=this.g();this.env(g,t,0.01,0.2,0.24);const f=this.flt('bandpass',3000,1.2,g);f.frequency.exponentialRampToValueAtTime(500,t+0.25);this.nz(t,0.28,f);},
+  /** A camera: two dry clicks, the mirror up and down. */
+  camera(){if(!this.can('camera',0.3))return;const t=this.now();for(const [dt,f,v] of [[0,3800,0.3],[0.07,2400,0.22]]){const g=this.g();this.env(g,t+dt,0.001,v,0.03);this.nz(t+dt,0.05,this.flt('bandpass',f,1.4,g));}},
   whoosh(){if(!this.can('whoosh',0.06))return;const t=this.now(),g=this.g();this.env(g,t,0.01,0.07,0.09);this.nz(t,0.12,this.flt('bandpass',1800,1,g));},
   splash(){if(!this.can('splash',0.15))return;const t=this.now(),g=this.g();this.env(g,t,0.005,0.35,0.35);this.nz(t,0.4,this.flt('bandpass',900,0.8,g));},
   powerDown(){if(!this.ok())return;const t=this.now(),g=this.g();this.env(g,t,0.02,0.18,1.1);const o=this.osc('sawtooth',220,t,1.2,this.flt('lowpass',900,1,g));o.frequency.exponentialRampToValueAtTime(35,t+1.1);},
@@ -126,6 +128,8 @@ const Snd={
     const am=this.ctx.createGain();am.gain.value=0.5;am.connect(g);this.lfo(am.gain,22,0.5,t,1.05,'square');this.nz(t,1.05,this.flt('bandpass',1400,3,am));},
   hiccup(){if(!this.can('hiccup',1.5))return;const t=this.now();for(let i=0;i<2;i++){const s=t+i*0.55,g=this.g();this.env(g,s,0.005,0.12,0.1);const o=this.osc('triangle',260,s,0.12,this.flt('lowpass',1400,1,g));o.frequency.setValueAtTime(260,s);o.frequency.exponentialRampToValueAtTime(520,s+0.05);}},
   stamp(){if(!this.can('stamp',0.4))return;const t=this.now(),g=this.g();this.env(g,t,0.002,0.25,0.12);this.nz(t,0.14,this.flt('lowpass',380,1,g));},
+  /** a cow's bellow: two low saws sliding down through a soft filter */
+  moo(){if(!this.can('moo',2))return;const t=this.now(),g=this.g();this.env(g,t,0.12,0.3,0.8);const f=this.flt('lowpass',650,2.5,g);for(const [f0,f1] of [[118,90],[59,45]]){const o=this.osc('sawtooth',f0,t,0.95,f);o.frequency.linearRampToValueAtTime(f0*1.12,t+0.25);o.frequency.exponentialRampToValueAtTime(f1,t+0.9);}},
   bark(){if(!this.can('bark',0.45))return;const t=this.now();for(let k=0;k<2;k++){const tt=t+k*0.18,g=this.g();this.env(g,tt,0.005,0.3,0.1);const o=this.osc('sawtooth',rand(380,440),tt,0.12,this.flt('bandpass',900,1.5,g));o.frequency.exponentialRampToValueAtTime(220,tt+0.1);}},
   whistle(){if(!this.can('whistle',0.8))return;const t=this.now();for(let k=0;k<2;k++){const tt=t+k*0.32,g=this.g();this.env(g,tt,0.01,0.12,0.22);const o=this.osc('sine',2900,tt,0.25,g);this.lfo(o.frequency,32,120,tt,0.26);}},
   conductor(){if(!this.can('cond',2.5))return;const t=this.now();[[230,0],[270,0.17],[210,0.34],[230,0.62],[270,0.79],[210,0.96]].forEach(([f,dt])=>{const tt=t+dt,g=this.g();this.env(g,tt,0.01,0.22,0.13);
@@ -140,20 +144,10 @@ const Snd={
   chant(){if(!this.can('chant',1))return;const t=this.now();for(let k=0;k<3;k++){const tt=t+k*0.32;
     for(let v=0;v<4;v++){const g=this.g();this.env(g,tt+rand(0,0.03),0.03,0.05,0.2);const o=this.osc('sawtooth',rand(170,260),tt,0.26,this.flt('bandpass',rand(650,900),4,g));o.frequency.linearRampToValueAtTime(rand(140,200),tt+0.22);}
     const g3=this.g();this.env(g3,tt,0.02,0.04,0.18);this.nz(tt,0.22,this.flt('bandpass',1200,1,g3));}},
-  /** The Lucky Chit's reel ticking past each picture. */
-  reel(){if(!this.can('reel',0.055))return;const t=this.now(),g=this.g();this.env(g,t,0.002,0.05,0.03);this.osc('square',1500+Math.random()*300,t,0.04,this.flt('lowpass',3500,1,g));},
-  /** A madal roll under the spinning reel: slaps speeding up from 9 to 22 a second, the bass swelling, over dur seconds. */
-  roll(dur){if(!this.can('roll',0.5))return;const t0=this.now();let t=0,i=0;
-    while(t<dur){const k=t/dur,tt=t0+t;const g=this.g();this.env(g,tt,0.002,0.12+0.2*k,0.06);this.nz(tt,0.08,this.flt('bandpass',i%2?1300:900,1.4,g));
-      if(i%4===0){const g2=this.g();this.env(g2,tt,0.004,0.25+0.35*k,0.2);const o=this.osc('sine',140,tt,0.25,g2);o.frequency.exponentialRampToValueAtTime(60,tt+0.18);}
-      t+=1/(9+13*k*k);i++;}},
-  /** A window of the reel clunking to a stop. */
-  thunk(){if(!this.can('thunk',0.08))return;const t=this.now(),g=this.g();this.env(g,t,0.003,0.5,0.14);const o=this.osc('triangle',300,t,0.16,g);o.frequency.exponentialRampToValueAtTime(140,t+0.1);
-    const g2=this.g();this.env(g2,t,0.002,0.25,0.05);this.nz(t,0.06,this.flt('bandpass',1800,1,g2));},
-  /** The prize: a jhyali (cymbal) crash and the temple bell; louder and with a rising flourish for the jackpot. */
-  win(big){const t=this.now(),g=this.g();this.env(g,t,0.003,big?0.4:0.26,big?1.4:0.9);this.nz(t,big?1.5:1,this.flt('highpass',5200,0.7,g));
-    const g2=this.g();this.env(g2,t,0.002,0.2,0.25);this.nz(t,0.3,this.flt('bandpass',3200,2,g2));this.last.bell=-9;this.bell();
-    if(big)[587,740,880,1175].forEach((f,i)=>{const g3=this.g();this.env(g3,t+0.08+i*0.09,0.005,0.13,0.3);this.osc('triangle',f,t+0.08+i*0.09,0.35,g3);});},
+  /** A Mystery Box: the crate knocked open, then what's inside climbing out of it, a run of plucked notes; with a cymbal and the bell for Dal Bhat Power. */
+  box(big){if(!this.can('box',0.1))return;const t=this.now();{const g=this.g();this.env(g,t,0.002,0.5,0.12);const o=this.osc('triangle',420,t,0.14,g);o.frequency.exponentialRampToValueAtTime(150,t+0.1);const g2=this.g();this.env(g2,t,0.002,0.3,0.07);this.nz(t,0.08,this.flt('bandpass',1500,1,g2));}
+    (big?[523,659,784,1047,1319,1568]:[523,698,880,1047]).forEach((f,i)=>{const s=t+0.07+i*0.062,g=this.g();this.env(g,s,0.004,0.17,0.2);this.osc('triangle',f,s,0.22,g);const g2=this.g();this.env(g2,s,0.003,0.05,0.09);this.osc('square',f*2,s,0.1,this.flt('lowpass',3600,1,g2));});
+    if(big){const g=this.g();this.env(g,t+0.1,0.003,0.36,1.3);this.nz(t+0.1,1.4,this.flt('highpass',5200,0.7,g));this.last.bell=-9;this.bell();}},
   warn(){if(!this.can('warn',0.3))return;const t=this.now();for(const [f,dt] of [[1320,0],[1760,0.09]]){const g=this.g();this.env(g,t+dt,0.004,0.14,0.08);this.osc('square',f,t+dt,0.1,this.flt('lowpass',4000,1,g));}},
   smash(m){if(!this.can('smash',0.04))return;const t=this.now(),f=330*Math.pow(1.12,Math.min(m,8)),g=this.g();this.env(g,t,0.003,0.3,0.16);
     const o=this.osc('square',f,t,0.18,this.flt('lowpass',2600,1,g));o.frequency.exponentialRampToValueAtTime(f*2,t+0.08);this.hulk();},

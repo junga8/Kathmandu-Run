@@ -4,10 +4,10 @@
    17. GAME FLOW — states, events, festivals, tutorial, spawning
    ===================================================================== */
 let state='title', runStart=0, speed=6, runSpeed=BASE_SPEED, penalty=1, momos=0, score=0, timeAlive=0;
-let lastStumble=-99, grace=0, dieT=0, overT=0, introT=0, deathReason='crash', shakeT=0, curZone=0, kiteAcc=0, kiteLane=1, screechT=8, ambT=12;
-let streak=0, bestStreak=0, lastMomoT=-9, goldens=0, kitesThisRun=0, marigolds=0;
-let lives=0, blinkT=0, streakMsgT=0, chantT=0;
-let freezeT=0, slowT=0, lastDalbhatD=-1e9, comboT=0, sparkAcc=0;
+let lastStumble=-99, grace=0, dieT=0, overT=0, introT=0, deathReason='crash', shakeT=0, curZone=0, screechT=8, ambT=12;
+let streak=0, bestStreak=0, lastMomoT=-9, goldens=0, marigolds=0;
+let blinkT=0, streakMsgT=0, chantT=0;
+let freezeT=0, slowT=0, lastDalbhatD=-1e9, sparkAcc=0;
 const combo=KDCore.createCombo(8);
 /** Screen shake, if the player has it switched on. */
 function shake(a){if(SAVE.set.shake&&!SAVE.set.reducedMotion)shakeT=Math.max(shakeT,a);}
@@ -17,8 +17,13 @@ let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true
 let tutorial=false, tutSteps=[], tutDid={};
 let nextRowD=0; const bikeBlock=[-1e9,-1e9,-1e9];
 const expired=[];   // reused list of power-ups that ran out this frame
-const mult=()=>1;   // points multiplier: the Topi Multiplier is gone (the topi is an extra life now); every score line still goes through here
-const invincible=()=>PW.chiya>0||PW.kite>0||grace>0;
+// The clean-run multiplier (owner's plan, 15 Dec 2026): the further you go without touching anything, the more everything is
+// worth, x2 at 400 m up to x5 (KDCore.flowMult). Any touch puts it back to x1. The Chiya Rush doubles it while it lasts.
+let flowD=0, flowSeen=1;
+const mult=()=>KDCore.flowMult(flowD)*(PW.chiya>0?2:1);
+/** You touched something: the multiplier starts again. */
+function breakFlow(){flowD=0; flowSeen=1;}
+const invincible=()=>PW.dalbhat>0||grace>0;
 
 /** Every point goes through here, so the bill can say where the score came from. */
 let tally={};
@@ -29,38 +34,39 @@ function resetRun(){
   for(const f of flocks){f.active=false;f.m.visible=false;}
   for(const r of rangolis){r.on=false;r.m.visible=false;} for(const k of skyKites){k.on=false;k.g.visible=false;}   // festival leftovers
   for(const k in PW) PW[k]=0;
-  Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0,bigLand:false});
-  ev=null; fest=null; maxZone=0; quipQ.length=0;
-  runStart=dist; zoneOrigin=dist-TSTART[startStage]-1; curZone=zoneAt(dist); resetTrack();
-  nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextMaskD=0; nextFlockD=dist+60; bikeBlock.fill(-1e9);
+  Object.assign(P,{lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,stumbleT:0,rotX:0,laneT:1,laneFromX:0,sq:0,sqV:0,tumbleT:0,bigLand:false}); breakFlow();
+  ev=null; fest=null; maxZone=0;
+  planRun(startStage,!SAVE.tut); ROUTE.live=true; newBends(); runStart=dist; zoneOrigin=dist-1; curZone=zoneAt(dist); resetTrack();   // a new way through the city every run (your first is the classic one)
+  nextRowD=dist+55; nextPowerD=dist+rand(220,320); nextFlockD=dist+60; bikeBlock.fill(-1e9); rowCtx.lastCow=-1e9;
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
-  streak=0; bestStreak=0; lastMomoT=-9; goldens=0; kitesThisRun=0; marigolds=0; runMis={}; runMisDone=[]; runSights=[]; tally={};
-  closeChit(); lives=0; peakLives=0; panicOn=false; panicMix=0; panicQuipT=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; comboT=0; KDCore.comboReset(combo); endStarPower(true);
-  lsTimer=0; lsNext=rand(28,45); todT=0.03; kiteAcc=0; screechT=rand(6,10); ambT=rand(10,20);
+  streak=0; bestStreak=0; lastMomoT=-9; goldens=0; marigolds=0; runMis={}; runMisDone=[]; runSights=[]; tally={}; selfiePic=null;
+  closeBox(); shieldLostT=-99; panicOn=false; panicMix=0; panicQuipT=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; KDCore.comboReset(combo); endStarPower(true);
+  lsTimer=0; lsNext=rand(28,45); todT=0.03; screechT=rand(6,10); ambT=rand(10,20);
   ev=null; nextEvT=misWants('police')?rand(14,20):rand(28,40); fest=null; nextFestT=seasonFest()?rand(3,6):misWants('marigold20')?rand(30,45):rand(120,160); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
   tutorial=!SAVE.tut&&startStage===0; tutDid={};
   if(tutorial) setupTutorial();
   setupLevelRun();
 }
+let introHold=1.3;   // how long the runner faces you before they turn and go: longer, when they have a dance or a taunt to do first
 function startGame(){
-  Snd.init(); Snd.musicLevel(0.3);
+  Snd.init(); Snd.musicLevel(0.3); const again=state==='over'||state==='paused', mv=!again&&R&&R.move&&EMOTES[R.move];   // (running again goes straight off)
+  introHold=mv?Math.min(mv.T,3.4):1.3;
   resetRun(); state='intro'; introT=0; P.rotY=Math.PI; monkeyGap=14;
-  hideScreens(); ui.hud.classList.remove('hidden'); ui.hudBtns.classList.remove('hidden'); ui.skip.classList.remove('hidden');
+  hideScreens(); ui.hud.classList.remove('hidden'); ui.hudBtns.classList.remove('hidden'); if(introHold>1.3) ui.skip.classList.remove('hidden');
 }
 function skipIntro(){if(state!=='intro')return;introT=99;}
 function beginRun(){
   state='play'; P.rotY=0; speed=BASE_SPEED; ui.skip.classList.add('hidden');
   curStage=-1;   // the next tour update announces where you are
-  if(SAVE.runner==='hero') setTimeout(()=>{if(state==='play')quip('hero',2.4);},2600);
 }
 function toTitle(){
   state='title'; mode='endless'; curLevel=null; runMis={}; levelZone=-1; Snd.base='main'; climbF=0; levelWon=false; finishD=Infinity; $('lvlbar').classList.add('hidden');
   for(const th of thieves){th.on=false;th.m.g.visible=false;}
-  clearObstacles(); clearMomos(); clearPickups(); closeChit(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
-  Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0,laneT:1,laneFromX:0,sq:0,sqV:0,growT:0,tumbleT:0}); endStarPower(true); zoneOrigin=dist; resetTrack();
+  clearObstacles(); clearMomos(); clearPickups(); closeBox(); ev=null; fest=null; lsTimer=0; for(const k in PW)PW[k]=0;
+  Object.assign(P,{lane:1,x:0,y:0,vy:0,grounded:true,sliding:0,rotX:0,rotY:0,laneT:1,laneFromX:0,sq:0,sqV:0,tumbleT:0}); endStarPower(true); planRun(0,true); ROUTE.live=false; zoneOrigin=dist; resetTrack();
   ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.skip.classList.add('hidden'); hint(null);
-  for(const k in pwEls) pwEls[k].el.classList.add('hidden'); ui.evt.innerHTML=''; ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
+  hush(); for(const k in pwEls) pwEls[k].el.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
   Snd.musicLevel(0.22); Snd.setRain(0); show('title');
 }
 /** Resuming counts 3-2-1 before the run moves again, so coming back from a call or another app is never an instant crash.
@@ -86,23 +92,17 @@ function interrupted(){if(state==='play'||(state==='paused'&&resumeT>0))togglePa
 function die(reason,o){
   if(state!=='play') return;
   if(tutorial){if(o)o.ignore=true;grace=1.2;blinkT=1.2;flash(0.5);Snd.thud();return;}   // the first run is forgiving
-  if(lives>0){ // extra life: hit-stop, slow motion, tumble and get back up, blink, keep running
-    lives--; lvlHits++; if(o) o.ignore=true; if(PW.dalbhat>0){PW.dalbhat=0;endStarPower();} grace=Math.max(grace,2.4); blinkT=2.4; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
-    shake(0.4); flash(); hitStop(0.08); slowT=0.7; P.stumbleT=0.5; P.tumbleT=0.55; P.vy=5; P.grounded=false; if(reason==='crash') penalty=0.6;
-    Snd.thud(); Snd.bell(); buzz([60,40,60]); quip('life',1.6); burst(P.x,1.1,dist,0xff5c7a,14);
-    return;
-  }
   state='dying'; dieT=0; deathReason=reason; shake(0.5); flash(); hitStop(0.1); buzz([100,50,160]); endStarPower(true);
-  Snd.crash(); chaserCry(); Snd.musicLevel(0.1); quip(panicMix>0.5?'caughtDog':'caught',2);
-  if(reason==='crash'){P.vy=4;P.grounded=false;}
+  Snd.crash(); chaserCry(); Snd.musicLevel(0.1); hush();
+  if(reason==='crash'||reason==='cow'){P.vy=4;P.grounded=false;}
   hint(null);
 }
 function showGameOver(){
-  state='over'; overT=0; closeChit();
+  state='over'; overT=0; closeBox();
   const fs=Math.floor(score), isBest=mode==='endless'&&fs>SAVE.best;   // levels keep their own bests
   if(isBest) SAVE.best=fs;
   SAVE.bank+=momos; SAVE.bill=(SAVE.bill||1)+1; save();
-  const dogs=panicMix>0.5, why={caught:'Two stumbles in five seconds: the '+chaserWord()+' grabbed the plate.',dog:dogs?'A street dog tripped you up and the pack pounced.':'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
+  const dogs=panicMix>0.5, why={caught:'Two stumbles in five seconds: the '+chaserWord()+' grabbed the plate.',dog:dogs?'A street dog tripped you up and the pack pounced.':'The street dog tripped you up and the monkeys pounced.',crash:'You ran head-first into the traffic.',cow:'A charging cow knocked you flat. The cow is fine.',chiya:'The chiya had you going too fast to stop. One touch is all it takes.',shutter:'A shop shutter came down on you.',pit:'You fell into an open manhole. Kalanki!'}[deathReason]||'';
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the '+chaserWord()+'!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   // the bill: what you did, how much of it, and what it was worth (distance takes the rounding, so the column adds up)
@@ -113,15 +113,14 @@ function showGameOver(){
   $('billTotal').textContent=fmt(fs); $('billBest').textContent=fmt(SAVE.best); $('billBank').textContent=fmt(SAVE.bank);
   $('stamp').classList.toggle('hidden',!isBest);
   // what is worth another run: the next place, new sights, missions
-  const si=stageAt(dist), nx=stageInfo((si+1)%TOUR.length), left=Math.max(10,Math.round((stageStartD(dist)+TOUR[si].len-dist)/10)*10);
+  const si=stageAt(dist), nx=stageInfo(legAfter(legAt(dist)).i), left=Math.max(10,Math.round((stageStartD(dist)+TOUR[si].len-dist)/10)*10);
   $('resNext').innerHTML=`<div class="md">You got to ${escHtml(stageInfo(si).name)}. ${escHtml(nx.name)} was ${left<=200?'only ':''}${fmt(left)} m further.</div>`
     +(runSights.length?`<div class="h3">New sights</div><div class="sub">${runSights.map(L=>escHtml(L.name)).join(', ')}. Read about them under Places.</div>`:'')
     +`<div class="h3">Missions</div>${runMisDone.map(m=>misRow(m,true)).join('')}${activeMissions().map(m=>misRow(m)).join('')}`;
-  ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on'); ui.evt.innerHTML='';
+  ui.hud.classList.add('hidden'); ui.hudBtns.classList.add('hidden'); ui.danger.classList.remove('on'); ui.streak.classList.remove('on');
   for(const k in pwEls) pwEls[k].el.classList.add('hidden');
   $('lvlbar').classList.add('hidden');
-  quipT=0; quipQ.length=0; ui.quip.className=''; bannerT=0; ui.banner.className=''; showCombo(0);   // clear sky call-outs off the bill
-  show('results'); Snd.musicLevel(0.2); Snd.setRain(0);
+  showSelfie(); show('results'); Snd.musicLevel(0.2); Snd.setRain(0);
   if(isBest) Snd.cheer();
 }
 let maxZone=0;
@@ -133,7 +132,7 @@ function tutDefs(){return [
   {flag:'jump', hint:'Swipe ↑ or press W / Space to jump (hold to jump higher)', retry:'Jump over the street dogs', make:d=>{for(const l of [0,1,2])spawnAt('dog',l,d);}},
   {flag:'slide',hint:'Swipe ↓ or press S to slide under', retry:'Slide under the wires', make:d=>{spawnObs('wires',1,d+0.4);}},
   {flag:null,   hint:'Grab momos! Golden ones are worth 100', make:d=>{momoLine(d-16,0,4);addMomo(d-6,LANES[1],0.6,3);momoLine(d,2,4);}},
-  {flag:null,   hint:'Power-ups help: the prayer wheel shields you once', make:d=>{spawnPickup('shield',P.lane,d);}},
+  {flag:null,   hint:'Power-ups help: the prayer wheel saves you from one crash', make:d=>{spawnPickup('shield',P.lane,d);}},
 ];}
 let TUT=[];
 function setupTutorial(){TUT=tutDefs();tutStep=0;tutTries=0;tutStart(runStart+60);nextRowD=1e12;}
@@ -146,7 +145,7 @@ function updateTutorial(){
   if(ui.hint.textContent!==msg||!!msg!==ui.hint.classList.contains('show')) hint(msg);
   if(rel<-4){
     if(done){tutStep++;tutTries=0;}else tutTries++;
-    if(tutStep>=TUT.length){tutorial=false;SAVE.tut=true;save();hint(null);nextRowD=dist+40;toast('Tutorial done. The '+chaserWord()+' are getting closer…');return;}
+    if(tutStep>=TUT.length){tutorial=false;SAVE.tut=true;save();hint(null);nextRowD=dist+40;say('Off you go! The '+chaserWord()+' are getting closer');return;}
     tutStart(dist+55);
   }
 }
@@ -154,11 +153,10 @@ function updateTutorial(){
 // ----- events: rush hour, traffic police, dog chase, monsoon -----
 function startEvent(type){
   ev={type,t:0,dur:{rush:18,police:99,dog:8,rain:28,andolan:99,jam:99}[type]};
-  if(type==='rush'){quip('rush');Snd.honk();condT=2;}
-  else if(type==='dog'){quip('dog');Snd.bark();chaseDogZ=8;}
-  else if(type==='rain'){quip('rain');}
+  if(type==='rush'){Snd.honk();condT=2;}
+  else if(type==='dog'){tell('dog');Snd.bark();chaseDogZ=8;}
   else if(type==='police'||type==='andolan'||type==='jam'){   // set pieces: layout planned in js/core/spawn.js
-    quip(type);
+    tell(type);
     if(type==='police') policeClean=true;
     if(type==='andolan'){chantT=0.4;Snd.shutter();}
     if(type==='jam') Snd.honk();
@@ -182,7 +180,7 @@ function updateEvents(dt){
   if(tutorial) return;
   if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)&&!levelAt(dist+110)){
     const w={rush:1.4,police:1.1,dog:1.6,rain:1.0,jam:1.4}; const want=misWants('police'); if(timeAlive<45){w.jam=0; if(!want) w.police=0;} if(want) w.police=12;
-    const tr=trafficAt(dist+60); if(tr!=='main') w.jam=0; if(tr==='old'||tr==='quiet') w.rush=0; if(tr==='quiet') w.police=0;   // no microbus jams in the lanes, no rush hour at the shrines
+    const tr=trafficAt(dist+60); if(tr!=='main') w.jam=0; if(tr==='old'||tr==='quiet') w.rush=0; if(tr==='quiet') w.police=0; if(coverAhead(dist+60,240)) w.jam=0;   // no microbus jams in the lanes, no rush hour at the shrines
     startEvent(weighted(w));   // protests have their own place (the Maitighar bandh) and small sit-ins at Ratna Park
   }
   if(ev){
@@ -196,7 +194,7 @@ function updateEvents(dt){
   // festivals: the one in season by the real Nepali calendar fills the whole run; otherwise one now and then
   const season=seasonFest();
   if(!fest&&timeAlive>nextFestT&&(season||!ZONES[zoneAt(dist)].bonus&&!levelAt(dist))){
-    const type=season||(misWants('marigold20')?'tihar':pick(FEST_KINDS)); fest={type,t:0,dur:season?Infinity:26,season:!!season}; quip(type,2.6); Snd.bell();
+    const type=season||(misWants('marigold20')?'tihar':pick(FEST_KINDS)); fest={type,t:0,dur:season?Infinity:26,season:!!season}; tell(type); Snd.bell();
     if(type==='tihar') for(const o of overheads) if(o.d>dist+60) placeOverhead(o,o.d);
   }
   if(fest){
@@ -218,6 +216,8 @@ function splat(){
 const RNG=KDCore.makeRand(Math.random);
 const ZONE_AMB={asan:'market',newroad:'street',thamel:'street',basantapur:'temple',patan:'temple',pashupati:'temple',boudha:'temple',swayambhu:'temple',ring:'ring',raniban:'street',nagarjun:'forest'};
 const difficulty=()=>clamp((runSpeed-BASE_SPEED)/(MAX_SPEED-BASE_SPEED),0,1);
+/** How many whole tours of the city this run has made: each one packs the street tighter. */
+const lapsRun=()=>Math.floor((dist-runStart)/LAP);
 const reserved=(l,d)=>d<bikeBlock[l];
 /** The second wave of models has arrived: drop pooled obstacles and decor that were built from the hand-made
  *  fallbacks so they are rebuilt with the real models. What is on screen now stays until it is recycled. */
@@ -233,7 +233,7 @@ function spawnAt(type,lane,dFront,parked){if(type==='tempo'&&MODELS.maruti&&rowC
   const v=parked?0:OBS[type].vel; if(v&&type!=='bike'&&type!=='chariot') dFront+=v*Math.max(0,dFront-dist)/Math.max(runSpeed,8);
   const o=spawnObs(type,lane,dFront+OBS[type].len/2); o.vel=v; return o;}
 let rowLevel=null;
-const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,bandh:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,maskDue:false,powerDue:false,traffic:'main'};
+const rowCtx={d:0,run:0,diff:0,runSpeed:0,dist:0,bonus:false,bandh:false,rush:false,indra:false,rainy:false,tihar:false,bikeBlock,powerDue:false,traffic:'main',cowOK:false,record:false,lastCow:-1e9};
 /** Distant horns per second by traffic mix (a bandh day has none: no engines on the road). */
 const HORNS={main:0.55,lanes:0.35,old:0.15,quiet:0};
 /** The traffic mix of the stop at d (KDCore.TRAFFIC): main roads, narrow lanes, the old city or quiet holy places. */
@@ -241,10 +241,11 @@ function trafficAt(d){const id=TOUR[stageAt(d)].id; return id==='bandh'?'quiet':
 function genRow(d){
   if(levelGenRow(d)) return;
   const zone=ZONES[zoneAt(d)], c=rowCtx;
-  c.d=d; c.run=d-runStart; c.diff=difficulty(); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d); c.bandh=!!rowLevel&&rowLevel.mech==='bandh';
+  c.d=d; c.run=d-runStart; c.diff=Math.min(1,difficulty()+lapsRun()*0.25); c.runSpeed=runSpeed; c.dist=dist; c.bonus=!!zone.bonus&&!levelAt(d); rowLevel=levelAt(d); c.bandh=!!rowLevel&&rowLevel.mech==='bandh';
   c.rush=!!(ev&&ev.type==='rush'); c.indra=!!(fest&&fest.type==='indra'&&(!fest.season||Math.random()<0.35));   // a whole Indra Jatra run: the chariot comes now and then
   c.rainy=!!(ev&&ev.type==='rain'); c.tihar=!!(fest&&fest.type==='tihar'); c.rope=!!(fest&&fest.type==='shivaratri');
-  c.maskDue=c.bonus&&PW.mask<=0&&d>nextMaskD; c.powerDue=d>nextPowerD; c.traffic=trafficAt(d);
+  c.powerDue=d>nextPowerD; c.traffic=trafficAt(d);
+  c.cowOK=mode==='endless'&&!tutorial&&herdReady(); c.record=c.cowOK&&SAVE.best>0&&score>SAVE.best;   // a charging cow: endless runs only, late on or once you are past your best
   const plan=KDCore.planRow(c,RNG);
   buildPlan(plan.items,true);
   if(dalbhatReady()&&Math.random()<0.6){   // reward for taking the ramp: dal bhat waits at the end of the bus roof
@@ -252,8 +253,7 @@ function genRow(d){
     if(bus) placeDalbhat(bus.lane,bus.front+4.2,2.3+1.25);
   }
   pavement(d,plan.rowLen||4);
-  if(plan.usedMask) nextMaskD=d+110;
-  if(plan.usedPower) nextPowerD=d+rand(300,480);
+  if(plan.usedPower) nextPowerD=d+rand(360,540);
   nextRowD=plan.next;
 }
 /** Life on the pavement beside a row: chickens, a dog walking along or asleep, parked scooters. Decoration only. */
@@ -284,7 +284,7 @@ function buildPlan(items,row){
       case 'line': momoLine(it.d0,it.lane,it.n,it.y,it.gap); break;
       case 'arc': momoArc(it.dc,it.lane); break;
       case 'momo': addMomo(it.d,LANES[it.lane],it.y,it.type); break;
-      case 'pick': spawnPickup(it.what==='power'?'chit':it.what,it.lane,it.d); break;   // a power-up is a Lucky Chit: you find out what's in it when you grab it
+      case 'pick': spawnPickup(it.what==='power'?'box':it.what,it.lane,it.d); break;   // a power-up is a Mystery Box: you find out what's in it when you grab it
       case 'officer': {const off=spawnObs('officer',it.lane,it.center,it.sideX),arm=off.mesh.userData.arm;
         off.mesh.rotation.y=it.sideX>0?-0.4:0.4; arm.rotation.set(0,0,Math.sign(LANES[it.lane]-it.sideX)*1.45); break;}
     }
@@ -292,70 +292,73 @@ function buildPlan(items,row){
 }
 
 // ----- Dal Bhat Power: "Dal Bhat Power, 24 Hour!" -----
-// Rare and earned: at most one per ~900 m, waiting on a bus roof, after the police gauntlet, on top of the jam or
-// in a kite's momo trail. If none of those come up for 2.5 km it can appear as a normal pickup.
-const dalbhatReady=()=>state==='play'&&!tutorial&&PW.dalbhat<=0&&dist-lastDalbhatD>900;
-const dalbhatOverdue=()=>state==='play'&&!tutorial&&dist-lastDalbhatD>2500;
+// Rare and earned: at most one per ~1,300 m, waiting on a bus roof, after the police gauntlet or on top of the jam. If none
+// of those come up for 3 km it can come out of a Mystery Box. It works like the star in Mario (owner's call, 15 Dec 2026):
+// nothing can stop you, whatever you touch is knocked out of the way, and that is all: no lives, no growing.
+const dalbhatReady=()=>state==='play'&&!tutorial&&PW.dalbhat<=0&&dist-lastDalbhatD>1300;
+const dalbhatOverdue=()=>state==='play'&&!tutorial&&dist-lastDalbhatD>3000;
 function placeDalbhat(lane,d,y){spawnPickup('dalbhat',lane,d,y);lastDalbhatD=d;}
-function startStarPower(){
-  PW.dalbhat=PU_INFO.dalbhat.dur; lives=KDCore.grantLives(lives,2); chaseClose=0; KDCore.comboReset(combo);
-  hitStop(0.12); P.growT=0.6; P.bigLand=true; lastDalbhatD=dist;
-  quip('dalbhat',2.4); Snd.oneUp(); Snd.setTrack('dalbhat'); shake(0.3); buzz([40,30,80]);
+function startStarPower(told){
+  PW.dalbhat=PU_INFO.dalbhat.dur; chaseClose=0; KDCore.comboReset(combo);
+  hitStop(0.12); P.sqV+=10; lastDalbhatD=dist;
+  if(!told) tell('dalbhat'); Snd.oneUp(); Snd.setTrack('dalbhat'); shake(0.3); buzz([40,30,80]);
   burst(P.x,1.2,dist,0xffd23a,18); mission('dalbhat2');
 }
-/** The prayer wheel's music: monks chanting Om Mani Padme Hum while the shield lasts (Dal Bhat Power's track wins). */
-function shieldMusic(on){if(on){if(PW.dalbhat<=0)Snd.setTrack('mani');}else if(Snd.track==='mani')Snd.setTrack(Snd.base);}
+/** The prayer wheel's music: monks chanting Om Mani Padme Hum for the first few seconds (the shield itself lasts until you
+ *  are hit, which can be a long way), then the place's own tune comes back. Dal Bhat Power's track wins. */
+let maniT=0;
+function shieldMusic(on){if(on){maniT=8;if(PW.dalbhat<=0)Snd.setTrack('mani');}else{maniT=0;if(Snd.track==='mani')Snd.setTrack(Snd.base);}}
 /** Ends the power: palette, outline, combo and music back to normal. quiet = no sound (run reset). */
 function endStarPower(quiet){
   for(const m of RUNNER_MATS) m.emissive.setRGB(0,0,0);
   if(R&&R.hulls) for(const h of R.hulls) h.visible=false;
-  Snd.setTrack(PW.shield>0&&!quiet?'mani':Snd.base); Snd.bpmMul=1; comboT=0; KDCore.comboReset(combo); showCombo(0);
+  Snd.setTrack(maniT>0&&!quiet?'mani':Snd.base); Snd.bpmMul=1; KDCore.comboReset(combo);
   if(!quiet&&state==='play'){Snd.powerDown();grace=Math.max(grace,1.0);}
 }
-/** Star-power visuals each frame: golden/rainbow palette, outline, sparkle trail, steam, last-2-seconds warning. */
+/** Star-power visuals each frame: the runner flashes through the prayer-flag colours, a glittering trail, steam, a last-2-seconds warning. */
+const STAR_HUE=[0.6,0.99,0.36,0.13];   // blue, red, green, marigold
 function updateStarPower(dt,t){
   if(PW.dalbhat<=0||state!=='play') return;
   const warn=PW.dalbhat<2, blinkOff=warn&&Math.floor(PW.dalbhat*8)%2===0;
-  // a warm glow, as if lit by the meal: steady gold that breathes, dimming in blinks as the power runs out
-  RUNNER_MAT.emissive.setHSL(0.1,0.85,blinkOff?0.04:(reducedMotion()?0.12:0.1+0.04*Math.sin(t*5)));
+  if(reducedMotion()) RUNNER_MAT.emissive.setHSL(0.1,0.85,blinkOff?0.04:0.12);   // a steady gold instead of the flashing
+  else RUNNER_MAT.emissive.setHSL(STAR_HUE[Math.floor(t*9)%4],0.9,blinkOff?0.03:0.17);
   for(const m of RUNNER_MATS) m.emissive.copy(RUNNER_MAT.emissive);
   if(R&&R.hulls) for(const h of R.hulls) h.visible=false;
   sparkAcc+=dt;
   while(sparkAcc>0.07){sparkAcc-=0.07;
     puffRaw(P.x+rand(-.35,.35),P.y+rand(.2,1.6),dist-0.3,reducedMotion()?0xffd23a:pick(SPARK_COLS),rand(.3,.5),rand(-.4,.4),rand(-.2,.6),-rand(4,7),.12,.45,.9);
-    if(Math.random()<0.35) puffRaw(P.x+rand(-.15,.15),P.y+2.35*R.root.scale.y,dist,0xffffff,rand(.7,1),rand(-.3,.3),rand(1.1,1.6),0,.2,rand(.8,1.2),.35);   // steam rising off the dal bhat
+    if(Math.random()<0.35) puffRaw(P.x+rand(-.15,.15),P.y+1.9,dist,0xffffff,rand(.7,1),rand(-.3,.3),rand(1.1,1.6),0,.2,rand(.8,1.2),.35);   // steam rising off the dal bhat
   }
   if(warn){Snd.bpmMul=1+(2-PW.dalbhat)*0.1; if(Math.floor(PW.dalbhat*2)!==Math.floor((PW.dalbhat+dt)*2)) Snd.warn();}
 }
-const SPARK_COLS=[0xffd23a,0xfff3a0,0xffb84a,0xffffff];
-const comboEl=document.getElementById('combo');
-/** Shows the smash combo up in the sky area; 0 hides it. */
-function showCombo(m){
-  if(!comboEl) return;
-  if(m<2){comboEl.className='';return;}
-  comboEl.querySelector('b').textContent='x'+m; comboEl.querySelector('span').textContent='Smash combo'; comboEl.className='';void comboEl.offsetWidth;comboEl.className='show';
-}
+const SPARK_COLS=[0x5a8dff,0xffffff,0xff4a5e,0x3fd08a,0xffd23a];
 
 // ----- collisions & hazards -----
 /** Dal Bhat smash: pop, particles, a short hit-stop and a climbing combo multiplier. */
-function hulkSmash(o){const m=KDCore.comboHit(combo);comboT=2;showCombo(m);
+function hulkSmash(o){const m=KDCore.comboHit(combo); if(m>1) gain('Smash x'+m,2);
   burst(o.x,1.2,o.d,0xffd23a,10);burst(o.x,0.8,o.d,0xc8b898,14);Snd.smash(m);hitStop(0.06);shake(0.25);buzz(40);
   earn('smash',50*m*mult());mission('smash');releaseObs(o);}
 function smash(o){burst(o.x,1,o.d,0xc8b898,12);Snd.thud();shake(0.15);releaseObs(o);}
-function consumeShield(){lvlHits++;PW.shield=0;shieldMusic(false);grace=1;Snd.bell();burst(P.x,1,dist,0xffd400,14);buzz(30);}
+/** The Prayer Wheel Shield takes the hit and is gone. The street dogs smell a chance and join the monkeys for a while. */
+let shieldLostT=-99;
+function consumeShield(){
+  lvlHits++; PW.shield=0; PW.chiya=0; shieldMusic(false); breakFlow(); shieldLostT=timeAlive; blinkT=1.3; grace=Math.max(grace,1.3);
+  hitStop(0.08); shake(0.3); Snd.bell(); Snd.thud(); burst(P.x,1.1,dist,0xffd400,22); buzz([40,30,60]); 
+}
 function stumble(o,bounce){
   o.ignore=true;
   if(invincible()) return;
   if(PW.shield>0){consumeShield();return;}
+  if(PW.chiya>0){die('chiya',o);return;}   // full of chiya, the smallest bump is the end (owner's call, 15 Dec 2026)
   if(ev&&ev.type==='dog'){die('dog');return;}
   if(timeAlive-lastStumble<5){die('caught');return;}
-  lvlHits++; lastStumble=timeAlive; chaseClose=1; penalty=0.8; shake(0.35); flash(0.45); P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
+  breakFlow(); lvlHits++; lastStumble=timeAlive; chaseClose=1; penalty=0.8; shake(0.35); flash(0.45); P.stumbleT=0.6; grace=0.6; lsClean=false; policeClean=false;
   streak=0; Snd.thud(); chaserCry(); buzz(80);
   if(bounce&&P.fromLane!==P.lane) setLane(P.fromLane);
 }
 /** People, animals and sacred things are never smashed, whatever power you have: they step aside (or, for a
  *  chaitya or the chariot, you slip past) and the run carries on. Only traffic and street clutter break. */
-const SPARE=new Set(['dog','dognap','crowd','riot','porter','matwala','chaitya','chariot','rope']);
+const SPARE=new Set(['dog','dognap','crowd','riot','porter','matwala','chaitya','chariot','rope','cow']);
 function spare(o){
   o.ignore=true; if(o.type==='dognap')Snd.bark();
   if(o.type!=='chaitya'&&o.type!=='chariot'){o.aside=o.x>P.x?1:o.x<P.x?-1:(Math.random()<0.5?-1:1); o.asideT=0;}
@@ -365,11 +368,11 @@ function hitObstacle(o){
   if(PW.dalbhat>0){if(SPARE.has(o.type)){spare(o);return;}if(def.stumble){o.ignore=true;return;}hulkSmash(o);return;}
   if(def.stumble){if(!invincible()){burst(o.x,0.3,o.d,0x6b5a40,10);Snd.splash();}stumble(o,false);return;}
   const kind=KDCore.classifyHit(o.prevX,o.prevD,P.x-LANES[P.lane]);
-  if(PW.chiya>0){if(SPARE.has(o.type))spare(o);else smash(o);return;}
   if(invincible()){o.ignore=true;return;}
   if(kind==='head'){
     if(PW.shield>0){consumeShield();if(SPARE.has(o.type))spare(o);else smash(o);return;}
-    die('crash',o);
+    if(o.type==='cow') o.butt=true;
+    die(PW.chiya>0?'chiya':o.type==='cow'?'cow':'crash',o);
   } else stumble(o,kind==='side');
 }
 /* Close calls: a wall or a vehicle that was in your lane under ~0.35 s before it reached you, and that you slipped past
@@ -385,9 +388,8 @@ function nearCheck(o,half){
   nearCool=tSec+0.6; nearMiss(o);
 }
 function nearMiss(o){
-  earn('near',NEAR_PTS*mult()); mission('near'); Snd.whoosh(); buzz(12); shake(0.06);
-  if(!comboEl) return; comboEl.querySelector('b').textContent='+'+NEAR_PTS*mult(); comboEl.querySelector('span').textContent='Close one!';
-  comboEl.className=''; void comboEl.offsetWidth; comboEl.className='show'; comboT=0.9;
+  flowD+=60; earn('near',NEAR_PTS*mult()); mission('near'); Snd.whoosh(); buzz(12); shake(0.06);
+  gain('+'+NEAR_PTS*mult()+' Close one',0.9);
 }
 function checkCollisions(){
   const ph=P.sliding>0?SLIDE_H:STAND_H; let ground=0;
@@ -425,23 +427,30 @@ function checkCollisions(){
 function updatePlayer(dt){
   P.laneT=Math.min(1,P.laneT+dt/LANE_TIME); const e=1-Math.pow(1-P.laneT,3);    // ease-out lane change
   P.x=P.laneFromX+(LANES[P.lane]-P.laneFromX)*e;
-  const g=checkCollisions();
+  const g=P.gy=checkCollisions();
   if(state!=='play') return;
-  if(PW.kite>0){P.y+=(KITE_Y-P.y)*damp(3,dt);P.vy=0;P.grounded=false;}
-  else{const r=KDCore.stepVertical(P,g,dt,JUMPCFG,jumpMult());   // js/core/physics.js
+  {const r=KDCore.stepVertical(P,g,dt,JUMPCFG,1);   // js/core/physics.js
     if(r>=1){P.landT=0.15;P.sqV-=P.bigLand?13:7;dustPuff(P.x,P.bigLand?14:5,P.bigLand?0.7:0.3);if(P.bigLand){shake(0.25);P.bigLand=false;}}
     if(r===2){P.sliding=0;P.sqV+=5;Snd.jump();}}
   P.sliding=Math.max(0,P.sliding-dt); P.stumbleT=Math.max(0,P.stumbleT-dt); P.landT=Math.max(0,P.landT-dt); P.tumbleT=Math.max(0,P.tumbleT-dt);
 }
+const ARMS=['LeftShoulder','LeftArm','LeftForeArm','LeftHand','RightShoulder','RightArm','RightForeArm','RightHand'], layers=[{w:null,p:0,mix:0},{w:null,p:0,mix:0},{w:null,p:0,mix:0}];
+/** The dance or taunt a runner has on (the wardrobe's 'move'): again and again on the runner screen with a breather between, once before a run (introHold) and at a finish. */
+function poseMove(r,dt,sel){
+  const L=layers[2], c=r.rig&&r.move&&emoteClip(r.move), on=c&&(sel||(levelWon&&state==='over')||(state==='intro'&&introT<introHold)); L.mix=0; if(!on){r.moveT=0; return 0;}
+  if(!r.moveW||r.moveW.id!==r.move){r.moveW=r.rig.wear(c,(RUN_STYLE[r.who]||{}).arm?[]:ARMS); r.moveW.id=r.move; r.moveT=0;}
+  const T=c.T, t=r.moveT=(r.moveT||0)+dt, u=t%(T+1.1), end=state==='intro'?introHold:T, at=state==='intro'?introT:u; L.w=r.moveW; L.p=at/T;
+  return L.mix=smooth(clamp(at/0.28,0,1))*smooth(clamp((Math.min(T,end)-at)/0.35,0,1));
+}
 function poseRunner(dt,t){
   const r=R; if(!r) return;
   const sel=state==='title'&&screen==='select';
-  const running=state==='play'||(state==='intro'&&introT>1.3)||(state==='title'&&!sel);
-  const cheer=r.who==='hero'&&(sel||(state==='intro'&&introT<1.3)||levelWon);   // only Hero Dai shows off; the others just stand, like people
+  const running=state==='play'||(state==='intro'&&introT>introHold)||(state==='title'&&!sel);
+  const moving=poseMove(r,dt,sel), cheer=r.who==='hero'&&!r.move&&(sel||(state==='intro'&&introT<introHold)||levelWon);   // only Hero Dai shows off; the others just stand, like people
   const St=RUN_STYLE[r.who]||RUN_STYLE.majid;   // each runner's own way of running
   P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8)*St.cad:2.5);
   const p=P.runPhase,s=Math.sin(p);
-  const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon,kite=PW.kite>0&&state==='play';
+  const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon;
   // run cycle: hip swing, knee kicks up behind, elbows bent, arms opposite to legs
   const knee=ph=>-(0.22+Math.max(0,-Math.sin(ph-0.4))*St.knee);
   let hL=s*St.hip,hR=-s*St.hip,kL=knee(p),kR=knee(p+Math.PI),fL=0.2,fR=0.2;
@@ -450,88 +459,97 @@ function poseRunner(dt,t){
   if(cheer){const w=Math.sin(t*6);hL=hR=0;kL=kR=-0.05;sL=2.7+w*0.15;sR=2.7-w*0.15;eL=eR=0.25;}
   if(air){hL=1.0;kL=-1.4;hR=-0.35;kR=-0.9;sL=sR=2.2;eL=eR=0.5;fL=fR=-0.3;}
   if(slide){hL=hR=-0.25;kL=kR=-0.35;sL=sR=-0.5;eL=eR=0.4;}
-  if(kite){hL=0.3+Math.sin(t*3)*0.3;hR=0.3-Math.sin(t*3)*0.3;kL=kR=-0.7;sL=sR=2.9;eL=eR=0.1;}
   if(down){hL=hR=0.15;kL=kR=-0.2;sL=sR=2.8;eL=eR=0.1;}
-  if(r.plate&&!cheer&&!air&&!down&&!kite){sL=0.25+s*0.1;eL=1.7;}
-  if(r.selfie&&!down&&!kite){sR=2.2;eR=0.3;}
+  if(r.plate&&!cheer&&!air&&!down){sL=0.25+s*0.1;eL=1.7;}
+  if(r.selfie){sR=down?1.45:2.2;eR=down?0.1:0.3;}   // the stick stays up, even flat on your back (17c-selfie.js)
   const k=damp(20,dt),L=r.legs,A=r.arms,ap=(o,v)=>{o.x+=(v-o.x)*k;};
   ap(L[0].hip.rotation,hL);ap(L[1].hip.rotation,hR);ap(L[0].knee.rotation,kL);ap(L[1].knee.rotation,kR);
   ap(L[0].ankle.rotation,fL);ap(L[1].ankle.rotation,fR);
   ap(A[0].sh.rotation,sL);ap(A[1].sh.rotation,sR);ap(A[0].el.rotation,eL);ap(A[1].el.rotation,eR);
   const out=running&&!cheer&&!air&&!slide&&!down?St.out:0; A[0].sh.rotation.z=-0.08-out; A[1].sh.rotation.z=0.08+out;
-  r.body.rotation.y=running&&!slide&&!cheer?s*St.twist:0;
+  // a runner with a captured run (RUN_STYLE.clip) wears it while plainly running; jumps, slides and falls stay the game's own poses
+  const clip=r.rig&&runClip(St)?(r.worn||(r.worn=r.rig.wear(runClip(St),St.arm?(r.selfie?['RightShoulder','RightArm','RightForeArm','RightHand']:[]):ARMS))):null;
+  if(clip) r.clipMix=(r.clipMix||0)+((running&&!cheer&&!air&&!slide&&!down&&P.tumbleT<=0?1:0)-(r.clipMix||0))*damp(16,dt);
+  // in the air everyone wears a captured jump, stretched over the time this one will take: so far, against what is left to fall
+  if(r.rig&&!r.jumpW) r.jumpW=r.rig.wear(JUMP_CLIPS[St.jump]||JUMP_CLIPS.leap,St.arm?(r.selfie?ARMS.slice(4):[]):ARMS);
+  if(r.jumpW){ if(!air) r.airT=0; else{const g=JUMPCFG.gravity, left=(P.vy+Math.sqrt(Math.max(0,P.vy*P.vy+2*g*Math.max(0,P.y-(P.gy||0)))))/g, at=r.airT/Math.max(0.05,r.airT+left); r.jumpP=r.airT?Math.max(r.jumpP,at):at; r.airT+=dt;}
+    r.jumpMix=(r.jumpMix||0)+((air&&!slide&&!down&&P.tumbleT<=0?1:0)-(r.jumpMix||0))*damp(air?22:15,dt); }
+  const own=(clip?1-r.clipMix:1)*(1-(r.jumpMix||0))*(1-moving);
+  r.body.rotation.y=running&&!slide&&!cheer?s*St.twist*own:0;
   r.head.rotation.y=cheer?Math.sin(t*1.5)*0.25:(running?-s*0.08:0);
   r.head.rotation.x=running&&!slide?0.1:0;
   if(r.braid){r.braid.rotation.x=0.25+(running?0.35+Math.abs(s)*0.25:Math.sin(t*2)*0.06)+(air?0.5:0);r.braid.rotation.z=running?Math.cos(p)*0.22:0;}
   if(r.shawlTail) r.shawlTail.rotation.x=0.25+(running?0.45+Math.sin(t*14)*0.12:0.05);
-  r.mask.visible=PW.mask>0;
   if(r.cape){const hero=PW.dalbhat>0&&state==='play'; r.cape.visible=r.cape.userData.emblem.visible=hero;   // Dal Bhat hero suit
     if(hero) r.cape.rotation.x=-(0.12+(running&&!slide?0.32+Math.sin(t*16)*0.1:0.02)+(air?0.35:0));}
   let rx=0; if(slide)rx=1.15; if(down)rx=1.45;
   P.rotX+=(rx-P.rotX)*damp(14,dt);
-  r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?-0.12+St.lean:0);
-  if(P.tumbleT>0) r.body.rotation.y+=Math.PI*4*(1-P.tumbleT/0.55);   // losing a life: a dizzy double spin, then back to running
+  r.body.rotation.x=P.rotX+(running&&!slide&&!down&&!cheer?(-0.12+St.lean)*(0.3+0.7*own):0);
+  if(P.tumbleT>0) r.body.rotation.y+=Math.PI*4*(1-P.tumbleT/0.55);   // a dizzy double spin, then back to running
   r.body.rotation.z=-(LANES[P.lane]-P.x)*0.12+(P.stumbleT>0?Math.sin(t*35)*0.25*P.stumbleT:0);
   if(r.ride) rideScooter(r,dt,t,running&&!cheer,air,slide,down);   // Guddu rides: the whole scooter moves instead (07-runner.js)
   r.root.rotation.y+=(P.rotY-r.root.rotation.y)*damp(state==='intro'?6:10,dt);
   if(r.face) faceExpr(r.face,dt,P.stumbleT>0||P.tumbleT>0||down);   // eyes blink; hit or caught, they go wide
-  if(r.sync) r.sync();   // skinned runner: copy the pose onto the bones
-  if(r.rig&&r.who==='hero'&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Hero Dai does his filmy disco dance on the runner screen and at a finish (the dance fits his skeleton only)
-  // Dal Bhat Power: flicker between small and big for 0.6 s (mushroom-style), then stay big; shrink smoothly after
-  const hulk=PW.dalbhat>0&&state==='play';
-  let cs=r.root.userData.cs||1;
-  if(P.growT>0){P.growT=Math.max(0,P.growT-dt);cs=reducedMotion()?lerp(1.45,1,P.growT/0.6):(Math.floor(P.growT*16)%2?1.45:1);}
-  else cs+=((hulk?1.45:1)-cs)*damp(8,dt);
-  r.root.userData.cs=cs;
+  if(r.sync){const [A0,A1]=layers; A0.w=clip; A0.p=p/(Math.PI*2); A0.mix=clip?r.clipMix:0; A1.w=r.jumpW; A1.p=r.jumpP||0; A1.mix=r.jumpMix||0; r.sync(layers);}   // skinned runner: copy the pose onto the bones
+  if(r.selfie) r.selfie.visible=moving<0.5;   // both hands free to dance
+  if(r.rig&&cheer&&(sel||levelWon)&&typeof MOVES!=='undefined'){r.dance=r.dance||rigPlayer(r.rig,'rumba',true); r.dance(t/2.37);}   // Hero Dai does his filmy disco dance on the runner screen and at a finish (the dance fits his skeleton only)
+  const hulk=PW.dalbhat>0&&state==='play', cs=1;
   // squash & stretch: a damped spring kicked by jumps (+) and landings (−)
   P.sqV+=(-260*P.sq-16*P.sqV)*dt; P.sq=clamp(P.sq+P.sqV*dt,-0.28,0.28);
-  const wide=1+(cs-1)*0.3;
-  r.root.scale.set(cs*wide*(1-P.sq*0.5),cs*(1+P.sq),cs*wide*(1-P.sq*0.5));
+  r.root.scale.set(1-P.sq*0.5,1+P.sq,1-P.sq*0.5);
   hulkAura.visible=hulk;
   if(hulk){const pl=1+Math.sin(t*8)*0.08;hulkAura.scale.set(2.4*cs*pl,3.0*cs*pl,1);hulkAura.material.opacity=PW.dalbhat<2?(Math.sin(t*20)>0?0.5:0.12):0.42;}
   r.root.visible=!(blinkT>0&&Math.floor(blinkT*14)%2===0);
-  const glide=P.grounded&&running&&!slide&&!cheer, bob=glide?Math.abs(Math.sin(p))*St.bob+(St.float?St.float+Math.sin(t*2.2)*0.04:0):0;
+  const glide=P.grounded&&running&&!slide&&!cheer, bob=glide?Math.abs(Math.sin(p))*St.bob*own+(St.float?St.float+Math.sin(t*2.2)*0.04:0):0;
   player.position.set(P.x,P.y+bob-(P.landT>0?P.landT*0.3:0)+(slide?0.05:0),0);
   if(swap.t>0){ if(!sel) endSwap(); else{swap.t=Math.max(0,swap.t-dt/0.42); const e=swap.t**3;   // quick at first, then settling
     player.position.x+=swap.dir*swap.w*e; swap.out.position.x=P.x-swap.dir*swap.w*(1-e); if(!swap.t) endSwap();}}
   shieldFx.visible=PW.shield>0; shieldFx.rotation.y=t*4; magFx.visible=PW.magnet>0; magFx.rotation.y=t*5;
   shadow.position.x=player.position.x; const sh=clamp(1-P.y/6,0.25,1); shadow.scale.setScalar(sh*cs); shadow.material.opacity=sh;
   headlamp.position.set(P.x,P.y+2.2,-4);
-  flyKite.visible=kiteLine.visible=kite;
-  if(kite){
-    flyKite.position.set(P.x+0.6+Math.sin(t*1.3)*0.3,P.y+3.6+Math.sin(t*2)*0.2,-2.6); flyKite.rotation.z=Math.sin(t*1.7)*0.25;
-    const pa=kiteLine.geometry.attributes.position; pa.setXYZ(0,P.x+0.3,P.y+1.9,-0.1); pa.setXYZ(1,flyKite.position.x,flyKite.position.y-0.4,flyKite.position.z); pa.needsUpdate=true;}
   // pet puppy trots beside the runner
   pup.g.visible=SAVE.pet&&state!=='over';
   if(pup.g.visible){const side=P.lane===2?-1:1;const tx=P.x+side*0.8;pup.g.position.x+=(tx-pup.g.position.x)*damp(6,dt);
-    const run=running&&!cheer;pup.ph+=dt*(run?16:4);pup.g.position.y=run?Math.abs(Math.sin(pup.ph))*0.08:0;pup.g.position.z=sel?0.4:0.5;
-    pup.g.rotation.y=sel?Math.PI*0.75:0;pup.legs.forEach((l,i)=>l.rotation.x=run?Math.sin(pup.ph+(i%2?Math.PI:0)+(i>1?1:0))*0.8:0);pup.tail.rotation.y=Math.sin(t*14)*0.5;}
-  // street-dog pack: joins the monkeys on your last heart (see updateMonkeys), and is the dog-chase event's pack
+    const run=running&&!cheer; if(pup.b){const hop=state==='play'?Math.max(0,P.y-(P.gy||0))*0.55:0; pup.g.position.y=hop; pup.g.position.z=sel?0.15:0.62; pup.g.rotation.set(run&&hop>0.02?clamp(P.vy*0.022,-0.25,0.3):0,sel?Math.PI*0.8:clamp((pup.g.position.x-tx)*0.3,-0.35,0.35),0); poseDog(pup,dt,t,run?1:0,hop>0.05); pup.shade(hop);}
+    else{pup.ph+=dt*(run?16:4);pup.g.position.y=run?Math.abs(Math.sin(pup.ph))*0.08:0;pup.g.position.z=sel?0.4:0.5;
+    pup.g.rotation.y=sel?Math.PI*0.75:0;} if(!pup.b) pup.legs.forEach((l,i)=>l.rotation.x=run?Math.sin(pup.ph+(i%2?Math.PI:0)+(i>1?1:0))*0.8:0);if(!pup.b) pup.tail.rotation.y=Math.sin(t*14)*0.5;}
+  // the Labrador runs on the other side, leaps when the runner does, and goes one further out when both puppies share a side
+  const L2=SAVE.lab&&state!=='over'&&labPup(); if(lab.g) lab.g.visible=!!L2;
+  if(L2){const side=P.lane===0?1:P.lane===2?-1:pup.g.visible?-1:1, same=pup.g.visible&&P.lane!==1, tx=P.x+side*(same?1.5:0.82), run=running&&!cheer?1:0;
+    lab.x=lab.x===null||sel!==lab.sel?tx:lab.x+(tx-lab.x)*damp(5,dt); lab.sel=sel; const hop=state==='play'?Math.max(0,P.y-(P.gy||0))*0.5:0;
+    lab.g.position.set(sel?P.x+side*0.8:lab.x,hop,sel?0.25:same?0.95:0.6); lab.g.rotation.set(run?clamp(P.vy*0.02,-0.25,0.3)*(hop>0.02?1:0):0,sel?-side*Math.PI*0.78:clamp((lab.x-tx)*0.35,-0.4,0.4),0); poseLab(dt,t,run); lab.shade(hop);}
+  // the street dog takes the nearest free place beside the runner: the road side first, then one further out and back each time
+  const T3=SAVE.trot&&state!=='over'&&trotPup(); if(trot.g) trot.g.visible=!!T3;
+  if(T3){const run=running&&!cheer?1:0, pupS=pup.g.visible?(P.lane===2?-1:1):0, labS=L2?(P.lane===0?1:P.lane===2?-1:pup.g.visible?-1:1):0, labR=L2&&pup.g.visible&&P.lane!==1?1:0;
+    const sides=P.lane===0?[1]:P.lane===2?[-1]:[1,-1], free=[0,1,2].flatMap(r=>sides.map(s=>[s,r])).find(([s,r])=>!(r===0&&s===pupS)&&!(L2&&s===labS&&r===labR))||[sides[0],2], [side,ring]=free;
+    const tx=P.x+side*[0.82,1.5,2.2][ring]; trot.x=trot.x===null||sel!==trot.sel?tx:trot.x+(tx-trot.x)*damp(5,dt); trot.sel=sel; const hop=state==='play'?Math.max(0,P.y-(P.gy||0))*0.5:0;
+    trot.g.position.set(trot.x,hop,sel?0.25+ring*0.3:[0.6,0.95,1.3][ring]); trot.g.rotation.set(run?clamp(P.vy*0.02,-0.25,0.3)*(hop>0.02?1:0):0,sel?-side*Math.PI*0.78:clamp((trot.x-tx)*0.35,-0.4,0.4),0); poseTrot(dt,run); trot.shade(hop);}
+  // street-dog pack: joins the monkeys once your shield is broken (see updateMonkeys), and is the dog-chase event's pack
   const dogOn=state==='play'&&ev&&ev.type==='dog', caught=(state==='over'||state==='dying')&&!levelWon;
   chaseDogZ+=((dogOn?1.9:10)-chaseDogZ)*damp(dogOn?2:1.5,dt);
   chaseDogs.forEach((d,i)=>{   // the event's pack rests out of sight at 10 m; as chasers, dogs (low) run a metre closer than the monkeys to stay in view
     const z=Math.min(chaseDogZ<9.4?chaseDogZ:99,Math.max(1.1,monkeyGap-1.3)+(1-panicMix)*16)+d.oz*(caught?0.3:0.7);d.g.visible=z<15;if(!d.g.visible)return;
     const moving=state!=='over'&&state!=='paused'; d.ph+=dt*(moving?18:9);
-    if(state==='over'&&!levelWon){d.g.position.set(P.x+(i-1)*0.75,Math.abs(Math.sin(t*7+i*2))*0.07,0.75+d.oz*0.3);d.legs.forEach(l=>l.rotation.x=0);d.tail.rotation.y=Math.sin(t*14+i)*0.6;return;}   // the pack has you: they stand round you barking
-    d.g.position.set(P.x*0.9+d.ox+(DOG_GAPS[i]-d.ox)*panicMix,moving?Math.abs(Math.sin(d.ph))*0.1:0,z);d.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(d.ph+(j%2?Math.PI:0))*0.9:0);d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
+    if(state==='over'&&!levelWon){d.g.position.set(P.x+(i-1)*0.75,Math.abs(Math.sin(t*7+i*2))*0.07,0.75+d.oz*0.3);d.legs.forEach(l=>{l.rotation.x=0;l.scale.y=1;});if(d.body)d.body.rotation.x=d.body.position.y=0;d.tail.rotation.y=Math.sin(t*14+i)*0.6;return;}   // the pack has you: they stand round you barking
+    if(d.body){d.g.position.set(P.x*0.9+d.ox+(DOG_GAPS[i]-d.ox)*panicMix,0,z); if(moving) runLike(d,d.ph/(Math.PI*2)+i*0.31,0.75);}   // the leopard's gallop (08b-street.js)
+    else{d.g.position.set(P.x*0.9+d.ox+(DOG_GAPS[i]-d.ox)*panicMix,moving?Math.abs(Math.sin(d.ph))*0.1:0,z);d.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(d.ph+(j%2?Math.PI:0))*0.9:0);}d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
 }
-/* The monkeys chase you everywhere. Panic (owner's call, 14 Dec 2026): once you have held PANIC_PEAK or more spare
-   hearts and lost them all, the street dogs join the monkeys until you win a heart back. */
-const PANIC_PEAK=2, DOG_GAPS=[-0.4,0.65,-1.6];   // in a panic the dogs run in the gaps between the monkeys, so both packs show
-let panicMix=0, peakLives=0, panicOn=false, panicQuipT=0;   // panicMix 0: monkeys only, 1: monkeys and dogs
+/* The monkeys chase you everywhere. Panic (owner's call, 14 Dec 2026; about the shield since 15 Dec): for PANIC_FOR seconds
+   after your shield is broken, the street dogs join the monkeys, unless you find another. */
+const PANIC_FOR=16, DOG_GAPS=[-0.4,0.65,-1.6];   // in a panic the dogs run in the gaps between the monkeys, so both packs show
+let panicMix=0, panicOn=false, panicQuipT=0;   // panicMix 0: monkeys only, 1: monkeys and dogs
 function chaserWord(){return panicMix>0.5?'monkeys and the street dogs':'monkeys';}
 function chaserCry(){Snd.screech();if(panicMix>0.5)Snd.bark();}
 function updateMonkeys(dt,t){
   let target=PW.dalbhat>0&&state==='play'?5.5:lerp(3.3,1.5,chaseClose);
   if(state==='dying'||state==='over') target=levelWon?20:0.55;   // beaten monkeys sulk off at the finish
-  if(state==='intro') target=introT<0.9?14:3.3;
+  if(state==='intro') target=introT<introHold-0.4?14:3.3;
   if(state==='title'&&screen==='select') target=20;
   monkeyGap+=(target-monkeyGap)*damp(state==='dying'?5:state==='intro'?3:2.5,dt);
-  if(lives>peakLives) peakLives=lives;
-  if(state==='play'){const on=!tutorial&&lives===0&&peakLives>=PANIC_PEAK;   // last heart after holding several
-    if(on&&!panicOn) panicQuipT=1;   // let the lost-life moment play first
+  if(state==='play'){const on=!tutorial&&PW.shield<=0&&timeAlive-shieldLostT<PANIC_FOR;
+    if(on&&!panicOn) panicQuipT=1.7;   // let the broken shield play first
     panicOn=on;}
-  if(panicQuipT>0&&(panicQuipT-=dt)<=0&&panicOn&&state==='play'){quip('panic',2);Snd.bark();buzz([40,30,40]);}
+  if(panicQuipT>0&&(panicQuipT-=dt)<=0&&panicOn&&state==='play'){tell('panic');Snd.bark();buzz([40,30,40]);}
   if(state!=='over'&&state!=='dying') panicMix+=((panicOn?1:0)-panicMix)*damp(1.6,dt);   // the pack runs up in about a second
   const mGap=monkeyGap;
   monkeys.forEach((m,i)=>{
@@ -566,11 +584,11 @@ function updateObstacles(dt){
     else if(o.def.dhara&&!o.used&&Math.random()<0.5) puffRaw(o.x+0.3+rand(-.1,.1),rand(0.3,1.1),o.d+rand(-.3,.3),0xbfe6ff,rand(.15,.3),rand(-.6,.2),rand(-.2,.6),rand(-.5,.5),.2,rand(.4,.7),.5);
     if(lsF>0.5&&moving&&!o.cued&&!o.def.decor&&o.d-dist<26&&o.d-dist>3){o.cued=true;Snd.cue(o.def.full?1:o.lane,KDCore.PASS[o.type]);}   // blackout: hear where things are
     if(o.type==='officer'){const arm=o.mesh.userData.arm;arm.rotation.x=Math.sin(tSec*6)*0.15;if(moving&&!o.alerted&&o.d-dist<45){o.alerted=true;Snd.whistle();}}
-    if(moving&&!o.alerted&&o.def.sound&&o.d-dist<38&&o.d-dist>6){
+    if(moving&&!o.alerted&&o.def.sound&&o.d-dist<(o.type==='cow'?70:38)&&o.d-dist>6){   // a cow bellows as soon as you can see her coming
       o.alerted=true; const s=o.def.sound;
       if(s==='tempo'){if(Math.random()<0.5)Snd.putter();else if(Math.random()<0.5)Snd.honk();}
       else if(s==='bus'){if(Math.random()<0.35)Snd.busTune();else if(Math.random()<0.5)Snd.honk();}
-      if(s==='hiccup'){Snd.hiccup(); if(Math.random()<0.5) quip('matwala',2.0);} else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant(); else if(s==='kids'&&Math.random()<0.35) quip('rope',1.8);
+      if(s==='hiccup')Snd.hiccup(); else if(s==='whistle')Snd.whistle(); else if(s==='bike')Snd.bikeHorn(); else if(s==='cow'){Snd.moo();tell('cow');} else if(s==='drum')Snd.drum(); else if(s==='chant')Snd.chant(); else if(s==='kids'&&Math.random()<0.35) quip('rope',1.8);
     }
   }
 }
@@ -608,58 +626,56 @@ function updateMomos(dt,t){
   momoMesh.count=n; momoMesh.instanceMatrix.needsUpdate=true; if(recol) momoMesh.instanceColor.needsUpdate=true;   // only live momos are drawn
   momoFar.count=nf; momoFar.instanceMatrix.needsUpdate=true; if(recolF) momoFar.instanceColor.needsUpdate=true;
 }
-function activatePower(type){
+/** told: it came out of a Mystery Box, which has already said what it is. */
+function activatePower(type,told){
   if(type==='marigold'){marigolds++;earn('marigold',25*mult());Snd.pop(1);mission('marigold20');return;}
-  if(type==='dalbhat'){startStarPower();return;}
-  if(type==='juju'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Juju dhau! +1 life');return;}
-  if(type==='topi'){lives=KDCore.grantLives(lives,1);Snd.oneUp();toast('Dhaka topi! +1 life');return;}
-  if(type==='achar'){earn('extra',150*mult());streak+=5;Snd.cheer();toast('Achar! +150');return;}
+  if(type==='dalbhat'){startStarPower(told);return;}
+  if(type==='achar'){const n=150*mult(); earn('extra',n);streak+=5;Snd.cheer();gain('+'+n+' Achar',1.4);return;}
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
   if(type==='shield') shieldMusic(true);
-  if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;kitesThisRun++;mission('kite2',kitesThisRun,true);}
+  if(type==='chiya'&&!told) tell('chiya');
 }
 function updatePickups(dt,t){
   for(const p of pickups){
     if(!p.active) continue;
     const dd=p.d-dist;
     if(dd<-6){p.active=false;p.g.visible=false;continue;}
-    p.g.position.set(p.x,p.y+Math.sin(t*3+p.d)*0.12,-dd); p.inner.rotation.y=t*2.2; p.halo.rotation.z=t;
-    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(p.y-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);if(p.type==='chit'){const v=p.g.getWorldPosition(new THREE.Vector3()).project(camera);openChit(pickPowerType(),(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight);burst(p.x,1.3,p.d,0xff8f00,16);}else activatePower(p.type);}
+    p.g.position.set(p.x,p.y+Math.sin(t*3+p.d)*0.12,-dd); p.inner.rotation.y=t*(p.type==='box'?1.5:2.2); if(p.type==='box') p.inner.rotation.z=Math.sin(t*2.4+p.d)*0.09; p.halo.rotation.z=t;
+    if(state==='play'&&Math.abs(dd)<1.2&&Math.abs(p.x-P.x)<1.0&&Math.abs(p.y-(P.y+0.8))<1.6){p.active=false;p.g.visible=false;burst(p.x,1.2,p.d,p.type==='marigold'?0xff9800:0xffe066,14);if(p.type==='box') popBox(p,pickPowerType()); else activatePower(p.type);}
   }
 }
 function updateIntro(dt){
   introT+=dt;
-  if(introT>0.9&&introT-dt<=0.9){quip('intro',1.8);chaserCry();}
-  if(introT>1.3){P.rotY=0;speed=Math.min(BASE_SPEED,speed+dt*14);dist+=speed*dt;}
-  if(introT>2.6) beginRun();
+  if(introT>introHold-0.4&&introT-dt<=introHold-0.4)chaserCry();
+  if(introT>introHold){P.rotY=0;speed=Math.min(BASE_SPEED,speed+dt*14);dist+=speed*dt;}
+  if(introT>introHold+1.3) beginRun();
 }
 function updatePlay(dt,t){
-  timeAlive+=dt; updateChit(dt);
+  timeAlive+=dt; updateBoxFx(dt);
   const zone=ZONES[zoneAt(dist)];
-  runSpeed=(mode==='level'?curLevel.speed:BASE_SPEED)+(MAX_SPEED-BASE_SPEED)*(1-Math.exp(-(dist-runStart)/4000));
+  runSpeed=(mode==='level'?curLevel.speed:BASE_SPEED)+(MAX_SPEED-BASE_SPEED)*(1-Math.exp(-(dist-runStart)/3000));   // builds a little sooner than it used to (was 4000)
   penalty+=(1-penalty)*damp(0.8,dt);
-  speed=runSpeed*(PW.chiya>0?1.55:1)*(PW.dalbhat>0?1.15:1)*(boostT>0?1.3:1)*penalty*(1-0.15*dustF);
-  const step=speed*dt; score+=step*mult();
+  const chiyaV=PW.chiya>0?clamp(42/runSpeed,1.15,1.55):1;   // half as fast again, but never faster than anyone could steer
+  speed=runSpeed*chiyaV*(PW.dalbhat>0?1.15:1)*(boostT>0?1.3:1)*penalty*(1-0.15*dustF);
+  const step=speed*dt; score+=step*mult(); if(!tutorial) flowD+=step;
+  {const f=KDCore.flowMult(flowD); if(f>flowSeen){flowSeen=f; Snd.bell(); buzz(20);}}
+  if(maniT>0&&(maniT-=dt)<=0) shieldMusic(false);
   // physics in fixed substeps of at most 1/120 s, so nothing is skipped at high speed or low frame rates
   const nSub=Math.max(1,Math.ceil(dt*120)), h=dt/nSub;
   for(let i=0;i<nSub&&state==='play';i++){dist+=speed*h;updatePlayer(h);}
   if(Math.floor((dist-runStart)/50)!==Math.floor((dist-runStart-step)/50)){mission('run500',dist-runStart,true);}
-  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='kite'){grace=Math.max(grace,1.6);P.vy=0;P.grounded=false;}if(k==='chiya')grace=Math.max(grace,1.0);if(k==='dalbhat')endStarPower();if(k==='shield')shieldMusic(false);}
-  if(comboT>0){comboT-=dt;if(comboT<=0)showCombo(0);}
+  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='chiya')mission('chiya3');if(k==='dalbhat')endStarPower();}
   updateStarPower(dt,t);
   grace=Math.max(0,grace-dt); blinkT=Math.max(0,blinkT-dt); chaseClose=Math.max(0,chaseClose-dt/5);
   if(tutorial) updateTutorial();
   else while(nextRowD<dist+SPAWN_AHEAD) genRow(nextRowD);
-  if(PW.kite>2.8){kiteAcc+=dt;while(kiteAcc>0.16){kiteAcc-=0.16;if(Math.random()<0.12)kiteLane=clamp(kiteLane+pick([-1,1]),0,2);
-    if(dalbhatReady()&&PW.kite>3.5&&Math.random()<0.03) placeDalbhat(kiteLane,dist+50,KITE_Y);   // dal bhat up in the kite trail
-    else addMomo(dist+50,LANES[kiteLane],KITE_Y,Math.random()<0.04?3:0);}}
   if(PW.chiya>0&&Math.random()<dt*20) puffRaw(P.x+rand(-.3,.3),1.2,dist-1,0xf4f0e8,.6,rand(-.2,.2),.6,-4,.3,1.2,.4);
   if(nextFlockD<dist+90){if(ZONES[zoneAt(nextFlockD)].pigeons)placeFlock(nextFlockD);nextFlockD+=rand(55,95);}
   // zone change
   curZone=zoneAt(dist);
   // load-shedding
   lsNext-=dt;
-  if(lsNext<=0&&lsTimer<=0&&!tutorial&&!curLevel){lsTimer=5;lsNext=rand(40,70);lsClean=true;quip('ls',2.6);Snd.powerDown();}
+  if(lsNext<=0&&lsTimer<=0&&!tutorial&&!curLevel){lsTimer=5;lsNext=rand(40,70);lsClean=true;tell('ls');Snd.powerDown();}
   if(lsTimer>0){lsTimer-=dt;if(lsTimer<=0){lsTimer=0;if(lsClean)mission('cut');}}
   updateEvents(dt);
   // ambience
