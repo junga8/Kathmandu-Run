@@ -507,9 +507,42 @@ function buildRaju(outfit,id,wear={}){
 const RIDE_FIT={ry:Math.PI,h:1.6};
 // the drawing's own flat colours, exactly as painted (no shading, no filmic tone); rideScooter dims them at night. Both sides: Quill strokes have no inside
 const RIDER_MAT=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false});
-/** Where a balaclava goes on him: its bottom (y), middle (x, z) and whole size, in the fitted model's metres. His helmet is narrower
- *  than his drawn face, so only the face band (band: 0-1 of the mask's height, chin to the eye slit's middle) is worn, up to his goggles, as riders do against the dust. */
-const RIDE_MASK={x:-0.02,y:0.771,z:-0.2,w:0.54,h:0.8875,d:0.58,band:[0.1,0.5]};
+/** Where a balaclava goes on him, worn under the helmet as riders do against the dust. His helmet is narrower than his drawn face, so only
+ *  the mask's lower part is worn (band: 0-1 of its height, from the hem to its temples). at: heights up the mask (0-1) and where on him they
+ *  go, in the fitted model's metres: the hem in his collar, the mouth hole over his mouth, the eye slit's lower edge just under his goggles'
+ *  rim (brow) so the lenses show whole, the temples up to his helmet. His face is a cartoon's, wider at the jowls than at the brow, so no one
+ *  size fits it: wrapFace hugs the mask round it, gap out from the skin, round the head's upright middle line (ax, az). */
+const RIDE_MASK={band:[0.03,0.58],at:[[0.03,0.82],[0.32,1.07],[0.48,1.185],[0.58,1.245]],brow:1.18,gap:0.012,ax:-0.025,az:-0.18};
+/** Hugs a band of mask round his drawn face, as knit stretches: each point keeps its height up the mask (moved to where F.at puts it) and
+ *  its bearing round the head, and goes F.gap out from the farthest skin at that height and bearing (skin: the drawing's beige and pink
+ *  strokes, so the helmet strap and the shirt don't count). */
+function wrapFace(band,g,F){
+  const at=F.at, y0=at[0][1], y1=at[at.length-1][1], NY=16, NA=32, TAU=Math.PI*2, reach=new Float32Array(NY*NA), p=g.attributes.position, c=g.attributes.color, k=c.normalized?1/255:1;
+  for(let i=0;i<p.count;i++){
+    const row=Math.round((p.getY(i)-y0)/(y1-y0)*(NY-1)), dx=p.getX(i)-F.ax, dz=p.getZ(i)-F.az, r=Math.hypot(dx,dz);
+    if(row<0||row>=NY||r>0.3) continue;
+    const R=c.getX(i)*k, G=c.getY(i)*k, B=c.getZ(i)*k; if(!(R>0.55&&G>0.4&&B>0.3&&R-G<0.35&&R-B>0.08)) continue;
+    const j=row*NA+((Math.round(Math.atan2(dz,dx)/TAU*NA)%NA)+NA)%NA; if(r>reach[j]) reach[j]=r;
+  }
+  for(let y=0;y<NY;y++){   // bearings no skin was drawn at (under the helmet, behind the collar) take the nearest either side
+    const R=reach.subarray(y*NA,y*NA+NA); if(!R.some(r=>r)) continue;
+    for(let a=0;a<NA;a++) if(!R[a]){let b=a,f=a; while(!R[(b+NA)%NA]) b--; while(!R[f%NA]) f++; R[a]=R[(b+NA)%NA]+(R[f%NA]-R[(b+NA)%NA])*(a-b)/(f-b);}
+  }
+  for(let y=NY-2;y>=0;y--) if(!reach[y*NA]) reach.copyWithin(y*NA,(y+1)*NA,(y+2)*NA);   // a row with no skin at all takes its neighbour's
+  for(let y=1;y<NY;y++) if(!reach[y*NA]) reach.copyWithin(y*NA,(y-1)*NA,y*NA);
+  const top=Math.floor((F.brow-y0)/(y1-y0)*(NY-1));   // above his goggles' rim his head only narrows, and the glints painted on the lenses are skin-coloured
+  for(let y=top+1;y<NY;y++) for(let a=0;a<NA;a++) reach[y*NA+a]=Math.min(reach[y*NA+a],reach[top*NA+a]);
+  const near=reach.map((_,j)=>{const y=j/NA|0, a=j%NA; let m=0;   // the farthest of each spot's neighbours, so no skin pokes through between two
+    for(let dy=-1;dy<=1;dy++) for(let da=-1;da<=1;da++) if(y+dy>=0&&y+dy<NY) m=Math.max(m,reach[(y+dy)*NA+(a+da+NA)%NA]); return m;});
+  const o=band.clone(), q=o.attributes.position, bb=band.boundingBox, cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2, n=(y,a)=>near[y*NA+a];
+  for(let i=0;i<q.count;i++){
+    const t=F.band[0]+(q.getY(i)-bb.min.y)/(bb.max.y-bb.min.y)*(F.band[1]-F.band[0]), j=Math.min(at.length-1,Math.max(1,at.findIndex(e=>e[0]>=t))), [ta,ya]=at[j-1], [tb,yb]=at[j];
+    const Y=ya+(yb-ya)*Math.min(1,Math.max(0,(t-ta)/(tb-ta))), th=Math.atan2(q.getZ(i)-cz,q.getX(i)-cx), fy=(Y-y0)/(y1-y0)*(NY-1), fa=(th/TAU*NA+NA)%NA;
+    const r0=Math.min(NY-2,fy|0), a0=fa|0, a1=(a0+1)%NA, u=fy-r0, v=fa-a0, r=(n(r0,a0)*(1-v)+n(r0,a1)*v)*(1-u)+(n(r0+1,a0)*(1-v)+n(r0+1,a1)*v)*u+F.gap;
+    q.setXYZ(i,F.ax+Math.cos(th)*r,Y,F.az+Math.sin(th)*r);
+  }
+  o.computeBoundingBox(); return o;
+}
 /** The band of a model between two heights (0-1 of its own height), cut cleanly: triangles across a line are clipped to it. */
 function bandPart(g,[lo,hi]){
   const bb=g.boundingBox, H=bb.max.y-bb.min.y, y0=bb.min.y+H*lo, y1=bb.min.y+H*hi, I=g.index?g.index.array:null, names=Object.keys(g.attributes), A=names.map(n=>g.attributes[n]), out=names.map(()=>[]), pi=names.indexOf('position');
@@ -528,10 +561,9 @@ const MASK_FIT={w:1,ry:Math.PI};   // the balaclava's eye slit to the front
 function buildRider(id,wear={}){
   const root=new THREE.Group(), body=new THREE.Group(), ride=new THREE.Group(), g=modelGeo(RIG_OF(id),RIDE_FIT); root.add(body); body.add(ride);
   const m=new THREE.Mesh(g,RIDER_MAT), hull=new THREE.Mesh(g,OUTLINE_MAT); hull.visible=false; m.userData.keep=hull.userData.keep=true; ride.add(m,hull);
-  if(wear.head==='balaclava'&&MODELS.balaclava){   // painted flat like the rest of him
-    const gm=modelGeo('balaclava',MASK_FIT), bb=gm.boundingBox, F=RIDE_MASK, M=MODELS.balaclava, low=M.band||(M.band=bandPart(gm,F.band)),
-      k=new THREE.Mesh(low,RIDER_MAT), sx=F.w/(bb.max.x-bb.min.x), sy=F.h/(bb.max.y-bb.min.y), sz=F.d/(bb.max.z-bb.min.z);
-    k.scale.set(sx,sy,sz); k.position.set(F.x-(bb.min.x+bb.max.x)/2*sx,F.y-bb.min.y*sy,F.z-(bb.min.z+bb.max.z)/2*sz); k.userData.keep=true; ride.add(k);}
+  if(wear.head==='balaclava'&&MODELS.balaclava){   // painted flat like the rest of him; fitted once, then kept
+    const M=MODELS.balaclava, k=new THREE.Mesh(M.worn||(M.worn=wrapFace(bandPart(modelGeo('balaclava',MASK_FIT),RIDE_MASK.band),g,RIDE_MASK)),RIDER_MAT);
+    k.userData.keep=true; ride.add(k);}
   const G=()=>new THREE.Group(), legs=[0,1].map(()=>({hip:G(),knee:G(),ankle:G()})), arms=[0,1].map(()=>({sh:G(),el:G()}));
   return {root,body,legs,arms,head:G(),braid:null,shawlTail:null,hat:null,plate:null,selfie:null,girl:false,hulls:[hull],cape:null,sync:null,skinned:null,rig:null,rigId:RIG_OF(id),face:null,
     ride,duck:0,tip:0,pitch:0,lean:0,exT:0};

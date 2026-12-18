@@ -266,8 +266,9 @@ Checks: 48/48 unit tests, the smoke test (34 steps, no console errors) and the c
 | **Size limit 15 MB** (`npm run size`, part of `npm test`): the game as players download it. | Was about 10 MB. Now 9.77 MB to download (14.56 MB unpacked): 5.2 MB of room. | Room to add more without slowing the first load. |
 | On this computer only (`local/`, never published): the CJ model is shown as **Uduss** (was JC). | | The owner's call. |
 | **Mota and Bablue run in the public game.** Both are CC BY 4.0 Sketchfab models (credited); they were on the owner's computer only. Their clothes and faces came with them. Junga, Uduss, Lata and Sans stay off GitHub: they are other companies' characters. | 6 runners on the public site → 8. | The owner's call: "where are my other runners in github". |
+| **Guddu's balaclava fits his face.** It's worn under his helmet: it hugs his cheeks and jowls about 1 cm off the skin, from his collar up to his goggles (the lenses show whole), with the mouth hole over his mouth. | A flat black box about 1.5× his face's width, cut through the mask's eye slit (a jagged top edge), sticking out in front and hanging onto his chest, with skin showing through odd gaps. | It looks like something he'd wear, not a broken model; it was the only hat he can buy. |
 
-Checks: 50/50 unit tests (new: no topi for the girls; the size limit). Offline cache `momo-run-v112`.
+Checks: 50/50 unit tests (new: no topi for the girls; the size limit). Offline cache `momo-run-v113`.
 
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
