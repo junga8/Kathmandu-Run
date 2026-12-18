@@ -27,6 +27,12 @@ export const WARDROBE = {
   guddu: {   // the momo-delivery boy on his scooter (owner, 15 Dec 2026): his maker's own look, nothing changed
     classic: { name: 'Delivery Rider', price: 0, look: { orig: true } },
   },
+  mota: {   // Mota (owner's download, 16 Dec 2026; public since 18 Dec): his own blue bomber jacket
+    classic: { name: 'Blue Bomber', price: 0, look: { orig: true } },
+  },
+  bablue: {   // Bablue (owner's download, 16 Dec 2026; public since 18 Dec): the model's own blazer
+    classic: { name: 'Blazer', price: 0, look: { orig: true } },
+  },
   baloon: {   // Baloon (owner, 15 Dec 2026): the scan's own clothes, a pink dhaka vest over a white T-shirt and denim shorts
     classic: { name: 'Dhaka Vest', price: 0, look: { orig: true } },
   },
@@ -83,7 +89,9 @@ export const FITS = {
   majid: { wear: [...ALL, ...FOR_MEN] }, shila: { wear: [...WOMEN, ...FOR_WOMEN] }, biralo: { wear: [...WOMEN.filter((c) => c !== 'snapback'), ...FOR_WOMEN] },
   hero: { wear: [...ALL, ...FOR_MEN], not: { classic: ['field', 'denim', 'plaid', 'hoodie', 'baggy', 'jeans', 'topi', 'khukuri'] } },   // his daura suruwal has its own skirt, sash and topi
   baloon: { wear: ['beanie', 'ribbed', 'topi', 'snapback', 'paddy', 'vans', 'trail', 'airlow', 'whites'], moves: ['hiphop'] },   // (the scan's hands are joined, so only his feet can dance)
-  guddu: { wear: ['balaclava'], moves: [] },   // he never gets off the scooter; the balaclava goes over his head as he rides
+  guddu: { wear: ['balaclava'], moves: [] },
+  mota: { wear: ['field', 'denim', 'baggy', 'jeans', 'beanie', 'ribbed', 'topi', 'khukuri', 'selfie', 'snapback', 'vans', 'plaid', 'hoodie', 'paddy', 'whites', 'trail', 'airlow'] },   // (checked by eye on 16 Dec 2026, when he was on this computer only)
+  bablue: { wear: ['field', 'baggy', 'beanie', 'ribbed', 'topi', 'selfie', 'snapback', 'vans', 'plaid', 'hoodie', 'paddy', 'whites', 'trail', 'airlow'] },   // he never gets off the scooter; the balaclava goes over his head as he rides
 };
 export const clothesKey = (c) => 'wear:' + c;
 export const suits = (runner, outfit, c) => { const f = FITS[runner]; return !!(f && CLOTHES[c] && (CLOTHES[c].slot === 'move' ? f.moves || MOVES : f.wear).includes(c) && !((f.not || {})[outfit] || []).includes(c)); };

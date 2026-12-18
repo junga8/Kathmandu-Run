@@ -199,7 +199,7 @@ test('a v2 save migrates to v3 without losing progress', () => {
 });
 
 test('every runner has a wardrobe: a free classic and priced outfits', () => {
-  for (const r of ['majid', 'hero', 'biralo', 'shila', 'guddu', 'baloon']) {
+  for (const r of ['majid', 'hero', 'biralo', 'shila', 'guddu', 'baloon', 'mota', 'bablue']) {
     const W = WARDROBE[r]; assert.ok(W && W.classic, r); assert.equal(W.classic.price, 0);
     for (const id of Object.keys(W)) { assert.equal(typeof W[id].name, 'string'); assert.ok(W[id].price >= 0); assert.equal(typeof W[id].look, 'object'); }
   }
@@ -208,7 +208,7 @@ test('every runner has a wardrobe: a free classic and priced outfits', () => {
 test('the men\'s and women\'s clothes go to the runners they were picked for, and a dress leaves no jeans under it', () => {
   const men = ['majid', 'hero'], women = ['shila', 'biralo'], on = (r, o, c) => suits(r, o, c);
   for (const c of [...FOR_MEN, ...FOR_WOMEN]) { assert.ok(CLOTHES[c], c); for (const r of men) assert.equal(on(r, r === 'hero' ? 'fedora' : 'classic', c), FOR_MEN.includes(c), `${r} ${c}`); for (const r of women) assert.equal(on(r, 'classic', c), FOR_WOMEN.includes(c), `${r} ${c}`); }
-  for (const r of [...men, ...women, 'baloon']) assert.ok(on(r, 'classic', 'trail'), r);
+  for (const r of [...men, ...women, 'baloon', 'mota', 'bablue']) assert.ok(on(r, 'classic', 'trail'), r);
   const s = { owned: ['classic', 'wear:dragon', 'wear:winter', 'wear:jeans'], wear: { shila: { top: 'dragon', legs: 'jeans' } }, outfits: {} };
   assert.deepEqual(wearing(s, 'shila'), { top: 'dragon' }); s.wear.shila.top = 'winter'; assert.deepEqual(wearing(s, 'shila'), { top: 'winter', legs: 'jeans' });
 });

@@ -49,7 +49,7 @@
   // or is slow (over 8 s) is skipped and the game uses its hand-built version instead.
   var MODEL_IDS = ['dhara', 'stop3', 'cbus', 'dogjr', 'dogbh', 'dogbt', 'dogmal', 'bus', 'truck', 'temple', 'wheel', 'momo', 'chiya', 'cart', 'bell', 'raju', 'rajulo', 'topi', 'beanie', 'beanie2', 'balaclava', 'snapback', 'vans', 'trail', 'whites', 'jewel', 'redheel', 'paddy', 'khukuri', 'selfie', 'monkey', 'shrine', 'stupa', 'bhairav', 'kastha', 'dog', 'hen', 'hiace', 'tanker', 'scooter', 'shield', 'maruti', 'labdog', 'people', 'topip', 'biralo', 'discoball', 'dancefloor', 'rucksack', 'bandana', 'shades', 'nandi', 'bmask', 'yetkha', 'chorten', 'biralo_jacket', 'shila', 'bank', 'majid', 'guddu', 'baloon', 'garden', 'stonewall',
     'singha', 'dzong', 'shikhar', 'horse', 'masjid', 'pinge', 'gbuddha', 'hiti', 'pavilion', 'lion', 'chaitya2', 'ganesh', 'kothi', 'cycle', 'gaiya', 'bike', 'fruit', 'pigeon', 'crow', 'atr',
-    'archbridge', 'redbridge', 'plankbridge', 'pier', 'villa', 'steps', 'column', 'irondoor', 'armydoor', 'tcan', 'pallet', 'paverpile'];
+    'archbridge', 'redbridge', 'plankbridge', 'pier', 'villa', 'steps', 'column', 'irondoor', 'armydoor', 'tcan', 'pallet', 'paverpile', 'mota', 'bablue'];
   var MODEL_TEX = { archbridge: 1, bank: 1, labdog: 1, cbus: 1, stop3: 1, bus: 1, wheel: 1, topi: 1, shrine: 1, stupa: 1, bhairav: 1,
     stonewall: 1 };   // a name instead of 1: a texture shared with other models
   window.KD_MODEL_DATA = {};
@@ -74,7 +74,7 @@
     var FIRST = ['topi', 'monkey', 'dog', 'labdog', 'people', 'topip'];
     try {   // a runner's model (the biggest files) is needed up front only by a player who runs as that runner
       var saved = JSON.parse(localStorage.getItem('kd_save_v3') || '{}');
-      var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', guddu: 'guddu', baloon: 'baloon' };   // runners built from a model (Guddu's has no skeleton: he rides)
+      var RIG = { majid: 'majid', hero: 'raju', biralo: 'biralo', shila: 'shila', guddu: 'guddu', baloon: 'baloon', mota: 'mota', bablue: 'bablue' };   // runners built from a model (Guddu's has no skeleton: he rides)
       FIRST.push(RIG[saved.runner] || (LOCAL[saved.runner] ? saved.runner : 'majid'));   // new players (and removed runners) start as Majid
       if (saved.runner === 'biralo') FIRST.push('biralo_jacket');   // her leather jacket, so it doesn't pop on late
     } catch (e) { FIRST.push('majid'); }

@@ -112,6 +112,8 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Taunt - 5 High quality emotes - Standard Pack](https://sketchfab.com/3d-models/taunt-5-high-quality-emotes-standard-pack-1d0d9727bfa34ac09a52634d09c4e83c) (CC BY-NC 4.0, non-commercial use only) | Kinetix | Five taunts: Neener Neener, Shoulder Brush, Boxer's Pride, Cut It Out, You Can't See Me; motion only |
 | [low poly dog pack](https://sketchfab.com/3d-models/low-poly-dog-pack-b27eaa571da14c3b93bf664fe7d950c8) (CC BY-SA 4.0) | compost the second | The Jack Russell, basset hound, bull terrier and malamute among the street dogs |
 | [Balen](https://sketchfab.com/3d-models/balen-30ea3e80aace4a238d2a9f1b6310c163) | riteshregmi06 | Baloon, the runner in namaste |
+| [Rida sidi ben ali Running](https://sketchfab.com/3d-models/rida-sidi-ben-ali-running-487e9e949e4a4ea3a8fd59df7e842830) (CC BY 4.0) | Rida.Sidi.Ben.Ali | Mota, a runner (a scan of the author himself) |
+| [Realistic Man Actor Punching (Daya Hang Rai)](https://sketchfab.com/3d-models/realistic-man-actor-punching-daya-hang-rai-18f908643e6e4f8390f31b4ee6e2989a) (CC BY 4.0) | Semantic Creation | Bablue, a runner (an actor's likeness) |
 | [Fast Boy in Quill](https://sketchfab.com/3d-models/fast-boy-in-quill-d2850f50920e44889ada8053eef90b09) | Allen.Michael | Guddu, the runner on a scooter |
 | [daharaha](https://sketchfab.com/3d-models/daharaha-682ab5758f48427f9e46c6d194924627) | riteshregmi06 | The rebuilt Dharahara on the New Road skyline |
 | [Soviet Bus Stop 3](https://sketchfab.com/3d-models/soviet-bus-stop-3-ebcbdaab6b0f4f5596f70807832b0381) | Beograd Studio | The micro stations' shelters on the Ring Road and in Raniban |
