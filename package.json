@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
+    "size": "node --test tests/size.test.mjs",
     "smoke": "node tests/smoke.mjs",
     "lookbook": "node tests/lookbook.mjs",
     "perf": "node tests/perf.mjs",

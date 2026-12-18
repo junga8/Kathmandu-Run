@@ -49,8 +49,11 @@ No build step: the browser loads the files as they are.
 
 ```bash
 npm test          # unit tests (Node 20+, no dependencies)
+npm run size      # how big the game is to download (part of npm test too)
 npm run smoke     # end-to-end check in headless Chrome
 ```
+
+**Size limit: 15 MB.** The whole game, as players download it (compressed, like the itch.io zip), must stay under 15 MB; `npm test` fails above that. It was about 10 MB until 18 Dec 2026, when the owner raised the limit to leave room for more. `local/` never ships, so it doesn't count.
 
 Open the game with `?debug` (for example `http://localhost:8000/?debug`) to see the frame rate, worst frame time and draw calls.
 
@@ -88,7 +91,6 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [PS1-Style Maruti 800 - Game Ready](https://sketchfab.com/3d-models/ps1-style-maruti-800-game-ready-07af5bfb6f484e3d93d97743ef04dfd0) | PROJEKTSANSSTUDIOS | Kathmandu taxis |
 | [dog](https://sketchfab.com/3d-models/dog-e395f26615ca445ab32f01ded17ff3bf) | neighbor | Puffy, the Labrador who runs with you |
 | [Dog Puppy](https://sketchfab.com/3d-models/dog-puppy-72331763040e4314b154f84348fe0957) | kenchoo | The Labrador puppy, your second pet |
-| [Dog animated](https://sketchfab.com/3d-models/dog-animated-21b7336c58a442578ab88fc47233ef11) | MAXDESIGN-3D | The street dog, your third pet, and its walk |
 | [Jacket](https://sketchfab.com/3d-models/jacket-72fb01a3d2d54f888aaa90874e134ae5) | Odinkaar | The field jacket any runner it fits can wear |
 | [Jeans Jacket #AgisoftClothesChallenge](https://sketchfab.com/3d-models/jeans-jacket-agisoftclotheschallenge-4348be24475c45dd9a5bdf6e62ba7ebc) | Sircher | The denim jacket |
 | [JNCO Twin Cannon Baggy Jeans](https://sketchfab.com/3d-models/jnco-twin-cannon-baggy-jeans-024efe9c2b4345409e3b703ab7f565fc) | Roman Demichev (romazu3) | The baggy jeans |
@@ -107,6 +109,7 @@ Most of the game is built in code. These 3D models come from [Sketchfab](https:/
 | [Slide Hip Hop Dance](https://sketchfab.com/3d-models/slide-hip-hop-dance-9468c80c4fc34a3c8f58f31e974ee800) | Roddaman555 | The hip-hop dance, motion only |
 | [Taunt](https://sketchfab.com/3d-models/taunt-0d9dd4efec9b4add97954e6d3830a243) | Mixamo (mixamo.com2023) | A taunt before the run, motion only |
 | [Taunt Gesture](https://sketchfab.com/3d-models/taunt-gesture-d403eef8a45d485e905b968cc0a1670a) | tumpi68 | A taunt before the run, motion only |
+| [Taunt - 5 High quality emotes - Standard Pack](https://sketchfab.com/3d-models/taunt-5-high-quality-emotes-standard-pack-1d0d9727bfa34ac09a52634d09c4e83c) (CC BY-NC 4.0, non-commercial use only) | Kinetix | Five taunts: Neener Neener, Shoulder Brush, Boxer's Pride, Cut It Out, You Can't See Me; motion only |
 | [low poly dog pack](https://sketchfab.com/3d-models/low-poly-dog-pack-b27eaa571da14c3b93bf664fe7d950c8) (CC BY-SA 4.0) | compost the second | The Jack Russell, basset hound, bull terrier and malamute among the street dogs |
 | [Balen](https://sketchfab.com/3d-models/balen-30ea3e80aace4a238d2a9f1b6310c163) | riteshregmi06 | Baloon, the runner in namaste |
 | [Fast Boy in Quill](https://sketchfab.com/3d-models/fast-boy-in-quill-d2850f50920e44889ada8053eef90b09) | Allen.Michael | Guddu, the runner on a scooter |

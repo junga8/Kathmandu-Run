@@ -22,7 +22,7 @@ const DEFAULTS = {
   runner: 'majid', outfit: 'classic', owned: ['classic'],   // outfit: the shared outfit of older saves (read only by the migration)
   outfits: {},                                 // each runner's outfit: { hero: 'disco', biralo: 'jacket' } (see wardrobe.js)
   wear: {},                                    // shared clothes each runner has on: { majid: { top: 'denim', head: 'beanie' } } (see wardrobe.js)
-  pet: false, lab: false, trot: false, tut: false,   // pet: Puffy runs along; lab: the Labrador puppy does; trot: the street dog
+  pet: false, lab: false, tut: false,   // pet: Puffy runs along; lab: the Labrador puppy does (the third dog, the street dog, was taken out on 18 Dec 2026)
   missions: { prog: {}, done: [] },
   mixed: false,                                // places unlocked the old way have been carried over (the route is now shuffled)
   met: {},                                     // how often each tip has been given during a run: { police: 3 } (see TELL in js/game/15-ui.js)

@@ -44,7 +44,6 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 .fx{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
 #vignette{background:radial-gradient(ellipse at 50% 60%,transparent 35%,rgba(0,0,12,.88) 100%)}
 #dust{background:radial-gradient(ellipse at 50% 55%,rgba(196,160,110,.35),rgba(150,115,70,.85));transition:opacity .6s}
-#splat{opacity:1}
 #count{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:30;font-size:clamp(72px,24vw,150px);font-weight:800;color:#fff8e8;
   text-shadow:0 5px 0 var(--brick),0 10px 28px rgba(0,0,0,.45);opacity:0}
 #count.pop{animation:cpop .8s cubic-bezier(.2,.9,.3,1)}
@@ -53,8 +52,6 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 @keyframes cfade{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
 #haze{background:radial-gradient(ellipse at center,rgba(236,238,232,.55) 20%,rgba(226,230,224,.95) 100%);opacity:0}
 #flash{background:radial-gradient(ellipse at center,rgba(192,22,48,0) 50%,rgba(192,22,48,.42) 100%);transition:none}
-#splat i{position:absolute;border-radius:50%;filter:blur(2px);animation:splat 1.8s ease-out forwards}
-@keyframes splat{0%{transform:scale(.2);opacity:.9}15%{transform:scale(1);opacity:.8}100%{transform:scale(1.15);opacity:0}}
 #ui{position:fixed;inset:0;pointer-events:none}
 .hidden{display:none!important}
 .ic{display:inline-block;width:1em;height:1em;vertical-align:-.14em;background:center/contain no-repeat}
@@ -76,6 +73,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 .hm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:22px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hm .ic{width:22px;height:22px;margin-right:5px;vertical-align:-4px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .chip{font-size:14px;font-weight:700;color:#fff;opacity:0;transition:opacity .2s}
+.rec{font-size:13px;font-weight:700;opacity:.9;margin-top:5px;white-space:nowrap;font-variant-numeric:tabular-nums} .rec b{font-weight:800;margin-left:4px} .hm .rec{margin-top:-2px}   /* your best score and all your momos, kept in this browser's save: always on screen (owner, 18 Dec 2026) */
 .chip.on{opacity:.9}
 .bump{animation:bump .25s}
 #pw{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top));display:flex;gap:7px}
@@ -309,7 +307,6 @@ details.done[open] summary::after{transform:rotate(-135deg)}
 <div id="game"></div>
 <div id="vignette" class="fx"></div>
 <div id="dust" class="fx"></div>
-<div id="splat" class="fx"></div>
 <div id="flash" class="fx"></div><div id="haze" class="fx"></div><div id="count" role="status" aria-live="assertive"></div>
 <div id="loading"><div class="l1">Kathmandu Dash</div><div class="l2">Steaming the momos…</div><div class="lb"><i id="loadBar"></i></div></div>
 
@@ -317,8 +314,9 @@ details.done[open] summary::after{transform:rotate(-135deg)}
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div class="hs"><div class="sc"><span id="vScore">0</span><span class="mult" id="hMult">x2</span></div>
-      <div class="ln"><span class="m"><b id="vDist" style="font-weight:inherit">0</b> m</span><span id="gain"></span></div></div>
-    <div class="hm"><span><i class="ic momo"></i><b id="vMomo">0</b></span><span id="streak" class="chip"><span id="vStreak">0</span></span></div>
+      <div class="ln"><span class="m"><b id="vDist" style="font-weight:inherit">0</b> m</span><span id="gain"></span></div>
+      <div class="rec">Best<b id="vBest">0</b></div></div>
+    <div class="hm"><span><i class="ic momo"></i><b id="vMomo">0</b></span><span class="rec">Total<b id="vBank">0</b></span><span id="streak" class="chip"><span id="vStreak">0</span></span></div>
   </div>
   <div id="lvlbar" class="hidden"><span id="lvlNext"></span><div class="track"><i id="lvlFill"></i></div></div>
   <div id="pw"></div>
@@ -438,6 +436,6 @@ details.done[open] summary::after{transform:rotate(-135deg)}
 
 <script src="vendor/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script src="js/boot.js?v=110"></script>
+<script src="js/boot.js?v=111"></script>
 </body>
 </html>

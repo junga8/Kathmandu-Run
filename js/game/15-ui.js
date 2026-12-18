@@ -4,8 +4,8 @@
    15. UI — screens, HUD, messages, missions, wardrobe, settings
    ===================================================================== */
 const $=id=>document.getElementById(id);
-const ui={hud:$('hud'),hudBtns:$('hudBtns'),dist:$('vDist'),momo:$('vMomo'),score:$('vScore'),mult:$('hMult'),streak:$('streak'),streakV:$('vStreak'),
-  danger:$('edge'),pw:$('pw'),say:$('say'),gain:$('gain'),toast:$('toast'),hint:$('hint'),skip:$('skip'),splat:$('splat')};
+const ui={hud:$('hud'),hudBtns:$('hudBtns'),dist:$('vDist'),momo:$('vMomo'),score:$('vScore'),best:$('vBest'),bank:$('vBank'),mult:$('hMult'),streak:$('streak'),streakV:$('vStreak'),
+  danger:$('edge'),pw:$('pw'),say:$('say'),gain:$('gain'),toast:$('toast'),hint:$('hint'),skip:$('skip')};
 const SCREENS={title:$('sTitle'),select:$('sSelect'),missions:$('sMissions'),settings:$('sSettings'),credits:$('sCredits'),pause:$('sPause'),results:$('sResults'),map:$('sMap')};
 let screen='title';
 /** Leaving the runner screen takes off any outfit you were only trying on. */
@@ -85,8 +85,11 @@ function drawThali(cv,f,dim){
 }
 const hudCache={};
 function setText(el,key,val){if(hudCache[key]!==val){hudCache[key]=val;el.textContent=val;if(key==='momo'||key==='mult'){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}}}
+/** The saved best (it climbs as you pass it) and every momo you have, this run's included: on screen the whole run, from the first frame. */
+function hudRecords(){setText(ui.best,'best',fmt(Math.max(SAVE.best,mode==='endless'?Math.floor(score):0))); setText(ui.bank,'bank',fmt(SAVE.bank+momos));}
 function updateHUD(dt){
   setText(ui.dist,'dist',fmt(dist-runStart)); setText(ui.momo,'momo',fmt(momos)); setText(ui.score,'score',fmt(score));
+  hudRecords();
   {const m=mult(); ui.mult.classList.toggle('on',m>1); if(m>1) setText(ui.mult,'mult','x'+m);}
   if(streakMsgT>0){streakMsgT-=dt;setText(ui.streakV,'streak','Streak bonus +100');} else setText(ui.streakV,'streak','Streak '+fmt(streak));
   ui.streak.classList.toggle('on',streak>=5||streakMsgT>0);
@@ -197,7 +200,7 @@ function refreshPause(){
 const RUN_KEYS=Object.keys(RUNNERS);
 /** The wardrobe's tabs: which things each one holds. A tab with nothing for this runner isn't shown. */
 const W_TABS=[['fit','Outfits'],['top','Jackets'],['legs','Jeans'],['head','Hats'],['feet','Shoes'],['move','Moves'],['more','Extras']], W_MORE=['belt','hand'];
-const haveLocal=Object.keys(LOCAL_RUNNERS).length>0;   // some things (a non-commercial pack of taunts) exist only on this computer
+const haveLocal=Object.keys(LOCAL_RUNNERS).length>0;   // some things (the Grey Low-Tops) exist only on this computer
 let wTab='top';
 const wearPic=(c,local)=>`${local?'local/wear/pics':'assets/wear'}/${c}.webp`;
 /** Everything in a tab for one runner: {key, name, price, pic, own, on, trying, put}. */
@@ -253,7 +256,7 @@ $('rPrev').onclick=()=>cycleRunner(-1); $('rNext').onclick=()=>cycleRunner(1);
 const VOLUMES=[['volMusic','Music','music'],['volSfx','Sounds','sfx'],['volMaster','Overall volume']];   // slider, label, and the on/off switch it shares a row with
 const SETTINGS=[
   ['Playing',[['haptics','Vibration','Buzz on bumps and power-ups (Android phones)'],['shake','Screen shake','The camera shakes when you crash or smash']]],
-  ['Display',[['reducedMotion','Reduced motion','No flicker, flashing colours or paint splats'],['saver','Battery saver','Draws 30 frames a second, less sharply'],['dev','Nepali numbers','Show numbers as ०१२३']]],
+  ['Display',[['reducedMotion','Reduced motion','No flicker or flashing colours'],['saver','Battery saver','Draws 30 frames a second, less sharply'],['dev','Nepali numbers','Show numbers as ०१२३']]],
 ];
 const toggleBtn=(k,l)=>`<button class="toggle ${SAVE.set[k]?'on':''}" data-set="${k}" role="switch" aria-checked="${!!SAVE.set[k]}" aria-label="${l}"></button>`;
 function refreshSettings(){

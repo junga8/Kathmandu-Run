@@ -213,6 +213,13 @@ test('the men\'s and women\'s clothes go to the runners they were picked for, an
   assert.deepEqual(wearing(s, 'shila'), { top: 'dragon' }); s.wear.shila.top = 'winter'; assert.deepEqual(wearing(s, 'shila'), { top: 'winter', legs: 'jeans' });
 });
 
+test('no Dhaka Topi for the girls; the men keep it, and a girl who had it on goes bareheaded', () => {
+  for (const r of ['shila', 'biralo']) assert.equal(suits(r, 'classic', 'topi'), false, r);
+  assert.ok(suits('majid', 'classic', 'topi')); assert.ok(suits('baloon', 'classic', 'topi'));
+  const s = { owned: ['classic', 'wear:topi'], wear: { shila: { head: 'topi' }, majid: { head: 'topi' } }, outfits: {} };
+  assert.deepEqual(wearing(s, 'shila'), {}); assert.deepEqual(wearing(s, 'majid'), { head: 'topi' });
+});
+
 test('outfits bought before wardrobes are paid back: the shared ones are all withdrawn', () => {
   const s = migrate({ runner: 'hero', outfit: 'dashain', owned: ['classic', 'dashain', 'school', 'pet'] });
   assert.ok(!s.owned.some(k => k.startsWith('hero:') || k.startsWith('raju:'))); assert.equal(s.bank, 150 + 300);

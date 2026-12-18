@@ -16,7 +16,7 @@ for(const id in LOCAL_RUNNERS) RUNNERS[id]={name:LOCAL_RUNNERS[id].name,model:id
 const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Zombie and Raju were removed at the owner's request; old saves become Majid. Dorje Lama, removed on 13 Dec, came back as Lama Dai on 14 Dec and was removed again on 15 Dec 2026.) */
 const RIG_OF=id=>(RUNNERS[id]&&RUNNERS[id].model)||null;
-const EXTRAS={pet:{name:'Puffy'},lab:{name:'Labrador Puppy'},trot:{name:'Street Dog'}};   // the three dogs (free, one switch each); everything else to wear or carry is in the wardrobe
+const EXTRAS={pet:{name:'Puffy'},lab:{name:'Labrador Puppy'}};   // the two dogs, never more (owner's call, 18 Dec 2026: the street dog was taken out); free, one switch each. Everything else to wear or carry is in the wardrobe
 const LOOKS={
   aarav:{
     classic:{top:0xefe6cf,vest:0x2b2d42,legs:0xe8dfc6,shoes:0x3a2a20,sash:0xe8202a,hat:'topi'},
@@ -660,17 +660,7 @@ function poseLab(dt,t,run){
   const look=n*(s(t*0.7)*0.45+s(t*1.9)*0.12); B.Neck.rotation.set(m*(-0.2+0.12*s(p)),look*0.5,0); B.Head.rotation.set(m*(0.22+0.1*s(p+0.8)),look*0.7,n*0.16*s(t*0.9+1));
   const wag=s(t*(m>0.5?9:13))*(0.45+0.25*n); B.Tail.rotation.set(-0.75+m*0.3,wag,0); B.Tail2.rotation.set(-0.35,wag*0.7,0);
 }
-/** The third dog (the owner's pick, 16 Dec 2026): "Dog animated" by MAXDESIGN-3D, moving with its own animation (tools/anipet.mjs:
- *  its walk, played faster as the runner speeds up, and its standing about). Fetched the first time it is switched on. */
-const trot={g:null,ph:0,st:0,x:null,mix:0,b:null,clip:null,asked:false};
-function trotPup(){
-  if(trot.g) return trot;
-  if(!trot.asked){trot.asked=true; fetch('assets/moves/trotter.json').then(r=>{if(!r.ok) throw new Error(r.status); return r.json();}).then(c=>{trot.clip=c;}).catch(()=>{setTimeout(()=>{trot.asked=false;},8000);});}
-  if(!MODELS.trotter){fetchWear('trotter'); return null;} if(!trot.clip) return null;
-  const rig=skinnedRig('trotter',null,SKIN_MAT,null); trot.g=new THREE.Group(); trot.g.add(rig.body); trot.shade=dogShadow(trot.g,0.42,0.95); trot.g.visible=false; scene.add(trot.g);
-  trot.b=rig.bones; trot.rest=rig.bones.map(b=>b.position.clone()); for(const k in trot.clip) animalClip(trot.clip[k],rig.bones.map(b=>b.name)); return trot;
-}
-const _tq=new THREE.Quaternion(), _tq2=new THREE.Quaternion(), _tv=new THREE.Vector3(), _tv2=new THREE.Vector3();
+const _tq2=new THREE.Quaternion(), _tv2=new THREE.Vector3();
 /** An animal's own motion (tools/anipet.mjs) lined up with its bones (their names): per bone its turns and places per frame, or null
  *  (that bone stays at rest). Done once per motion; every animal built from the same model shares it. */
 function animalClip(c,names){if(!c.Q){unpackClip(c); c.Q=names.map(n=>c.q[n]||null); c.P=names.map(n=>c.p[n]||null);} return c;}
@@ -679,13 +669,8 @@ function clipPose(c,ph,k,q,v,rest){
   const f=(ph-Math.floor(ph))*c.n, i=Math.floor(f)%c.n, j=(i+1)%c.n, u=f-Math.floor(f), Q=c.Q[k], p=c.P[k];
   if(Q) q.fromArray(Q[i]).slerp(_tq2.fromArray(Q[j]),u); else q.set(0,0,0,1); if(p) v.fromArray(p[i]).lerp(_tv2.fromArray(p[j]),u); else v.copy(rest);
 }
-/** run 0..1: from its standing about to its walk, sped up with the runner (about as many strides a second as Puffy's gallop) */
-function poseTrot(dt,run){
-  const R=trot.clip.run, S=trot.clip.stand; trot.mix+=(run-trot.mix)*damp(7,dt); const m=trot.mix;
-  trot.ph+=dt*(1.65+clamp(speed,0,32)*0.045)*(0.3+0.7*m); trot.st+=dt/S.T;
-  trot.b.forEach((b,k)=>{clipPose(S,trot.st,k,b.quaternion,b.position,trot.rest[k]); clipPose(R,trot.ph,k,_tq,_tv,trot.rest[k]); b.quaternion.slerp(_tq,m); b.position.lerp(_tv,m);});
-}
-const chaseDogs=[[0x5a4636,1.5,0.45,0],[0x8d6e63,1.3,-0.6,0.7],[0xc9a46a,1.2,1.2,1.25]].map(([c,sc,ox,oz])=>{const d=buildDog(c,sc);d.g.visible=false;d.ox=ox;d.oz=oz;return d;});
+const chaseDogs=[[0x5a4636,1.5,0.45,0],[0x8d6e63,1.3,-0.6,0.7]].map(   // two dogs at most, here too (owner's call, 18 Dec 2026)
+  ([c,sc,ox,oz])=>{const d=buildDog(c,sc);d.g.visible=false;d.ox=ox;d.oz=oz;return d;});
 let chaseDogZ=9;
 // kites, for the Dashain sky (12-fx.js)
 function kiteGeometry(){

@@ -56,7 +56,7 @@ const DEBUG=/[?&]debug\b/.test(location.search);                              //
 
 // The look of each part of the city. The order you run through them is TOUR, below.
 /** Festivals whose look is built. The calendar (js/core/festivals.js) may name others; they wait until built. */
-const FEST_KINDS=['dashain','tihar','holi','indra','shivaratri','losar','newyear'];
+const FEST_KINDS=['dashain','tihar','indra','shivaratri','losar','newyear'];   // no Holi now and then: its paint splats covered the road (removed 18 Dec 2026, owner's call)
 /** ?debug&date=2027-03-21 plays as if it were that day. */
 const FEST_DAY=DEBUG&&(location.search.match(/[?&]date=(\d{4})-(\d\d)-(\d\d)/)||0);
 const festDate=()=>FEST_DAY?new Date(+FEST_DAY[1],FEST_DAY[2]-1,+FEST_DAY[3]):new Date();

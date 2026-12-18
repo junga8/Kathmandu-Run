@@ -56,7 +56,6 @@ const MODEL_CREDITS=[
   {id:'labdog', title:'dog', author:'neighbor', url:'https://sketchfab.com/3d-models/dog-e395f26615ca445ab32f01ded17ff3bf'},   // Puffy, the Labrador who runs with you (the owner's pick, 16 Dec 2026, in place of the cartoon pup)
   // the owner's downloads of 15 Dec 2026: the second puppy, the shared wardrobe, and people's own runs, jumps, dance and taunts (motion only)
   {id:'wear-labrador', title:'Dog Puppy', author:'kenchoo', url:'https://sketchfab.com/3d-models/dog-puppy-72331763040e4314b154f84348fe0957'},
-  {id:'wear-trotter', title:'Dog animated', author:'MAXDESIGN-3D', url:'https://sketchfab.com/3d-models/dog-animated-21b7336c58a442578ab88fc47233ef11'},   // the street dog, your third pet, with its own walk (16 Dec 2026)
   {id:'wear-field', title:'Jacket', author:'Odinkaar', url:'https://sketchfab.com/3d-models/jacket-72fb01a3d2d54f888aaa90874e134ae5'},
   {id:'wear-denim', title:'Jeans Jacket #AgisoftClothesChallenge', author:'Sircher', url:'https://sketchfab.com/3d-models/jeans-jacket-agisoftclotheschallenge-4348be24475c45dd9a5bdf6e62ba7ebc'},
   {id:'wear-baggy', title:'JNCO Twin Cannon Baggy Jeans', author:'Roman Demichev (romazu3)', url:'https://sketchfab.com/3d-models/jnco-twin-cannon-baggy-jeans-024efe9c2b4345409e3b703ab7f565fc'},
@@ -84,6 +83,7 @@ const MODEL_CREDITS=[
   {id:'move-hiphop', title:'Slide Hip Hop Dance', author:'Roddaman555', url:'https://sketchfab.com/3d-models/slide-hip-hop-dance-9468c80c4fc34a3c8f58f31e974ee800'},
   {id:'move-taunt', title:'Taunt', author:'Mixamo (mixamo.com2023)', url:'https://sketchfab.com/3d-models/taunt-0d9dd4efec9b4add97954e6d3830a243'},
   {id:'move-gesture', title:'Taunt Gesture', author:'tumpi68', url:'https://sketchfab.com/3d-models/taunt-gesture-d403eef8a45d485e905b968cc0a1670a'},
+  {id:'move-kinetix', title:'Taunt - 5 High quality emotes - Standard Pack', author:'Kinetix', url:'https://sketchfab.com/3d-models/taunt-5-high-quality-emotes-standard-pack-1d0d9727bfa34ac09a52634d09c4e83c', lic:'CC BY-NC 4.0, non-commercial use only'},   // Neener Neener, Shoulder Brush, Boxer's Pride, Cut It Out, You Can't See Me (public since 18 Dec 2026)
   {id:'singha', title:'Low Poly Portuguese Palace', author:'AlexFerrart3D', url:'https://sketchfab.com/3d-models/low-poly-portuguese-palace-1351169f217b4fd4afb948d6fee42208'},   // Singha Durbar (15 Dec 2026)
   {id:'dzong', title:'Bhutan Building 3', author:'Klasy', url:'https://sketchfab.com/3d-models/bhutan-building-3-57ae6d0656da472d901c6ee85969221d'},   // Seto Gumba and the second monastery at Boudha (15 Dec 2026)
   {id:'shikhar', title:'Hindu temple', author:'Amagi_Arts', url:'https://sketchfab.com/3d-models/hindu-temple-1b1d870fe82047578ebb5e0267974414'},   // The Narasimha temple in Patan (15 Dec 2026)

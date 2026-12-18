@@ -254,6 +254,20 @@ Checks: 48/48 unit tests, the smoke test (34 steps, no console errors) and the c
 
 **From the owner's own knowledge, not checked online:** the order of things along Raniban (Dhungedhara, the gumba, Nursery Chowk, the army gate, GC Gas) and the shops under Swayambhu. GC Gas is a real shop's name.
 
+## 18 Dec 2026: a clear road, more taunts, two dogs, your records on screen (owner's requests)
+
+| Change | Before → after | Why it's better for the player |
+| --- | --- | --- |
+| **No more Holi paint over the road.** The coloured blobs that splatted over the screen and the powder clouds beside the road are gone, and Holi no longer turns up at random (it changed nothing else). The Reduced motion setting no longer mentions splats. | Every 3–5 s during a Holi stretch, 4–6 blobs up to 240 px wide covered the street → none. | You can always see what's coming. Players found the paint confusing. |
+| **All eight moves for everyone.** Kinetix's five taunts (Neener Neener, Shoulder Brush, Boxer's Pride, Cut It Out, You Can't See Me) were only on this computer; now they're in the public game, credited in-game. Their licence is CC BY-NC 4.0: the game must stay free (no ads, sales or in-app purchases) while they're in. | 3 moves on the public site → 8. | The taunts players asked for. |
+| **Two dogs at most.** The Street Dog pet is gone, leaving Puffy and the Labrador puppy (its 145 KB of files deleted). The pack that chases you is two dogs, not three. | Up to 3 pets and 3 chasers → 2 and 2. | Less crowding round the runner. |
+| **No Dhaka Topi for the girls.** Shila, Biralo Didi and (on this computer) Sans can't buy or wear it; a girl who had it on goes bareheaded, and the topi stays owned for the men. | | The owner's call. |
+| **Your best score and all your momos stay on screen during a run** (under the score: Best; under the run's momos: Total). Both come from the save in this browser, from the intro's first frame; Best climbs as you pass it, and Total counts this run's momos too. | The title screen only → the whole run. | You always know what to beat and what you can spend. |
+| **Size limit 15 MB** (`npm run size`, part of `npm test`): the game as players download it. | Was about 10 MB. Now 9.77 MB to download (14.56 MB unpacked): 5.2 MB of room. | Room to add more without slowing the first load. |
+| On this computer only (`local/`, never published): the CJ model is shown as **Uduss** (was JC). | | The owner's call. |
+
+Checks: 50/50 unit tests (new: no topi for the girls; the size limit). Offline cache `momo-run-v111`.
+
 ## Ideas not implemented yet, ranked by player impact
 1. Merge more per frame: building slots are still 3–4 draw calls each (bld, merged decor, candle, sign). An atlas for facades and signs could halve the remaining ~250.
 2. Lossy model compression (quantise to 12 bits and simplify the heaviest scans: momo, bhairav, stupa), with a visual check of each.

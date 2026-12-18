@@ -13,7 +13,7 @@ const combo=KDCore.createCombo(8);
 function shake(a){if(SAVE.set.shake&&!SAVE.set.reducedMotion)shakeT=Math.max(shakeT,a);}
 /** Hit-stop: freezes the action for a moment to sell an impact. */
 function hitStop(s){freezeT=Math.max(freezeT,s);}
-let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true, splatT=0, condT=0, barkT=0;
+let ev=null, nextEvT=30, fest=null, nextFestT=55, lsClean=true, policeClean=true, condT=0, barkT=0;
 let tutorial=false, tutSteps=[], tutDid={};
 let nextRowD=0; const bikeBlock=[-1e9,-1e9,-1e9];
 const expired=[];   // reused list of power-ups that ran out this frame
@@ -53,7 +53,7 @@ function startGame(){
   Snd.init(); Snd.musicLevel(0.3); const again=state==='over'||state==='paused', mv=!again&&R&&R.move&&EMOTES[R.move];   // (running again goes straight off)
   introHold=mv?Math.min(mv.T,3.4):1.3;
   resetRun(); state='intro'; introT=0; P.rotY=Math.PI; monkeyGap=14;
-  hideScreens(); ui.hud.classList.remove('hidden'); ui.hudBtns.classList.remove('hidden'); if(introHold>1.3) ui.skip.classList.remove('hidden');
+  hideScreens(); hudRecords(); ui.hud.classList.remove('hidden'); ui.hudBtns.classList.remove('hidden'); if(introHold>1.3) ui.skip.classList.remove('hidden');
 }
 function skipIntro(){if(state!=='intro')return;introT=99;}
 function beginRun(){
@@ -175,7 +175,6 @@ function endEvent(){
   if(ev.type==='police'&&policeClean) mission('police');
   ev=null; nextEvT=timeAlive+rand(26,40);
 }
-const HOLI_COLS=[0xff2d8a,0xffc928,0x19c37d,0x1e4fd8,0xff7a00,0x8e24aa];
 function updateEvents(dt){
   if(tutorial) return;
   if(!ev&&timeAlive>nextEvT&&!ZONES[zoneAt(dist)].bonus&&!levelAt(dist)&&!levelAt(dist+110)){
@@ -199,17 +198,8 @@ function updateEvents(dt){
   }
   if(fest){
     fest.t+=dt;
-    if(fest.type==='holi'&&!reducedMotion()){
-      if(Math.random()<dt*7) puffRaw((Math.random()<0.5?-1:1)*rand(3.8,5.6),rand(1,2.2),dist+rand(6,45),pick(HOLI_COLS),rand(1.2,1.8),rand(-1.5,1.5),rand(.6,1.5),0,.6,rand(2.4,3.4),.75);
-      splatT-=dt; if(splatT<=0){splatT=fest.season?rand(9,15):rand(3,5.5);splat();}   // a whole Holi run splats less often
-    }
     if(fest.t>fest.dur){fest=null;nextFestT=timeAlive+rand(150,240);}   // out of season, festivals are rare
   }
-}
-function splat(){
-  const cols=['#ff2d8a','#ffc928','#19c37d','#1e4fd8','#ff7a00','#8e24aa'];let html='';
-  for(let i=0;i<randi(4,7);i++){const s=rand(80,240);html+=`<i style="left:${rand(-5,85)}%;top:${rand(-5,80)}%;width:${s}px;height:${s*rand(.7,1.2)}px;background:${pick(cols)};opacity:.85"></i>`;}
-  ui.splat.innerHTML=html; Snd.splash();
 }
 
 // ----- fair pattern generator: the plan comes from js/core/spawn.js (tested for fairness), the game builds it -----
@@ -518,25 +508,19 @@ function poseRunner(dt,t){
   if(L2){const side=P.lane===0?1:P.lane===2?-1:pup.g.visible?-1:1, same=pup.g.visible&&P.lane!==1, tx=P.x+side*(same?1.5:0.82), run=running&&!cheer?1:0;
     lab.x=lab.x===null||sel!==lab.sel?tx:lab.x+(tx-lab.x)*damp(5,dt); lab.sel=sel; const hop=state==='play'?Math.max(0,P.y-(P.gy||0))*0.5:0;
     lab.g.position.set(sel?P.x+side*0.8:lab.x,hop,sel?0.25:same?0.95:0.6); lab.g.rotation.set(run?clamp(P.vy*0.02,-0.25,0.3)*(hop>0.02?1:0):0,sel?-side*Math.PI*0.78:clamp((lab.x-tx)*0.35,-0.4,0.4),0); poseLab(dt,t,run); lab.shade(hop);}
-  // the street dog takes the nearest free place beside the runner: the road side first, then one further out and back each time
-  const T3=SAVE.trot&&state!=='over'&&trotPup(); if(trot.g) trot.g.visible=!!T3;
-  if(T3){const run=running&&!cheer?1:0, pupS=pup.g.visible?(P.lane===2?-1:1):0, labS=L2?(P.lane===0?1:P.lane===2?-1:pup.g.visible?-1:1):0, labR=L2&&pup.g.visible&&P.lane!==1?1:0;
-    const sides=P.lane===0?[1]:P.lane===2?[-1]:[1,-1], free=[0,1,2].flatMap(r=>sides.map(s=>[s,r])).find(([s,r])=>!(r===0&&s===pupS)&&!(L2&&s===labS&&r===labR))||[sides[0],2], [side,ring]=free;
-    const tx=P.x+side*[0.82,1.5,2.2][ring]; trot.x=trot.x===null||sel!==trot.sel?tx:trot.x+(tx-trot.x)*damp(5,dt); trot.sel=sel; const hop=state==='play'?Math.max(0,P.y-(P.gy||0))*0.5:0;
-    trot.g.position.set(trot.x,hop,sel?0.25+ring*0.3:[0.6,0.95,1.3][ring]); trot.g.rotation.set(run?clamp(P.vy*0.02,-0.25,0.3)*(hop>0.02?1:0):0,sel?-side*Math.PI*0.78:clamp((trot.x-tx)*0.35,-0.4,0.4),0); poseTrot(dt,run); trot.shade(hop);}
   // street-dog pack: joins the monkeys once your shield is broken (see updateMonkeys), and is the dog-chase event's pack
   const dogOn=state==='play'&&ev&&ev.type==='dog', caught=(state==='over'||state==='dying')&&!levelWon;
   chaseDogZ+=((dogOn?1.9:10)-chaseDogZ)*damp(dogOn?2:1.5,dt);
   chaseDogs.forEach((d,i)=>{   // the event's pack rests out of sight at 10 m; as chasers, dogs (low) run a metre closer than the monkeys to stay in view
     const z=Math.min(chaseDogZ<9.4?chaseDogZ:99,Math.max(1.1,monkeyGap-1.3)+(1-panicMix)*16)+d.oz*(caught?0.3:0.7);d.g.visible=z<15;if(!d.g.visible)return;
     const moving=state!=='over'&&state!=='paused'; d.ph+=dt*(moving?18:9);
-    if(state==='over'&&!levelWon){d.g.position.set(P.x+(i-1)*0.75,Math.abs(Math.sin(t*7+i*2))*0.07,0.75+d.oz*0.3);d.legs.forEach(l=>{l.rotation.x=0;l.scale.y=1;});if(d.body)d.body.rotation.x=d.body.position.y=0;d.tail.rotation.y=Math.sin(t*14+i)*0.6;return;}   // the pack has you: they stand round you barking
+    if(state==='over'&&!levelWon){d.g.position.set(P.x+(i-0.5)*0.9,Math.abs(Math.sin(t*7+i*2))*0.07,0.75+d.oz*0.3);d.legs.forEach(l=>{l.rotation.x=0;l.scale.y=1;});if(d.body)d.body.rotation.x=d.body.position.y=0;d.tail.rotation.y=Math.sin(t*14+i)*0.6;return;}   // the pack has you: they stand round you barking
     if(d.body){d.g.position.set(P.x*0.9+d.ox+(DOG_GAPS[i]-d.ox)*panicMix,0,z); if(moving) runLike(d,d.ph/(Math.PI*2)+i*0.31,0.75);}   // the leopard's gallop (08b-street.js)
     else{d.g.position.set(P.x*0.9+d.ox+(DOG_GAPS[i]-d.ox)*panicMix,moving?Math.abs(Math.sin(d.ph))*0.1:0,z);d.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(d.ph+(j%2?Math.PI:0))*0.9:0);}d.tail.rotation.y=Math.sin(t*10+i)*0.4;});
 }
 /* The monkeys chase you everywhere. Panic (owner's call, 14 Dec 2026; about the shield since 15 Dec): for PANIC_FOR seconds
    after your shield is broken, the street dogs join the monkeys, unless you find another. */
-const PANIC_FOR=16, DOG_GAPS=[-0.4,0.65,-1.6];   // in a panic the dogs run in the gaps between the monkeys, so both packs show
+const PANIC_FOR=16, DOG_GAPS=[-0.4,0.65];   // in a panic the dogs run in the gaps between the monkeys, so both packs show
 let panicMix=0, panicOn=false, panicQuipT=0;   // panicMix 0: monkeys only, 1: monkeys and dogs
 function chaserWord(){return panicMix>0.5?'monkeys and the street dogs':'monkeys';}
 function chaserCry(){Snd.screech();if(panicMix>0.5)Snd.bark();}

@@ -66,19 +66,21 @@ export const CLOTHES = {
   hiphop: { slot: 'move', name: 'Hip Hop Dance', price: 400 },
   taunt: { slot: 'move', name: 'Bring It On', price: 150 },
   gesture: { slot: 'move', name: 'Come and Get Me', price: 150 },
-  neener: { slot: 'move', name: 'Neener Neener', price: 150, local: true },   // these five: a pack for non-commercial use only, so they too stay on this computer
-  shoulder: { slot: 'move', name: 'Shoulder Brush', price: 150, local: true },
-  boxer: { slot: 'move', name: "Boxer's Pride", price: 150, local: true },
-  cutit: { slot: 'move', name: 'Cut It Out', price: 150, local: true },
-  cantsee: { slot: 'move', name: "You Can't See Me", price: 150, local: true },
+  neener: { slot: 'move', name: 'Neener Neener', price: 150 },   // these five: Kinetix's pack, CC BY-NC 4.0: free to share in a game that earns nothing (on this computer only until 18 Dec 2026)
+  shoulder: { slot: 'move', name: 'Shoulder Brush', price: 150 },
+  boxer: { slot: 'move', name: "Boxer's Pride", price: 150 },
+  cutit: { slot: 'move', name: 'Cut It Out', price: 150 },
+  cantsee: { slot: 'move', name: "You Can't See Me", price: 150 },
 };
 export const MOVES = Object.keys(CLOTHES).filter((c) => CLOTHES[c].slot === 'move');
 /** Which clothes suit which runner (checked by eye, one by one). `not`: ones an outfit of theirs doesn't go with. Moves are for everyone, unless `moves` lists the only ones they can do. */
 export const FOR_MEN = ['plaid', 'hoodie', 'paddy', 'whites'], FOR_WOMEN = ['leopard', 'dragon', 'winter', 'jewel', 'redheel'];   // (the owner's lists, 16 Dec 2026)
 const PICKED = ['balaclava', ...FOR_MEN, ...FOR_WOMEN];   // things only some runners get, named one by one below
 const ALL = Object.keys(CLOTHES).filter((c) => !PICKED.includes(c));
+const NOT_FOR_WOMEN = ['topi'];   // no Dhaka Topi for the girls (owner's call, 18 Dec 2026)
+const WOMEN = ALL.filter((c) => !NOT_FOR_WOMEN.includes(c));
 export const FITS = {
-  majid: { wear: [...ALL, ...FOR_MEN] }, shila: { wear: [...ALL, ...FOR_WOMEN] }, biralo: { wear: [...ALL.filter((c) => c !== 'snapback'), ...FOR_WOMEN] },
+  majid: { wear: [...ALL, ...FOR_MEN] }, shila: { wear: [...WOMEN, ...FOR_WOMEN] }, biralo: { wear: [...WOMEN.filter((c) => c !== 'snapback'), ...FOR_WOMEN] },
   hero: { wear: [...ALL, ...FOR_MEN], not: { classic: ['field', 'denim', 'plaid', 'hoodie', 'baggy', 'jeans', 'topi', 'khukuri'] } },   // his daura suruwal has its own skirt, sash and topi
   baloon: { wear: ['beanie', 'ribbed', 'topi', 'snapback', 'paddy', 'vans', 'trail', 'airlow', 'whites'], moves: ['hiphop'] },   // (the scan's hands are joined, so only his feet can dance)
   guddu: { wear: ['balaclava'], moves: [] },   // he never gets off the scooter; the balaclava goes over his head as he rides
