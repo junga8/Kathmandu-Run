@@ -219,7 +219,7 @@ addLandmarks([
   {id:'snooker',stage:'swayambhu',at:86,side:-1,w:17,ownSign:true,name:'Snooker House and Jackpot',np:'स्नुकर हाउस',say:'Two tables, one fan, and the jackpot machines next door. Half of Swayambhu’s schoolboys have been told to stay out of here.',make:snookerHouse},
   {id:'gameparlour',stage:'swayambhu',at:99.5,side:-1,w:10,ownSign:true,name:'Video Game Parlour',np:'भिडियो गेम',say:'Four screens, eight stools and a queue behind every one of them. Ten rupees buys you a match.',make:gameParlour},
   {id:'foodlane',stage:'swayambhu',at:169.9,side:1,w:34,name:'Swayambhu Food Stalls',np:'खाजा गल्ली',say:'Momo, sel roti, sekuwa, laphing and roast corn, all the way along the foot of the hill. Come hungry.',make(k,L,gk){foodRow(k,gk,0,11,17,true);}},
-  {id:'buddhapark',stage:'swayambhu',at:204,side:1,w:34,name:'Buddha Park',np:'बुद्ध पार्क',say:'Three golden giants, twenty metres tall, where the Ring Road bends round Swayambhu hill: the Buddha, Chenrezig and Guru Rinpoche.',make:buddhaPark},
+  {id:'buddhapark',stage:'swayambhu',at:211.5,side:1,w:48,name:'Buddha Park',np:'बुद्ध पार्क',say:'Three golden giants, twenty metres tall, where the Ring Road bends round Swayambhu hill: the Buddha, Chenrezig and Guru Rinpoche.',make:buddhaPark},
   {id:'foodlane2',stage:'swayambhu',at:196,side:-1,w:28,make(k,L,gk){foodRow(k,gk,3,9,14);}},
   {id:'foodlane3',stage:'swayambhu',at:128,side:-1,w:16,make(k,L,gk){foodRow(k,gk,6,5,8);}},
   {id:'armyoffice',stage:'swayambhu',at:290,side:-1,w:28,ownSign:true,name:'Army Office',np:'सैनिक कार्यालय',say:'Whitewashed trees, a barrier, a sentry who never smiles. Do not stop to take a photo.',make(k){armyPost(k,14,'army');}},

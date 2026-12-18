@@ -43,7 +43,7 @@ export const LEN = {
   tempo: 3.3, microbus: 5.4, ramp: 4, dog: 1.2, cart: 1.6, stall: 1.3, bricks: 1.4,
   pothole: 1.6, puddle: 2.0, wires: 0.8, bike: 2.0, barrier: 0.5, officer: 1.2, chariot: 4.4, crowd: 1.6, tyre: 1.0, arrow: 1.0,
   manhole: 1.4, sajha: 7.0, spring: 1.2, chaitya: 1.6, wheels: 3.0, gate: 1.0,
-  porter: 1.4, shutter: 0.6, flyers: 1.0, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
+  porter: 1.4, shutter: 0.6, laundry: 0.6, dhara: 2.0, tank: 2.4, pagoda: 5.0, steps: 4,
   crates: 1.4, flowers: 1.6, cans: 1.2, rickshaw: 2.6, thela: 1.9,
   taxi: 3.3, matwala: 0.8, dognap: 2.2, riot: 1.2, teargas: 4.0, bandh: 1.0, cricket: 1.6, rope: 0.5, cow: 2.2,
 };
@@ -62,7 +62,7 @@ export const PASS = {
   manhole: 'jump', sajha: 'block', chaitya: 'block', spring: 'spring', wheels: 'free', gate: 'free',
   // Phase 4. A porter sways between two lanes (both count as blocked); a shutter is planned as a wall even though
   // it opens on a rhythm; tanks and pagoda roofs are platforms you reach by a ramp or the steps.
-  porter: 'block', shutter: 'block', flyers: 'slide', laundry: 'slide', dhara: 'free', tank: 'block', pagoda: 'block', steps: 'ramp',
+  porter: 'block', shutter: 'block', laundry: 'slide', dhara: 'free', tank: 'block', pagoda: 'block', steps: 'ramp',
   // street life and the bandh: street dogs asleep in the road to jump, a riot-police line (a wall), a tear-gas cloud (slows you), the banner
   taxi: 'block', matwala: 'block', dognap: 'jump', riot: 'block', teargas: 'free', bandh: 'free',
   crates: 'jump', flowers: 'jump', cans: 'jump', rickshaw: 'block', thela: 'block',   // the market in the road: vegetable crates, marigold baskets, a row of jerry cans; a cycle rickshaw, a fruit cart
@@ -258,7 +258,7 @@ export function planSetPiece(type, c, R) {
 
 /**
  * Level set pieces. c: { d0, runSpeed }. Returns { items, next }.
- * Swayambhu: 'springwall', 'wheels'. Asan: 'porters'. Putalisadak: 'shutters', 'flyers'. Patan: 'rooftops'.
+ * Swayambhu: 'springwall', 'wheels'. Asan: 'porters'. Putalisadak: 'shutters'. Patan: 'rooftops'.
  * Sundhara: 'dhara', 'sitin'. Samakhusi: 'laundry', 'tanks'. The Maitighar–Baneshwor bandh: 'cricket', 'tyres'.
  * - 'springwall': prayer-flag springs in one or two lanes, then a wall of chaityas you can only clear by bouncing
  * - 'wheels': a prayer-wheel speed pad with a line of momos after it
@@ -286,19 +286,11 @@ export function planLevelPiece(kind, c, R) {
     }
     return { items, next: d + LEN.porter + Math.max(18, c.runSpeed) };
   }
-  if (kind === 'shutters') {   // Putalisadak: shop shutters roll up and down; the open lane is crowded with flyers to slide under
+  if (kind === 'shutters') {   // Putalisadak: shop shutters roll up and down in two lanes; the third is open, with momos (no flyers: owner, 18 Dec 2026)
     const open = R.randi(0, 2);
     for (const l of LANES3) if (l !== open) items.push({ k: 'obs', type: 'shutter', lane: l, front: d });
-    items.push({ k: 'obs', type: 'flyers', lane: open, front: d - 0.2 });
     items.push({ k: 'line', lane: open, d0: d - 6, n: 6, y: 0.45, gap: 2 });
     return { items, next: d + LEN.shutter + Math.max(18, c.runSpeed) };
-  }
-  if (kind === 'flyers') {   // flyers fluttering at head height in two lanes, a coaching-centre crowd in the third
-    const crowd = R.randi(0, 2);
-    for (const l of LANES3) if (l !== crowd) items.push({ k: 'obs', type: 'flyers', lane: l, front: d });
-    items.push({ k: 'obsC', type: 'crowd', lane: crowd, center: d + 0.5 });
-    items.push({ k: 'line', lane: R.pick(LANES3.filter((l) => l !== crowd)), d0: d - 5, n: 5, y: 0.45, gap: 2 });
-    return { items, next: d + LEN.flyers + Math.max(18, c.runSpeed) };
   }
   if (kind === 'rooftops') {   // Patan: stone steps up onto a chain of pagoda roofs with gaps to jump; the street below has stalls
     const l = R.randi(0, 2), n = R.randi(3, 4);
@@ -339,10 +331,10 @@ export function planLevelPiece(kind, c, R) {
     items.push({ k: 'line', lane: open, d0: d - 6, n: 5, y: 0.6, gap: 2 });
     return { items, next: d + LEN.crowd + Math.max(18, c.runSpeed) };
   }
-  if (kind === 'dhara') {   // Sundhara: a stone water spout; run through the spray for a life
-    const l = R.randi(0, 2);
+  if (kind === 'dhara') {   // a stone spout on the kerb beside an outer lane, its gift over that lane (a kite or a shield): momos lead you in
+    const l = R.r() < 0.5 ? 0 : 2;
+    items.push({ k: 'line', lane: l, d0: d - 12, n: 5, y: 0.6, gap: 2 });
     items.push({ k: 'obs', type: 'dhara', lane: l, front: d });
-    items.push({ k: 'line', lane: l, d0: d + 3, n: 5, y: 0.6, gap: 2 });
     return { items, next: d + LEN.dhara + Math.max(17, c.runSpeed * 0.9) };
   }
   if (kind === 'laundry') {   // Samakhusi: a washing line across the street (slide), sometimes with a pack of dogs in one lane

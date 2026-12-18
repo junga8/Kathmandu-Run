@@ -6,7 +6,9 @@
 let state='title', runStart=0, speed=6, runSpeed=BASE_SPEED, penalty=1, momos=0, score=0, timeAlive=0;
 let lastStumble=-99, grace=0, dieT=0, overT=0, introT=0, deathReason='crash', shakeT=0, curZone=0, screechT=8, ambT=12;
 let streak=0, bestStreak=0, lastMomoT=-9, goldens=0, marigolds=0;
-let blinkT=0, streakMsgT=0, chantT=0;
+let blinkT=0, streakMsgT=0, chantT=0, lives=0;
+/** Extra lives at the start of a run: the runner's own (`lives` in its entry; none of the public runners has any). */
+const startLives=()=>KDCore.grantLives(0,(RUNNERS[SAVE.runner]&&RUNNERS[SAVE.runner].lives)||0);
 let freezeT=0, slowT=0, lastDalbhatD=-1e9, sparkAcc=0;
 const combo=KDCore.createCombo(8);
 /** Screen shake, if the player has it switched on. */
@@ -23,7 +25,8 @@ let flowD=0, flowSeen=1;
 const mult=()=>KDCore.flowMult(flowD)*(PW.chiya>0?2:1);
 /** You touched something: the multiplier starts again. */
 function breakFlow(){flowD=0; flowSeen=1;}
-const invincible=()=>PW.dalbhat>0||grace>0;
+const invincible=()=>PW.dalbhat>0||PW.kite>0||grace>0;
+let kiteAcc=0, kiteLane=1;   // Kite Flight: the momo trail laid out ahead of you, drifting from lane to lane
 
 /** Every point goes through here, so the bill can say where the score came from. */
 let tally={};
@@ -41,7 +44,7 @@ function resetRun(){
   runSpeed=BASE_SPEED; speed=0; penalty=1; momos=0; score=0; timeAlive=0; lastStumble=-99; grace=0; chaseClose=0;
   streak=0; bestStreak=0; lastMomoT=-9; goldens=0; marigolds=0; runMis={}; runMisDone=[]; runSights=[]; tally={}; selfiePic=null;
   closeBox(); shieldLostT=-99; panicOn=false; panicMix=0; panicQuipT=0; blinkT=0; streakMsgT=0; chantT=0; freezeT=0; slowT=0; lastDalbhatD=dist-300; KDCore.comboReset(combo); endStarPower(true);
-  lsTimer=0; lsNext=rand(28,45); todT=0.03; screechT=rand(6,10); ambT=rand(10,20);
+  lsTimer=0; lsNext=rand(28,45); todT=0.03; screechT=rand(6,10); ambT=rand(10,20); kiteAcc=0; kiteLane=1; lives=startLives();
   ev=null; nextEvT=misWants('police')?rand(14,20):rand(28,40); fest=null; nextFestT=seasonFest()?rand(3,6):misWants('marigold20')?rand(30,45):rand(120,160); chaseDogZ=9;
   for(const k in hudCache) delete hudCache[k];
   tutorial=!SAVE.tut&&startStage===0; tutDid={};
@@ -92,6 +95,12 @@ function interrupted(){if(state==='play'||(state==='paused'&&resumeT>0))togglePa
 function die(reason,o){
   if(state!=='play') return;
   if(tutorial){if(o)o.ignore=true;grace=1.2;blinkT=1.2;flash(0.5);Snd.thud();return;}   // the first run is forgiving
+  if(lives>0){   // an extra life: tumble, get back up, blink and keep running (a held shield has already taken its hit)
+    lives--; lvlHits++; if(o) o.ignore=true; PW.chiya=0; breakFlow(); grace=Math.max(grace,2.4); blinkT=2.4; chaseClose=0; lastStumble=-99; monkeyGap=Math.max(monkeyGap,6);
+    shake(0.4); flash(); hitStop(0.08); slowT=0.7; P.stumbleT=0.5; P.tumbleT=0.55; P.vy=5; P.grounded=false; if(reason==='crash'||reason==='cow') penalty=0.6;
+    Snd.thud(); Snd.bell(); buzz([60,40,60]); burst(P.x,1.1,dist,0xff5c7a,14);
+    return;
+  }
   state='dying'; dieT=0; deathReason=reason; shake(0.5); flash(); hitStop(0.1); buzz([100,50,160]); endStarPower(true);
   Snd.crash(); chaserCry(); Snd.musicLevel(0.1); hush();
   if(reason==='crash'||reason==='cow'){P.vy=4;P.grounded=false;}
@@ -106,7 +115,7 @@ function showGameOver(){
   $('resTitle').textContent=isBest?'Dherai ramro! New best run!':'Caught by the '+chaserWord()+'!'; $('resWhy').textContent=why;
   $('billNo').textContent=String(SAVE.bill).padStart(4,'0');
   // the bill: what you did, how much of it, and what it was worth (distance takes the rounding, so the column adds up)
-  const T=k=>tally[k]||{n:0,pts:0}, rows=[['Momos',fmt(momos),'momo'],['Momo streaks',fmt(T('streak').n),'streak'],['Close calls',fmt(T('near').n),'near'],['Things smashed',fmt(T('smash').n),'smash'],['Thieves caught',fmt(T('thief').n),'thief'],['Tihar marigolds',fmt(marigolds),'marigold'],['Spouts and achar',fmt(T('extra').n),'extra']]
+  const T=k=>tally[k]||{n:0,pts:0}, rows=[['Momos',fmt(momos),'momo'],['Momo streaks',fmt(T('streak').n),'streak'],['Close calls',fmt(T('near').n),'near'],['Things smashed',fmt(T('smash').n),'smash'],['Thieves caught',fmt(T('thief').n),'thief'],['Tihar marigolds',fmt(marigolds),'marigold'],['Stone spouts',fmt(T('extra').n),'extra']]
     .filter(r=>T(r[2]).n||r[2]==='momo').map(r=>[r[0],r[1],Math.round(T(r[2]).pts)]);
   rows.unshift(['Distance',fmt(dist-runStart)+' m',fs-rows.reduce((a,r)=>a+r[2],0)]);
   $('billLines').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmt(r[2])}</td></tr>`).join('');
@@ -268,6 +277,7 @@ function buildPlan(items,row){
         const o=spawnAt(type,it.lane,it.front,it.parked||lurch);
         if(it.to!==undefined){o.to=it.to;o.ph=Math.floor(Math.random()*4)/8;}   // porters: start on a beat
         if(type==='shutter') o.ph=Math.random();
+        if(type==='dhara') setupDhara(o);
         if(lurch){o.lurch=true;o.lurchAt=rand(22,34);}
         break;}
       case 'obsC': spawnObs(it.type,it.lane,it.center,it.x); break;
@@ -419,7 +429,8 @@ function updatePlayer(dt){
   P.x=P.laneFromX+(LANES[P.lane]-P.laneFromX)*e;
   const g=P.gy=checkCollisions();
   if(state!=='play') return;
-  {const r=KDCore.stepVertical(P,g,dt,JUMPCFG,1);   // js/core/physics.js
+  if(PW.kite>0){P.y+=(KITE_Y-P.y)*damp(3,dt);P.vy=0;P.grounded=false;}   // Kite Flight: carried up and held there
+  else{const r=KDCore.stepVertical(P,g,dt,JUMPCFG,1);   // js/core/physics.js
     if(r>=1){P.landT=0.15;P.sqV-=P.bigLand?13:7;dustPuff(P.x,P.bigLand?14:5,P.bigLand?0.7:0.3);if(P.bigLand){shake(0.25);P.bigLand=false;}}
     if(r===2){P.sliding=0;P.sqV+=5;Snd.jump();}}
   P.sliding=Math.max(0,P.sliding-dt); P.stumbleT=Math.max(0,P.stumbleT-dt); P.landT=Math.max(0,P.landT-dt); P.tumbleT=Math.max(0,P.tumbleT-dt);
@@ -440,7 +451,7 @@ function poseRunner(dt,t){
   const St=RUN_STYLE[r.who]||RUN_STYLE.majid;   // each runner's own way of running
   P.runPhase+=dt*(running&&!cheer?Math.max(7,speed*0.8)*St.cad:2.5);
   const p=P.runPhase,s=Math.sin(p);
-  const air=!P.grounded&&state==='play',slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon;
+  const kite=PW.kite>0&&state==='play', air=!P.grounded&&state==='play'&&!kite,slide=P.sliding>0&&state==='play',down=(state==='dying'||state==='over')&&!levelWon;
   // run cycle: hip swing, knee kicks up behind, elbows bent, arms opposite to legs
   const knee=ph=>-(0.22+Math.max(0,-Math.sin(ph-0.4))*St.knee);
   let hL=s*St.hip,hR=-s*St.hip,kL=knee(p),kR=knee(p+Math.PI),fL=0.2,fR=0.2;
@@ -449,23 +460,24 @@ function poseRunner(dt,t){
   if(cheer){const w=Math.sin(t*6);hL=hR=0;kL=kR=-0.05;sL=2.7+w*0.15;sR=2.7-w*0.15;eL=eR=0.25;}
   if(air){hL=1.0;kL=-1.4;hR=-0.35;kR=-0.9;sL=sR=2.2;eL=eR=0.5;fL=fR=-0.3;}
   if(slide){hL=hR=-0.25;kL=kR=-0.35;sL=sR=-0.5;eL=eR=0.4;}
+  if(kite){hL=0.3+Math.sin(t*3)*0.3;hR=0.3-Math.sin(t*3)*0.3;kL=kR=-0.7;sL=sR=2.9;eL=eR=0.1;}   // both hands up on the string, legs kicking
   if(down){hL=hR=0.15;kL=kR=-0.2;sL=sR=2.8;eL=eR=0.1;}
-  if(r.plate&&!cheer&&!air&&!down){sL=0.25+s*0.1;eL=1.7;}
+  if(r.plate&&!cheer&&!air&&!down&&!kite){sL=0.25+s*0.1;eL=1.7;}
   if(r.selfie){sR=down?1.45:2.2;eR=down?0.1:0.3;}   // the stick stays up, even flat on your back (17c-selfie.js)
   const k=damp(20,dt),L=r.legs,A=r.arms,ap=(o,v)=>{o.x+=(v-o.x)*k;};
   ap(L[0].hip.rotation,hL);ap(L[1].hip.rotation,hR);ap(L[0].knee.rotation,kL);ap(L[1].knee.rotation,kR);
   ap(L[0].ankle.rotation,fL);ap(L[1].ankle.rotation,fR);
   ap(A[0].sh.rotation,sL);ap(A[1].sh.rotation,sR);ap(A[0].el.rotation,eL);ap(A[1].el.rotation,eR);
-  const out=running&&!cheer&&!air&&!slide&&!down?St.out:0; A[0].sh.rotation.z=-0.08-out; A[1].sh.rotation.z=0.08+out;
+  const out=running&&!cheer&&!air&&!slide&&!down&&!kite?St.out:0; A[0].sh.rotation.z=-0.08-out; A[1].sh.rotation.z=0.08+out;
   // a runner with a captured run (RUN_STYLE.clip) wears it while plainly running; jumps, slides and falls stay the game's own poses
   const clip=r.rig&&runClip(St)?(r.worn||(r.worn=r.rig.wear(runClip(St),St.arm?(r.selfie?['RightShoulder','RightArm','RightForeArm','RightHand']:[]):ARMS))):null;
-  if(clip) r.clipMix=(r.clipMix||0)+((running&&!cheer&&!air&&!slide&&!down&&P.tumbleT<=0?1:0)-(r.clipMix||0))*damp(16,dt);
+  if(clip) r.clipMix=(r.clipMix||0)+((running&&!cheer&&!air&&!slide&&!down&&!kite&&P.tumbleT<=0?1:0)-(r.clipMix||0))*damp(16,dt);
   // in the air everyone wears a captured jump, stretched over the time this one will take: so far, against what is left to fall
   if(r.rig&&!r.jumpW) r.jumpW=r.rig.wear(JUMP_CLIPS[St.jump]||JUMP_CLIPS.leap,St.arm?(r.selfie?ARMS.slice(4):[]):ARMS);
   if(r.jumpW){ if(!air) r.airT=0; else{const g=JUMPCFG.gravity, left=(P.vy+Math.sqrt(Math.max(0,P.vy*P.vy+2*g*Math.max(0,P.y-(P.gy||0)))))/g, at=r.airT/Math.max(0.05,r.airT+left); r.jumpP=r.airT?Math.max(r.jumpP,at):at; r.airT+=dt;}
     r.jumpMix=(r.jumpMix||0)+((air&&!slide&&!down&&P.tumbleT<=0?1:0)-(r.jumpMix||0))*damp(air?22:15,dt); }
   const own=(clip?1-r.clipMix:1)*(1-(r.jumpMix||0))*(1-moving);
-  r.body.rotation.y=running&&!slide&&!cheer?s*St.twist*own:0;
+  r.body.rotation.y=running&&!slide&&!cheer&&!kite?s*St.twist*own:0;
   r.head.rotation.y=cheer?Math.sin(t*1.5)*0.25:(running?-s*0.08:0);
   r.head.rotation.x=running&&!slide?0.1:0;
   if(r.braid){r.braid.rotation.x=0.25+(running?0.35+Math.abs(s)*0.25:Math.sin(t*2)*0.06)+(air?0.5:0);r.braid.rotation.z=running?Math.cos(p)*0.22:0;}
@@ -497,6 +509,10 @@ function poseRunner(dt,t){
   shieldFx.visible=PW.shield>0; shieldFx.rotation.y=t*4; magFx.visible=PW.magnet>0; magFx.rotation.y=t*5;
   shadow.position.x=player.position.x; const sh=clamp(1-P.y/6,0.25,1); shadow.scale.setScalar(sh*cs); shadow.material.opacity=sh;
   headlamp.position.set(P.x,P.y+2.2,-4);
+  flyKite.visible=kiteLine.visible=kite;
+  if(kite){
+    flyKite.position.set(P.x+0.6+Math.sin(t*1.3)*0.3,P.y+3.6+Math.sin(t*2)*0.2,-2.6); flyKite.rotation.z=Math.sin(t*1.7)*0.25;
+    const pa=kiteLine.geometry.attributes.position; pa.setXYZ(0,P.x+0.3,P.y+1.9,-0.1); pa.setXYZ(1,flyKite.position.x,flyKite.position.y-0.4,flyKite.position.z); pa.needsUpdate=true;}
   // pet puppy trots beside the runner
   pup.g.visible=SAVE.pet&&state!=='over';
   if(pup.g.visible){const side=P.lane===2?-1:1;const tx=P.x+side*0.8;pup.g.position.x+=(tx-pup.g.position.x)*damp(6,dt);
@@ -564,8 +580,8 @@ function updateObstacles(dt){
     if(o.mesh.userData.anim&&o.d-dist<95) o.mesh.userData.anim(o,tSec,dt);
     if(o.aside){o.asideT=Math.min(1,o.asideT+dt*3.5); const e=1-(1-o.asideT)**3; o.mesh.position.x=o.x+o.aside*1.1*e;}   // stepping out of your way
     if(o.lurch&&moving) updateLurch(o,dt);
-    if(o.def.porter) updatePorter(o,tSec); else if(o.def.shutter) updateShutter(o,tSec,moving); else if(o.type==='flyers') updateFlyers(o,tSec);
-    else if(o.def.dhara&&!o.used&&Math.random()<0.5) puffRaw(o.x+0.3+rand(-.1,.1),rand(0.3,1.1),o.d+rand(-.3,.3),0xbfe6ff,rand(.15,.3),rand(-.6,.2),rand(-.2,.6),rand(-.5,.5),.2,rand(.4,.7),.5);
+    if(o.def.porter) updatePorter(o,tSec); else if(o.def.shutter) updateShutter(o,tSec,moving);
+    else if(o.def.dhara) updateDhara(o,tSec);
     if(lsF>0.5&&moving&&!o.cued&&!o.def.decor&&o.d-dist<26&&o.d-dist>3){o.cued=true;Snd.cue(o.def.full?1:o.lane,KDCore.PASS[o.type]);}   // blackout: hear where things are
     if(o.type==='officer'){const arm=o.mesh.userData.arm;arm.rotation.x=Math.sin(tSec*6)*0.15;if(moving&&!o.alerted&&o.d-dist<45){o.alerted=true;Snd.whistle();}}
     if(moving&&!o.alerted&&o.def.sound&&o.d-dist<(o.type==='cow'?70:38)&&o.d-dist>6){   // a cow bellows as soon as you can see her coming
@@ -614,8 +630,9 @@ function updateMomos(dt,t){
 function activatePower(type,told){
   if(type==='marigold'){marigolds++;earn('marigold',25*mult());Snd.pop(1);mission('marigold20');return;}
   if(type==='dalbhat'){startStarPower(told);return;}
-  if(type==='achar'){const n=150*mult(); earn('extra',n);streak+=5;Snd.cheer();gain('+'+n+' Achar',1.4);return;}
+  if(type==='life'){lives=KDCore.grantLives(lives,1);Snd.oneUp();buzz([30,30,50]);burst(P.x,1.3,dist,0xff5c7a,12);return;}   // from a stone spout
   PW[type]=PU_INFO[type].dur; Snd.bell(); buzz(30);
+  if(type==='kite'){P.grounded=false;P.sliding=0;kiteLane=P.lane;kiteAcc=0;}
   if(type==='shield') shieldMusic(true);
   if(type==='chiya'&&!told) tell('chiya');
 }
@@ -648,11 +665,14 @@ function updatePlay(dt,t){
   const nSub=Math.max(1,Math.ceil(dt*120)), h=dt/nSub;
   for(let i=0;i<nSub&&state==='play';i++){dist+=speed*h;updatePlayer(h);}
   if(Math.floor((dist-runStart)/50)!==Math.floor((dist-runStart-step)/50)){mission('run500',dist-runStart,true);}
-  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='chiya')mission('chiya3');if(k==='dalbhat')endStarPower();}
+  for(const k of KDCore.tickTimers(PW,dt,expired)){if(k==='chiya')mission('chiya3');if(k==='dalbhat')endStarPower();if(k==='kite'){grace=Math.max(grace,1.6);P.vy=0;P.grounded=false;}}   // the kite lets go: a safe drop
   updateStarPower(dt,t);
   grace=Math.max(0,grace-dt); blinkT=Math.max(0,blinkT-dt); chaseClose=Math.max(0,chaseClose-dt/5);
   if(tutorial) updateTutorial();
   else while(nextRowD<dist+SPAWN_AHEAD) genRow(nextRowD);
+  if(PW.kite>2.8){kiteAcc+=dt;while(kiteAcc>0.16){kiteAcc-=0.16;if(Math.random()<0.12)kiteLane=clamp(kiteLane+pick([-1,1]),0,2);   // momos up in the air ahead, until the kite is nearly spent
+    if(dalbhatReady()&&PW.kite>3.5&&Math.random()<0.03) placeDalbhat(kiteLane,dist+50,KITE_Y);   // now and then a Dal Bhat in the trail
+    else addMomo(dist+50,LANES[kiteLane],KITE_Y,Math.random()<0.04?3:0);}}
   if(PW.chiya>0&&Math.random()<dt*20) puffRaw(P.x+rand(-.3,.3),1.2,dist-1,0xf4f0e8,.6,rand(-.2,.2),.6,-4,.3,1.2,.4);
   if(nextFlockD<dist+90){if(ZONES[zoneAt(nextFlockD)].pigeons)placeFlock(nextFlockD);nextFlockD+=rand(55,95);}
   // zone change

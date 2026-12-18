@@ -20,6 +20,7 @@ function updateCamera(dt,t){
   if(levelWon&&curLevel&&curLevel.mech==='dharahara'){tx=0;ty=3.3;tz=5;lx=0;ly=8;lz=-60;kk=1.2;}   // ...or take in the valley from the tower
   if(underBridge&&state==='play') ty=Math.min(ty,4.7);   // duck under Kalanki's footbridge and the New Road gate
   if(PW.dalbhat>0&&state==='play'){ty+=0.3;tz+=0.4;}
+  if(PW.kite>0&&state==='play') ty+=1.0;   // up with the kite
   ly+=upF*1.2;
   const k=damp(kk,dt);
   camera.position.x+=(tx-camera.position.x)*k; camera.position.y+=(ty-camera.position.y)*k; camera.position.z+=(tz-camera.position.z)*k;
@@ -105,7 +106,7 @@ function updateDebug(rawDt){
     dbg.textContent=`${(dbgFrames/dbgT).toFixed(0)} fps · worst ${(dbgWorst*1000).toFixed(0)} ms\n${i.calls} draw calls · ${(i.triangles/1000).toFixed(0)}k tris\nres ${+pr.toFixed(2)}× · low ${+dbgResMin.toFixed(2)}× · screen ${+(window.devicePixelRatio||1).toFixed(2)}×\n${cv.width}×${cv.height} px · smoothing ${aa?'on':'off'}${SAVE.set.saver?' · battery saver':''}`;
     window.__kdStats={fps:dbgFrames/dbgT,worstMs:dbgWorst*1000,calls:i.calls,tris:i.triangles,res:pr,resMin:dbgResMin,dpr:window.devicePixelRatio||1,aa};dbgT=0;dbgFrames=0;dbgWorst=0;}
 }
-if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get flow(){return flowD;},get uiScreen(){return screen;},
+if(DEBUG) window.__kd={get state(){return state;},get dist(){return dist-runStart;},get flow(){return flowD;},get uiScreen(){return screen;},get lives(){return lives;},set lives(n){lives=n;},
   P,PW,SAVE,activeObs,start:startGame,activatePower,box:k=>popBox(null,k||pickPowerType()),startEvent,die,god:()=>{grace=1e9;},ungod:()=>{grace=0;},skipTut:()=>{SAVE.tut=true;},
   fest:t=>{fest={type:t,t:0,dur:26};tell(t);},zone:z=>{zoneOrigin=dist-legOf(TOUR.findIndex(S=>Z[S.zone]===z)).start-1;resetTrack();nextRowD=dist+40;},
   stage:i=>{zoneOrigin=dist-legOf(i).start-1;resetTrack();clearObstacles();clearMomos();nextRowD=dist+40;}, get stageNow(){return stageAt(dist);}, get stageName(){return stageInfo(stageAt(dist)).name;},
@@ -122,7 +123,7 @@ const loadBar=$('loadBar');
  *  so nothing stalls the first time it appears in a run. */
 function prewarmSteps(){
   return [...Object.keys(OBS).filter(t=>t!=='cow'||herdReady()).map(t=>()=>spawnObs(t,1,dist+30)),
-    ...Object.keys(PU_INFO).concat('marigold','achar','box').map(t=>()=>spawnPickup(t,1,dist+32)),
+    ...Object.keys(PU_INFO).concat('marigold','life','box').map(t=>()=>spawnPickup(t,1,dist+32)),
     ()=>{const hidden=[]; scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true;}}); renderer.compile(scene,camera); for(const o of hidden) o.visible=false;},
     ()=>{clearObstacles(); clearPickups();}];
 }

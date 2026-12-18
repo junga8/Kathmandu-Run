@@ -4,12 +4,13 @@
    11. POWER-UPS & FESTIVAL PICKUPS
    ===================================================================== */
 const PU_INFO={
-  shield:{icon:'☸',label:'Prayer Wheel Shield',dur:Infinity,w:3.2},   // lasts until you are hit: the one second chance in the game
+  shield:{icon:'☸',label:'Prayer Wheel Shield',dur:Infinity,w:3.2},   // lasts until you are hit, and takes that hit before an extra life does
   chiya:{icon:'☕',label:'Chiya Rush',dur:6,w:2},   // half as fast again and double points, but one touch ends the run
   magnet:{icon:'🍩',label:'Sel Roti Magnet',dur:10,w:3},
+  kite:{icon:'🪁',label:'Kite Flight',dur:12,w:0},   // back (owner, 18 Dec 2026): up over the traffic along a trail of momos. Only from a stone spout, never a box
   dalbhat:{icon:'🍛',label:'Dal Bhat Power',dur:9,w:0},     // placed where it rewards skill, see placeDalbhat()
 };
-const PW={shield:0,chiya:0,magnet:0,dalbhat:0};
+const PW={shield:0,chiya:0,magnet:0,kite:0,dalbhat:0};
 const haloMat=new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.7});
 const glowMat=new THREE.SpriteMaterial({map:puffTex,color:0xffe9a0,transparent:true,opacity:.55,depthWrite:false});
 // The Mystery Box: a marigold-yellow crate with a big '?' in sign painter's lettering, brass corners and flowers along the top.
@@ -69,9 +70,10 @@ function buildPickup(type){
   if(type==='shield'){const c=new THREE.Mesh(gCyl(1,1,16),omMat);c.scale.set(0.3,0.42,0.3);inner.add(c);inner.add(mkModel(k=>{k.cone(0.33,0.18,0xd4a72c,0,0.3,0,16);k.cyl(0.04,0.75,0x6b4220,0,-0.25,0,6);k.sph(0.06,0xd4a72c,0,0.45,0,6);}));}
   else if(type==='chiya') inner.add(mkModel(k=>{k.cyl(0.17,0.32,0xf7f3ea,0,0,0,14,0,0,0,0.78);k.cyl(0.155,0.02,0xa8703f,0,0.155,0,14);k.tor(0.08,0.025,0xf7f3ea,0.19,0.02,0);k.cyl(0.3,0.03,0xf7f3ea,0,-0.17,0,16);}));
   else if(type==='magnet') inner.add(mkModel(k=>{k.tor(0.3,0.09,0xb8651e,0,0,0);k.tor(0.3,0.05,0xd9893a,0,0,0.05);}));
+  else if(type==='kite'){const kk=buildKite(0.62); kk.position.y=0.2; inner.add(kk);}
   else if(type==='box') inner.add(buildBox());
-  else if(type==='achar') inner.add(mkModel(k=>{ // a jar of achar
-    k.cyl(0.2,0.42,0xd84315,0,0,0,14); k.cyl(0.205,0.12,0xfff3d6,0,0,0,14); k.cyl(0.17,0.08,0xd4a72c,0,0.25,0,14); k.sph(0.05,0x7cb342,0.08,0.12,0.19,6);}));
+  else if(type==='life') inner.add(mkModel(k=>{ // an extra life: a red heart, the same ♥ as the HUD
+    k.sph(0.16,0xe8344e,-0.15,0.1,0,12,1,1,0.8); k.sph(0.16,0xe8344e,0.15,0.1,0,12,1,1,0.8); k.cone(0.3,0.4,0xe8344e,0,-0.12,0,16,Math.PI,0,0);}));
   else if(type==='marigold') inner.add(mkModel(k=>{k.tor(0.3,0.08,0xff8c00,0,0,0);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;k.sph(0.08,i%2?0xffc107:0xff6f00,Math.cos(a)*0.3,Math.sin(a)*0.3,0,6);}}));
   else if(type==='dalbhat'){const m=mkModel(k=>{ // steel thali: rice, dal, tarkari, saag, achar, papad
     k.cyl(0.42,0.04,0xc9ced6,0,0,0,24); k.tor(0.42,0.025,0xb8bec8,0,0.02,0,Math.PI/2,0,0);
@@ -86,6 +88,7 @@ function buildPickup(type){
 const pickups=[]; let nextPowerD=0;
 function spawnPickup(type,lane,d,y){let p=pickups.find(q=>!q.active&&q.type===type);if(!p){p=buildPickup(type);pickups.push(p);}p.active=true;p.d=d;p.x=LANES[lane];p.y=y||1.25;p.g.visible=true;}
 function clearPickups(){for(const p of pickups){p.active=false;p.g.visible=false;}}
-/** What's in a Mystery Box: a timed power, achar (+150) or, now and then, Dal Bhat Power. See KDCore.boxWeights. */
-function pickPowerType(){const b={};for(const k in PU_INFO)b[k]=PU_INFO[k].w;
+/** What's in a Mystery Box: a shield, chiya or the magnet or, now and then, Dal Bhat Power. The kite and extra lives come
+ *  only from the stone spouts (dharaGift). See KDCore.boxWeights. */
+function pickPowerType(){const b={};for(const k in PU_INFO) if(PU_INFO[k].w>0) b[k]=PU_INFO[k].w;
   return weighted(KDCore.boxWeights(b,{chase:chaseClose,shielded:PW.shield>0,overdue:dalbhatOverdue(),dalbhatOk:dalbhatReady()}));}

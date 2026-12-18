@@ -102,13 +102,19 @@ function kumbheshwar(k){
   const v=-6.2; hUp(-13,0,-10,10,.26,'bricks',hcol(0xc9a894)); newarTemple(k,v,-3.4,2.3,{steps:3,sh:.42,roofs:5,h:2.7,gold:1,reach:1.45}); hUp(-5.2,-1.0,3.4,9.4,.27,'white',hcol(0x33504a)); pool(-5.2,-1.0,3.4,9.4,.31,0x4f7a74,{soft:.5}); for(const z of [3.2,9.5]) block(-5.6,-.7,.26,.85,z-.2,z+.2,'concrete',STONE,2,'concrete',STONE); for(const a of [-5.4,-.8]) block(a-.2,a+.2,.26,.85,3.4,9.4,'concrete',STONE,2,'concrete',STONE);
   nandiStone(k,-.4,-3.4); for(const z of [-5.2,-1.6]) k.model('lion',{h:1.4},hX(-.7),.26,z,FACE())||stoneLion(k,hX(-.7),.25,z,1,FACE()); flagLines(k,v,11.5,-3.4,[[-.3,4.4,-9.4],[-.3,4.4,9.6]]); passers(k,5,-9,9,['devotee','local','devotee'],-1.2,1.2); for(let i=0;i<3;i++) sitter(k,-.7,.85,4+i*1.8);
 }
-/** Buddha Park, where the Ring Road passes under Swayambhu: three huge golden figures in a row. */
+/** Buddha Park, where the Ring Road passes under Swayambhu: three golden giants in a row, the Buddha in the middle, taller than the
+ *  houses so you see them from far down the road (owner, 18 Dec 2026: "show 3 Buddhas"). The road bends round the hill here, so
+ *  the row is set at an angle to it, the nearest figure furthest back, and each is turned half towards the oncoming runner: all
+ *  three show side by side as you come up the road, instead of the first hiding the other two. */
 function buddhaPark(k){
-  const C=[0x2f6db5,0xc23a30,0x3f8a5a], G=0xd9a236; hUp(-13,0,-17,17,.26,'concrete',hcol(0xd8ccb4)); tFront(-12.5,-17,17,.26,3.2,'tRed',WHITE_T,2.6); trees(k,-13,-16,16,9,2.0,3.0);
-  [[-11,8.2],[0,10],[11,8.2]].forEach(([z,h],i)=>{const v=-5.4, x=hX(v), e=h*.36; block(v-e,v+e,.26,1.9,z-e,z+e,'tFrieze',WHITE_T,2.4,'white',hcol(0xf1ece0)); k.cyl(e*.94,.5,0xd98aa0,x,2.1,z,16,0,0,0,.82); k.cyl(e*1.02,.18,h>9?0xf1ece0:C[i],hX(v-e*.7),2.2+h*.5,z,20,0,0,Math.PI/2); k.cyl(e*.86,.24,0xe9c46a,hX(v-e*.68),2.2+h*.5,z,20,0,0,Math.PI/2);
-    k.model('gbuddha',{h},x,2.3,z,FACE())||buddha(k,v,z,h/4,G,C[i]); const Q=[x-HB.o*h*.14,z-HB.o*h*.02]; if(i===0) for(let j=0;j<9;j++){const a=j/9*6.283; k.cone(h*.022,h*.12,0xe0ac40,Q[0]+Math.cos(a)*h*.1,2.3+h*.86,Q[1]+Math.sin(a)*h*.1,5);} else if(i===2) k.cone(h*.125,h*.3,0xa8242c,Q[0],2.3+h*.97,Q[1],10);});
-  railing(k,-.2,-16.8,-3,0xb8322a); railing(k,-.2,3,16.8,0xb8322a); for(const z of [-3,3]) k.box(.5,3.4,.5,0xb8322a,hX(-.2),1.9,z); k.box(.7,.7,7.2,0xd9a236,hX(-.2),3.8,0); k.box(.9,.2,7.8,0x2f6db5,hX(-.2),4.25,0);
-  for(let i=0;i<6;i++) flagStringParts(k,new THREE.Vector3(hX(-12),9,-16+i*6.4),new THREE.Vector3(hX(-.2),4.6,-16.6+i*6.6),12,.8,.46); passers(k,6,-14,14,['devotee','monk','tourist','child']);
+  const C=[0x2f6db5,0xc23a30,0x3f8a5a], G=0xd9a236, W=24, TURN=HB.o*Math.PI*.3; hUp(-24,0,-W,W,.26,'concrete',hcol(0xd8ccb4)); tFront(-23.5,-W,W,.26,3.2,'tRed',WHITE_T,2.6); trees(k,-24,-W+1,W-1,13,2.0,3.0);
+  [[-16,14,-5],[0,17,-11.5],[16,14,-18]].forEach(([z,h,v],i)=>{const x=hX(v), e=h*.31, c=Math.cos(TURN), s=Math.sin(TURN), R=(lx,lz)=>[x+lx*c+lz*s,z-lx*s+lz*c];   // R: a point on the statue, turned with it
+    block(v-e,v+e,.26,1.9,z-e,z+e,'tFrieze',WHITE_T,2.4,'white',hcol(0xf1ece0)); k.cyl(e*.94,.5,0xd98aa0,x,2.1,z,16,0,0,0,.82);
+    const [hx,hz]=R(0,-h*.25), [ix,iz]=R(0,-h*.24); k.cyl(h*.37,.18,i===1?0xf1ece0:C[i],hx,2.2+h*.5,hz,20,0,TURN+Math.PI/2,Math.PI/2); k.cyl(h*.31,.24,0xe9c46a,ix,2.2+h*.5,iz,20,0,TURN+Math.PI/2,Math.PI/2);   // the halo behind each
+    k.model('gbuddha',{h},x,2.3,z,TURN)||buddha(k,v,z,h/4,G,C[i]); const Q=R(h*.02,-h*.14);
+    if(i===0) for(let j=0;j<9;j++){const a=j/9*6.283; k.cone(h*.022,h*.12,0xe0ac40,Q[0]+Math.cos(a)*h*.1,2.3+h*.86,Q[1]+Math.sin(a)*h*.1,5);}});   // Chenrezig's crown (Guru Rinpoche's red hat is gone: it read as a party hat, owner 18 Dec 2026)
+  railing(k,-.2,-W+.2,-3,0xb8322a); railing(k,-.2,3,W-.2,0xb8322a); for(const z of [-3,3]) k.box(.5,3.4,.5,0xb8322a,hX(-.2),1.9,z); k.box(.7,.7,7.2,0xd9a236,hX(-.2),3.8,0); k.box(.9,.2,7.8,0x2f6db5,hX(-.2),4.25,0);
+  for(let i=0;i<7;i++) flagStringParts(k,new THREE.Vector3(hX(-20),11,-W+1+i*7.6),new THREE.Vector3(hX(-.2),4.6,-W+.6+i*7.8),12,.9,.46); passers(k,7,-W+3,W-3,['devotee','monk','tourist','child']);
 }
 /** Beside Swayambhu's stupa: one of King Pratap Malla's two white towers. */
 function anantapur(k){const v=-2.4; hUp(-6,0,-5,5,.26,'concrete',STONE); hillBank(k,-5,-5,5); shikhara(k,v,0,1.5,0xf4f1e8); for(const z of [-3.9,3.9]) k.model('chaitya2',{h:2.0},hX(-.6),.26,z,0)||chaitya(k,hX(-.6),.26,z,1.0); visitor(k,hX(1.2),.25,-1.6,HB.o*-1.57,'monk'); visitor(k,hX(1.3),.25,1.8,HB.o*-1.57,'devotee');}

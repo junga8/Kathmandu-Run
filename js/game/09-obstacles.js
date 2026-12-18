@@ -319,12 +319,6 @@ function buildShutter(){ // a shop front frame across a lane; its rolling shutte
   const panel=new THREE.Mesh(G_BOX,mat); panel.scale.set(1.85,2.6,0.06); panel.position.set(0,1.3,0); g.add(panel); g.userData.panel=panel;
   return g;
 }
-function buildFlyers(){ // coaching-centre flyers blowing about at head height (slide under)
-  const g=new THREE.Group(),mats=FLYER_COLS.map(c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide})),sheets=[];
-  for(let i=0;i<13;i++){const m=new THREE.Mesh(FLYER_GEO,pick(mats));m.position.set(rand(-0.8,0.8),rand(1.15,2.1),rand(-0.4,0.4));m.rotation.set(rand(-1,1),rand(-1,1),rand(-1,1));g.add(m);sheets.push({m,ph:rand(0,6),y:m.position.y,x:m.position.x});}
-  g.userData.sheets=sheets; return g;
-}
-const FLYER_GEO=new THREE.PlaneGeometry(0.32,0.44), FLYER_COLS=[0xffffff,0xffee58,0xf48fb1,0x4fc3f7,0x81c784,0xffffff];   // white and bright printed flyers
 function buildLaundry(){return mkModel(k=>{ // washing line across the street: slide under the clothes
   for(const x of [-4.4,4.4]) k.cyl(0.06,3.0,0x8b5a2b,x,1.5,0,6);
   cableParts(k,new THREE.Vector3(-4.4,2.7,0),new THREE.Vector3(4.4,2.6,0),0.35,0.02,0xeeeeee);
@@ -333,14 +327,21 @@ function buildLaundry(){return mkModel(k=>{ // washing line across the street: s
     else if(kind<0.6) k.box(0.42,1.05,0.03,c,x,y-0.52,0);                                           // kurta / sari length
     else if(kind<0.8){k.box(0.17,0.7,0.03,c,x-0.11,y-0.35,0);k.box(0.17,0.7,0.03,c,x+0.11,y-0.35,0);} // trousers
     else k.box(0.3,0.3,0.03,c,x,y-0.15,0);}});}
-function buildDhara(){ // a stone dhunge dhara: a carved makara spout pouring into a sunken basin; run through the spray
-  const g=mkModel((k,gk)=>{
-    k.box(1.8,0.06,2.0,0x6f6a60,0,0.03,0); k.box(1.5,0.04,1.7,0x4a90c0,0,0.06,0);
-    k.box(0.5,1.5,0.7,0x8d8476,1.05,0.75,0); k.box(0.6,0.2,0.8,0x9a9283,1.05,1.55,0);
-    k.box(0.5,0.22,0.22,0xd4a72c,0.75,1.25,0); k.cone(0.12,0.3,0xd4a72c,0.45,1.25,0,6,0,0,Math.PI/2);
-    k.sph(0.08,0x1a1a1a,0.8,1.32,0.1,6);
-    gk.cyl(0.06,1.2,0x9fd8ff,0.3,0.65,0,6,0,0,0.25);});
-  return g;
+/** A dhunge dhara at the side of the road, as they really stand (owner, 18 Dec 2026: no more fountains in the middle of the road):
+ *  three carved stone spouts in an old wall, mossy at the foot, pouring into a stone trough behind the kerb, a little shrine on
+ *  top, a copper gagri and a jerry can waiting. Built on the kerb to the left of its lane (an outer lane; mirrored for the right,
+ *  see setupDhara); over the lane beside it floats its gift, a Kite Flight or a Prayer Wheel Shield, the extra life. */
+function buildDhara(){
+  const g=new THREE.Group(), side=mkModel((k,gk)=>{
+    k.box(0.22,0.3,3.0,0x7d776c,-1.5,0.15,0); k.box(0.62,0.05,2.8,0x3a5f62,-1.88,0.24,0); k.box(0.7,0.2,2.9,0x5f5a50,-1.9,0.1,0);   // the kerb, the trough's dark water, its floor
+    k.box(0.45,1.6,3.2,0x8e4a34,-2.42,0.8,0); k.box(0.47,0.34,3.2,0x4d6b3a,-2.41,0.37,0); k.box(0.1,0.72,2.7,0x4f4a43,-2.16,0.98,0); k.box(0.56,0.14,3.3,0x6a3a2a,-2.42,1.67,0);   // old brick, moss at its foot, the dark stone the spouts are set in, a cap
+    for(const z of [-0.95,0,0.95]){
+      k.box(0.34,0.16,0.19,0x6a645a,-2.0,0.93,z); k.cone(0.085,0.24,0x5a544a,-1.74,0.93,z,6,0,0,-Math.PI/2);   // a carved makara head and its snout
+      gk.cyl(0.032,0.68,0xd2f0fa,-1.64,0.58,z,6); k.cyl(0.16,0.02,0xeaf6f8,-1.66,0.27,z,9);}   // its water, and the splash in the trough
+    k.box(0.32,0.38,0.32,0xb8322a,-2.42,1.93,0); k.cone(0.22,0.18,0xd4a72c,-2.42,2.21,0,4); k.sph(0.07,0xc0392b,-2.26,1.92,0,6);   // the little shrine, its stone smeared red
+    k.sph(0.17,0xc8862f,-1.86,0.44,-1.35,8); k.cyl(0.07,0.12,0xc8862f,-1.86,0.64,-1.35,7);   // a copper gagri
+    k.box(0.24,0.4,0.32,0xe9c23a,-1.92,0.44,1.38); k.cyl(0.045,0.07,0x1c1c1c,-1.92,0.68,1.3,6);});   // and a jerry can
+  const hold=new THREE.Group(); hold.position.y=1.3; g.add(side,hold); g.userData={side,hold,gifts:{}}; return g;
 }
 function buildTank(){return mkModel(k=>{ // black Sintex water tanks on a steel stand: run along the lids
   for(const x of [-0.8,0.8])for(const z of [-1.1,1.1]) k.box(0.08,1.0,0.08,0x7a7a7a,x,0.5,z);
@@ -430,7 +431,6 @@ const OBS={
   gate:{len:1.0,hw:0,decor:true,full:true,build:buildGate},
   porter:{len:1.4,hw:0.75,y1:2.5,build:buildPorter,porter:true},
   shutter:{len:0.6,hw:0.95,y1:2.6,build:buildShutter,shutter:true},
-  flyers:{len:1.0,hw:0.85,y0:1.05,y1:2.3,build:buildFlyers},
   laundry:{len:0.6,hw:3.8,y0:1.05,y1:2.7,full:true,build:buildLaundry},
   dhara:{len:2.0,hw:0.9,dhara:true,build:buildDhara},
   tank:{len:2.4,hw:0.9,y1:2.3,top:2.3,platform:true,build:buildTank},

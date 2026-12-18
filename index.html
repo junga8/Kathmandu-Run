@@ -68,6 +68,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none}
 .hs .mult{display:none;margin-left:6px;font-size:13px;font-weight:800;color:var(--ink);background:var(--gold);border-radius:6px;padding:2px 6px 0;vertical-align:middle;text-shadow:none}
 .hs .mult.on{display:inline-block}
 .hs .ln{position:relative;font-size:15px;font-weight:600;margin-top:2px;white-space:nowrap} .hs .ln .m{transition:opacity .15s}
+.hs .lives{color:#ff7a8c;font-size:16px;letter-spacing:2px;margin-left:7px}   /* extra lives, one ♥ each */
 #gain{position:absolute;left:0;top:0;font-weight:800;color:#ffd23f;opacity:0} .ln.got .m{opacity:0} .ln.got #gain{opacity:1;animation:gainIn .16s ease-out}   /* points you just won stand where the distance does, for a second */
 @keyframes gainIn{from{transform:translateY(7px)}}
 .hm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:22px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -314,7 +315,7 @@ details.done[open] summary::after{transform:rotate(-135deg)}
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div class="hs"><div class="sc"><span id="vScore">0</span><span class="mult" id="hMult">x2</span></div>
-      <div class="ln"><span class="m"><b id="vDist" style="font-weight:inherit">0</b> m</span><span id="gain"></span></div>
+      <div class="ln"><span class="m"><b id="vDist" style="font-weight:inherit">0</b> m<span class="lives" id="vLives" aria-label="Extra lives"></span></span><span id="gain"></span></div>
       <div class="rec">Best<b id="vBest">0</b></div></div>
     <div class="hm"><span><i class="ic momo"></i><b id="vMomo">0</b></span><span class="rec">Total<b id="vBank">0</b></span><span id="streak" class="chip"><span id="vStreak">0</span></span></div>
   </div>
@@ -436,6 +437,6 @@ details.done[open] summary::after{transform:rotate(-135deg)}
 
 <script src="vendor/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script src="js/boot.js?v=113"></script>
+<script src="js/boot.js?v=114"></script>
 </body>
 </html>

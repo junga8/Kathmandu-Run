@@ -92,10 +92,23 @@ addLandmark([Z.raniban,Z.nagarjun],(()=>{const g=new THREE.Group(),k=new Kit();
   const r=stupaParts(k,0.2,45); g.add(k.build(VC_FAR)); g.add(harmika(0.2,r.hy));
   const fk=new Kit(); for(let i=0;i<8;i++){const a=(i/8)*Math.PI*2; flagStringParts(fk,new THREE.Vector3(0,r.top-0.6,0),new THREE.Vector3(Math.sin(a)*12,45,Math.cos(a)*12+4),14,0.9,0.55);}
   g.add(fk.build(VC_FAR_DS)); return g;})(),-20,-250);
-addLandmark(Z.swayambhu,(()=>{const g=new THREE.Group(),k=new Kit();
+/** Haze that thickens towards a far hill's foot, so it sinks into the valley's haze instead of ending in a hard edge.
+ *  y0, y1: heights (the model's own) where the haze is `foot` and where it has gone to `top`. */
+function hazeHillMat(y0,y1,foot,top){const m=new THREE.MeshLambertMaterial({vertexColors:true,fog:false});
+  m.onBeforeCompile=sh=>{sh.uniforms.haze={value:scene.fog.color};
+    sh.vertexShader='varying float vHy;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vHy=position.y;');
+    sh.fragmentShader='uniform vec3 haze;\nvarying float vHy;\n'+sh.fragmentShader.replace('#include <fog_fragment>',`  gl_FragColor.rgb=mix(gl_FragColor.rgb,haze,mix(${foot.toFixed(2)},${top.toFixed(2)},smoothstep(${y0.toFixed(1)},${y1.toFixed(1)},vHy)));`);};
+  return m;}
+// Swayambhu's hill, as the owner likes it (18 Dec 2026: "I like Swayambhu how it was looking before"): the wooded cone, the stupa
+// and its flags unchanged. Two things made it look stuck on, and are fixed: the stairs were a pale slab standing 24 m out in
+// front of the hill (now real steps on its face), and its foot ended in a hard edge that floated over the haze
+// when the road climbs (now the hill goes on down and fades into the haze).
+const SWAY_R=y=>80*(1-(y+4)/46);   // the hill's radius at height y
+addLandmark(Z.swayambhu,(()=>{const g=new THREE.Group(),k=new Kit(),foot=new Kit();
   k.cone(80,46,0x4f7a3a,0,19,0,14);
   for(let i=0;i<60;i++){const a=rand(-Math.PI,Math.PI),rr=rand(10,74),hh=46*(1-rr/80)-4;k.sph(rand(2.5,5),pick([0x2f6b2a,0x3c7f33,0x285c24]),Math.sin(a)*rr,hh,Math.cos(a)*rr,6);}
-  k.box(6,46,1,0xb8b0a0,0,19,64,-0.95,0,0);
+  for(let y=-3;y<35;y+=2){k.box(5,2,3.6,(y+3)%4?0xa59d8d:0xb8b0a0,0,y,SWAY_R(y)-1.2);}   // the east stairs: a step every 2 m of height, set into the slope
+  foot.cyl(80,30,0x4f7a3a,0,-19,0,14,0,0,0,1.2); g.add(foot.build(hazeHillMat(-34,-4,0.85,0)));   // the hill going on down into the haze
   const r=stupaParts(k,0.42,42);g.add(k.build(VC_FAR));g.add(harmika(0.42,r.hy));
   const fk=new Kit();for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2;flagStringParts(fk,new THREE.Vector3(0,r.top-1.5,0),new THREE.Vector3(Math.sin(a)*16,40,Math.cos(a)*16),18,1.2,0.6);}
   g.add(fk.build(VC_FAR_DS));return g;})(),0,-240);

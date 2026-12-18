@@ -4,7 +4,7 @@
    15. UI — screens, HUD, messages, missions, wardrobe, settings
    ===================================================================== */
 const $=id=>document.getElementById(id);
-const ui={hud:$('hud'),hudBtns:$('hudBtns'),dist:$('vDist'),momo:$('vMomo'),score:$('vScore'),best:$('vBest'),bank:$('vBank'),mult:$('hMult'),streak:$('streak'),streakV:$('vStreak'),
+const ui={hud:$('hud'),hudBtns:$('hudBtns'),dist:$('vDist'),momo:$('vMomo'),score:$('vScore'),best:$('vBest'),bank:$('vBank'),mult:$('hMult'),streak:$('streak'),streakV:$('vStreak'),lives:$('vLives'),
   danger:$('edge'),pw:$('pw'),say:$('say'),gain:$('gain'),toast:$('toast'),hint:$('hint'),skip:$('skip')};
 const SCREENS={title:$('sTitle'),select:$('sSelect'),missions:$('sMissions'),settings:$('sSettings'),credits:$('sCredits'),pause:$('sPause'),results:$('sResults'),map:$('sMap')};
 let screen='title';
@@ -51,7 +51,9 @@ const TELL={
   jam:['Jam ahead: take the ramp onto the roofs',3,1],
   thief:['Bandar! Run into the thief',3,1],
   shield:['Prayer Wheel Shield: takes one hit',3],
+  life:['Extra life: a crash costs a heart, not the run',3],
   magnet:['Sel Roti Magnet: momos come to you',3],
+  kite:['Kite Flight: steer along the momos in the sky',3],
   dalbhat:['Dal Bhat Power: run through anything',3],
   chiya:['Chiya Rush: double points, touch nothing!',0,1],   // always: forgetting it ends the run
   dashain:['Dashain aayo!',0], tihar:['Shubha Deepawali! Grab the marigolds',0], holi:['Fagu Purnima!',0], indra:['Indra Jatra!',0],
@@ -69,6 +71,7 @@ const PU_ICONS={
   shield:svgI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M12 14v6M4 12h6M14 12h6"/>'),
   chiya:svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/>'),
   magnet:svgI('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>'),
+  kite:svgI('<path d="M12 2 19 10 12 18 5 10z"/><path d="M12 2v16M5 10h14M12 18c1 2 -1 3 0 4"/>'),
 };
 const SOUND_ON=svgI('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'), SOUND_OFF=svgI('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/>');
 const MOMO_I='<i class="ic momo"></i>';
@@ -89,6 +92,7 @@ function setText(el,key,val){if(hudCache[key]!==val){hudCache[key]=val;el.textCo
 function hudRecords(){setText(ui.best,'best',fmt(Math.max(SAVE.best,mode==='endless'?Math.floor(score):0))); setText(ui.bank,'bank',fmt(SAVE.bank+momos));}
 function updateHUD(dt){
   setText(ui.dist,'dist',fmt(dist-runStart)); setText(ui.momo,'momo',fmt(momos)); setText(ui.score,'score',fmt(score));
+  setText(ui.lives,'lives','♥'.repeat(lives));   // extra lives: none for most runners until a stone spout gives one
   hudRecords();
   {const m=mult(); ui.mult.classList.toggle('on',m>1); if(m>1) setText(ui.mult,'mult','x'+m);}
   if(streakMsgT>0){streakMsgT-=dt;setText(ui.streakV,'streak','Streak bonus +100');} else setText(ui.streakV,'streak','Streak '+fmt(streak));

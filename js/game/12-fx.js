@@ -180,7 +180,7 @@ function updateWalkers(dt,t){
 
 /* ---------- contact shadows: a soft dark patch on the ground under every obstacle, vehicle, animal, the dogs and dancers on the
    pavement, the chasing monkeys, and everybody and everything on the pavement (Kit.shade), so nothing floats. One instanced mesh: one draw call for all of them. ---------- */
-const SHADOW_MAX=460, NO_SHADOW=new Set(['wires','laundry','flyers','puddle','teargas','pothole','manhole','wheels','arrow','gate','bandh','nybanner','spring','dhara']);
+const SHADOW_MAX=460, NO_SHADOW=new Set(['wires','laundry','puddle','teargas','pothole','manhole','wheels','arrow','gate','bandh','nybanner','spring','dhara']);
 const shadowIM=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),
   new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:0.95,polygonOffset:true,polygonOffsetFactor:-2}),SHADOW_MAX);
 shadowIM.frustumCulled=false; shadowIM.renderOrder=1; scene.add(shadowIM);

@@ -47,7 +47,7 @@ const SPAWN_AHEAD=150;
 const GRAVITY=28, JUMP_V=9.4;
 const BASE_SPEED=14, MAX_SPEED=34;
 const DAY_LEN=200;
-const STAND_H=1.6, SLIDE_H=0.7;
+const STAND_H=1.6, SLIDE_H=0.7, KITE_Y=3.8;   // KITE_Y: how high a Kite Flight carries you, over the roofs of the traffic
 // jump tuning (js/core/physics.js): 0.1 s coyote time, hold the jump key to rise higher (tap = 1.58 m, hold ≈ 2 m)
 const JUMPCFG=Object.assign({},KDCore.JUMP,{gravity:GRAVITY,jumpV:JUMP_V,coyote:0.1,holdGravity:0.79});
 const LANE_TIME=0.16;            // seconds for a lane change (ease-out)

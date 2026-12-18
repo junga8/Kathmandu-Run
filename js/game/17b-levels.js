@@ -10,7 +10,7 @@ const LEVELS=[
   {id:'asan',n:2,name:'Asan Bazaar',np:'असन',zone:'asan',len:1400,tod:0.2,speed:15,playable:true,mech:'asan',
    desc:'The old market: namlo porters sway across the lanes to the beat of the madal.',tip:'Porters sway on the beat. Wait for the drum, then slip past.',x:240,y:142},
   {id:'putali',n:3,name:'Putalisadak',np:'पुतलीसडक',zone:'newroad',len:1500,tod:0.4,speed:16,playable:true,mech:'putali',
-   desc:'Coaching-centre flyers everywhere and shop shutters rolling up and down.',tip:'Shutters roll up and down: run through when open, slide when half way.',x:276,y:112},
+   desc:'Coaching centres, bookshops and shop shutters rolling up and down.',tip:'Shutters roll up and down: run through when open, slide when half way.',x:276,y:112},
   {id:'kalanki',n:4,name:'Kalanki Jam',np:'कलंकी',zone:'ring',len:1600,tod:0.32,speed:16,playable:true,mech:'kalanki',
    desc:'Microbuses lurch without warning and open manholes are everywhere.',tip:'Black exhaust smoke means that bus is about to lurch at you.',x:104,y:166},
   {id:'patan',n:5,name:'Patan Durbar Square',np:'पाटन',zone:'patan',len:1600,tod:0.46,speed:16,playable:true,mech:'patan',
@@ -95,12 +95,12 @@ function levelGenRow(d){
   else if(L.mech==='raniban'){   // up the hill: prayer wheels and flag springs by the gumba, stone spouts; then Tin Dhara, the last spout, at the forest edge
     const topD=s0+S.len-S.top.len;
     if(d>=topD){if(pieceN<0) return false; pieceN=-1; plan=KDCore.planLevelPiece('dhara',{d0:d,runSpeed},RNG); nextPieceD=Infinity;}
-    else{plan=KDCore.planLevelPiece(['springwall','wheels','dhara'][pieceN++%3],{d0:d,runSpeed},RNG); nextPieceD=Math.min(d+rand(140,190),topD+30);}}
+    else{plan=KDCore.planLevelPiece(['springwall','wheels'][pieceN++%2],{d0:d,runSpeed},RNG); nextPieceD=Math.min(d+rand(140,190),topD+30);}}   // the spout is Tin Dhara's alone now (rarer: owner, 18 Dec 2026)
   else if(L.mech==='swayambhu'){plan=KDCore.planLevelPiece(Math.random()<0.55?'springwall':'wheels',{d0:d,runSpeed},RNG);nextPieceD=d+rand(140,200);}
   else if(LEVEL_PIECES[L.mech]){
     const LP=LEVEL_PIECES[L.mech]; let kind=LP.kinds[pieceN++%LP.kinds.length];
-    if(L.mech==='dharahara'&&Math.random()<0.3){kind='sitin'; Snd.chant();}   // now and then a small sit-in at Ratna Park, by Sundhara
     if(L.mech==='dharahara'&&d>s0+S.len*0.6) return false;      // the tower climb is plain running
+    if(L.mech==='dharahara'&&(pieceN>1||Math.random()<0.3)){kind='sitin'; Snd.chant();}   // small sit-ins at Ratna Park, by Sundhara; one stone spout a visit at most
     plan=KDCore.planLevelPiece(kind,{d0:d,runSpeed},RNG); nextPieceD=d+rand(LP.gap[0],LP.gap[1]);
   }
   if(!plan) return false;
@@ -109,7 +109,7 @@ function levelGenRow(d){
 /** Which set pieces each Phase 4 level cycles through, and how far apart (m). */
 const LEVEL_PIECES={
   asan:{kinds:['porters'],gap:[110,160]},
-  putali:{kinds:['shutters','flyers','shutters'],gap:[110,160]},
+  putali:{kinds:['shutters'],gap:[110,160]},   // the flyers to slide under are gone (owner, 18 Dec 2026: "confetti that blocks the road")
   patan:{kinds:['rooftops'],gap:[150,210]},
   dharahara:{kinds:['dhara'],gap:[200,260]},
   bandh:{kinds:['cricket','cricket','tyres','tyres'],gap:[110,150]},   // between protests (levelGenRow), kids' cricket and burning tyres
@@ -214,11 +214,25 @@ function updateShutter(o,t,moving){
   o.y0=h>=0.99?9:2.6*h; const pan=o.mesh.userData.panel,hh=Math.max(0.02,2.6*(1-h)); pan.scale.y=hh; pan.position.y=2.6-hh/2;
   if(moving&&o.d-dist<30&&o.d-dist>4&&(p>0.38&&p<0.4||p>0.9&&p<0.92)) Snd.shutter();
 }
-function updateFlyers(o,t){for(const s of o.mesh.userData.sheets){s.m.rotation.x+=0.05*Math.sin(t*3+s.ph);s.m.rotation.y+=0.04;s.m.position.y=s.y+Math.sin(t*4+s.ph)*0.12;s.m.position.x=s.x+Math.sin(t*2.2+s.ph)*0.15;}}
-/** Dhunge dhara: running through the spray refreshes you: points, and the clean-run multiplier comes round sooner. */
+/** A stone spout by the road (buildDhara) gives one gift, shown floating over the lane beside it: a Kite Flight or an extra
+ *  life (owner, 18 Dec 2026: these two come only from spouts, never a Mystery Box). At Raniban's Tin Dhara it is usually a
+ *  kite; never a life you have no room for. */
+const livesFull=()=>lives>=KDCore.MAX_LIVES;
+function dharaGift(){return livesFull()||Math.random()<(TOUR[stageAt(dist+60)].id==='raniban'?0.7:0.5)?'kite':'life';}
+function showDharaGift(o){const u=o.mesh.userData, k=o.gift;
+  if(!u.gifts[k]){const q=buildPickup(k); world.remove(q.g); u.hold.add(q.g); u.gifts[k]=q;}
+  for(const n in u.gifts) u.gifts[n].g.visible=n===k&&!o.used;}
+function setupDhara(o){o.mesh.userData.side.scale.x=o.lane===2?-1:1; o.gift=dharaGift(); showDharaGift(o);}   // the spouts stand on the kerb beside their lane
+function updateDhara(o,t){
+  if(o.used||!o.gift) return; if(o.gift==='life'&&livesFull()){o.gift='kite'; showDharaGift(o);}   // (no gift: built for the loading screen's warm-up, not placed in a run)
+  const q=o.mesh.userData.gifts[o.gift]; q.g.position.y=Math.sin(t*3+o.d)*0.12; q.inner.rotation.y=t*2.2; q.halo.rotation.z=t;
+  if(Math.random()<0.25) puffRaw(o.x+(o.lane===2?1.66:-1.66),0.3,o.d+rand(-1.1,1.1),0xd8f2fa,rand(.12,.22),rand(-.2,.2),rand(.1,.4),rand(-.3,.3),.2,rand(.3,.5),.4);}   // spray off the trough
 function drinkDhara(o){
-  Snd.splash(); burst(o.x,1.0,o.d,0x9fd8ff,16); mission('dhara');
-  const pts=100*mult(); flowD+=200; earn('extra',pts); Snd.bell(); gain('+'+pts+' Fresh water',1.2);
+  const u=o.mesh.userData; let k=o.gift||'kite'; if(k==='kite'&&PW.kite>0) k=livesFull()?null:'life';
+  for(const n in u.gifts) u.gifts[n].g.visible=false;
+  Snd.splash(); burst(o.x,1.2,o.d,0x9fd8ff,16); burst(o.x,1.3,o.d,0xffe066,10); mission('dhara');
+  if(!k){const pts=100*mult(); earn('extra',pts); gain('+'+pts+' Fresh water',1.2); return;}
+  activatePower(k,true); tell(k); gain(k==='kite'?'Fresh water: Kite Flight!':'Fresh water: +1 life',1.6);
 }
 
 // ----- springs, speed pads, pits (called from checkCollisions) -----

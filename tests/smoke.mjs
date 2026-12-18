@@ -104,8 +104,9 @@ try {
     ['start a run as Pablo', `SAVE.runner='majid'; rebuildRunner(); __kd.skipTut(); __kd.start(); ${untilPlay}; __kd.god(); __kd.state`, 'run'],
     ['Dal Bhat Power', `__kd.activatePower('dalbhat'); ${wait(1.6)}; __kd.state`, 'dalbhat'],
     ['Mystery Box', `for(const k of Object.keys(PW)) PW[k]=0; __kd.box('magnet'); if(PW.magnet>0) throw new Error('paid out before it opened'); for(let i=0;i<100&&!(PW.magnet>0);i++) await new Promise(r=>setTimeout(r,100)); if(!(PW.magnet>0)) throw new Error('the box did not pay out');
-      spawnPickup('box',1,dist+14); for(const k of [null,'achar','dalbhat']){ __kd.box(k); ${wait(0.5)}; } ${wait(1.4)}; __kd.state`, 'box'],
+      spawnPickup('box',1,dist+14); for(const k of [null,'shield','dalbhat']){ __kd.box(k); ${wait(0.5)}; } ${wait(1.4)}; __kd.state`, 'box'],
     ['every power-up', `for(const t of ['shield','chiya','magnet','marigold']) __kd.activatePower(t); ${wait(2)}; __kd.state`, 'powerups'],
+    ['an extra life', `for(const k of Object.keys(PW)) PW[k]=0; __kd.lives=1; __kd.die('crash'); if(__kd.state!=='play'||__kd.lives!==0) throw new Error('a life did not save the run'); __kd.activatePower('life'); if(__kd.lives!==1) throw new Error('a spout life was not added'); ${wait(1.2)}; __kd.lives=0; __kd.state`, 'lives'],
     ['every set piece', `for(const t of ['rush','police','dog','rain','andolan','jam']){ __kd.startEvent(t); ${wait(2.5)}; } __kd.state`, 'setpieces'],
     ['a bandh: protest, riot police, tear gas', `clearObstacles(); ev=null; __kd.startEvent('andolan'); const want=['bandh','crowd','riot','teargas'];
       for(let i=0;i<200&&!want.every(t=>activeObs.some(o=>o.active&&o.type===t));i++){ ${wait(0.05)}; }

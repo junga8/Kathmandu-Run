@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  boxWeights, mulberry32, makeRand,
+  boxWeights, grantLives, MAX_LIVES, mulberry32, makeRand,
   JUMP, apexHeight, createBody, requestJump, releaseJump, stepVertical,
   classifyHit, overlapX, overlapD, overlapY, rampHeight,
   tickTimers, createCombo, comboHit, comboReset, flowMult, planRound, planQuarters, alike,
@@ -438,7 +438,7 @@ test('unlocks survive new levels being added in between', () => {
 
 test('every Phase 4 set piece leaves a way through', () => {
   const R = makeRand(mulberry32(4242));
-  for (const kind of ['porters', 'shutters', 'flyers', 'rooftops', 'dhara', 'laundry', 'tanks', 'springwall', 'wheels', 'cricket', 'tyres', 'sitin']) {
+  for (const kind of ['porters', 'shutters', 'rooftops', 'dhara', 'laundry', 'tanks', 'springwall', 'wheels', 'cricket', 'tyres', 'sitin']) {
     for (let i = 0; i < 2000; i++) {
       const p = planLevelPiece(kind, { d0: 100, runSpeed: R.rand(14, 30) }, R);
       for (const it of p.items) if (it.k === 'obs' || it.k === 'obsC') assert.ok(it.type in LEN && it.type in PASS, `${kind}: unknown ${it.type}`);
@@ -469,7 +469,13 @@ test('a Mystery Box never wastes itself on a shield you have, and brings one whe
   assert.equal(safe.shield, 0); assert.ok(share(chased, 'shield') > share(calm, 'shield') + 0.1);
   assert.equal(calm.dalbhat, 0, 'no Dal Bhat while one is too recent'); assert.ok(boxWeights(base, { dalbhatOk: true }).dalbhat > 0);
   assert.ok(share(boxWeights(base, { overdue: true }), 'dalbhat') > 0.2, 'overdue: much likelier');
-  assert.deepEqual(Object.keys(calm).sort(), ['achar', 'chiya', 'dalbhat', 'magnet', 'shield'], 'no lives, masks or kites in the box'); assert.equal(base.shield, 3);
+  assert.deepEqual(Object.keys(calm).sort(), ['chiya', 'dalbhat', 'magnet', 'shield'], 'no achar, lives or kites in the box'); assert.equal(base.shield, 3);
+  assert.ok(share(boxWeights(base, { dalbhatOk: true }), 'dalbhat') < 0.05, 'Dal Bhat stays rare in a box');
+});
+
+test('extra lives never go past the cap or below none', () => {
+  assert.equal(grantLives(0, 3), 3); assert.equal(grantLives(4, 1), 5); assert.equal(grantLives(MAX_LIVES, 1), MAX_LIVES);
+  assert.equal(grantLives(0, 9), MAX_LIVES); assert.equal(grantLives(1, -1), 0); assert.equal(grantLives(0, -1), 0);
 });
 
 test('Raju is gone: every outfit bought for him is paid back, once', () => {

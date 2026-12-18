@@ -14,7 +14,7 @@ const RUNNERS={
   bablue:{name:'Bablue',model:'bablue'},   // Semantic Creation's actor model (CC BY 4.0), a real actor's likeness like Baloon; public since 18 Dec 2026 (owner's call)
 };
 const LOCAL_RUNNERS=window.KD_LOCAL||{};   // runners that exist only on this computer (see js/boot.js); empty on the public site
-for(const id in LOCAL_RUNNERS) RUNNERS[id]={name:LOCAL_RUNNERS[id].name,model:id};
+for(const id in LOCAL_RUNNERS) RUNNERS[id]={name:LOCAL_RUNNERS[id].name,model:id,lives:LOCAL_RUNNERS[id].lives||0};   // lives: extra lives at the start of every run
 const FIRST_RUNNER='majid';   // new players, and saves whose runner was removed
 /** The skinned model a runner is built from. (Aarav, Maya, Kanchha, Zombie and Raju were removed at the owner's request; old saves become Majid. Dorje Lama, removed on 13 Dec, came back as Lama Dai on 14 Dec and was removed again on 15 Dec 2026.) */
 const RIG_OF=id=>(RUNNERS[id]&&RUNNERS[id].model)||null;
@@ -720,5 +720,9 @@ const KITE_GEO=kiteGeometry(), kiteMat=new THREE.MeshLambertMaterial({vertexColo
 function buildKite(s){const g=new THREE.Group(),m=new THREE.Mesh(KITE_GEO,kiteMat);m.scale.setScalar(s);g.add(m);
   const tail=mkModel(k=>{for(let i=0;i<6;i++)k.box(0.14,0.14,0.02,BRIGHT[i%BRIGHT.length],Math.sin(i*1.3)*0.1,-0.85-i*0.24,0,0,0,i*0.6);k.box(0.02,1.5,0.01,0xffffff,0,-1.4,0);});
   tail.scale.setScalar(s);g.add(tail);return g;}
+// Kite Flight: the kite you hang from, and its string to your hands (posed in poseRunner)
+const flyKite=buildKite(1.5); flyKite.visible=false; scene.add(flyKite);
+const kiteLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0xffffff}));
+kiteLine.visible=false; kiteLine.frustumCulled=false; scene.add(kiteLine);
 const P={lane:1,fromLane:1,x:0,y:0,vy:0,grounded:true,sliding:0,jumpBuf:0,coyoteT:0,held:false,runPhase:0,stumbleT:0,landT:0,rotX:0,rotY:0,
   laneT:1,laneFromX:0,sq:0,sqV:0,tumbleT:0,bigLand:false};

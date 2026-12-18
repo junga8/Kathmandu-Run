@@ -6,9 +6,9 @@
 /** Starts an eased lane change (see updatePlayer). */
 function setLane(l){P.fromLane=P.lane;P.lane=l;P.laneFromX=P.x;P.laneT=0;}
 function moveLane(dir){const nl=P.lane+dir;if(nl<0||nl>2)return;setLane(nl);Snd.whoosh();tutFlag('lane');if(P.grounded&&P.y<0.1)dustPuff(P.x,3,0.15);}
-function doJump(){tutFlag('jump');if(KDCore.requestJump(P,JUMPCFG,1)){P.sliding=0;P.sqV+=5;Snd.jump();}}
+function doJump(){if(PW.kite>0)return;tutFlag('jump');if(KDCore.requestJump(P,JUMPCFG,1)){P.sliding=0;P.sqV+=5;Snd.jump();}}
 function releaseJump(){KDCore.releaseJump(P,JUMPCFG);}
-function doSlide(){tutFlag('slide');if(!P.grounded)P.vy=Math.min(P.vy,-20);if(P.sliding<=0)Snd.slide();P.sliding=0.75;}
+function doSlide(){if(PW.kite>0)return;tutFlag('slide');if(!P.grounded)P.vy=Math.min(P.vy,-20);if(P.sliding<=0)Snd.slide();P.sliding=0.75;}
 function handleAction(a){
   if(state==='intro'){skipIntro();return;}
   if(state!=='play')return;

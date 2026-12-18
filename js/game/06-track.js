@@ -150,11 +150,12 @@ function nurseryYard(k,fx,o,SW){
     for(let j=0;j<3;j++) k.sph(r*0.38,pick([0xff8c00,0xffb000,0xff6f00]),X(1.2)+rand(-r,r),SW+r*2.25,z+rand(-r,r),5);}
   person(k,X(-0.4),SW,-0.2,pick(CLOTH),{ry:o>0?Math.PI/2:-Math.PI/2}); if(Math.random()<0.6) person(k,X(0.6),SW,-2.6,pick(CLOTH),{woman:true,ry:Math.PI});
 }
-function dhungeDhara(k,fx,o,SW,spouts){
-  const X=d=>fx+o*d, n=spouts||1;
-  k.box(1.7,0.3,2.6+n*0.5,0x8f8571,X(1.1),SW+0.02,0); k.box(1.3,0.08,2.2+n*0.5,0x3d6b6a,X(1.1),SW+0.12,0);
-  k.box(0.35,1.2,2.4+n*0.5,0x9a8f7c,X(0.2),SW+0.6,0);
-  for(let i=0;i<n;i++){const z=(i-(n-1)/2)*0.95; k.cone(0.1,0.42,0xa8a088,X(0.48),SW+0.85,z,6,0,0,o*Math.PI/2); k.box(0.05,0.62,0.05,0x9fd8ff,X(0.62),SW+0.48,z);}
+function dhungeDhara(k,fx,o,SW,spouts){   // weathered stone and old brick, as they really look (was a pale block with white pipes: owner, 18 Dec 2026)
+  const X=d=>fx+o*d, n=spouts||1, L=2.4+n*0.5;
+  k.box(1.7,0.3,L+0.2,0x6f695e,X(1.1),SW+0.02,0); k.box(1.3,0.08,L-0.2,0x3a5f62,X(1.1),SW+0.12,0);   // the trough: grey stone, dark water
+  k.box(0.4,1.5,L,0x8e4a34,X(0.2),SW+0.75,0); k.box(0.42,0.32,L,0x4d6b3a,X(0.21),SW+0.26,0); k.box(0.1,0.7,L-0.5,0x4f4a43,X(0.43),SW+0.95,0); k.box(0.52,0.12,L+0.1,0x6a3a2a,X(0.2),SW+1.56,0);   // brick wall, moss at its foot, the dark stone the spouts are set in, a cap
+  for(let i=0;i<n;i++){const z=(i-(n-1)/2)*0.95; k.box(0.3,0.15,0.18,0x6a645a,X(0.6),SW+0.9,z); k.cone(0.08,0.24,0x5a544a,X(0.82),SW+0.9,z,6,0,0,-o*Math.PI/2); k.box(0.035,0.66,0.035,0xcfeefa,X(0.93),SW+0.55,z);}   // carved makara heads, their water
+  if(n>1){k.box(0.32,0.38,0.32,0xb8322a,X(0.2),SW+1.81,0); k.cone(0.22,0.18,0xd4a72c,X(0.2),SW+2.09,0,4);}   // a little shrine on the wall
   for(let i=0;i<4;i++) k.box(0.18,0.38,0.28,pick([0xf2c200,0x2e7d32,0x1e4fd8,0xe8e8e8]),X(2.1),SW+0.19,-1.5+i*0.45);   // jerry cans in the queue
   const p=person(k,X(1.7),SW,1.2+n*0.2,pick(CLOTH),{woman:true,ry:o>0?-Math.PI/2:Math.PI/2}); k.sph(0.17,0xb87333,X(1.95),SW+0.8,1.2+n*0.2,6,1,0.9,1); k.cyl(0.06,0.1,0xb87333,X(1.95),SW+0.98,1.2+n*0.2,6);   // a copper gagri on her hip
   return p;
@@ -284,7 +285,7 @@ function buildDecor(zi,grp,side,idx){
       if(Math.random()<0.4&&MODELS.dog) k.model('dog',{len:0.85},fx+o*1.6,SW,rand(-2,2),rand(0,6));   // a street dog asleep on the warm pavement
     } else if(v===2&&side>0){   // a nursery yard in the gap between the houses (the chowk itself is in 06g-home.js)
       grp.userData.open=true; grp.userData.once=['nursery',520]; nurseryYard(k,fx,o,SW);
-    } else if(v===7){ grp.userData.once=['dhara',520];   // a dhunge dhara below a house: the water spouts the chowk is named after
+    } else if(v===7){ grp.userData.once=['dhara',1600];   // a dhunge dhara below a house: the water spouts the chowk is named after
       dhungeDhara(k,fx,o,SW,1);
     } else if(v===1){   // a family house behind its gate: a painted metal gate, pots of flowers on the wall, a scooter
       k.box(0.25,1.5,7.6,0xe0d8c8,fx+o*0.12,SW+0.75,0); k.box(0.08,1.6,2.0,pick([0x2e5a7a,0x2e6b4a,0x7a1f1f]),fx+o*0.14,SW+0.8,0);
@@ -298,7 +299,7 @@ function buildDecor(zi,grp,side,idx){
     }
   } else if(key==='nagarjun'){   // Tin Dhara and the edge of the Nagarjun forest: no more houses, pines and broadleaf trees above a dry-stone wall
     grp.userData.open=true; const v=idx%8;
-    if(v===4&&side>0){   // Tin Dhara: three stone spouts in the wall, people queuing with jerry cans and water pots
+    if(v===4&&side>0){ grp.userData.once=['tindhara',1600];   // Tin Dhara: three stone spouts in the wall, people queuing with jerry cans and water pots (once a visit: it came round every eighth plot)
       stoneWall(k,fx,o); k.box(6,1.0,7.8,0xb4c474,0,0.5,0).as('grass'); for(let j=0;j<3;j++) pineAt(k,side*rand(0.5,2.6),1.0,rand(-3.3,3.3),rand(1,1.4));
       dhungeDhara(k,fx,o,SW,3); visitor(k,fx+o*2.2,SW,-2.4,0,'child'); person(k,fx+o*2.25,SW,-0.6,pick(CLOTH),{woman:true});
     } else if(v===2&&side<0){   // a chautari: a stone resting platform round a big pipal tree, people sitting in its shade
